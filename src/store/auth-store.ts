@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { authApi } from "@/lib/auth";
 import { tokenManager } from "@/lib/token";
-import { setSessionCookie, clearSessionCookie } from "@/lib/session-cookie";
+import { setSessionCookie, clearSessionCookie, readSessionCookie } from "@/lib/session-cookie";
 import { ROUTES } from "@/constants";
 import { getPostLoginPath } from "@/lib/post-login-path";
 import type { User, UserRole, UserStatus, WorkspaceTenant, TenantStatus } from "@/types";
@@ -251,6 +251,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Prevent React Strict Mode double-mount from racing two refreshes
     // (first succeeds and rotates cookie; second fails and wipes the session).
     if (get().isInitialized || get().isLoading) {
+      return;
+    }
+
+    // Guest / library browse: no portal session hint → skip refresh (avoids 401 spam).
+    if (!readSessionCookie()) {
+      set({
+        user: null,
+        isLoading: false,
+        isInitialized: true,
+        pendingTenants: [],
+        selectionToken: null,
+        userTenants: [],
+        activeTenant: null,
+      });
       return;
     }
 

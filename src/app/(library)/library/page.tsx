@@ -5,7 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "@/constants";
 import { libraryApi } from "@/features/library/api";
 import { LibraryContentCard } from "@/features/library/components/LibraryContentCard";
+import { GameTitleCard } from "@/features/library/components/GameTitleCard";
 import { useLibrary } from "@/providers/library-provider";
+import { CATEGORY_LABELS, CATEGORY_ICONS, LEARNING_CATEGORIES } from "@/features/library/labels";
 
 function ContentRow({
   title,
@@ -88,6 +90,12 @@ export default function LibraryHomePage() {
       }),
   });
 
+  // Learning categories shelf
+  const categoryTitles = useQuery({
+    queryKey: ["library", "game-titles", "home-featured"],
+    queryFn: () => libraryApi.browseGameTitles({ page: 1, limit: 8, isFeatured: true } as never),
+  });
+
   return (
     <div className="space-y-14">
       <section className="space-y-4">
@@ -124,6 +132,52 @@ export default function LibraryHomePage() {
             </>
           )}
         </div>
+      </section>
+
+      {/* ── Learning Games shelf ───────────────────────────────────────── */}
+      <section className="space-y-5">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-xl font-semibold text-stone-900">Learning Games</h2>
+          <Link href={ROUTES.LIBRARY_TITLE} className="text-sm text-stone-600 hover:text-stone-900">
+            All games
+          </Link>
+        </div>
+
+        {/* Category pills */}
+        <div className="flex flex-wrap gap-2">
+          {LEARNING_CATEGORIES.map((cat) => (
+            <Link
+              key={cat}
+              href={`${ROUTES.LIBRARY_TITLE}?category=${cat}`}
+              className="rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500"
+            >
+              {CATEGORY_ICONS[cat]} {CATEGORY_LABELS[cat]}
+            </Link>
+          ))}
+        </div>
+
+        {/* Featured titles preview */}
+        {categoryTitles.isLoading && (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-stone-200" />
+            ))}
+          </div>
+        )}
+        {!categoryTitles.isLoading && (categoryTitles.data?.data?.items ?? []).length > 0 && (
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {(categoryTitles.data?.data?.items ?? []).map((title) => (
+              <li key={title.id}>
+                <GameTitleCard title={title} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {!categoryTitles.isLoading && (categoryTitles.data?.data?.items ?? []).length === 0 && (
+          <p className="rounded-lg border border-dashed border-stone-300 bg-white/50 px-4 py-8 text-center text-sm text-stone-500">
+            No games yet — check back soon!
+          </p>
+        )}
       </section>
 
       <ContentRow

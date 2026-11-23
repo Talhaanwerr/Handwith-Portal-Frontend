@@ -271,11 +271,26 @@ export default function LibraryGameDetailPage() {
                 {isStarting ? "Starting…" : "Play now"}
               </Button>
             </>
+          ) : authMode === "library" || authMode === "portal" ? (
+            <>
+              <h2 className="font-medium text-stone-900">Premium content</h2>
+              <p className="text-sm text-stone-500">
+                Your account is on the Free plan. Upgrade to Premium to unlock this item and all
+                Premium content.
+              </p>
+              <Button className="w-full" disabled title="Payments coming soon">
+                Upgrade to Premium
+              </Button>
+              <p className="text-center text-xs text-stone-400">
+                Self-serve billing is not available yet. Ask your admin to set your account to
+                Premium, or check back soon.
+              </p>
+            </>
           ) : (
             <>
               <h2 className="font-medium text-stone-900">Premium content</h2>
               <p className="text-sm text-stone-500">
-                Upgrade to Premium (or sign in with a Premium library account) to play this item.
+                Create a free account or log in, then upgrade to Premium to play this item.
               </p>
               <div className="flex flex-col gap-2">
                 <Link href={ROUTES.LIBRARY_REGISTER}>

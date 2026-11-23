@@ -196,22 +196,31 @@ function HistoryInner() {
 
       <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl border border-stone-200 bg-white">
         {items.map((row) => {
-          const skillLabels = row.content.tags
+          // Support both flat content items and game lessons
+          const isLesson = Boolean(row.gameLesson);
+          const displayName = row.gameLesson?.name ?? row.content?.title ?? "—";
+          const displayLink = isLesson
+            ? `${ROUTES.LIBRARY_LESSON}/${row.gameLesson!.id}`
+            : `${ROUTES.LIBRARY_GAME}/${row.content?.id}`;
+          const contentType = row.content?.type ?? "LESSON";
+          const skillLabels = (row.gameLesson?.tags ?? row.content?.tags ?? [])
             .filter((t) => t.category === "SKILL_AREA")
             .map((t) => t.label);
+
           return (
             <li key={row.id} className="px-4 py-3.5">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                  <Link
-                    href={`${ROUTES.LIBRARY_GAME}/${row.content.id}`}
-                    className="font-medium text-stone-900 hover:underline"
-                  >
-                    {row.content.title}
+                  <Link href={displayLink} className="font-medium text-stone-900 hover:underline">
+                    {displayName}
                   </Link>
+                  {/* For lessons: show parent title name */}
+                  {row.gameLesson?.parentTitle && (
+                    <p className="text-xs text-stone-400">{row.gameLesson.parentTitle.name}</p>
+                  )}
                   <p className="text-xs text-stone-500">
                     {new Date(row.playedAt).toLocaleString()} ·{" "}
-                    {TYPE_LABELS[row.content.type] ?? row.content.type}
+                    {isLesson ? "Lesson" : (TYPE_LABELS[contentType] ?? contentType)}
                     {skillLabels.length > 0 ? ` · ${skillLabels.join(", ")}` : ""}
                   </p>
                 </div>

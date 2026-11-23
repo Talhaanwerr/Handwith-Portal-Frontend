@@ -29,7 +29,13 @@ const PUBLIC_PREFIXES = ["/invite/"];
  */
 const LIBRARY_PUBLIC_EXACT = new Set(["/library", "/library/login", "/library/register"]);
 
-const LIBRARY_PUBLIC_PREFIXES = ["/library/browse", "/library/game", "/library/verify-email"];
+const LIBRARY_PUBLIC_PREFIXES = [
+  "/library/browse",
+  "/library/game",
+  "/library/titles",
+  "/library/lesson",
+  "/library/verify-email",
+];
 
 /** Content Library — require portal session OR library-session cookie. */
 const LIBRARY_PROTECTED_PREFIXES = [

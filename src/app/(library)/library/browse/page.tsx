@@ -3,16 +3,19 @@
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { SearchInput } from "@/components/ui/search-input";
 import { Button } from "@/components/ui/button";
 import { libraryApi } from "@/features/library/api";
 import { LibraryContentCard } from "@/features/library/components/LibraryContentCard";
+import { UnifiedSearchResults } from "@/features/library/components/UnifiedSearchResults";
 import {
   AGE_LABELS,
   DIFFICULTY_LABELS,
   DURATION_LABELS,
   TYPE_LABELS,
 } from "@/features/library/labels";
+import { ROUTES } from "@/constants";
 
 const selectClass = "rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800";
 
@@ -70,8 +73,17 @@ function BrowsePageInner() {
     placeholderData: (prev) => prev,
   });
 
+  // Unified search (titles + lessons) when user types a search query
+  const searchQuery = useQuery({
+    queryKey: ["library", "search", search.trim()],
+    queryFn: () => libraryApi.search({ q: search.trim(), limit: 12 }),
+    enabled: search.trim().length > 1,
+    placeholderData: (prev) => prev,
+  });
+
   const items = data?.data?.items ?? [];
   const meta = data?.data?.meta;
+  const searchResults = searchQuery.data?.data;
 
   function resetFilters() {
     setSearch("");
@@ -92,6 +104,12 @@ function BrowsePageInner() {
         <p className="text-stone-600">
           Filter by age, skill, type, and more. Free content plays without an account.
         </p>
+        <Link
+          href={ROUTES.LIBRARY_TITLE}
+          className="inline-flex items-center gap-1 rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:border-stone-500"
+        >
+          🎮 Browse Game Titles
+        </Link>
       </div>
 
       <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4">
@@ -228,6 +246,21 @@ function BrowsePageInner() {
           </select>
         </div>
       </div>
+
+      {/* Unified search results (titles + lessons) when user types */}
+      {search.trim().length > 1 && searchResults && (
+        <div className="space-y-3">
+          <p className="text-sm text-stone-500">
+            Game matches for <strong>&ldquo;{search}&rdquo;</strong>
+          </p>
+          <UnifiedSearchResults
+            titles={searchResults.titles}
+            lessons={searchResults.lessons}
+            q={search}
+          />
+          <hr className="border-stone-200" />
+        </div>
+      )}
 
       {isLoading && <p className="text-sm text-stone-500">Loading…</p>}
       {isError && <p className="text-sm text-amber-800">Failed to load library content.</p>}

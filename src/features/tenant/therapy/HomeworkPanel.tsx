@@ -21,6 +21,11 @@ import { therapyApi } from "@/lib/therapy-api";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { ContentPicker } from "./ContentPicker";
 import type { LibraryContentItem } from "@/features/library/api";
+import {
+  adminGameTitlesApi,
+  type AdminGameLesson,
+  type AdminGameTitle,
+} from "@/lib/admin-game-titles-api";
 
 export function HomeworkPanel() {
   const qc = useQueryClient();
@@ -139,7 +144,9 @@ function AssignHomeworkModal({
   const [instructions, setInstructions] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [attached, setAttached] = useState<LibraryContentItem | null>(null);
+  const [attachedLesson, setAttachedLesson] = useState<AdminGameLesson | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [lessonPickerOpen, setLessonPickerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const create = useApiMutation(therapyApi.createHomework, {
@@ -149,6 +156,7 @@ function AssignHomeworkModal({
       setInstructions("");
       setDueDate("");
       setAttached(null);
+      setAttachedLesson(null);
       setError(null);
       onClose();
     },
@@ -164,6 +172,7 @@ function AssignHomeworkModal({
       instructions: instructions.trim(),
       dueDate: dueDate || undefined,
       contentItemId: attached?.id,
+      gameLessonId: attachedLesson?.id,
     });
   }
 
@@ -226,8 +235,9 @@ function AssignHomeworkModal({
               />
             </FormField>
             <div className="space-y-2">
-              <p className="text-sm font-medium text-slate-700">Library content</p>
-              {attached ? (
+              <p className="text-sm font-medium text-slate-700">Attach game (optional)</p>
+              {/* Attached flat content item */}
+              {attached && (
                 <div className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-sm">
                   <span>
                     {attached.title} <span className="text-slate-400">({attached.type})</span>
@@ -236,10 +246,44 @@ function AssignHomeworkModal({
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
-              ) : (
-                <Button type="button" variant="outline" onClick={() => setPickerOpen(true)}>
-                  Attach from library
-                </Button>
+              )}
+              {/* Attached game lesson */}
+              {attachedLesson && (
+                <div className="flex items-center justify-between rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm">
+                  <span>
+                    <span className="mr-1 text-xs text-indigo-500">Lesson</span>
+                    {attachedLesson.name}
+                    <span className="ml-1 text-slate-400">({attachedLesson.tier})</span>
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setAttachedLesson(null)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+              {!attached && !attachedLesson && (
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPickerOpen(true)}
+                  >
+                    Content item
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setLessonPickerOpen(true)}
+                  >
+                    Game lesson
+                  </Button>
+                </div>
               )}
             </div>
             <DialogFooter>
@@ -261,8 +305,149 @@ function AssignHomeworkModal({
       <ContentPicker
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        onSelect={setAttached}
+        onSelect={(item) => {
+          setAttachedLesson(null);
+          setAttached(item);
+        }}
+      />
+      <LessonPicker
+        open={lessonPickerOpen}
+        onClose={() => setLessonPickerOpen(false)}
+        onSelect={(lesson) => {
+          setAttached(null);
+          setAttachedLesson(lesson);
+        }}
       />
     </>
+  );
+}
+
+// ─── Lesson Picker ─────────────────────────────────────────────────────────────
+
+function LessonPicker({
+  open,
+  onClose,
+  onSelect,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSelect: (lesson: AdminGameLesson) => void;
+}) {
+  const [search, setSearch] = useState("");
+
+  const { data: titlesData, isLoading } = useQuery({
+    queryKey: ["therapy-lesson-picker", "titles"],
+    queryFn: () => adminGameTitlesApi.listTitles({ page: 1, limit: 100, isActive: true }),
+    enabled: open,
+  });
+
+  const allTitles: AdminGameTitle[] = titlesData?.data?.items ?? [];
+
+  const { data: lessonsMap } = useQuery({
+    queryKey: ["therapy-lesson-picker", "all-lessons", allTitles.map((t) => t.id).join(",")],
+    queryFn: async () => {
+      if (allTitles.length === 0) return {};
+      const results = await Promise.all(
+        allTitles
+          .slice(0, 10)
+          .map((t) =>
+            adminGameTitlesApi
+              .listLessons(t.id)
+              .then((r) => [t.id, (r.data ?? []) as AdminGameLesson[]] as const)
+          )
+      );
+      return Object.fromEntries(results);
+    },
+    enabled: open && allTitles.length > 0,
+  });
+
+  const allLessons: (AdminGameLesson & { titleName: string })[] = allTitles
+    .slice(0, 10)
+    .flatMap((t) =>
+      ((lessonsMap as Record<string, AdminGameLesson[]>)?.[t.id] ?? []).map((l) => ({
+        ...l,
+        titleName: t.name,
+      }))
+    );
+
+  const filtered = search.trim()
+    ? allLessons.filter(
+        (l) =>
+          l.name.toLowerCase().includes(search.toLowerCase()) ||
+          l.titleName.toLowerCase().includes(search.toLowerCase())
+      )
+    : allLessons;
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="flex max-h-[80vh] max-w-2xl flex-col overflow-hidden">
+        <DialogHeader>
+          <DialogTitle>Attach game lesson</DialogTitle>
+          <DialogDescription>
+            Pick a game lesson to attach. When the parent completes it, homework auto-marks done.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="relative">
+          <Input
+            placeholder="Search lesson or title…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-3"
+          />
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="flex justify-center py-10">
+              <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <p className="py-10 text-center text-sm text-slate-500">No lessons found.</p>
+          ) : (
+            <ul className="grid gap-2 pt-2 sm:grid-cols-2">
+              {filtered.map((lesson) => (
+                <li key={lesson.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelect(lesson);
+                      onClose();
+                    }}
+                    className="flex w-full gap-3 rounded-lg border border-slate-200 bg-white p-3 text-left transition hover:border-slate-400 hover:bg-slate-50"
+                  >
+                    {lesson.thumbnailUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={lesson.thumbnailUrl}
+                        alt=""
+                        className="h-14 w-14 shrink-0 rounded-md object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs text-slate-400">
+                        🎮
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-900">{lesson.name}</p>
+                      <p className="truncate text-xs text-slate-500">{lesson.titleName}</p>
+                      <p className="text-xs text-slate-400">
+                        {lesson.difficulty} · {lesson.tier}
+                      </p>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            <X className="mr-1 h-4 w-4" /> Cancel
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

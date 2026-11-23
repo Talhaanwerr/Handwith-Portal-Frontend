@@ -11,7 +11,7 @@ import { ROUTES } from "@/constants";
 type LibraryAuthState = {
   user: LibraryAuthUser | null;
   isLoading: boolean;
-  login: (email: string, password: string, redirect?: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<LibraryAuthUser>;
   register: (input: LibraryRegisterInput) => Promise<void>;
   logout: () => Promise<void>;
   setSession: (accessToken: string, user: LibraryAuthUser) => void;
@@ -41,7 +41,7 @@ export const useLibraryAuthStore = create<LibraryAuthState>((set) => ({
     set({ user: null });
   },
 
-  async login(email, password, redirect) {
+  async login(email, password) {
     set({ isLoading: true });
     try {
       const res = await libraryAuthApi.login({ email, password });
@@ -49,10 +49,7 @@ export const useLibraryAuthStore = create<LibraryAuthState>((set) => ({
       const { accessToken, user } = res.data;
       applySession(accessToken, user);
       set({ user });
-      if (typeof window !== "undefined") {
-        const path = redirect || ROUTES.LIBRARY_DASHBOARD;
-        window.location.assign(new URL(path, window.location.origin).href);
-      }
+      return user;
     } finally {
       set({ isLoading: false });
     }

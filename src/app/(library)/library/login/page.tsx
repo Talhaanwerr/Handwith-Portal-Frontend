@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginInput } from "@/schemas/auth";
@@ -16,6 +16,7 @@ import { Loader2 } from "lucide-react";
 
 function LibraryLoginForm() {
   const { login, isLoading } = useLibraryAuthStore();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");
 
@@ -30,7 +31,9 @@ function LibraryLoginForm() {
 
   async function onSubmit(data: LoginInput) {
     try {
-      await login(data.email, data.password, redirect ?? undefined);
+      await login(data.email, data.password);
+      // Soft navigate keeps the in-memory access token (hard reload forced refresh races).
+      router.replace(redirect || ROUTES.LIBRARY_DASHBOARD);
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : "Something went wrong. Please try again.";

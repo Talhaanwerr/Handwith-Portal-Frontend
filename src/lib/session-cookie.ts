@@ -60,3 +60,9 @@ export function parseSessionCookie(cookieHeader: string): SessionPayload | null 
     return null;
   }
 }
+
+/** Client helper: read current portal UX session cookie from document.cookie. */
+export function readSessionCookie(): SessionPayload | null {
+  if (typeof document === "undefined") return null;
+  return parseSessionCookie(document.cookie);
+}

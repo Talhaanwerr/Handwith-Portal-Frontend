@@ -2,6 +2,8 @@ import { API_URL, ROUTES } from "@/constants";
 import { ApiError } from "./api-error";
 import { tokenManager } from "./token";
 import { libraryTokenManager } from "./library-token";
+import { clearLibrarySessionCookie } from "./library-session-cookie";
+import { refreshLibrarySessionOnce } from "@/features/library/refresh-library-session";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -126,38 +128,21 @@ async function refreshPortalAccessToken(): Promise<string> {
   return newAccessToken;
 }
 
-async function refreshLibraryAccessToken(): Promise<string> {
-  const res = await fetch(`${API_URL}/library/auth/refresh`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-  });
-
-  if (!res.ok) {
-    throw new ApiError("Library session expired. Please sign in again.", 401);
-  }
-
-  const json = (await res.json()) as { data?: { accessToken?: string } } | undefined;
-  const newAccessToken = json?.data?.accessToken;
-  if (!newAccessToken || typeof newAccessToken !== "string") {
-    throw new ApiError("Library session expired. Please sign in again.", 401);
-  }
-
-  return newAccessToken;
-}
-
 async function handleUnauthorizedRefresh(scope: RefreshScope): Promise<string> {
   const state = refreshState[scope];
 
   if (!state.isRefreshing) {
     state.isRefreshing = true;
     try {
-      const newToken =
-        scope === "library" ? await refreshLibraryAccessToken() : await refreshPortalAccessToken();
-
+      let newToken: string;
       if (scope === "library") {
-        libraryTokenManager.setAccessToken(newToken);
+        const token = await refreshLibrarySessionOnce();
+        if (!token) {
+          throw new ApiError("Library session expired. Please sign in again.", 401);
+        }
+        newToken = token;
       } else {
+        newToken = await refreshPortalAccessToken();
         tokenManager.setAccessToken(newToken);
       }
 
@@ -166,7 +151,8 @@ async function handleUnauthorizedRefresh(scope: RefreshScope): Promise<string> {
     } catch (err) {
       state.rejectQueue.forEach((cb) => cb(err));
       if (scope === "library") {
-        libraryTokenManager.clearAccessToken();
+        libraryTokenManager.clearAll();
+        clearLibrarySessionCookie();
         if (typeof window !== "undefined") {
           window.location.href = ROUTES.LIBRARY_LOGIN;
         }

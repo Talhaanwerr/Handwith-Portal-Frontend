@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Users, ChartColumn } from "lucide-react";
+import { Plus, Users, ChartColumn, LayoutGrid } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -152,6 +152,12 @@ export function ContentLibraryAdmin() {
               <Button variant="outline">
                 <Users className="h-4 w-4" />
                 Library parents
+              </Button>
+            </Link>
+            <Link href="/super-admin/library/titles">
+              <Button variant="outline">
+                <LayoutGrid className="h-4 w-4" />
+                Game titles
               </Button>
             </Link>
             <Link href="/super-admin/library/new">

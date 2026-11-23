@@ -150,6 +150,7 @@ export const therapyApi = {
   createHomework: (body: {
     therapyChildId: string;
     contentItemId?: string;
+    gameLessonId?: string;
     title?: string;
     instructions: string;
     dueDate?: string;

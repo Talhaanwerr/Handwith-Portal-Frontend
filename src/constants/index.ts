@@ -18,6 +18,8 @@ export const ROUTES = {
   LIBRARY_BROWSE: "/library/browse",
   LIBRARY_DASHBOARD: "/library/dashboard",
   LIBRARY_GAME: "/library/game",
+  LIBRARY_TITLE: "/library/titles",
+  LIBRARY_LESSON: "/library/lesson",
   LIBRARY_LOGIN: "/library/login",
   LIBRARY_REGISTER: "/library/register",
   LIBRARY_VERIFY_EMAIL: "/library/verify-email",

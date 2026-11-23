@@ -54,13 +54,91 @@ export type CreateChildInput = {
 export type LibrarySession = {
   id: string;
   childProfileId: string;
-  contentItemId: string;
+  contentItemId: string | null;
+  gameLessonId: string | null;
   startedAt: string;
   endedAt: string | null;
   durationSecs: number | null;
   score: number | null;
   completionPct: number | null;
   sessionNumber: number;
+};
+
+// ─── Lesson detail (for play page) ────────────────────────────────────────────
+
+export type GameLessonDetail = {
+  lesson: GameTitleLesson;
+  parentTitle: {
+    id: string;
+    name: string;
+    category: string;
+    categoryLabel: string;
+    thumbnailUrl: string | null;
+    ageRange: string;
+  };
+};
+
+// ─── Unified search results ────────────────────────────────────────────────────
+
+export type SearchTitleHit = {
+  id: string;
+  name: string;
+  description: string | null;
+  thumbnailUrl: string | null;
+  category: string;
+  ageRange: string;
+  isFeatured: boolean;
+  lessonCount: number;
+  tags: { id: string; category: string; slug: string; label: string }[];
+  type: "TITLE";
+};
+
+export type SearchLessonHit = {
+  id: string;
+  name: string;
+  description: string | null;
+  thumbnailUrl: string | null;
+  tier: "FREE" | "PREMIUM";
+  difficulty: string;
+  playCount: number;
+  tags: { id: string; category: string; slug: string; label: string }[];
+  parentTitle: {
+    id: string;
+    name: string;
+    category: string;
+    thumbnailUrl: string | null;
+    ageRange: string;
+  };
+  type: "LESSON";
+};
+
+export type UnifiedSearchResult = {
+  q: string | null;
+  titles: SearchTitleHit[];
+  lessons: SearchLessonHit[];
+};
+
+export type SearchParams = {
+  q?: string;
+  category?: string;
+  ageRange?: string;
+  tagId?: string;
+  freeOnly?: boolean;
+  page?: number;
+  limit?: number;
+};
+
+// ─── History with lesson info ──────────────────────────────────────────────────
+
+export type GameLessonInHistory = {
+  id: string;
+  name: string;
+  thumbnailUrl: string | null;
+  tier: "FREE" | "PREMIUM";
+  difficulty: string;
+  playCount: number;
+  tags: { id: string; category: string; slug: string; label: string }[];
+  parentTitle: { id: string; name: string; category: string };
 };
 
 export type CompleteSessionInput = {
@@ -86,7 +164,8 @@ export type HistoryRecord = {
   score: number | null;
   completionPct: number | null;
   sessionNumber: number;
-  content: LibraryContentItem;
+  content: LibraryContentItem | null;
+  gameLesson: GameLessonInHistory | null;
 };
 
 export type ChildHistoryPayload = {
@@ -163,6 +242,55 @@ export type ChildMonthlyReportPayload = {
   } | null;
 };
 
+// ─── Game Titles (TinyTap-style shelf) ────────────────────────────────────────
+
+export type GameTitleLesson = {
+  id: string;
+  name: string;
+  description: string | null;
+  thumbnailUrl: string | null;
+  embedUrl: string | null;
+  fileId: string | null;
+  tier: "FREE" | "PREMIUM";
+  difficulty: string;
+  sortOrder: number;
+  playCount: number;
+  tags: { id: string; category: string; slug: string; label: string }[];
+};
+
+export type GameTitleCard = {
+  id: string;
+  name: string;
+  description: string | null;
+  thumbnailUrl: string | null;
+  category: string;
+  categoryLabel: string;
+  ageRange: string;
+  isFeatured: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  playCount: number;
+  lessonCount: number;
+  freeLessons: number;
+  paidLessons: number;
+  createdAt: string;
+  tags: { id: string; category: string; slug: string; label: string }[];
+};
+
+export type GameTitleDetail = GameTitleCard & {
+  lessons: GameTitleLesson[];
+};
+
+export type BrowseGameTitlesParams = {
+  page?: number;
+  limit?: number;
+  category?: string;
+  ageRange?: string;
+  search?: string;
+  tagId?: string;
+  freeOnly?: boolean;
+};
+
 export const INTEREST_OPTIONS = [
   "Communication",
   "Motor Skills",
@@ -213,9 +341,27 @@ export const libraryApi = {
       params: { month },
     }),
 
-  startSession: (body: { childProfileId: string; contentItemId: string }) =>
-    apiClient.post<ApiEnvelope<LibrarySession>>("/library/sessions/start", body),
+  startSession: (body: {
+    childProfileId: string;
+    contentItemId?: string;
+    gameLessonId?: string;
+    homeworkAssignmentId?: string;
+  }) => apiClient.post<ApiEnvelope<LibrarySession>>("/library/sessions/start", body),
 
   completeSession: (sessionId: string, body: CompleteSessionInput) =>
     apiClient.post<ApiEnvelope<LibrarySession>>(`/library/sessions/${sessionId}/complete`, body),
+
+  browseGameTitles: (params?: BrowseGameTitlesParams) =>
+    apiClient.get<ApiEnvelope<PaginatedPayload<GameTitleCard>>>("/library/game-titles", {
+      params,
+    }),
+
+  getGameTitle: (id: string) =>
+    apiClient.get<ApiEnvelope<GameTitleDetail>>(`/library/game-titles/${id}`),
+
+  getLesson: (id: string) =>
+    apiClient.get<ApiEnvelope<GameLessonDetail>>(`/library/game-titles/lessons/${id}`),
+
+  search: (params: SearchParams) =>
+    apiClient.get<ApiEnvelope<UnifiedSearchResult>>("/library/search", { params }),
 };
