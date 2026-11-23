@@ -1,0 +1,531 @@
+/**
+ * Tallest Tower — the board. The towers are the shared Burj pieces
+ * (`bjk-floor`, `bjk-spire`, `bjk-podium`, `bjk-glow`, styled in
+ * shared/styles/dubai.css) sized from `--bjk-f` (a floor's height) and `--bjk-u`
+ * (the width unit), set here on `.bjt-board` — and on `.bjt-carry`, the layer
+ * over the stage where the piece under the finger and the gliding pieces are
+ * drawn, so a carried tower or star is exactly the size it is on the board.
+ *
+ * Every tower on a stage shares one floor height AND one spire height
+ * (`--bjt-s`), so only the floors make one tower taller than another. Both
+ * come from the round's tallest tower (`--bjt-n` floors, set by the round)
+ * and the room the stage has (`--bjt-h`, less `--bjt-x` under a tower on the
+ * stand), in the `ng` container's units. The game is guided: the line is in
+ * the thin bar at the top centre, so every tower stands under it and the
+ * pills (`--bjt-top`), and the board is centred on the stage.
+ */
+
+.apa-game .bjt-play .ng-main {
+  inset: 0;
+  display: block;
+}
+
+.bjt-board,
+.bjt-carry {
+  --bjt-n: 6;
+  /* the top of the towers' room (under the pills and the guide bar), the
+     height a tower may fill, and what stands under it besides the sand */
+  --bjt-top: 68px;
+  --bjt-h: calc(98cqh - var(--bjt-top));
+  --bjt-x: 0px;
+  --bjk-f: min(calc(var(--bjt-h) / (var(--bjt-n) + 1.7)), 20cqh, 11cqw);
+  --bjk-u: max(min(var(--bjk-f), 44px), calc(var(--bjk-f) * 0.75));
+  --bjt-s: max(
+    0px,
+    min(
+      calc(var(--bjk-f) * var(--bjt-sk, 2.4)),
+      calc(var(--bjt-h) - var(--bjt-n) * var(--bjk-f) - var(--bjk-u) * 0.5 - var(--bjt-x))
+    )
+  );
+  /* Tall or Short?'s gold star, in its holder and under the finger */
+  --bjt-piece: clamp(48px, min(15cqh, 11cqw), 120px);
+}
+.bjt-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/** Over everything (the bar and the pills too); never takes a touch. */
+.bjt-carry {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* ── One whole tower ─────────────────────────────────────────────────────── */
+
+.bjt-tower {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  -webkit-tap-highlight-color: transparent;
+}
+/** A tower to pick up (Line Them Up's row): the finger carries it. */
+.bjt-tower.bjt-tower--grab {
+  cursor: grab;
+  touch-action: none;
+}
+/** Being carried, or gliding: its place keeps the room. */
+.bjt-tower.bjt-tower--away {
+  visibility: hidden;
+}
+.bjt-spire-slot {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: calc(var(--bjk-u) * 2);
+  height: var(--bjt-s);
+}
+.bjt-floors {
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+/** The glow behind a tower: pulsing for a hint, steady for a right drop or
+ *  while the star is over it. */
+.bjt-halo {
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--bjk-u) * -0.7);
+  right: calc(var(--bjk-u) * -0.7);
+  top: calc(var(--bjt-s) * 0.5);
+  bottom: calc(var(--bjk-u) * -0.1);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 228, 120, 0.95),
+    rgba(255, 206, 90, 0.6) 55%,
+    rgba(255, 200, 80, 0)
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.bjt-tower--hint .bjt-halo {
+  animation: bjt-pulse 1.3s ease-in-out infinite;
+}
+.bjt-tower--lit .bjt-halo {
+  opacity: 1;
+  animation: none;
+}
+@keyframes bjt-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* Burj Khalifa's warm halo, behind a lit tower at dusk */
+.bjt-tower .bjt-glow {
+  z-index: -1;
+}
+
+/** The gold star on a right tower's spire (never off the top of the stage),
+ *  and the empty box of the same size the dropped star glides to. */
+.bjt-star,
+.bjt-star-spot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  display: block;
+  width: calc(var(--bjk-f) * 1.15);
+  height: calc(var(--bjk-f) * 1.15);
+  margin-left: calc(var(--bjk-f) * -0.575);
+  pointer-events: none;
+}
+.bjt-star-spot {
+  visibility: hidden;
+}
+/** A lit spire's tip, twinkling. */
+.bjt-shine {
+  position: absolute;
+  top: calc(var(--bjk-f) * -0.32);
+  left: 50%;
+  z-index: 2;
+  display: block;
+  width: calc(var(--bjk-f) * 0.9);
+  height: calc(var(--bjk-f) * 0.9);
+  margin-left: calc(var(--bjk-f) * -0.45);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffbe8 0 16%,
+    rgba(255, 222, 130, 0.9) 30%,
+    rgba(255, 190, 90, 0) 70%
+  );
+  animation: bjt-twinkle 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes bjt-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ── What the finger carries, and what glides (in `.bjt-carry`) ──────────── */
+
+/** The star, centred on the finger (or on its gliding point). */
+.bjt-carried-star {
+  position: absolute;
+  left: calc(var(--bjt-piece) * -0.5);
+  top: calc(var(--bjt-piece) * -0.5);
+  display: block;
+  width: var(--bjt-piece);
+  height: var(--bjt-piece);
+}
+/** A tower, standing on its point (the middle of its podium's foot). */
+.bjt-carried-tower {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  translate: -50% 0;
+}
+/** Where the finger holds the carried tower: its foot is this far off. */
+.bjt-grab-at {
+  position: absolute;
+  left: var(--bjt-gx, 0px);
+  top: var(--bjt-gy, 0px);
+  display: block;
+  width: 0;
+  height: 0;
+}
+.bjt-carried--lifted {
+  filter: drop-shadow(0 1.4cqh 1.2cqh rgba(40, 30, 60, 0.35));
+}
+
+/* ── Tall or Short?: two towers on the sand, the star's holder between ───── */
+
+/* a column per tower, centred on its line, both the same way off the middle */
+.bjt-col {
+  position: absolute;
+  top: var(--bjt-top);
+  bottom: 2cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  translate: -50% 0;
+}
+.bjt-col--left {
+  left: 27cqw;
+}
+.bjt-col--right {
+  left: 73cqw;
+}
+
+/** The little sandstone holder in the middle of the sand, the star on it. */
+.bjt-holder {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 2cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% 0;
+}
+.bjt-holder-spot {
+  position: relative;
+  display: block;
+  width: var(--bjt-piece);
+  height: var(--bjt-piece);
+  margin-bottom: calc(var(--bjt-piece) * -0.08);
+}
+/** Where the star goes back to: its pale shape, while it is away. */
+.bjt-holder-mark {
+  position: absolute;
+  inset: 10%;
+  display: block;
+  opacity: 0.32;
+  filter: grayscale(1) brightness(1.5);
+}
+.bjt-holder-base {
+  display: block;
+  width: calc(var(--bjt-piece) * 1.3);
+  height: calc(var(--bjt-piece) * 0.26);
+  border-radius: calc(var(--bjt-piece) * 0.06) calc(var(--bjt-piece) * 0.06)
+    calc(var(--bjt-piece) * 0.1) calc(var(--bjt-piece) * 0.1);
+  background: linear-gradient(#f3dcb8, #e2c194);
+  box-shadow:
+    0 calc(var(--bjt-piece) * 0.06) 0 #b98f62,
+    0 calc(var(--bjt-piece) * 0.1) calc(var(--bjt-piece) * 0.12) rgba(80, 50, 20, 0.25);
+}
+/** The star itself: a big piece to pick up. */
+.bjt-star-piece {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bjt-star-piece.is-away {
+  visibility: hidden;
+}
+/** Waiting to be picked up: a soft gold glow breathes behind it. */
+.bjt-star-piece--live::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 236, 150, 0.95), rgba(255, 214, 90, 0));
+  animation: bjt-pulse 1.5s ease-in-out infinite;
+}
+
+/* ── Line Them Up: the jumbled row, the stand beside it, the polaroid ───── */
+
+.bjt-play--order {
+  /* the polaroid, under the Back to Games pill */
+  --bjt-pol-top: 72px;
+  --bjt-pol-h: clamp(56px, 20cqh, 170px);
+}
+.bjt-play--order .bjt-board,
+.bjt-play--order .bjt-carry {
+  /* every tower stands under the polaroid, whose corner is the stand's */
+  --bjt-top: calc(var(--bjt-pol-top) + var(--bjt-pol-h) + 6px);
+  --bjt-h: calc(98cqh - var(--bjt-top));
+  --bjt-x: calc(var(--bjk-u) * 0.75);
+  /* room for a spire about a floor tall over the podium and the plinth */
+  --bjk-f: min(calc(var(--bjt-h) / (var(--bjt-n) + 2.2)), 20cqh, 11cqw);
+  /* three towers to a half of the stage */
+  --bjk-u: min(5cqw, max(min(var(--bjk-f), 44px), calc(var(--bjk-f) * 0.75)));
+}
+.bjt-row,
+.bjt-stand {
+  position: absolute;
+  top: var(--bjt-top);
+  bottom: 2cqh;
+  display: flex;
+}
+.bjt-row {
+  left: 1cqw;
+  width: 48cqw;
+  justify-content: space-evenly;
+}
+.bjt-stand {
+  /* its plinth ends as far in from the right as the row's outer tower
+     stands in from the left, so the board is centred */
+  left: 51cqw;
+  right: 3cqw;
+  flex-direction: column;
+}
+.bjt-stand-places {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: space-evenly;
+  /* the plinth the three places stand on */
+  border-bottom: calc(var(--bjk-u) * 0.3) solid #e8c9a2;
+  border-radius: 0 0 calc(var(--bjk-u) * 0.1) calc(var(--bjk-u) * 0.1);
+  box-shadow: 0 calc(var(--bjk-u) * 0.08) 0 #b98f62;
+}
+/** The gold ramp under the stand: thin on the short side, thick on the tall. */
+.bjt-ramp {
+  display: block;
+  flex: none;
+  height: calc(var(--bjk-u) * 0.4);
+  margin: calc(var(--bjk-u) * 0.06) 0 0;
+  background: linear-gradient(to bottom right, transparent 50%, #f2c55c 50%);
+}
+.bjt-place {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--bjk-u) * 2.9);
+}
+/** An empty place on the stand: a dashed pad, glowing when it is next and
+ *  lit while a tower is over it. */
+.bjt-pad {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: calc(var(--bjk-u) * 0.5);
+  border: max(2px, calc(var(--bjk-u) * 0.06)) dashed rgba(255, 255, 255, 0.75);
+  border-bottom: 0;
+  border-radius: calc(var(--bjk-u) * 0.12) calc(var(--bjk-u) * 0.12) 0 0;
+  background: rgba(255, 255, 255, 0.16);
+}
+.bjt-place--next .bjt-pad {
+  border-color: #ffd34d;
+  animation: bjt-pad 1.4s ease-in-out infinite;
+}
+.bjt-place--over .bjt-pad {
+  border-color: #fff3b0;
+  background-color: rgba(255, 226, 120, 0.8);
+  box-shadow: 0 0 calc(var(--bjk-u) * 0.6) rgba(255, 214, 90, 0.9);
+  animation: none;
+}
+@keyframes bjt-pad {
+  0%,
+  100% {
+    background-color: rgba(255, 211, 77, 0.15);
+  }
+  50% {
+    background-color: rgba(255, 211, 77, 0.55);
+  }
+}
+
+/** The picture to copy: a little tilted instant photo, a strip of tape on
+ *  top, the round's towers lined up in it (Polaroid.tsx). */
+.bjt-polaroid {
+  position: absolute;
+  z-index: 11;
+  top: var(--bjt-pol-top);
+  right: 20px;
+  width: calc(var(--bjt-pol-h) * 1.18);
+  height: var(--bjt-pol-h);
+  pointer-events: none;
+}
+.bjt-polaroid-tilt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  padding: calc(var(--bjt-pol-h) * 0.06) calc(var(--bjt-pol-h) * 0.05) calc(var(--bjt-pol-h) * 0.22);
+  border-radius: calc(var(--bjt-pol-h) * 0.02);
+  background: linear-gradient(#ffffff, #f6f1e6);
+  box-shadow:
+    0 calc(var(--bjt-pol-h) * 0.03) calc(var(--bjt-pol-h) * 0.08) rgba(25, 15, 45, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
+  rotate: 4deg;
+}
+.bjt-polaroid-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.bjt-polaroid-photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bjt-polaroid-tape {
+  position: absolute;
+  top: calc(var(--bjt-pol-h) * -0.07);
+  left: 31%;
+  display: block;
+  width: 38%;
+  height: calc(var(--bjt-pol-h) * 0.14);
+  background: rgba(255, 238, 186, 0.78);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  rotate: -5deg;
+}
+
+/* ── A module in miniature (the card's picture box is its own container) ── */
+
+.bjt-mini {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bjt-mini svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/** Line Them Up's card: the polaroid pinned in its corner too. */
+.bjt-mini-pol {
+  position: absolute;
+  top: 7%;
+  left: 6%;
+  display: block;
+  box-sizing: border-box;
+  width: 27%;
+  height: 30%;
+  padding: 1.6% 1.6% 5%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(25, 15, 45, 0.35);
+  rotate: -5deg;
+}
+
+/* ── A phone held upright ────────────────────────────────────────────────── */
+
+@container ng (orientation: portrait) {
+  .apa-game .bjt-play .ng-main {
+    inset: 124px 3cqw 2cqh;
+  }
+  /* Tall or Short?: the two towers side by side, the width is the limit;
+     they stand back on the sand, the star's holder in front between them */
+  .bjt-board,
+  .bjt-carry {
+    --bjt-top: 0px;
+    --bjt-piece: clamp(48px, 15cqw, 96px);
+    --bjt-h: calc(98cqh - 124px - var(--bjt-piece) * 1.3);
+    --bjk-f: min(calc(64cqh / (var(--bjt-n) + 2.4)), 22cqw);
+    --bjk-u: min(14cqw, max(min(var(--bjk-f), 44px), calc(var(--bjk-f) * 0.75)));
+  }
+  .bjt-col {
+    bottom: calc(var(--bjt-piece) * 1.3);
+  }
+  .bjt-col--left {
+    left: 26%;
+  }
+  .bjt-col--right {
+    left: 74%;
+  }
+  .bjt-holder {
+    bottom: 0;
+  }
+
+  /* Line Them Up: the row and the stand still side by side on the sand
+     (nothing may stand in the sky), so the towers go slim — a place is
+     still at least 2.9 units (≥ 55 px) wide, a big enough piece. The
+     polaroid has the empty sky, under the guide bar. */
+  .bjt-play--order {
+    /* under the guide bar, which may wrap to two lines up here */
+    --bjt-pol-top: 124px;
+    --bjt-pol-h: clamp(56px, min(17cqh, 30cqw), 170px);
+  }
+  .bjt-play--order .bjt-board,
+  .bjt-play--order .bjt-carry {
+    --bjt-top: 0px;
+    --bjt-h: calc(98cqh - 124px);
+    --bjk-f: min(calc(var(--bjt-h) / (var(--bjt-n) + 2.4)), 13cqw);
+    --bjk-u: min(4.9cqw, max(min(var(--bjk-f), 44px), calc(var(--bjk-f) * 0.75)));
+    /* and a shorter spire, to suit the slim towers */
+    --bjt-sk: 1.6;
+  }
+  .bjt-row {
+    left: 0;
+    width: 49%;
+  }
+  .bjt-stand {
+    left: 51%;
+    right: 0;
+  }
+}
+
+/* a narrow stage: the guide bar drops under the pills, the polaroid under it */
+@container ng (max-width: 480px) {
+  .bjt-play--order {
+    --bjt-pol-top: 124px;
+  }
+}

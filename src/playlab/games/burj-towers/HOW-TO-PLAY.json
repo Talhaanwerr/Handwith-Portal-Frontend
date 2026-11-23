@@ -1,0 +1,16 @@
+{
+  "default": [
+    "Look at the towers standing side by side.",
+    "Drag the gold star, or the towers, to answer."
+  ],
+  "modules": {
+    "tallshort": [
+      "Listen: is it the taller or the shorter tower?",
+      "Drag the gold star onto that tower."
+    ],
+    "order": [
+      "Look at the little photo: short to tall.",
+      "Drag the towers onto the stand in that order."
+    ]
+  }
+}

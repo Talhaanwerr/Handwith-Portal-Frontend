@@ -1,0 +1,16 @@
+{
+  "default": [
+    "Drag the child into the glass lift.",
+    "Press up once for every floor, then press down to bring the lift back."
+  ],
+  "modules": {
+    "updown": [
+      "Drag the child into the lift.",
+      "Press up until you reach the picture and number in the bubble."
+    ],
+    "match": [
+      "Drag the child into the lift.",
+      "Press up until you reach the floor of the balloon's colour."
+    ]
+  }
+}

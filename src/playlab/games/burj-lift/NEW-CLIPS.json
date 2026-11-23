@@ -1,0 +1,24 @@
+[
+  {
+    "id": "bjl-mode-colour",
+    "file": "/audio/burj-lift/mode-colour.mp3",
+    "text": "Colour Floors! Match the balloon to its floor."
+  },
+  {
+    "id": "bjl-drag-her",
+    "file": "/audio/burj-lift/drag-her.mp3",
+    "text": "Drag her into the lift!"
+  },
+  {
+    "id": "bjl-drag-him",
+    "file": "/audio/burj-lift/drag-him.mp3",
+    "text": "Drag him into the lift!"
+  },
+  { "id": "bjl-up-her", "file": "/audio/burj-lift/up-her.mp3", "text": "Press up to her floor!" },
+  { "id": "bjl-up-his", "file": "/audio/burj-lift/up-his.mp3", "text": "Press up to his floor!" },
+  {
+    "id": "bjl-bring-down",
+    "file": "/audio/burj-lift/bring-down.mp3",
+    "text": "Now bring the lift down!"
+  }
+]
