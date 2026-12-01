@@ -16,14 +16,21 @@ function ContentRow({
   isLoading,
   isError,
   emptyText,
+  hideWhenEmpty = false,
 }: {
   title: string;
   href: string;
   items: NonNullable<Awaited<ReturnType<typeof libraryApi.browse>>["data"]>["items"];
   isLoading: boolean;
   isError: boolean;
-  emptyText: string;
+  emptyText?: string;
+  /** Parent-facing rows: omit the whole section when there is nothing to show */
+  hideWhenEmpty?: boolean;
 }) {
+  if (hideWhenEmpty && !isLoading && !isError && items.length === 0) {
+    return null;
+  }
+
   return (
     <section className="space-y-4">
       <div className="flex items-end justify-between gap-4">
@@ -39,7 +46,7 @@ function ContentRow({
           Could not load content yet. Make sure the backend library APIs are running.
         </p>
       )}
-      {!isLoading && !isError && items.length === 0 && (
+      {!isLoading && !isError && items.length === 0 && emptyText && (
         <p className="rounded-lg border border-dashed border-stone-300 bg-white/50 px-4 py-8 text-center text-sm text-stone-500">
           {emptyText}
         </p>
@@ -186,7 +193,7 @@ export default function LibraryHomePage() {
         items={featured.data?.data?.items ?? []}
         isLoading={featured.isLoading}
         isError={featured.isError}
-        emptyText="No featured content yet. Super Admin can mark items as Featured when creating or editing."
+        hideWhenEmpty
       />
 
       <ContentRow

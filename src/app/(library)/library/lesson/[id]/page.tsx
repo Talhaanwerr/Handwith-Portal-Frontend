@@ -9,7 +9,6 @@ import { ROUTES } from "@/constants";
 import { libraryApi } from "@/features/library/api";
 import {
   CATEGORY_LABELS,
-  CATEGORY_ICONS,
   AGE_LABELS,
   DIFFICULTY_LABELS,
   labelOrRaw,
@@ -21,6 +20,7 @@ import { parseLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { libraryTokenManager } from "@/lib/library-token";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { ChildSelectModal } from "@/features/library/components/ChildSelectModal";
+import { LessonThumb } from "@/features/library/components/LessonThumb";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-error";
 
@@ -179,25 +179,12 @@ export default function LessonPlayPage({ params }: Props) {
         {/* Left: thumbnail + details */}
         <div className="space-y-4">
           <div className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
-            {lesson.thumbnailUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={lesson.thumbnailUrl}
-                alt=""
-                className="aspect-[16/10] w-full object-cover"
-              />
-            ) : parentTitle.thumbnailUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={parentTitle.thumbnailUrl}
-                alt=""
-                className="aspect-[16/10] w-full object-cover opacity-40"
-              />
-            ) : (
-              <div className="flex aspect-[16/10] items-center justify-center text-5xl">
-                {CATEGORY_ICONS[parentTitle.category] ?? "🎮"}
-              </div>
-            )}
+            <LessonThumb
+              thumbnailUrl={lesson.thumbnailUrl || parentTitle.thumbnailUrl}
+              fileId={lesson.fileId}
+              className="aspect-[16/10] w-full"
+              fallbackClassName="bg-stone-100 text-5xl"
+            />
           </div>
 
           <div className="space-y-2">

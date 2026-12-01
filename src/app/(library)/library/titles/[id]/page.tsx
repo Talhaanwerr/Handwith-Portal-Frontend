@@ -13,6 +13,8 @@ import {
   DIFFICULTY_LABELS,
   labelOrRaw,
 } from "@/features/library/labels";
+import { LessonThumb } from "@/features/library/components/LessonThumb";
+import { youtubeEmbedUrl } from "@/features/library/youtube";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ id: string }> };
@@ -45,6 +47,8 @@ export default function GameTitleDetailPage({ params }: Props) {
       </div>
     );
   }
+
+  const videoEmbed = title.youtubeUrl ? youtubeEmbedUrl(title.youtubeUrl) : null;
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -103,6 +107,21 @@ export default function GameTitleDetailPage({ params }: Props) {
           </div>
         </div>
 
+        {videoEmbed ? (
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-stone-900">Video</h2>
+            <div className="aspect-video overflow-hidden rounded-2xl border border-stone-200 bg-black shadow-sm">
+              <iframe
+                src={videoEmbed}
+                title={`${title.name} video`}
+                className="h-full w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </section>
+        ) : null}
+
         {/* Lessons list */}
         {title.lessons.length === 0 ? (
           <div className="py-12 text-center text-stone-400">
@@ -113,7 +132,7 @@ export default function GameTitleDetailPage({ params }: Props) {
             <h2 className="text-lg font-semibold text-stone-900">Lessons</h2>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {title.lessons.map((lesson, idx) => {
+              {title.lessons.map((lesson) => {
                 const isPaid = lesson.tier === "PREMIUM";
                 return (
                   <div
@@ -125,18 +144,12 @@ export default function GameTitleDetailPage({ params }: Props) {
                   >
                     {/* Thumbnail */}
                     <div className="relative aspect-[16/10] bg-stone-100">
-                      {lesson.thumbnailUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={lesson.thumbnailUrl}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-2xl text-stone-300">
-                          {idx + 1}
-                        </div>
-                      )}
+                      <LessonThumb
+                        thumbnailUrl={lesson.thumbnailUrl}
+                        fileId={lesson.fileId}
+                        className="h-full w-full"
+                        fallbackClassName="bg-stone-100 text-stone-300 text-2xl"
+                      />
                       {/* Tier badge */}
                       <span
                         className={cn(

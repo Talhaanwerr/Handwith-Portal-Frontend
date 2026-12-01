@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Users, ChartColumn, LayoutGrid } from "lucide-react";
+import { Plus, Users, ChartColumn, LayoutGrid, EyeOff, RotateCcw, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { ErrorState } from "@/components/ui/error-state";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { getSafeErrorMessage } from "@/lib/safe-error";
@@ -23,6 +24,8 @@ import { GAMES } from "@/constants/games";
 import { GAME_SCENE_ICONS } from "@shared/components/icons/GameSceneIcons";
 import { LIBRARY_CONTENT_QUERY_KEY } from "@/constants/query-keys";
 import { cn } from "@/lib/utils";
+
+type ConfirmAction = { type: "hide" | "restore" | "hard"; id: string; name: string } | null;
 
 export function ContentLibraryAdmin() {
   const router = useRouter();
@@ -41,6 +44,7 @@ export function ContentLibraryAdmin() {
   const [bulkAge, setBulkAge] = useState("");
   const [bulkTagIds, setBulkTagIds] = useState<string[]>([]);
   const [showPlaylab, setShowPlaylab] = useState(false);
+  const [confirm, setConfirm] = useState<ConfirmAction>(null);
 
   const listQuery = useQuery({
     queryKey: [LIBRARY_CONTENT_QUERY_KEY, page, search, type, tier, sortBy, includeInactive],
@@ -86,18 +90,45 @@ export function ContentLibraryAdmin() {
     });
   }
 
-  const toggleActive = useApiMutation(
-    ({ id, isActive }: { id: string; isActive: boolean }) =>
-      adminLibraryApi.updateContent(id, { isActive }),
-    {
-      onSuccess: () => {
-        qc.invalidateQueries({ queryKey: [LIBRARY_CONTENT_QUERY_KEY] });
-        toast({ title: "Status updated", variant: "success" });
-      },
-      onError: (err) =>
-        toast({ title: "Update failed", description: getSafeErrorMessage(err), variant: "error" }),
-    }
-  );
+  const hideContent = useApiMutation((id: string) => adminLibraryApi.deleteContent(id), {
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [LIBRARY_CONTENT_QUERY_KEY] });
+      toast({ title: "Content hidden", variant: "success" });
+      setConfirm(null);
+    },
+    onError: (err) =>
+      toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
+  });
+
+  const restoreContent = useApiMutation((id: string) => adminLibraryApi.reactivateContent(id), {
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [LIBRARY_CONTENT_QUERY_KEY] });
+      toast({ title: "Content restored", variant: "success" });
+      setConfirm(null);
+    },
+    onError: (err) =>
+      toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
+  });
+
+  const hardDeleteContent = useApiMutation((id: string) => adminLibraryApi.hardDeleteContent(id), {
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [LIBRARY_CONTENT_QUERY_KEY] });
+      toast({ title: "Content permanently deleted", variant: "success" });
+      setConfirm(null);
+    },
+    onError: (err) =>
+      toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
+  });
+
+  const confirmBusy =
+    hideContent.isPending || restoreContent.isPending || hardDeleteContent.isPending;
+
+  function runConfirm() {
+    if (!confirm) return;
+    if (confirm.type === "hide") hideContent.mutate(confirm.id);
+    else if (confirm.type === "restore") restoreContent.mutate(confirm.id);
+    else hardDeleteContent.mutate(confirm.id);
+  }
 
   const bulk = useApiMutation(adminLibraryApi.bulkUpdate, {
     onSuccess: (res) => {
@@ -234,7 +265,7 @@ export function ContentLibraryAdmin() {
                 setPage(1);
               }}
             />
-            Include inactive
+            Show hidden / inactive
           </label>
         </div>
       </div>
@@ -339,9 +370,9 @@ export function ContentLibraryAdmin() {
                   checked={selected.has(row.id)}
                   onToggle={() => toggleOne(row.id)}
                   onOpen={() => router.push(`/super-admin/library/${row.id}`)}
-                  onToggleActive={() =>
-                    toggleActive.mutate({ id: row.id, isActive: !row.isActive })
-                  }
+                  onHide={() => setConfirm({ type: "hide", id: row.id, name: row.title })}
+                  onRestore={() => setConfirm({ type: "restore", id: row.id, name: row.title })}
+                  onHardDelete={() => setConfirm({ type: "hard", id: row.id, name: row.title })}
                 />
               ))}
             </tbody>
@@ -405,6 +436,35 @@ export function ContentLibraryAdmin() {
           </div>
         </section>
       ))}
+
+      <ConfirmDialog
+        open={Boolean(confirm)}
+        onClose={() => !confirmBusy && setConfirm(null)}
+        onConfirm={runConfirm}
+        isLoading={confirmBusy}
+        variant={confirm?.type === "hard" ? "destructive" : "default"}
+        title={
+          confirm?.type === "hide"
+            ? "Hide this content?"
+            : confirm?.type === "restore"
+              ? "Restore this content?"
+              : "Delete permanently?"
+        }
+        description={
+          confirm?.type === "hide"
+            ? `"${confirm.name}" will be hidden from parents. You can restore it later.`
+            : confirm?.type === "restore"
+              ? `"${confirm?.name}" will show again in the family library.`
+              : `"${confirm?.name}" will be permanently deleted. This cannot be undone.`
+        }
+        confirmLabel={
+          confirm?.type === "hide"
+            ? "Hide"
+            : confirm?.type === "restore"
+              ? "Restore"
+              : "Delete forever"
+        }
+      />
     </div>
   );
 }
@@ -490,13 +550,17 @@ function ContentRow({
   checked,
   onToggle,
   onOpen,
-  onToggleActive,
+  onHide,
+  onRestore,
+  onHardDelete,
 }: {
   row: AdminContentItem;
   checked: boolean;
   onToggle: () => void;
   onOpen: () => void;
-  onToggleActive: () => void;
+  onHide: () => void;
+  onRestore: () => void;
+  onHardDelete: () => void;
 }) {
   const gameMeta =
     row.type === "GAME" && row.fileId ? GAMES.find((g) => g.id === row.fileId) : undefined;
@@ -543,21 +607,44 @@ function ContentRow({
       </td>
       <td className="px-3 py-3 text-slate-600">{row.playCount}</td>
       <td className="px-3 py-3">
-        <button
-          type="button"
-          onClick={onToggleActive}
-          className="text-xs font-medium text-slate-600 underline"
-        >
-          {row.isActive ? "Active" : "Inactive"}
-        </button>
+        <StatusBadge status={row.isActive ? "active" : "inactive"} />
       </td>
       <td className="px-3 py-3 text-xs text-slate-500">
         {new Date(row.createdAt).toLocaleDateString()}
       </td>
-      <td className="px-3 py-3 text-right">
-        <Button variant="outline" size="sm" onClick={onOpen}>
-          Edit
-        </Button>
+      <td className="px-3 py-3">
+        <div className="flex items-center justify-end gap-1">
+          <Button variant="outline" size="sm" onClick={onOpen}>
+            Edit
+          </Button>
+          {row.isActive ? (
+            <button
+              type="button"
+              className="rounded p-1.5 text-amber-600 hover:bg-amber-50"
+              onClick={onHide}
+              title="Hide"
+            >
+              <EyeOff className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="rounded p-1.5 text-green-600 hover:bg-green-50"
+              onClick={onRestore}
+              title="Restore"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="rounded p-1.5 text-red-500 hover:bg-red-50"
+            onClick={onHardDelete}
+            title="Delete permanently"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </td>
     </tr>
   );

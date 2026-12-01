@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ROUTES } from "@/constants";
 import type { SearchTitleHit, SearchLessonHit } from "@/features/library/api";
 import { CATEGORY_LABELS, CATEGORY_ICONS, AGE_LABELS } from "@/features/library/labels";
+import { LessonThumb } from "@/features/library/components/LessonThumb";
+import { TitleThumb } from "@/features/library/components/TitleThumb";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -39,18 +41,12 @@ export function UnifiedSearchResults({ titles, lessons, q }: Props) {
                   href={`${ROUTES.LIBRARY_TITLE}/${t.id}`}
                   className="flex gap-3 rounded-xl border border-stone-200 bg-white p-3 transition-colors hover:border-stone-400"
                 >
-                  {t.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={t.thumbnailUrl}
-                      alt=""
-                      className="h-14 w-20 shrink-0 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-2xl">
-                      {CATEGORY_ICONS[t.category] ?? "🎮"}
-                    </div>
-                  )}
+                  <TitleThumb
+                    thumbnailUrl={t.thumbnailUrl}
+                    category={t.category}
+                    className="h-14 w-20 shrink-0 rounded-lg text-2xl"
+                    fallbackClassName="bg-stone-100"
+                  />
                   <div className="min-w-0">
                     <p className="truncate font-medium text-stone-900">{t.name}</p>
                     <p className="text-xs text-stone-500">
@@ -80,18 +76,12 @@ export function UnifiedSearchResults({ titles, lessons, q }: Props) {
                   href={`${ROUTES.LIBRARY_LESSON}/${l.id}`}
                   className="flex gap-3 rounded-xl border border-stone-200 bg-white p-3 transition-colors hover:border-stone-400"
                 >
-                  {l.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={l.thumbnailUrl}
-                      alt=""
-                      className="h-14 w-20 shrink-0 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-xs text-stone-400">
-                      Lesson
-                    </div>
-                  )}
+                  <LessonThumb
+                    thumbnailUrl={l.thumbnailUrl}
+                    fileId={l.fileId}
+                    className="h-14 w-20 shrink-0 rounded-lg"
+                    fallbackClassName="bg-stone-100 text-stone-400"
+                  />
                   <div className="min-w-0">
                     <p className="truncate font-medium text-stone-900">{l.name}</p>
                     <p className="truncate text-xs text-stone-400">

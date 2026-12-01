@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { EyeOff, Loader2, RotateCcw, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
+import { useApiMutation } from "@/hooks/use-api-mutation";
 import { getSafeErrorMessage } from "@/lib/safe-error";
 import {
   adminLibraryApi,
@@ -24,6 +26,8 @@ import {
 import { LIBRARY_CONTENT_QUERY_KEY } from "@/constants/query-keys";
 import { GAMES } from "@/constants/games";
 import { cn } from "@/lib/utils";
+
+type ConfirmAction = "hide" | "restore" | "hard" | null;
 
 const THERAPY_OPTIONS = ["ABA", "OT", "SPEECH", "PT", "GENERAL"] as const;
 const PLAYLAB_IDS = new Set(GAMES.map((g) => g.id));
@@ -56,12 +60,55 @@ export function ContentItemForm({ mode, initial }: Props) {
   const [tagIds, setTagIds] = useState<string[]>(initial?.tags?.map((t) => t.id) ?? []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmAction>(null);
 
   const tagsQuery = useQuery({
     queryKey: ["library-admin-tags", "SKILL_AREA"],
     queryFn: () => adminLibraryApi.listTags("SKILL_AREA"),
   });
   const skillTags = tagsQuery.data?.data?.tags ?? [];
+
+  const hideContent = useApiMutation(() => adminLibraryApi.deleteContent(initial!.id), {
+    onSuccess: () => {
+      setIsActive(false);
+      qc.invalidateQueries({ queryKey: [LIBRARY_CONTENT_QUERY_KEY] });
+      toast({ title: "Content hidden", variant: "success" });
+      setConfirm(null);
+    },
+    onError: (err) =>
+      toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
+  });
+
+  const restoreContent = useApiMutation(() => adminLibraryApi.reactivateContent(initial!.id), {
+    onSuccess: () => {
+      setIsActive(true);
+      qc.invalidateQueries({ queryKey: [LIBRARY_CONTENT_QUERY_KEY] });
+      toast({ title: "Content restored", variant: "success" });
+      setConfirm(null);
+    },
+    onError: (err) =>
+      toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
+  });
+
+  const hardDeleteContent = useApiMutation(() => adminLibraryApi.hardDeleteContent(initial!.id), {
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [LIBRARY_CONTENT_QUERY_KEY] });
+      toast({ title: "Content permanently deleted", variant: "success" });
+      setConfirm(null);
+      router.push("/super-admin/library");
+    },
+    onError: (err) =>
+      toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
+  });
+
+  const confirmBusy =
+    hideContent.isPending || restoreContent.isPending || hardDeleteContent.isPending;
+
+  function runConfirm() {
+    if (confirm === "hide") hideContent.mutate(undefined);
+    else if (confirm === "restore") restoreContent.mutate(undefined);
+    else if (confirm === "hard") hardDeleteContent.mutate(undefined);
+  }
 
   function toggleTherapy(label: string) {
     setTherapyRelevance((prev) =>
@@ -321,7 +368,7 @@ export function ContentItemForm({ mode, initial }: Props) {
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" onClick={() => router.push("/super-admin/library")}>
           Cancel
         </Button>
@@ -329,7 +376,54 @@ export function ContentItemForm({ mode, initial }: Props) {
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           {mode === "create" ? "Create content" : "Save changes"}
         </Button>
+
+        {mode === "edit" && initial ? (
+          <div className="ml-auto flex flex-wrap gap-2">
+            {isActive ? (
+              <Button type="button" variant="outline" onClick={() => setConfirm("hide")}>
+                <EyeOff className="h-4 w-4" />
+                Hide
+              </Button>
+            ) : (
+              <Button type="button" variant="outline" onClick={() => setConfirm("restore")}>
+                <RotateCcw className="h-4 w-4" />
+                Restore
+              </Button>
+            )}
+            <Button type="button" variant="destructive" onClick={() => setConfirm("hard")}>
+              <Trash2 className="h-4 w-4" />
+              Delete forever
+            </Button>
+          </div>
+        ) : null}
       </div>
+
+      {mode === "edit" ? (
+        <ConfirmDialog
+          open={Boolean(confirm)}
+          onClose={() => !confirmBusy && setConfirm(null)}
+          onConfirm={runConfirm}
+          isLoading={confirmBusy}
+          variant={confirm === "hard" ? "destructive" : "default"}
+          title={
+            confirm === "hide"
+              ? "Hide this content?"
+              : confirm === "restore"
+                ? "Restore this content?"
+                : "Delete permanently?"
+          }
+          description={
+            confirm === "hide"
+              ? `"${title || initial?.title}" will be hidden from parents. You can restore it later.`
+              : confirm === "restore"
+                ? `"${title || initial?.title}" will show again in the family library.`
+                : `"${title || initial?.title}" will be permanently deleted. This cannot be undone.`
+          }
+          confirmLabel={
+            confirm === "hide" ? "Hide" : confirm === "restore" ? "Restore" : "Delete forever"
+          }
+        />
+      ) : null}
     </form>
   );
 }

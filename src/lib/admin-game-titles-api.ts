@@ -35,6 +35,7 @@ export type AdminGameTitle = {
   name: string;
   description: string | null;
   thumbnailUrl: string | null;
+  youtubeUrl: string | null;
   category: string;
   categoryLabel: string;
   ageRange: string;
@@ -55,6 +56,7 @@ export type CreateGameTitlePayload = {
   name: string;
   description?: string;
   thumbnailUrl?: string;
+  youtubeUrl?: string;
   category: string;
   ageRange: string;
   isFeatured?: boolean;
@@ -103,6 +105,7 @@ export const adminGameTitlesApi = {
   updateTitle: (id: string, payload: Partial<CreateGameTitlePayload>) =>
     apiClient.patch<ApiEnvelope<AdminGameTitle>>(`/game-titles/${id}`, payload),
 
+  /** Soft hide — restorable */
   deactivateTitle: (id: string) =>
     apiClient.delete<ApiEnvelope<{ id: string; deactivated: boolean }>>(`/game-titles/${id}`),
 
@@ -110,6 +113,9 @@ export const adminGameTitlesApi = {
     apiClient.patch<ApiEnvelope<{ id: string; reactivated: boolean }>>(
       `/game-titles/${id}/reactivate`
     ),
+
+  hardDeleteTitle: (id: string) =>
+    apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/game-titles/${id}/hard`),
 
   // ── Lessons ────────────────────────────────────────────────────────────────
 
@@ -125,6 +131,7 @@ export const adminGameTitlesApi = {
   updateLesson: (titleId: string, id: string, payload: Partial<CreateGameLessonPayload>) =>
     apiClient.patch<ApiEnvelope<AdminGameLesson>>(`/game-titles/${titleId}/lessons/${id}`, payload),
 
+  /** Soft hide — restorable */
   deactivateLesson: (titleId: string, id: string) =>
     apiClient.delete<ApiEnvelope<{ id: string; deactivated: boolean }>>(
       `/game-titles/${titleId}/lessons/${id}`
@@ -133,6 +140,11 @@ export const adminGameTitlesApi = {
   reactivateLesson: (titleId: string, id: string) =>
     apiClient.patch<ApiEnvelope<{ id: string; reactivated: boolean }>>(
       `/game-titles/${titleId}/lessons/${id}/reactivate`
+    ),
+
+  hardDeleteLesson: (titleId: string, id: string) =>
+    apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(
+      `/game-titles/${titleId}/lessons/${id}/hard`
     ),
 
   reorderLessons: (titleId: string, payload: ReorderLessonsPayload) =>
@@ -146,4 +158,14 @@ export const adminGameTitlesApi = {
       `/game-titles/${titleId}/lessons/bulk-tier`,
       { tier }
     ),
+
+  /** Upload a public lesson/title image (Super Admin). Returns same-origin URL. */
+  uploadMedia: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return apiClient.post<ApiEnvelope<{ id: string; url: string; mimeType: string; size: number }>>(
+      "/library/media",
+      form
+    );
+  },
 };
