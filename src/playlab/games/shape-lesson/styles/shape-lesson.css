@@ -93,6 +93,11 @@
 .msh-tap:disabled {
   cursor: default;
 }
+/* A wrong pick: crossed out for the rest of the round, never tapped again. */
+.msh-tap.is-missed {
+  opacity: 0.4;
+  pointer-events: none;
+}
 .msh-tap:focus-visible {
   outline: 4px solid #ffffff;
   outline-offset: 4px;

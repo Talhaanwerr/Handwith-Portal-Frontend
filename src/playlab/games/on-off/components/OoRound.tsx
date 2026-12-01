@@ -44,6 +44,8 @@ const STAMP_MS = 150;
 const BURST_MS = 900;
 /** How long the finished scene stays up before the next round. */
 const ADVANCE_MS = 2600;
+/** Bumped each time a round mounts; see the unmount below (NgKit's pattern). */
+let roundSerial = 0;
 
 interface RoundProps {
   /** Index into ROUNDS. */
@@ -121,9 +123,13 @@ export function OoRound({ round, onDone, onMiss, onHome, onExitPortal }: RoundPr
   const aliveRef = useRef(true);
   useEffect(() => {
     aliveRef.current = true;
+    const mine = ++roundSerial;
     return () => {
       aliveRef.current = false;
-      stopVoice();
+      // Leaving for the NEXT round: that round is already on screen and
+      // talking (the old one unmounts only when its exit ends), so stop the
+      // voice only when no newer round has mounted — Back, home, the end.
+      if (mine === roundSerial) stopVoice();
     };
   }, []);
 

@@ -148,11 +148,25 @@ export default function LibraryDashboardPage() {
             </div>
           </div>
 
-          {dash.continuePlaying && (
+          {(dash.continuePlaying?.content || dash.continuePlaying?.gameLesson) && (
             <section className="space-y-3">
               <h2 className="font-serif text-xl text-stone-900">Continue where you left off</h2>
               <div className="max-w-sm">
-                <LibraryContentCard item={dash.continuePlaying.content} />
+                {dash.continuePlaying.content ? (
+                  <LibraryContentCard item={dash.continuePlaying.content} />
+                ) : (
+                  <Link
+                    href={`${ROUTES.LIBRARY_LESSON}/${dash.continuePlaying.gameLesson!.id}`}
+                    className="flex flex-col gap-1 rounded-xl border border-stone-200 bg-white p-4 transition hover:border-stone-300"
+                  >
+                    <span className="text-[11px] font-medium tracking-wide text-stone-500 uppercase">
+                      {dash.continuePlaying.gameLesson!.parentTitle.name}
+                    </span>
+                    <span className="font-medium text-stone-900">
+                      {dash.continuePlaying.gameLesson!.name}
+                    </span>
+                  </Link>
+                )}
               </div>
             </section>
           )}
@@ -198,28 +212,35 @@ export default function LibraryDashboardPage() {
               <p className="text-sm text-stone-500">No plays yet for this child.</p>
             ) : (
               <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
-                {dash.recentlyPlayed.map((row) => (
-                  <li key={row.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                    <div className="min-w-0">
-                      <Link
-                        href={`${ROUTES.LIBRARY_GAME}/${row.content.id}`}
-                        className="truncate font-medium text-stone-900 hover:underline"
-                      >
-                        {row.content.title}
+                {dash.recentlyPlayed.map((row) => {
+                  // a row is an old content item or a lesson of a game title
+                  const href = row.gameLesson
+                    ? `${ROUTES.LIBRARY_LESSON}/${row.gameLesson.id}`
+                    : `${ROUTES.LIBRARY_GAME}/${row.content?.id}`;
+                  const name = row.gameLesson?.name ?? row.content?.title ?? "—";
+                  return (
+                    <li key={row.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                      <div className="min-w-0">
+                        <Link
+                          href={href}
+                          className="truncate font-medium text-stone-900 hover:underline"
+                        >
+                          {name}
+                        </Link>
+                        <p className="text-xs text-stone-500">
+                          {new Date(row.playedAt).toLocaleString()}
+                          {row.durationSecs != null ? ` · ${formatDuration(row.durationSecs)}` : ""}
+                          {row.completionPct != null ? ` · ${row.completionPct}%` : ""}
+                        </p>
+                      </div>
+                      <Link href={href}>
+                        <Button variant="outline" size="sm">
+                          Play again
+                        </Button>
                       </Link>
-                      <p className="text-xs text-stone-500">
-                        {new Date(row.playedAt).toLocaleString()}
-                        {row.durationSecs != null ? ` · ${formatDuration(row.durationSecs)}` : ""}
-                        {row.completionPct != null ? ` · ${row.completionPct}%` : ""}
-                      </p>
-                    </div>
-                    <Link href={`${ROUTES.LIBRARY_GAME}/${row.content.id}`}>
-                      <Button variant="outline" size="sm">
-                        Play again
-                      </Button>
-                    </Link>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>

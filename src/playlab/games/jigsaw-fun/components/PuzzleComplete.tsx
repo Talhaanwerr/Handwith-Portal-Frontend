@@ -54,7 +54,8 @@ export function PuzzleComplete({
   afterCheer?: string;
   /** Play this picture at a level — this one again, or the next one up. */
   onPlay: (level: Level) => void;
-  onChoose: () => void;
+  /** Back to all the pictures (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }) {
   const harder = harderThan(level);
@@ -118,9 +119,11 @@ export function PuzzleComplete({
                 {finale.harderLabel(harder)}
               </button>
             )}
-            <button type="button" className={btn} onClick={go(onChoose)}>
-              Another picture
-            </button>
+            {onChoose && (
+              <button type="button" className={btn} onClick={go(onChoose)}>
+                Another picture
+              </button>
+            )}
             <button type="button" className={btn} onClick={go(onExitPortal)}>
               Back to Games
             </button>

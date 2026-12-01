@@ -34,6 +34,8 @@ export function WorldPage({ round, title, onDone, onMiss, onHome, onExitPortal }
   const [naming, setNaming] = useState(-1);
   const [won, setWon] = useState(false);
   const [wiggle, setWiggle] = useState<{ at: number; n: number }>({ at: -1, n: 0 });
+  /** Wrong picks this round: crossed out, and they cannot be tapped again. */
+  const [missed, setMissed] = useState<readonly number[]>([]);
 
   const cast = useMemo(
     () => [
@@ -56,7 +58,7 @@ export function WorldPage({ round, title, onDone, onMiss, onHome, onExitPortal }
 
   const tap = useCallback(
     (i: number) => {
-      if (isSolved()) return;
+      if (isSolved() || missed.includes(i)) return;
       act();
       setNaming(-1);
       const el = frameRefs.current[i];
@@ -71,9 +73,10 @@ export function WorldPage({ round, title, onDone, onMiss, onHome, onExitPortal }
       playIncorrectSound();
       setWiggle((w) => ({ at: i, n: w.n + 1 }));
       void sayNow([wordOf(words[i]), TRY]);
+      setMissed((m) => [...m, i]);
       miss();
     },
-    [L.id, act, answer, burst, finish, isSolved, miss, words]
+    [L.id, act, answer, burst, finish, isSolved, miss, words, missed]
   );
 
   const at = useCallback(() => frameRefs.current[answer], [answer]);
@@ -127,8 +130,10 @@ export function WorldPage({ round, title, onDone, onMiss, onHome, onExitPortal }
                   frameRefs.current[i] = el;
                 }}
                 type="button"
-                className={`msh-tap msh-frame ${naming === i ? "is-naming" : ""} ${misses > 0 && right && !won ? "is-hint" : ""} ${misses > 1 && right && !won ? "is-pulse" : ""} ${won && right ? "is-won" : ""}`}
+                className={`msh-tap msh-frame ${naming === i ? "is-naming" : ""} ${misses > 0 && right && !won ? "is-hint" : ""} ${misses > 1 && right && !won ? "is-pulse" : ""} ${won && right ? "is-won" : ""} ${missed.includes(i) ? "is-missed" : ""}`}
                 onClick={() => tap(i)}
+                disabled={missed.includes(i)}
+                aria-disabled={missed.includes(i) || undefined}
                 aria-label={w}
               >
                 <span

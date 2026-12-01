@@ -13,6 +13,7 @@ import { buildChallenge, ROUNDS_PER_LETTER } from "@games/letter-treats/constant
 import { CandyScene, Bee } from "@games/letter-treats/components/CandyScene";
 import { TreatArt } from "@games/letter-treats/components/TreatArt";
 import { Sparkle, CANDY } from "@games/letter-treats/components/candy-world/CandyArt";
+import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
 
 /** One praise line, one retry line, one finish line - all recorded clips.
  *  Nothing else talks on this screen. */
@@ -47,13 +48,15 @@ interface ChallengeScreenProps {
  *
  * Four big pictures on the calm backdrop; the child taps one.
  *   right -> bounce + glow + sparkle, one chime, "Great job!", next round
- *   wrong -> gentle shake, "Try again!", nothing lost, tap again
+ *   wrong -> gentle shake, "Try again!", that picture dims and is out of play
  * After both rounds: "You did it!" and two obvious ways on - the next letter,
  * or back to the alphabet. No score, no stars, no timer, no other narration.
  *
  * Mounted with key={letter}: a new letter builds a new challenge from scratch.
  */
 export function ChallengeScreen({ letter, onBack, onNextLetter, onLetters }: ChallengeScreenProps) {
+  // silence on leave, unless the next screen has already started talking
+  useStopVoiceOnLeave();
   const data = letterData(letter);
   const rounds = useMemo(() => buildChallenge(letter), [letter]);
   const [rootRef, size] = useElementSize<HTMLDivElement>();
@@ -61,6 +64,8 @@ export function ChallengeScreen({ letter, onBack, onNextLetter, onLetters }: Cha
   const [roundIndex, setRoundIndex] = useState(0);
   const [solved, setSolved] = useState(false);
   const [shakeId, setShakeId] = useState<string | null>(null);
+  /** Wrong picks this round: they stay dimmed and cannot be tapped again. */
+  const [wrong, setWrong] = useState<string[]>([]);
   const [done, setDone] = useState(false);
   const [beeMood, setBeeMood] = useState<"idle" | "cheer" | "point">("point");
   const { thenAfter } = useAfterVoice();
@@ -77,8 +82,10 @@ export function ChallengeScreen({ letter, onBack, onNextLetter, onLetters }: Cha
   useEffect(() => {
     if (!round) return;
     preloadClips([...round.promptClips, PRAISE_CLIP, RETRY_CLIP, DONE_CLIP]);
+    // a new round's question stops the last line as it starts; stopping on
+    // leave is useStopVoiceOnLeave's job (screens cross-fade, and a plain
+    // stopVoice() here cut off the next letter's first line)
     void playSequence(round.promptClips, 150);
-    return () => stopVoice();
   }, [round]);
 
   useEffect(() => {
@@ -97,7 +104,7 @@ export function ChallengeScreen({ letter, onBack, onNextLetter, onLetters }: Cha
 
   // plain functions: the React Compiler memoizes these itself
   const pick = (id: string) => {
-    if (!round || solved) return;
+    if (!round || solved || wrong.includes(id)) return;
     if (id === round.target.id) {
       setSolved(true);
       setBeeMood("cheer");
@@ -109,11 +116,13 @@ export function ChallengeScreen({ letter, onBack, onNextLetter, onLetters }: Cha
         } else {
           setSolved(false);
           setBeeMood("point");
+          setWrong([]);
           setRoundIndex((i) => i + 1);
         }
       });
     } else {
       setShakeId(id);
+      setWrong((ids) => [...ids, id]);
       later(() => setShakeId(null), 450);
       void playClip(RETRY_CLIP);
     }
@@ -175,12 +184,13 @@ export function ChallengeScreen({ letter, onBack, onNextLetter, onLetters }: Cha
           const isTarget = w.id === round.target.id;
           const isWin = solved && isTarget;
           const isShake = shakeId === w.id;
+          const isWrong = wrong.includes(w.id);
           return (
             <motion.button
               key={w.id}
               onClick={() => pick(w.id)}
               className={`ab-choice ab-choice-${i + 1} flex flex-col items-center justify-center ${isWin ? "is-win" : ""} ${
-                solved && !isTarget ? "is-dim" : ""
+                (solved && !isTarget) || isWrong ? "is-dim" : ""
               }`}
               initial={{ scale: 0, opacity: 0, y: 30 }}
               animate={
@@ -195,9 +205,10 @@ export function ChallengeScreen({ letter, onBack, onNextLetter, onLetters }: Cha
                   ? { duration: 0.42 }
                   : { duration: 0.45, delay: isWin ? 0 : 0.1 + i * 0.08, ease: [0.22, 1, 0.36, 1] }
               }
-              whileTap={solved ? undefined : { scale: 0.92 }}
+              whileTap={solved || isWrong ? undefined : { scale: 0.92 }}
               aria-label={w.label}
-              disabled={solved}
+              aria-disabled={isWrong || undefined}
+              disabled={solved || isWrong}
             >
               <span className={`ab-object-plate ab-choice-plate ${isWin ? "is-active" : ""}`}>
                 <span className="ab-object-art">

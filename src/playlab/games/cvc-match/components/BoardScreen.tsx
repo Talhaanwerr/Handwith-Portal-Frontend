@@ -40,6 +40,8 @@ interface BoardScreenProps {
   onSolved: () => void;
   onBack: () => void;
   onExitPortal: () => void;
+  /** Opened as one lesson: Back leaves the game, so only that one exit shows. */
+  inLesson?: boolean;
 }
 
 /** Where the ghost hand demonstrates a drag, as root-relative points. */
@@ -77,6 +79,7 @@ export function BoardScreen({
   onSolved,
   onBack,
   onExitPortal,
+  inLesson = false,
 }: BoardScreenProps) {
   /** picture id → the word sitting in it. */
   const [placed, setPlaced] = useState<Record<CvcWord, CvcWord>>({});
@@ -178,29 +181,45 @@ export function BoardScreen({
     <div ref={rootRef} className="cv-board">
       <SiteScene cheer={cheer} calm />
 
-      <NavPillButton
-        label="Back"
-        ariaLabel="Back to the Word Site home"
-        tone="builder"
-        surface="strong"
-        pinned
-        onClick={() => {
-          playClickSound();
-          onBack();
-        }}
-      />
+      {inLesson ? (
+        <NavPillButton
+          label="Back to Games"
+          ariaLabel="Back to the game portal"
+          tone="builder"
+          surface="strong"
+          pinned
+          onClick={() => {
+            playClickSound();
+            onExitPortal();
+          }}
+        />
+      ) : (
+        <>
+          <NavPillButton
+            label="Back"
+            ariaLabel="Back to the sounds"
+            tone="builder"
+            surface="strong"
+            pinned
+            onClick={() => {
+              playClickSound();
+              onBack();
+            }}
+          />
 
-      <button
-        type="button"
-        className="cv-exit pl-exit-pill font-rounded font-black"
-        onClick={() => {
-          playClickSound();
-          onExitPortal();
-        }}
-        aria-label="Back to the game portal"
-      >
-        Back to Games
-      </button>
+          <button
+            type="button"
+            className="cv-exit pl-exit-pill font-rounded font-black"
+            onClick={() => {
+              playClickSound();
+              onExitPortal();
+            }}
+            aria-label="Back to the game portal"
+          >
+            Back to Games
+          </button>
+        </>
+      )}
 
       <div className="cv-topbar">
         <span className="cv-round font-rounded font-black">

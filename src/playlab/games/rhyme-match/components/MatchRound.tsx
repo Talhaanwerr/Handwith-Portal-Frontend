@@ -35,6 +35,9 @@ export function MatchRound({ round, title, onDone, onMiss, onHome, onExitPortal 
   const [idx, setIdx] = useState(0);
   const [matched, setMatched] = useState(false);
   const [hint, setHint] = useState(false);
+  /** This target's wrong pictures: crossed out, they cannot be dropped (or
+   *  missed) again. Cleared when the next target comes on. */
+  const [wrong, setWrong] = useState<readonly number[]>([]);
   /** The target whose prompt has been said: the hand waits for it, so its
    *  "Watch carefully!" never cuts the word off. */
   const [ready, setReady] = useState(-1);
@@ -110,6 +113,7 @@ export function MatchRound({ round, title, onDone, onMiss, onHome, onExitPortal 
         schedule(() => {
           setIdx(idx + 1);
           setMatched(false);
+          setWrong([]);
         }, 450);
     });
   }, [answer, burst, finish, idx, item, items.length, schedule]);
@@ -127,7 +131,7 @@ export function MatchRound({ round, title, onDone, onMiss, onHome, onExitPortal 
         slideBack(stageRef.current, optRefs.current[i], info);
         return;
       }
-      if (isSolved() || matched) return;
+      if (isSolved() || matched || wrong.includes(i)) return;
       if (i === answer) {
         right();
         return;
@@ -136,16 +140,17 @@ export function MatchRound({ round, title, onDone, onMiss, onHome, onExitPortal 
       void playClip(TRY);
       slideBack(stageRef.current, optRefs.current[i], info);
       setHint(true);
+      setWrong((w) => [...w, i]);
       onMiss();
     },
   });
 
   const pick = useCallback(
     (e: React.PointerEvent<HTMLElement>, i: number) => {
-      if (solved || matched) return;
+      if (solved || matched || wrong.includes(i)) return;
       if (start(e, i)) playPickUpSound();
     },
-    [matched, solved, start]
+    [matched, solved, start, wrong]
   );
 
   const register = useCallback((i: number, el: HTMLDivElement | null) => {
@@ -229,6 +234,7 @@ export function MatchRound({ round, title, onDone, onMiss, onHome, onExitPortal 
               word={w}
               away={dragging === i || (matched && i === answer)}
               hint={hint && i === answer}
+              spent={wrong.includes(i)}
               onPick={pick}
               register={register}
             />
@@ -244,6 +250,7 @@ const Option = memo(function Option({
   word,
   away,
   hint,
+  spent,
   onPick,
   register,
 }: {
@@ -251,15 +258,20 @@ const Option = memo(function Option({
   word: Word;
   away: boolean;
   hint: boolean;
+  /** Dropped wrongly already: crossed out. */
+  spent: boolean;
   onPick: (e: React.PointerEvent<HTMLElement>, i: number) => void;
   register: (i: number, el: HTMLDivElement | null) => void;
 }) {
   return (
     <div
       ref={(el) => register(index, el)}
-      className={`rym-opt touch-none ${away ? "is-away" : ""} ${hint ? "is-hint" : ""}`}
+      className={`rym-opt touch-none ${away ? "is-away" : ""} ${hint ? "is-hint" : ""} ${
+        spent ? "is-wrong" : ""
+      }`}
       onPointerDown={(e) => onPick(e, index)}
       role="button"
+      aria-disabled={spent || undefined}
       aria-label={`${word} — drag it to the picture it rhymes with`}
     >
       <motion.span

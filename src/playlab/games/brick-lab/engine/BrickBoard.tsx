@@ -111,6 +111,9 @@ export interface BrickBoardProps {
   handFrom?: number;
   /** Extra controls rendered in the tray strip (colour swatches). */
   trayExtra?: ReactNode;
+  /** Tray bricks already tried and refused this step: shown crossed out and
+   *  cannot be picked up again (GAME_DEV: a wrong choice stays crossed out). */
+  trayOff?: (kind: BrickKind, i: number) => boolean;
   /** Draw a label over each tray brick (the colour's name, a count). */
   trayLabel?: (kind: BrickKind, i: number) => ReactNode;
   /** Shown over the scene (counters, targets). */
@@ -166,6 +169,7 @@ export const BrickBoard = memo(function BrickBoard({
   locked = false,
   handFrom,
   trayExtra,
+  trayOff,
   trayLabel,
   children,
   initialYaw = -0.62,
@@ -285,6 +289,27 @@ export const BrickBoard = memo(function BrickBoard({
     spin.current = requestAnimationFrame(step);
   }, []);
   useEffect(() => () => (spin.current ? cancelAnimationFrame(spin.current) : undefined), []);
+
+  /* ── Orbiting by finger ───────────────────────────────────────────── *
+   * The view has to be re-projected (every brick redrawn) to turn, so the
+   * yaw stays React state — but a finger reports 60–120 moves a second, so
+   * the moves are folded into at most one render per frame. */
+  const orbitFrame = useRef(0);
+  const orbitYaw = useRef(initialYaw);
+  const orbitTo = useCallback((next: number) => {
+    orbitYaw.current = next;
+    if (orbitFrame.current) return;
+    orbitFrame.current = requestAnimationFrame(() => {
+      orbitFrame.current = 0;
+      setYaw(orbitYaw.current);
+    });
+  }, []);
+  useEffect(
+    () => () => {
+      if (orbitFrame.current) cancelAnimationFrame(orbitFrame.current);
+    },
+    []
+  );
 
   /* ── Where a held brick would go ──────────────────────────────────── */
   const resolve = useCallback(
@@ -444,7 +469,7 @@ export const BrickBoard = memo(function BrickBoard({
       const d = drag.current;
       if (!d || e.pointerId !== d.pointerId) return;
       if (d.mode === "orbit") {
-        setYaw(d.yaw0 + (e.clientX - d.sx) * 0.011);
+        orbitTo(d.yaw0 + (e.clientX - d.sx) * 0.011);
         return;
       }
       if (!d.started) {
@@ -531,10 +556,10 @@ export const BrickBoard = memo(function BrickBoard({
     // The handlers read live values through refs; rebinding per render is
     // only needed when the rule callbacks change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [commit, endDrag, resolve, tapPlace]);
+  }, [commit, endDrag, resolve, tapPlace, orbitTo]);
 
   const startTray = (e: ReactPointerEvent, i: number) => {
-    if (locked || drag.current) return;
+    if (locked || drag.current || trayOff?.(tray[i], i)) return;
     e.preventDefault();
     const kind = kindAt(tray[i]);
     drag.current = {
@@ -826,16 +851,22 @@ export const BrickBoard = memo(function BrickBoard({
           <div className="bk-tray-row">
             {tray.map((k, i) => {
               const kk = kindAt(k);
+              const off = trayOff?.(k, i) ?? false;
               return (
                 <button
                   key={`${k.w}x${k.d}-${k.color}-${i}`}
                   ref={(el) => {
                     trayRefs.current[i] = el;
                   }}
-                  className={`bk-tray-item ${kk.color === "white" ? "bk-tray-item--white" : ""}`}
+                  className={`bk-tray-item ${kk.color === "white" ? "bk-tray-item--white" : ""} ${
+                    off ? "bk-tray-item--off" : ""
+                  }`}
                   onPointerDown={(e) => startTray(e, i)}
+                  disabled={off}
+                  aria-disabled={off || undefined}
                   aria-label={
-                    k.tag ? `Letter ${k.tag} brick` : `${k.color} brick, ${k.w} by ${k.d}`
+                    (k.tag ? `Letter ${k.tag} brick` : `${k.color} brick, ${k.w} by ${k.d}`) +
+                    (off ? " (already tried)" : "")
                   }
                 >
                   <LooseBrick w={kk.w} d={kk.d} color={kk.color} tag={kk.tag} size={96} />

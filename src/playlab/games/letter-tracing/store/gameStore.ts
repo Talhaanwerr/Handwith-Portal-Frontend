@@ -9,7 +9,13 @@ import type {
   Module,
   PracticeMode,
 } from "@games/letter-tracing/types";
-import { symbolsFor } from "@games/letter-tracing/constants/symbols";
+import {
+  symbolsFor,
+  LETTER_SYMBOLS,
+  LOWERCASE_SYMBOLS,
+  NUMBER_SYMBOLS,
+} from "@games/letter-tracing/constants/symbols";
+import { asRecord, wholeNumber, oneOf } from "@shared/utils/persisted";
 import { getThemeForProgress } from "@games/letter-tracing/constants/rewards";
 import {
   buildRun,
@@ -66,6 +72,27 @@ const defaultProgress: GameProgress = {
   unlockedStickers: [],
   currentTheme: "garden",
 };
+
+const THEMES: readonly StickerTheme[] = ["garden", "ocean", "sky", "forest", "safari", "space"];
+
+/** One module's saved record, checked field by field: an index outside the
+ *  module's symbols (the shelf and the tracing screen index their data with
+ *  it, and a bad one crashed the game) falls back to 0, and only symbols the
+ *  module really has are kept as completed. */
+function readProgress(value: unknown, symbols: readonly string[]): GameProgress {
+  const saved = asRecord(value);
+  if (!saved) return { ...defaultProgress };
+  const strings = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  return {
+    currentLetterIndex: wholeNumber(saved.currentLetterIndex, 0, symbols.length - 1, 0),
+    completedLetters: [...new Set(strings(saved.completedLetters))].filter((l) =>
+      symbols.includes(l)
+    ),
+    unlockedStickers: [...new Set(strings(saved.unlockedStickers))],
+    currentTheme: oneOf(saved.currentTheme, THEMES, "garden"),
+  };
+}
 
 export const useGameStore = create<GameState>()(
   persist(
@@ -205,16 +232,25 @@ export const useGameStore = create<GameState>()(
       // them once here so a child's record survives the fix.
       version: 1,
       migrate: (persisted, version) => {
-        const state = persisted as Partial<GameState>;
-        if (version < 1 && state.lowercaseProgress) {
+        const state = (asRecord(persisted) ?? {}) as Partial<GameState>;
+        const lower = asRecord(state?.lowercaseProgress);
+        if (version < 1 && lower) {
+          const done = Array.isArray(lower.completedLetters) ? lower.completedLetters : [];
           state.lowercaseProgress = {
-            ...state.lowercaseProgress,
-            completedLetters: (state.lowercaseProgress.completedLetters ?? []).map((l) =>
-              l.toLowerCase()
-            ),
+            ...(lower as unknown as GameProgress),
+            completedLetters: done.map((l) => String(l).toLowerCase()),
           };
         }
         return state as GameState;
+      },
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        return {
+          ...current,
+          progress: readProgress(saved?.progress, LETTER_SYMBOLS),
+          lowercaseProgress: readProgress(saved?.lowercaseProgress, LOWERCASE_SYMBOLS),
+          numbersProgress: readProgress(saved?.numbersProgress, NUMBER_SYMBOLS),
+        };
       },
       partialize: (state) => ({
         progress: state.progress,

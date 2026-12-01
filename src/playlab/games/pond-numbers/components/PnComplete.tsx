@@ -25,7 +25,8 @@ export function PnComplete({
   module: ModuleId;
   misses: number;
   onPlayAgain: () => void;
-  onOther: () => void;
+  /** Play the pond's other game (left out when the game is one lesson). */
+  onOther?: () => void;
   onExitPortal: () => void;
 }) {
   const cheerId = useMemo(() => cheerFor(`pond-numbers-${module}-${misses}`), [module, misses]);
@@ -97,13 +98,15 @@ export function PnComplete({
             >
               Play again
             </button>
-            <button
-              type="button"
-              className="pn-done-btn font-rounded font-black"
-              onClick={go(onOther)}
-            >
-              {module === "quick" ? "One More" : "Quick Look"}
-            </button>
+            {onOther && (
+              <button
+                type="button"
+                className="pn-done-btn font-rounded font-black"
+                onClick={go(onOther)}
+              >
+                {module === "quick" ? "One More" : "Quick Look"}
+              </button>
+            )}
             <button
               type="button"
               className="pn-done-btn font-rounded font-black"

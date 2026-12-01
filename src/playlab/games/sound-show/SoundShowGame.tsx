@@ -21,6 +21,12 @@ const useSoundShowStore = createShowStore("sound-show-progress", TOTAL_ROUNDS);
 const SHOWCASE = ROUNDS.slice(0, 3).map((r) => ({ word: answerOf(r), letter: r.letter }));
 const RAIN = ROUNDS.slice(0, 6).map(answerOf);
 
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /** Coarse history buckets, so Back walks the game the way a child walked in. */
 function toBucket(screen: ShowScreen): "menu" | "play" {
   return screen === "splash" ? "menu" : "play";
@@ -66,9 +72,9 @@ export function SoundShowGame() {
     <GameStage>
       {/* `pgs-root`: the stage's container and its shared screen styles */}
       <div className="pgs-root snd-root">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
               <ShowSplash
                 title="Sound Show"
                 level="Level 1 Phonics"
@@ -82,7 +88,7 @@ export function SoundShowGame() {
           )}
 
           {screen === "play" && index < TOTAL_ROUNDS && (
-            <motion.div key="play" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="play" className="absolute inset-0" {...SCREEN}>
               {/* the run's first question shows the teaching hand by itself */}
               <FirstPlayHand on={index === 0}>
                 <RoundScreen
@@ -96,7 +102,7 @@ export function SoundShowGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN}>
               <ShowDone
                 rain={RAIN}
                 firstTry={firstTry}

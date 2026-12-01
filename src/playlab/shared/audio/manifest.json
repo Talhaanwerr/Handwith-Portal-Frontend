@@ -50,6 +50,306 @@
     "$note": "LEGACY — the Google generator (script no longer in repo). Kept for its IPA reference only."
   },
   "clips": {
+    "name-fish": {
+      "file": "/audio/names/fish.mp3",
+      "text": "fish",
+      "speak": "fish",
+      "speakUntilRecorded": true
+    },
+    "name-butterfly": {
+      "file": "/audio/names/butterfly.mp3",
+      "text": "butterfly",
+      "speak": "butterfly",
+      "speakUntilRecorded": true
+    },
+    "name-turtle": {
+      "file": "/audio/names/turtle.mp3",
+      "text": "turtle",
+      "speak": "turtle",
+      "speakUntilRecorded": true
+    },
+    "name-owl": {
+      "file": "/audio/names/owl.mp3",
+      "text": "owl",
+      "speak": "owl",
+      "speakUntilRecorded": true
+    },
+    "name-duck": {
+      "file": "/audio/names/duck.mp3",
+      "text": "duck",
+      "speak": "duck",
+      "speakUntilRecorded": true
+    },
+    "name-heart": {
+      "file": "/audio/names/heart.mp3",
+      "text": "heart",
+      "speak": "heart",
+      "speakUntilRecorded": true
+    },
+    "name-tree": {
+      "file": "/audio/names/tree.mp3",
+      "text": "tree",
+      "speak": "tree",
+      "speakUntilRecorded": true
+    },
+    "name-star": {
+      "file": "/audio/names/star.mp3",
+      "text": "star",
+      "speak": "star",
+      "speakUntilRecorded": true
+    },
+    "name-moon": {
+      "file": "/audio/names/moon.mp3",
+      "text": "moon",
+      "speak": "moon",
+      "speakUntilRecorded": true
+    },
+    "name-flower": {
+      "file": "/audio/names/flower.mp3",
+      "text": "flower",
+      "speak": "flower",
+      "speakUntilRecorded": true
+    },
+    "bjl-mode-colour": {
+      "file": "/audio/burj-lift/mode-colour.mp3",
+      "text": "Colour Floors! Match the balloon to its floor.",
+      "speak": "Colour Floors! Match the balloon to its floor.",
+      "speakUntilRecorded": true
+    },
+    "mf-welcome": {
+      "file": "/audio/magic-fill/welcome.mp3",
+      "text": "Welcome to Magic Fill!",
+      "speak": "Welcome to Magic Fill!",
+      "speakUntilRecorded": true
+    },
+    "mf-done": {
+      "file": "/audio/magic-fill/done.mp3",
+      "text": "What a beautiful picture!",
+      "speak": "What a beautiful picture!",
+      "speakUntilRecorded": true
+    },
+    "mf-mode-splash": {
+      "file": "/audio/magic-fill/mode-splash.mp3",
+      "text": "Colour Splash! Pick a colour and tap the picture.",
+      "speak": "Colour Splash! Pick a colour and tap the picture.",
+      "speakUntilRecorded": true
+    },
+    "mf-mode-patterns": {
+      "file": "/audio/magic-fill/mode-patterns.mp3",
+      "text": "Patterns and glitter! Make it sparkle.",
+      "speak": "Patterns and glitter! Make it sparkle.",
+      "speakUntilRecorded": true
+    },
+    "mf-mode-alive": {
+      "file": "/audio/magic-fill/mode-alive.mp3",
+      "text": "Bring it alive! Colour the animal and watch it move.",
+      "speak": "Bring it alive! Colour the animal and watch it move.",
+      "speakUntilRecorded": true
+    },
+    "mf-tap-splash": {
+      "file": "/audio/magic-fill/tap-splash.mp3",
+      "text": "Pick a paint. Then tap the picture!",
+      "speak": "Pick a paint. Then tap the picture!",
+      "speakUntilRecorded": true
+    },
+    "mf-tap-patterns": {
+      "file": "/audio/magic-fill/tap-patterns.mp3",
+      "text": "Pick a pattern. Then tap the picture!",
+      "speak": "Pick a pattern. Then tap the picture!",
+      "speakUntilRecorded": true
+    },
+    "mf-tap-alive": {
+      "file": "/audio/magic-fill/tap-alive.mp3",
+      "text": "Colour every part, and it comes alive!",
+      "speak": "Colour every part, and it comes alive!",
+      "speakUntilRecorded": true
+    },
+    "mf-pat-stripes": {
+      "file": "/audio/magic-fill/pat-stripes.mp3",
+      "text": "Stripes!",
+      "speak": "Stripes!",
+      "speakUntilRecorded": true
+    },
+    "mf-pat-dots": {
+      "file": "/audio/magic-fill/pat-dots.mp3",
+      "text": "Dots!",
+      "speak": "Dots!",
+      "speakUntilRecorded": true
+    },
+    "mf-pat-stars": {
+      "file": "/audio/magic-fill/pat-stars.mp3",
+      "text": "Stars!",
+      "speak": "Stars!",
+      "speakUntilRecorded": true
+    },
+    "mf-pat-hearts": {
+      "file": "/audio/magic-fill/pat-hearts.mp3",
+      "text": "Hearts!",
+      "speak": "Hearts!",
+      "speakUntilRecorded": true
+    },
+    "mf-pat-zigzag": {
+      "file": "/audio/magic-fill/pat-zigzag.mp3",
+      "text": "Zigzags!",
+      "speak": "Zigzags!",
+      "speakUntilRecorded": true
+    },
+    "mf-pat-glitter": {
+      "file": "/audio/magic-fill/pat-glitter.mp3",
+      "text": "Glitter!",
+      "speak": "Glitter!",
+      "speakUntilRecorded": true
+    },
+    "mf-pat-rainbow": {
+      "file": "/audio/magic-fill/pat-rainbow.mp3",
+      "text": "Rainbow!",
+      "speak": "Rainbow!",
+      "speakUntilRecorded": true
+    },
+    "pn-welcome": {
+      "file": "/audio/paint-number/welcome.mp3",
+      "text": "Welcome to Paint by Number!",
+      "speak": "Welcome to Paint by Number!",
+      "speakUntilRecorded": true
+    },
+    "pn-done": {
+      "file": "/audio/paint-number/done.mp3",
+      "text": "You painted it all!",
+      "speak": "You painted it all!",
+      "speakUntilRecorded": true
+    },
+    "pn-mode-dots": {
+      "file": "/audio/paint-number/mode-dots.mp3",
+      "text": "Match the dot! Paint each part with the colour of its dot.",
+      "speak": "Match the dot! Paint each part with the colour of its dot.",
+      "speakUntilRecorded": true
+    },
+    "pn-mode-numbers": {
+      "file": "/audio/paint-number/mode-numbers.mp3",
+      "text": "Numbers one to five! Find the number, then paint.",
+      "speak": "Numbers one to five! Find the number, then paint.",
+      "speakUntilRecorded": true
+    },
+    "pn-mode-mosaic": {
+      "file": "/audio/paint-number/mode-mosaic.mp3",
+      "text": "Numbers one to ten! Find the hidden picture.",
+      "speak": "Numbers one to ten! Find the hidden picture.",
+      "speakUntilRecorded": true
+    },
+    "pn-tap-dots": {
+      "file": "/audio/paint-number/tap-dots.mp3",
+      "text": "Pick the colour of a dot. Then tap that part!",
+      "speak": "Pick the colour of a dot. Then tap that part!",
+      "speakUntilRecorded": true
+    },
+    "pn-tap-numbers": {
+      "file": "/audio/paint-number/tap-numbers.mp3",
+      "text": "Pick a number. Then tap the part with that number!",
+      "speak": "Pick a number. Then tap the part with that number!",
+      "speakUntilRecorded": true
+    },
+    "pn-tap-mosaic": {
+      "file": "/audio/paint-number/tap-mosaic.mp3",
+      "text": "Pick a number. Then tap a square with that number!",
+      "speak": "Pick a number. Then tap a square with that number!",
+      "speakUntilRecorded": true
+    },
+    "pn-try-dot": {
+      "file": "/audio/paint-number/try-dot.mp3",
+      "text": "Oops! Look at the dot.",
+      "speak": "Oops! Look at the dot.",
+      "speakUntilRecorded": true
+    },
+    "pn-try-number": {
+      "file": "/audio/paint-number/try-number.mp3",
+      "text": "Oops! Look at the number.",
+      "speak": "Oops! Look at the number.",
+      "speakUntilRecorded": true
+    },
+    "pn-pick-first": {
+      "file": "/audio/paint-number/pick-first.mp3",
+      "text": "First pick a paint pot!",
+      "speak": "First pick a paint pot!",
+      "speakUntilRecorded": true
+    },
+    "gs-welcome": {
+      "file": "/audio/glow-studio/welcome.mp3",
+      "text": "Welcome to Glow Studio!",
+      "speak": "Welcome to Glow Studio!",
+      "speakUntilRecorded": true
+    },
+    "gs-done": {
+      "file": "/audio/glow-studio/done.mp3",
+      "text": "Your glowing pictures are amazing!",
+      "speak": "Your glowing pictures are amazing!",
+      "speakUntilRecorded": true
+    },
+    "gs-mode-trace": {
+      "file": "/audio/glow-studio/mode-trace.mp3",
+      "text": "Trace and glow! Follow the dots with your finger.",
+      "speak": "Trace and glow! Follow the dots with your finger.",
+      "speakUntilRecorded": true
+    },
+    "gs-mode-mirror": {
+      "file": "/audio/glow-studio/mode-mirror.mp3",
+      "text": "Mirror magic! Draw, and watch the magic.",
+      "speak": "Mirror magic! Draw, and watch the magic.",
+      "speakUntilRecorded": true
+    },
+    "gs-mode-stamp": {
+      "file": "/audio/glow-studio/mode-stamp.mp3",
+      "text": "Stamp the night! Fill the sky with glowing stamps.",
+      "speak": "Stamp the night! Fill the sky with glowing stamps.",
+      "speakUntilRecorded": true
+    },
+    "gs-tap-trace": {
+      "file": "/audio/glow-studio/tap-trace.mp3",
+      "text": "Trace the dots with your finger!",
+      "speak": "Trace the dots with your finger!",
+      "speakUntilRecorded": true
+    },
+    "gs-tap-mirror": {
+      "file": "/audio/glow-studio/tap-mirror.mp3",
+      "text": "Draw anywhere, and watch it mirror!",
+      "speak": "Draw anywhere, and watch it mirror!",
+      "speakUntilRecorded": true
+    },
+    "gs-tap-done": {
+      "file": "/audio/glow-studio/tap-done.mp3",
+      "text": "Tap the tick when you are done!",
+      "speak": "Tap the tick when you are done!",
+      "speakUntilRecorded": true
+    },
+    "gs-name-snowflake": {
+      "file": "/audio/glow-studio/name-snowflake.mp3",
+      "text": "Snowflake!",
+      "speak": "Snowflake!",
+      "speakUntilRecorded": true
+    },
+    "gs-stamp-star-3": {
+      "file": "/audio/glow-studio/stamp-star-3.mp3",
+      "text": "Stamp three stars in the sky!",
+      "speak": "Stamp three stars in the sky!",
+      "speakUntilRecorded": true
+    },
+    "gs-stamp-moon-4": {
+      "file": "/audio/glow-studio/stamp-moon-4.mp3",
+      "text": "Stamp four moons in the sky!",
+      "speak": "Stamp four moons in the sky!",
+      "speakUntilRecorded": true
+    },
+    "gs-stamp-firefly-5": {
+      "file": "/audio/glow-studio/stamp-firefly-5.mp3",
+      "text": "Stamp five fireflies in the sky!",
+      "speak": "Stamp five fireflies in the sky!",
+      "speakUntilRecorded": true
+    },
+    "gs-stamp-planet-6": {
+      "file": "/audio/glow-studio/stamp-planet-6.mp3",
+      "text": "Stamp six planets in the sky!",
+      "speak": "Stamp six planets in the sky!",
+      "speakUntilRecorded": true
+    },
     "letter-a": {
       "file": "/audio/letters/a.mp3",
       "text": "A",
@@ -9438,6 +9738,348 @@
       "file": "/audio/sticker-studio/free.mp3",
       "text": "Now make your own picture! Tap Done when you finish.",
       "speak": "Now make your own picture! Tap Done when you finish.",
+      "speakUntilRecorded": true
+    },
+    "tri-welcome": {
+      "file": "/audio/try-it/welcome.mp3",
+      "text": "Try It!",
+      "speak": "Try It!",
+      "speakUntilRecorded": true
+    },
+    "tri-done": {
+      "file": "/audio/try-it/done.mp3",
+      "text": "You are a little scientist!",
+      "speak": "You are a little scientist!",
+      "speakUntilRecorded": true
+    },
+    "tri-mode-float": {
+      "file": "/audio/try-it/mode-float.mp3",
+      "text": "Float or sink? Let's find out!",
+      "speak": "Float or sink? Let's find out!",
+      "speakUntilRecorded": true
+    },
+    "tri-mode-roll": {
+      "file": "/audio/try-it/mode-roll.mp3",
+      "text": "Roll or stay? Let's find out!",
+      "speak": "Roll or stay? Let's find out!",
+      "speakUntilRecorded": true
+    },
+    "tri-mode-grow": {
+      "file": "/audio/try-it/mode-grow.mp3",
+      "text": "Does it grow? Let's find out!",
+      "speak": "Does it grow? Let's find out!",
+      "speakUntilRecorded": true
+    },
+    "tri-mode-wind": {
+      "file": "/audio/try-it/mode-wind.mp3",
+      "text": "Will the wind blow it away? Let's find out!",
+      "speak": "Will the wind blow it away? Let's find out!",
+      "speakUntilRecorded": true
+    },
+    "tri-ask-float": {
+      "file": "/audio/try-it/ask-float.mp3",
+      "text": "Will it float or sink?",
+      "speak": "Will it float or sink?",
+      "speakUntilRecorded": true
+    },
+    "tri-ask-roll": {
+      "file": "/audio/try-it/ask-roll.mp3",
+      "text": "Will it roll or stay?",
+      "speak": "Will it roll or stay?",
+      "speakUntilRecorded": true
+    },
+    "tri-ask-grow": {
+      "file": "/audio/try-it/ask-grow.mp3",
+      "text": "Will it grow?",
+      "speak": "Will it grow?",
+      "speakUntilRecorded": true
+    },
+    "tri-ask-wind": {
+      "file": "/audio/try-it/ask-wind.mp3",
+      "text": "Will it fly away or stay?",
+      "speak": "Will it fly away or stay?",
+      "speakUntilRecorded": true
+    },
+    "tri-is-floats": {
+      "file": "/audio/try-it/is-floats.mp3",
+      "text": "It floats!",
+      "speak": "It floats!",
+      "speakUntilRecorded": true
+    },
+    "tri-is-sinks": {
+      "file": "/audio/try-it/is-sinks.mp3",
+      "text": "It sinks!",
+      "speak": "It sinks!",
+      "speakUntilRecorded": true
+    },
+    "tri-is-rolls": {
+      "file": "/audio/try-it/is-rolls.mp3",
+      "text": "It rolls!",
+      "speak": "It rolls!",
+      "speakUntilRecorded": true
+    },
+    "tri-is-stays": {
+      "file": "/audio/try-it/is-stays.mp3",
+      "text": "It stays!",
+      "speak": "It stays!",
+      "speakUntilRecorded": true
+    },
+    "tri-is-grows": {
+      "file": "/audio/try-it/is-grows.mp3",
+      "text": "It grows!",
+      "speak": "It grows!",
+      "speakUntilRecorded": true
+    },
+    "tri-is-same": {
+      "file": "/audio/try-it/is-same.mp3",
+      "text": "It does not grow!",
+      "speak": "It does not grow!",
+      "speakUntilRecorded": true
+    },
+    "tri-is-flies": {
+      "file": "/audio/try-it/is-flies.mp3",
+      "text": "It flies away!",
+      "speak": "It flies away!",
+      "speakUntilRecorded": true
+    },
+    "tri-is-put": {
+      "file": "/audio/try-it/is-put.mp3",
+      "text": "It stays put!",
+      "speak": "It stays put!",
+      "speakUntilRecorded": true
+    },
+    "tri-watch": {
+      "file": "/audio/try-it/watch.mp3",
+      "text": "Watch!",
+      "speak": "Watch!",
+      "speakUntilRecorded": true
+    },
+    "fdm-welcome": {
+      "file": "/audio/feed-me/welcome.mp3",
+      "text": "Feed Me!",
+      "speak": "Feed Me!",
+      "speakUntilRecorded": true
+    },
+    "fdm-done": {
+      "file": "/audio/feed-me/done.mp3",
+      "text": "Everyone is full! Thank you!",
+      "speak": "Everyone is full! Thank you!",
+      "speakUntilRecorded": true
+    },
+    "fdm-mode-farm": {
+      "file": "/audio/feed-me/mode-farm.mp3",
+      "text": "The farm friends are hungry!",
+      "speak": "The farm friends are hungry!",
+      "speakUntilRecorded": true
+    },
+    "fdm-mode-jungle": {
+      "file": "/audio/feed-me/mode-jungle.mp3",
+      "text": "The jungle friends are hungry!",
+      "speak": "The jungle friends are hungry!",
+      "speakUntilRecorded": true
+    },
+    "fdm-mode-wild": {
+      "file": "/audio/feed-me/mode-wild.mp3",
+      "text": "These friends are hungry!",
+      "speak": "These friends are hungry!",
+      "speakUntilRecorded": true
+    },
+    "fdm-ask": {
+      "file": "/audio/feed-me/ask.mp3",
+      "text": "What does it eat?",
+      "speak": "What does it eat?",
+      "speakUntilRecorded": true
+    },
+    "fdm-yum": {
+      "file": "/audio/feed-me/yum.mp3",
+      "text": "Yum yum!",
+      "speak": "Yum yum!",
+      "speakUntilRecorded": true
+    },
+    "gtg-welcome": {
+      "file": "/audio/goes-together/welcome.mp3",
+      "text": "Goes Together!",
+      "speak": "Goes Together!",
+      "speakUntilRecorded": true
+    },
+    "gtg-done": {
+      "file": "/audio/goes-together/done.mp3",
+      "text": "You found all the pairs!",
+      "speak": "You found all the pairs!",
+      "speakUntilRecorded": true
+    },
+    "gtg-mode-weather": {
+      "file": "/audio/goes-together/mode-weather.mp3",
+      "text": "What do we need in this weather?",
+      "speak": "What do we need in this weather?",
+      "speakUntilRecorded": true
+    },
+    "gtg-mode-homes": {
+      "file": "/audio/goes-together/mode-homes.mp3",
+      "text": "Who lives where?",
+      "speak": "Who lives where?",
+      "speakUntilRecorded": true
+    },
+    "gtg-mode-things": {
+      "file": "/audio/goes-together/mode-things.mp3",
+      "text": "Which things go together?",
+      "speak": "Which things go together?",
+      "speakUntilRecorded": true
+    },
+    "gtg-ask": {
+      "file": "/audio/goes-together/ask.mp3",
+      "text": "What goes with it?",
+      "speak": "What goes with it?",
+      "speakUntilRecorded": true
+    },
+    "bgs-welcome": {
+      "file": "/audio/big-small/welcome.mp3",
+      "text": "Big and Small!",
+      "speak": "Big and Small!",
+      "speakUntilRecorded": true
+    },
+    "bgs-done": {
+      "file": "/audio/big-small/done.mp3",
+      "text": "You know big and small!",
+      "speak": "You know big and small!",
+      "speakUntilRecorded": true
+    },
+    "bgs-mode-animals": {
+      "file": "/audio/big-small/mode-animals.mp3",
+      "text": "Big animals and small animals!",
+      "speak": "Big animals and small animals!",
+      "speakUntilRecorded": true
+    },
+    "bgs-mode-food": {
+      "file": "/audio/big-small/mode-food.mp3",
+      "text": "Big food and small food!",
+      "speak": "Big food and small food!",
+      "speakUntilRecorded": true
+    },
+    "bgs-mode-toys": {
+      "file": "/audio/big-small/mode-toys.mp3",
+      "text": "Big toys and small toys!",
+      "speak": "Big toys and small toys!",
+      "speakUntilRecorded": true
+    },
+    "bgs-watch": {
+      "file": "/audio/big-small/watch.mp3",
+      "text": "Look! Big and small.",
+      "speak": "Look! Big and small.",
+      "speakUntilRecorded": true
+    },
+    "bgs-big": {
+      "file": "/audio/big-small/big.mp3",
+      "text": "Big!",
+      "speak": "Big!",
+      "speakUntilRecorded": true
+    },
+    "bgs-small": {
+      "file": "/audio/big-small/small.mp3",
+      "text": "Small!",
+      "speak": "Small!",
+      "speakUntilRecorded": true
+    },
+    "bgs-ask-big": {
+      "file": "/audio/big-small/ask-big.mp3",
+      "text": "Tap the big one!",
+      "speak": "Tap the big one!",
+      "speakUntilRecorded": true
+    },
+    "bgs-ask-small": {
+      "file": "/audio/big-small/ask-small.mp3",
+      "text": "Tap the small one!",
+      "speak": "Tap the small one!",
+      "speakUntilRecorded": true
+    },
+    "pkb-welcome": {
+      "file": "/audio/peek-a-boo/welcome.mp3",
+      "text": "Peek-a-Boo!",
+      "speak": "Peek-a-Boo!",
+      "speakUntilRecorded": true
+    },
+    "pkb-done": {
+      "file": "/audio/peek-a-boo/done.mp3",
+      "text": "You found everyone!",
+      "speak": "You found everyone!",
+      "speakUntilRecorded": true
+    },
+    "pkb-mode-garden": {
+      "file": "/audio/peek-a-boo/mode-garden.mp3",
+      "text": "Who is hiding in the garden?",
+      "speak": "Who is hiding in the garden?",
+      "speakUntilRecorded": true
+    },
+    "pkb-mode-home": {
+      "file": "/audio/peek-a-boo/mode-home.mp3",
+      "text": "Who is hiding at home?",
+      "speak": "Who is hiding at home?",
+      "speakUntilRecorded": true
+    },
+    "pkb-mode-farm": {
+      "file": "/audio/peek-a-boo/mode-farm.mp3",
+      "text": "Who is hiding on the farm?",
+      "speak": "Who is hiding on the farm?",
+      "speakUntilRecorded": true
+    },
+    "pkb-watch": {
+      "file": "/audio/peek-a-boo/watch.mp3",
+      "text": "Watch where they hide!",
+      "speak": "Watch where they hide!",
+      "speakUntilRecorded": true
+    },
+    "pkb-ask": {
+      "file": "/audio/peek-a-boo/ask.mp3",
+      "text": "Where is it hiding?",
+      "speak": "Where is it hiding?",
+      "speakUntilRecorded": true
+    },
+    "mki-welcome": {
+      "file": "/audio/make-it/welcome.mp3",
+      "text": "Make It!",
+      "speak": "Make It!",
+      "speakUntilRecorded": true
+    },
+    "mki-done": {
+      "file": "/audio/make-it/done.mp3",
+      "text": "What a lovely picture!",
+      "speak": "What a lovely picture!",
+      "speakUntilRecorded": true
+    },
+    "mki-mode-garden": {
+      "file": "/audio/make-it/mode-garden.mp3",
+      "text": "Let's make a garden!",
+      "speak": "Let's make a garden!",
+      "speakUntilRecorded": true
+    },
+    "mki-mode-sky": {
+      "file": "/audio/make-it/mode-sky.mp3",
+      "text": "Let's make a night sky!",
+      "speak": "Let's make a night sky!",
+      "speakUntilRecorded": true
+    },
+    "mki-mode-party": {
+      "file": "/audio/make-it/mode-party.mp3",
+      "text": "Let's make a party!",
+      "speak": "Let's make a party!",
+      "speakUntilRecorded": true
+    },
+    "mki-tap": {
+      "file": "/audio/make-it/tap.mp3",
+      "text": "Tap the picture!",
+      "speak": "Tap the picture!",
+      "speakUntilRecorded": true
+    },
+    "mki-pick": {
+      "file": "/audio/make-it/pick.mp3",
+      "text": "Pick one and tap!",
+      "speak": "Pick one and tap!",
+      "speakUntilRecorded": true
+    },
+    "mki-free": {
+      "file": "/audio/make-it/free.mp3",
+      "text": "Make your own! Tap Done when you finish.",
+      "speak": "Make your own! Tap Done when you finish.",
       "speakUntilRecorded": true
     }
   },

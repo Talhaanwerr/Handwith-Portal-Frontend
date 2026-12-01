@@ -175,6 +175,12 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
 
   // ── Drag handlers ────────────────────────────────────────────────────────
 
+  // The ghost follows the finger WITHOUT a React render per move: the
+  // position is written straight to the ghost's CSS variables. React state
+  // changes only when a drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
+
   const startDrag = useCallback(
     (
       letter: string,
@@ -186,6 +192,7 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
       setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       const rect = e.currentTarget.getBoundingClientRect();
+      movedRef.current = false;
       setDrag({
         letter,
         sourceAvailableIndex,
@@ -202,7 +209,13 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
   const moveDrag = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
-      setDrag((prev) => (prev ? { ...prev, x: e.clientX, y: e.clientY } : null));
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) movedRef.current = true;
+      const el = ghostRef.current;
+      if (!el) return;
+      // offsetWidth is the tile size (the ghost's scale is a transform)
+      const half = el.offsetWidth / 2;
+      el.style.setProperty("--pl-x", `${e.clientX - half}px`);
+      el.style.setProperty("--pl-y", `${e.clientY - half}px`);
     },
     [drag]
   );
@@ -212,6 +225,10 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
       if (!drag) return;
       const { letter, sourceAvailableIndex, sourceSlotIndex } = drag;
       setDrag(null);
+      // a tap (no real movement) is not a drop
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved) return;
 
       // Find which slot the pointer landed on
       let targetSlotIndex = -1;
@@ -694,6 +711,7 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
             return (
               <motion.div
                 key="ghost"
+                ref={ghostRef}
                 className="lt-tile pl-at pointer-events-none fixed z-50 flex items-center justify-center rounded-2xl shadow-2xl"
                 style={cssVars({
                   "--pl-size": `${tileSize}px`,

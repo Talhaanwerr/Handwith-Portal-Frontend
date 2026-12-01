@@ -60,3 +60,13 @@ Copy this file into new projects so the same mistakes are not repeated.
 23. Create Tenant form must collect owner name + email. After create, owner gets invite email; until SA Activates the tenant, owner login must land on `/account-pending` (session cookie `tenantStatus=PENDING`). Tenant detail needs Delete (soft-delete) plus Activate.
 
 24. Super Admin Users table shows Tenants & Roles (not just SUPER ADMIN / Tenant User) and supports soft-delete. Audit Logs / Activity Logs use mapped actorName + eye detail dialog; SA audit is platform-scoped only.
+
+25. Do not run `next build` while `next dev` is writing types: tsconfig includes `.next/dev/types`, and a half-rewritten `validator.ts` fails the build with errors that are not in `src`. Stop the dev server (or let it finish compiling) before building.
+
+26. Never cast `Object.fromEntries(...)` to `Record<Union, T>` — strict TS rejects it as a mistaken conversion. Build the record with each key written out (or a typed reducer).
+
+27. A game's "Back to Games" must return to the page that opened it. Pass `exitTo` to `GamePlayer` on every play page (Library lesson/game, therapy homework); it sets `PORTAL_ROUTE` for the game. Without it, parents are sent to `/super-admin/library` and bounced to login.
+
+28. A CSS variable set inside `@container ng (...)` only applies to elements INSIDE the container. Setting it on a game wrapper that sits outside `.ng-root` (e.g. `.apa-game`, `.ps-game`) silently does nothing, so phone sizes never applied. Set such variables on the play screen class (`.ps-play`, `.gs-play`, `.mgc-play`).
+
+29. Leaving a game must stop the voice as well as the music (`useGameSession` now does both), and `stopVoice()` must cancel browser speech too: lines flagged `speakUntilRecorded` otherwise kept talking over the next screen or the Library page.

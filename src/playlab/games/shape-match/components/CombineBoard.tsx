@@ -154,6 +154,8 @@ export function CombineBoard({ set, seed, locked, teach, onWrong, onSolved }: Co
     registerPiece,
     centreOf,
     drag,
+    ghostRef,
+    tilt,
     near,
     wrong,
     bump,
@@ -311,9 +313,11 @@ export function CombineBoard({ set, seed, locked, teach, onWrong, onSolved }: Co
         <motion.span
           className="sm-ghost"
           data-card="yes"
-          style={cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" })}
-          animate={{ rotate: drag.tilt }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          ref={ghostRef}
+          style={{
+            ...cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" }),
+            rotate: tilt,
+          }}
           aria-hidden="true"
         >
           {cards[drag.id].parts.map((piece, i) => (

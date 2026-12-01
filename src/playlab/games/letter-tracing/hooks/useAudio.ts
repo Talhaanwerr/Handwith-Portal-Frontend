@@ -13,7 +13,8 @@
  */
 
 import { useCallback, useEffect } from "react";
-import { playClip, playSequence, preloadClips, stopVoice } from "@shared/audio/voice";
+import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
+import { playClip, playSequence, preloadClips } from "@shared/audio/voice";
 import {
   initAudio,
   playCorrectSound,
@@ -61,8 +62,11 @@ export function useAudio() {
   // Wire shared volume/mute settings once on mount
   useEffect(() => {
     initAudio();
-    return () => stopVoice();
   }, []);
+  // Silence on leave — unless the next screen has already started talking:
+  // screens cross-fade, so a plain stopVoice() on unmount cut off the line
+  // the incoming screen (the next letter, the celebration) had just begun.
+  useStopVoiceOnLeave();
 
   /** Speak the letter (or number) name from its pre-generated clip */
   const pronounceLetter = useCallback((letter: string) => {

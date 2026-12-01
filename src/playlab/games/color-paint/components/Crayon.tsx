@@ -5,7 +5,7 @@ import type { PaintColor } from "@games/color-paint/constants/colors";
 import { OUTLINE_INK } from "@games/color-paint/constants/colors";
 
 /** What a crayon is doing right now — drives its look and its motion. */
-export type CrayonState = "idle" | "active" | "wrong" | "dim";
+export type CrayonState = "idle" | "active" | "wrong" | "dim" | "crossed";
 
 interface CrayonProps {
   color: PaintColor;
@@ -22,11 +22,14 @@ interface CrayonProps {
  * crayon stays exactly where it was so the child can simply try the next one.
  */
 export function Crayon({ color, state, onPick }: CrayonProps) {
+  const crossed = state === "crossed";
   return (
     <motion.button
       type="button"
       onClick={onPick}
-      className={`cp-crayon ${state === "active" ? "is-active" : ""} ${state === "dim" ? "is-dim" : ""}`}
+      disabled={crossed}
+      aria-disabled={crossed || undefined}
+      className={`cp-crayon ${state === "active" ? "is-active" : ""} ${state === "dim" ? "is-dim" : ""} ${crossed ? "is-crossed" : ""}`}
       animate={
         state === "wrong"
           ? { x: [0, -8, 8, -6, 6, 0], y: 0 }

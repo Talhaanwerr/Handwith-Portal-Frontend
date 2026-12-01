@@ -27,7 +27,7 @@ import {
 } from "@/lib/admin-game-titles-api";
 import { adminLibraryApi } from "@/lib/admin-library-api";
 import { DIFFICULTY_LABELS } from "@/features/library/labels";
-import { GAMES } from "@/constants/games";
+import { GAMES, gameOptionLabel } from "@/constants/games";
 import { cn } from "@/lib/utils";
 
 const PLAYLAB_IDS = new Set(GAMES.map((g) => g.id));
@@ -468,7 +468,7 @@ function LessonInlineForm({
           <option value="">Select a game…</option>
           {PLAYLAB_OPTIONS.map((g) => (
             <option key={g.id} value={g.id}>
-              {g.glyph} {g.title} ({g.id})
+              {g.glyph} {gameOptionLabel(g)} ({g.id})
             </option>
           ))}
         </Select>

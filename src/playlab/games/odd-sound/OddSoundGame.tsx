@@ -21,6 +21,12 @@ const useOddSoundStore = createShowStore("odd-sound-progress", TOTAL_ROUNDS);
 const SHOWCASE = ROUNDS[0].pictures.slice(0, 3).map((word) => ({ word, letter: word[0] }));
 const RAIN = ROUNDS.slice(0, 3).flatMap((r) => r.pictures.slice(0, 2));
 
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /** Coarse history buckets, so Back walks the game the way a child walked in. */
 function toBucket(screen: ShowScreen): "menu" | "play" {
   return screen === "splash" ? "menu" : "play";
@@ -65,9 +71,9 @@ export function OddSoundGame() {
     <GameStage>
       {/* `pgs-root`: the stage's container and its shared screen styles */}
       <div className="pgs-root odd-root">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
               <ShowSplash
                 title="Odd Sound Out"
                 level="Level 3 Phonics"
@@ -81,7 +87,7 @@ export function OddSoundGame() {
           )}
 
           {screen === "play" && index < TOTAL_ROUNDS && (
-            <motion.div key="play" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="play" className="absolute inset-0" {...SCREEN}>
               {/* the run's first question shows the teaching hand by itself */}
               <FirstPlayHand on={index === 0}>
                 <OddRound
@@ -95,7 +101,7 @@ export function OddSoundGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN}>
               <ShowDone
                 rain={RAIN}
                 firstTry={firstTry}

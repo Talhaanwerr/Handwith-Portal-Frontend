@@ -51,6 +51,9 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   /** Every swap made: the card shows the whole family. */
   const [family, setFamily] = useState(false);
   const [hint, setHint] = useState(false);
+  /** This swap's wrong blocks: crossed out after their first wrong drop, so
+   *  they cannot be dropped (or missed) again. Cleared with each new swap. */
+  const [spent, setSpent] = useState<readonly number[]>([]);
   /** Bumped by every wrong block: the hat shakes once more. */
   const [shake, setShake] = useState(0);
   /** The step whose right block went into the hat (hidden until the next
@@ -130,6 +133,7 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     burst(hatRef.current);
     schedule(() => {
       setStep(next);
+      setSpent([]);
       burst(cardRef.current);
       void playSequenceChecked([clipFor(made)], 0).then(() => {
         if (!alive.current) return;
@@ -157,7 +161,7 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     slopPx: 30,
     onDrop: (i, target, info) => {
       if (!info.moved) return; // the pick-up already said its sound
-      if (target === null || isSolved() || !live) {
+      if (target === null || isSolved() || !live || spent.includes(i)) {
         slideBack(stageRef.current, tileRefs.current[i], info);
         return;
       }
@@ -170,20 +174,21 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
       slideBack(stageRef.current, tileRefs.current[i], info);
       setHint(true);
       setShake((n) => n + 1);
+      setSpent((s) => [...s, i]);
       onMiss();
     },
   });
 
   const pick = useCallback(
     (e: React.PointerEvent<HTMLElement>, i: number) => {
-      if (solved || !live) return;
+      if (solved || !live || spent.includes(i)) return;
       if (start(e, i)) {
         stopVoice(); // a move during the opening is a real move: the opening stops
         playPickUpSound();
         void playClip(soundOf(swap.tiles[i]));
       }
     },
-    [live, solved, start, swap.tiles]
+    [live, solved, spent, start, swap.tiles]
   );
 
   const register = useCallback((i: number, el: HTMLDivElement | null) => {
@@ -317,6 +322,7 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
               letter={l}
               away={dragging === i || (dropped === step && i === answer)}
               hint={hint && i === answer}
+              spent={spent.includes(i)}
               onPick={pick}
               register={register}
             />
@@ -359,6 +365,7 @@ const Tile = memo(function Tile({
   letter,
   away,
   hint,
+  spent,
   onPick,
   register,
 }: {
@@ -366,15 +373,20 @@ const Tile = memo(function Tile({
   letter: string;
   away: boolean;
   hint: boolean;
+  /** Dropped wrongly already: crossed out. */
+  spent: boolean;
   onPick: (e: React.PointerEvent<HTMLElement>, i: number) => void;
   register: (i: number, el: HTMLDivElement | null) => void;
 }) {
   return (
     <div
       ref={(el) => register(index, el)}
-      className={`mht-tile touch-none ${away ? "is-away" : ""} ${hint ? "is-hint" : ""}`}
+      className={`mht-tile touch-none ${away ? "is-away" : ""} ${hint ? "is-hint" : ""} ${
+        spent ? "is-wrong" : ""
+      }`}
       onPointerDown={(e) => onPick(e, index)}
       role="button"
+      aria-disabled={spent || undefined}
       aria-label={`The letter ${letter} — drag it into the hat`}
     >
       <motion.span

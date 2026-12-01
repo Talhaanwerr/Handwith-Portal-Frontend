@@ -255,6 +255,12 @@
 .mht-tile.is-away {
   visibility: hidden;
 }
+/* a wrong block stays crossed out and cannot be dragged again */
+.mht-tile.is-wrong {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: default;
+}
 .mht-tile.is-hint {
   animation: mht-hint 1.1s ease-in-out infinite;
 }

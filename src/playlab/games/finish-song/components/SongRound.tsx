@@ -49,6 +49,8 @@ export function SongRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   /** How many eggs have hatched (left to right). */
   const [hatched, setHatched] = useState(0);
   const [wrong, setWrong] = useState(false);
+  /** Eggs already picked wrongly: crossed out, they cannot be missed twice. */
+  const [missed, setMissed] = useState<readonly number[]>([]);
   const [hops, setHops] = useState(0);
   const [singing, setSinging] = useState(false);
   const [line, setLine] = useState(clipText(clip));
@@ -167,6 +169,7 @@ export function SongRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     (i: number) => {
       const w = eggs[i];
       if ((phase !== "pick" && phase !== "hatch") || i >= hatched || isSolved()) return;
+      if (missed.includes(i)) return;
       if (phase === "hatch") {
         // a tap while the eggs are still being named is a real move: the
         // naming stops, the rest of the eggs open, and the tap counts
@@ -179,6 +182,7 @@ export function SongRound({ round, title, onDone, onMiss, onHome, onExitPortal }
         playIncorrectSound();
         wobble(eggRefs.current[i], true);
         setWrong(true);
+        setMissed((m) => [...m, i]);
         setPokes((n) => n + 1);
         setLine(clipText(TRY));
         onMiss();
@@ -199,7 +203,7 @@ export function SongRound({ round, title, onDone, onMiss, onHome, onExitPortal }
         finish(nestRef.current);
       });
     },
-    [answer, burst, clip, eggs, finish, hatched, isSolved, onMiss, phase, wobble]
+    [answer, burst, clip, eggs, finish, hatched, isSolved, missed, onMiss, phase, wobble]
   );
 
   /** The bird or her notes: tap to hear the song again (once the eggs are
@@ -288,9 +292,11 @@ export function SongRound({ round, title, onDone, onMiss, onHome, onExitPortal }
                 type="button"
                 className={`fms-egg fms-egg--${i} ${i < hatched ? "is-open" : ""} ${
                   wrong && i === right ? "is-hint" : ""
-                } ${phase === "right" && i === right ? "is-right" : ""}`}
+                } ${phase === "right" && i === right ? "is-right" : ""} ${
+                  missed.includes(i) ? "is-wrong" : ""
+                }`}
                 onClick={() => pick(i)}
-                disabled={i >= hatched}
+                disabled={i >= hatched || missed.includes(i)}
                 aria-label={i < hatched ? w : "An egg"}
               >
                 <Egg word={w} index={i} open={i < hatched} />

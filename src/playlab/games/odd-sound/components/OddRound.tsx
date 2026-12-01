@@ -89,6 +89,17 @@ export function OddRound({ index, onSolved, onBack, onExitPortal }: OddRoundProp
     [round, index]
   );
 
+  /** The cancel of the last "hear again" run, so a newer one (or leaving the
+   *  round) stops the old one from moving the cards and the bar. */
+  const hearCancel = useRef<() => void>(() => {});
+  useEffect(
+    () => () => {
+      hearCancel.current();
+      hearCancel.current = () => {};
+    },
+    [index]
+  );
+
   // a new round: name the four, then ask
   useEffect(() => {
     let cancel = () => {};
@@ -185,7 +196,8 @@ export function OddRound({ index, onSolved, onBack, onExitPortal }: OddRoundProp
             onClick={() => {
               if (!ready || solved) return;
               playClickSound();
-              nameAll([], () => {});
+              hearCancel.current();
+              hearCancel.current = nameAll([], () => {});
             }}
             aria-label="Hear the four words again"
           >

@@ -6,6 +6,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useEffect,
   useState,
   type ComponentType,
   type LazyExoticComponent,
@@ -13,7 +14,11 @@ import {
 import { GAMES } from "@/constants/games";
 import { HowToPlay } from "@shared/components/ui/HowToPlay";
 import { HowToPlayProvider } from "@shared/components/ui/HowToPlayGate";
-import { GATED_GAMES, howToPlayFor } from "@shared/constants/howToPlay";
+import { GATED_GAMES, LESSON_HOME_GAMES, howToPlayFor } from "@shared/constants/howToPlay";
+import { GAME_LESSON_BY_ID } from "@/constants/gameLessons";
+import { GameLessonProvider } from "@shared/lesson/GameLesson";
+import { setPortalRoute } from "@shared/constants/routes";
+import { GameErrorBoundary, GameLoading, GameMissing } from "./GameFallbacks";
 
 const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
   "letter-tracing": lazy(() =>
@@ -237,6 +242,101 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
       default: m.RainbowWordsVioletGame,
     }))
   ),
+  "try-it-float": lazy(() =>
+    import("@games/try-it-float/TryItFloatGame").then((m) => ({
+      default: m.TryItFloatGame,
+    }))
+  ),
+  "try-it-roll": lazy(() =>
+    import("@games/try-it-roll/TryItRollGame").then((m) => ({
+      default: m.TryItRollGame,
+    }))
+  ),
+  "try-it-grow": lazy(() =>
+    import("@games/try-it-grow/TryItGrowGame").then((m) => ({
+      default: m.TryItGrowGame,
+    }))
+  ),
+  "try-it-wind": lazy(() =>
+    import("@games/try-it-wind/TryItWindGame").then((m) => ({
+      default: m.TryItWindGame,
+    }))
+  ),
+  "feed-me-farm": lazy(() =>
+    import("@games/feed-me-farm/FeedMeFarmGame").then((m) => ({
+      default: m.FeedMeFarmGame,
+    }))
+  ),
+  "feed-me-jungle": lazy(() =>
+    import("@games/feed-me-jungle/FeedMeJungleGame").then((m) => ({
+      default: m.FeedMeJungleGame,
+    }))
+  ),
+  "feed-me-wild": lazy(() =>
+    import("@games/feed-me-wild/FeedMeWildGame").then((m) => ({
+      default: m.FeedMeWildGame,
+    }))
+  ),
+  "goes-together-weather": lazy(() =>
+    import("@games/goes-together-weather/GoesTogetherWeatherGame").then((m) => ({
+      default: m.GoesTogetherWeatherGame,
+    }))
+  ),
+  "goes-together-homes": lazy(() =>
+    import("@games/goes-together-homes/GoesTogetherHomesGame").then((m) => ({
+      default: m.GoesTogetherHomesGame,
+    }))
+  ),
+  "goes-together-things": lazy(() =>
+    import("@games/goes-together-things/GoesTogetherThingsGame").then((m) => ({
+      default: m.GoesTogetherThingsGame,
+    }))
+  ),
+  "big-small-animals": lazy(() =>
+    import("@games/big-small-animals/BigSmallAnimalsGame").then((m) => ({
+      default: m.BigSmallAnimalsGame,
+    }))
+  ),
+  "big-small-food": lazy(() =>
+    import("@games/big-small-food/BigSmallFoodGame").then((m) => ({
+      default: m.BigSmallFoodGame,
+    }))
+  ),
+  "big-small-toys": lazy(() =>
+    import("@games/big-small-toys/BigSmallToysGame").then((m) => ({
+      default: m.BigSmallToysGame,
+    }))
+  ),
+  "peek-a-boo-garden": lazy(() =>
+    import("@games/peek-a-boo-garden/PeekABooGardenGame").then((m) => ({
+      default: m.PeekABooGardenGame,
+    }))
+  ),
+  "peek-a-boo-home": lazy(() =>
+    import("@games/peek-a-boo-home/PeekABooHomeGame").then((m) => ({
+      default: m.PeekABooHomeGame,
+    }))
+  ),
+  "peek-a-boo-farm": lazy(() =>
+    import("@games/peek-a-boo-farm/PeekABooFarmGame").then((m) => ({
+      default: m.PeekABooFarmGame,
+    }))
+  ),
+  "make-it-garden": lazy(() =>
+    import("@games/make-it-garden/MakeItGardenGame").then((m) => ({
+      default: m.MakeItGardenGame,
+    }))
+  ),
+  "make-it-sky": lazy(() =>
+    import("@games/make-it-sky/MakeItSkyGame").then((m) => ({
+      default: m.MakeItSkyGame,
+    }))
+  ),
+  "make-it-party": lazy(() =>
+    import("@games/make-it-party/MakeItPartyGame").then((m) => ({
+      default: m.MakeItPartyGame,
+    }))
+  ),
   "our-world-animals": lazy(() =>
     import("@games/our-world-animals/OurWorldAnimalsGame").then((m) => ({
       default: m.OurWorldAnimalsGame,
@@ -299,6 +399,15 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
   ),
   "colours-road": lazy(() =>
     import("@games/colours-road/ColoursRoadGame").then((m) => ({ default: m.ColoursRoadGame }))
+  ),
+  "magic-fill": lazy(() =>
+    import("@games/magic-fill/MagicFillGame").then((m) => ({ default: m.MagicFillGame }))
+  ),
+  "paint-number": lazy(() =>
+    import("@games/paint-number/PaintNumberGame").then((m) => ({ default: m.PaintNumberGame }))
+  ),
+  "glow-studio": lazy(() =>
+    import("@games/glow-studio/GlowStudioGame").then((m) => ({ default: m.GlowStudioGame }))
   ),
   "colours-sea": lazy(() =>
     import("@games/colours-sea/ColoursSeaGame").then((m) => ({ default: m.ColoursSeaGame }))
@@ -443,6 +552,9 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
 interface GamePlayerProps {
   gameId: string;
   className?: string;
+  /** Where the game's own "Back to Games" goes — the page it was opened
+   *  from. Default: the admin Library (the admin preview). */
+  exitTo?: string;
 }
 
 /**
@@ -457,14 +569,26 @@ interface GamePlayerProps {
  * music or narration starts behind it. Either way nothing starts until the
  * child presses Play.
  */
-export function GamePlayer({ gameId, className }: GamePlayerProps) {
-  const Game = GAME_COMPONENTS[gameId];
-  const steps = howToPlayFor(gameId);
+export function GamePlayer({ gameId, className, exitTo }: GamePlayerProps) {
+  // every game's "Back to Games" returns to the page that opened it
+  useEffect(() => {
+    setPortalRoute(exitTo);
+    return () => setPortalRoute();
+  }, [exitTo]);
+  // A LESSON of a split game opens its game, told which part to play.
+  const lesson = GAME_LESSON_BY_ID.get(gameId);
+  const baseId = lesson?.game ?? gameId;
+  const Game = GAME_COMPONENTS[baseId];
+  const steps = howToPlayFor(baseId, lesson?.key);
   const title = GAMES.find((g) => g.id === gameId)?.title;
   // Keyed by game id, so opening another game shows its own card again.
   const [startedId, setStartedId] = useState<string | null>(null);
   const start = useCallback(() => setStartedId(gameId), [gameId]);
-  const gated = GATED_GAMES.has(gameId);
+  // A lesson opens on its game's home screen and gets the card from that
+  // screen's Play (LESSON_HOME_GAMES); a lesson whose game does not do that
+  // yet gets the card first, before the game mounts.
+  const lessonHome = !!lesson && LESSON_HOME_GAMES.has(baseId);
+  const gated = lesson ? lessonHome : GATED_GAMES.has(baseId);
   const started = gated || startedId === gameId || !steps;
 
   return (
@@ -476,15 +600,26 @@ export function GamePlayer({ gameId, className }: GamePlayerProps) {
     >
       {Game ? (
         started ? (
-          <HowToPlayProvider gameId={gameId} title={title}>
-            <Suspense fallback={null}>
-              <Game />
-            </Suspense>
+          <HowToPlayProvider
+            gameId={baseId}
+            title={title}
+            shown={!!lesson && !lessonHome}
+            lessonKey={lesson?.key}
+          >
+            <GameLessonProvider lesson={lesson?.key}>
+              <GameErrorBoundary>
+                <Suspense fallback={<GameLoading />}>
+                  <Game />
+                </Suspense>
+              </GameErrorBoundary>
+            </GameLessonProvider>
           </HowToPlayProvider>
         ) : (
           <HowToPlay gameTitle={title} steps={steps} onPlay={start} onClose={start} />
         )
-      ) : null}
+      ) : (
+        <GameMissing />
+      )}
     </div>
   );
 }

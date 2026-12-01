@@ -4,6 +4,7 @@ import { ModeSelect } from "@shared/components/game/ModeSelect";
 import { useHuntStore, type HuntMode } from "@games/letter-hunt/store/huntStore";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
  * Letter Hunt's Free / 5 Star picker — the SAME screen component the tracing
@@ -19,13 +20,17 @@ export function HuntModeSelect() {
   const setMode = useHuntStore((s) => s.setMode);
   const setScreen = useHuntStore((s) => s.setScreen);
   const { gate } = useHowToPlay();
+  /** A lesson already showed the card from its home's Play. */
+  const inLesson = !!useGameLesson();
 
   const choose = (mode: HuntMode) => {
     playClickSound();
-    gate(() => {
+    const start = () => {
       setMode(mode);
       setScreen("level");
-    }, mode);
+    };
+    if (inLesson) start();
+    else gate(start, mode);
   };
 
   return (

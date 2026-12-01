@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import {
   useOceanStore,
@@ -23,6 +22,7 @@ import { playClip } from "@shared/audio/voice";
 import { playClickSound } from "@shared/audio/sfx";
 import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
 import { FriendlyShark } from "@games/feed-the-shark/components/SharkArt";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
  * The world every Ocean ABC screen sits in — the SAME seabed, light rays and
@@ -152,15 +152,17 @@ export function OceanPopModeSelect() {
 
 /** BIG LETTERS / small letters — the only choice in the game. */
 export function OceanModeSelect() {
-  const router = useRouter();
   const { module, setCase, setScreen } = useOceanStore();
+  /** One lesson: how the round ends is already set, and Back returns to the
+   *  lesson's activity list (Pop only). */
+  const inLesson = !!useGameLesson();
 
   const pick = (c: LetterCase) => {
     playClickSound();
     setCase(c);
     // Bubble Pop on its own has a second question — how the round ends. Every
     // other module goes straight to the letter map.
-    setScreen(module === "pop" ? "popMode" : "grid");
+    setScreen(module === "pop" && !inLesson ? "popMode" : "grid");
   };
 
   const options: { c: LetterCase; title: string; preview: string; aria: string }[] = [
@@ -184,7 +186,9 @@ export function OceanModeSelect() {
         pinned
         onClick={() => {
           playClickSound();
-          router.back();
+          // straight to the activity list (router.back() did nothing in a
+          // fresh tab)
+          setScreen("modules");
         }}
       />
 
@@ -230,6 +234,8 @@ export function OceanModeSelect() {
 export function OceanModules({ onExitPortal = () => {} }: { onExitPortal?: () => void }) {
   const { module, setModule, setScreen } = useOceanStore();
   const { gate } = useHowToPlay();
+  /** One lesson is Bubble Pop: only its card is shown, as the lesson's Play. */
+  const inLesson = !!useGameLesson();
 
   const pick = (m: OceanModule) => {
     playClickSound();
@@ -300,27 +306,29 @@ export function OceanModules({ onExitPortal = () => {} }: { onExitPortal?: () =>
         </p>
 
         <div className="relative z-10 flex flex-wrap items-center justify-center gap-5">
-          {options.map((o, i) => (
-            <motion.button
-              key={o.m}
-              onClick={() => pick(o.m)}
-              className={`oab-module-btn flex flex-col items-center justify-center gap-1 ${
-                o.m === "combined" ? "oab-module-btn--hero" : ""
-              } ${module === o.m ? "oab-module-btn--current" : ""}`}
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.1 + i * 0.07, type: "spring", stiffness: 260, damping: 20 }}
-              whileTap={{ scale: 0.94 }}
-              whileHover={{ scale: 1.04 }}
-              aria-label={o.aria}
-            >
-              <span className="oab-module-icon" aria-hidden="true">
-                {o.icon}
-              </span>
-              <span className="oab-module-title font-rounded font-black">{o.title}</span>
-              <span className="oab-module-sub font-rounded font-bold">{o.sub}</span>
-            </motion.button>
-          ))}
+          {options
+            .filter((o) => !inLesson || o.m === "pop")
+            .map((o, i) => (
+              <motion.button
+                key={o.m}
+                onClick={() => pick(o.m)}
+                className={`oab-module-btn flex flex-col items-center justify-center gap-1 ${
+                  o.m === "combined" ? "oab-module-btn--hero" : ""
+                } ${module === o.m ? "oab-module-btn--current" : ""}`}
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.1 + i * 0.07, type: "spring", stiffness: 260, damping: 20 }}
+                whileTap={{ scale: 0.94 }}
+                whileHover={{ scale: 1.04 }}
+                aria-label={o.aria}
+              >
+                <span className="oab-module-icon" aria-hidden="true">
+                  {o.icon}
+                </span>
+                <span className="oab-module-title font-rounded font-black">{o.title}</span>
+                <span className="oab-module-sub font-rounded font-bold">{o.sub}</span>
+              </motion.button>
+            ))}
         </div>
       </div>
     </div>
@@ -329,7 +337,6 @@ export function OceanModules({ onExitPortal = () => {} }: { onExitPortal?: () =>
 
 /** Letter selection — A–Z (or a–z) as bubbles, plus Start from A / Continue. */
 export function OceanGrid() {
-  const router = useRouter();
   const store = useOceanStore();
   const { letterCase, setScreen, beginRun, jumpTo } = store;
   const done = doneFor(store, letterCase);
@@ -361,7 +368,9 @@ export function OceanGrid() {
         pinned
         onClick={() => {
           playClickSound();
-          router.back();
+          // straight to the letter size choice (router.back() did nothing in
+          // a fresh tab)
+          setScreen("mode");
         }}
       />
 

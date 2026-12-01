@@ -9,6 +9,7 @@ import { useGameSession } from "@shared/hooks/useGameSession";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { toRootPoint, type RootPoint } from "@shared/utils/pointer";
 import { playClickSound, playFanfare, playClinkSound, playStarPop } from "@shared/audio/sfx";
@@ -38,6 +39,12 @@ function toBucket(screen: DoorScreen): "menu" | "play" {
  * corridor moving along, not a card being dealt. The screens themselves
  * (home, doors, the end) use the portal's shared PAGE_TRANSITION.
  */
+/** Screens cross-fade (no `mode="wait"`); a leaving screen takes no taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 const SLIDE = {
   initial: { x: "100%" },
   animate: { x: "0%" },
@@ -118,22 +125,38 @@ export function DoorCountGame() {
   const total = levelCount(moduleId);
   const level = MODULES[moduleId].levels[Math.min(levelIndex, total - 1)];
   const playing = screen === "play" && levelIndex < total;
-  /** On the two doors: the pill leaves the game. Anywhere else: it comes
+  /** Opened as ONE LESSON (Count, or More & Less): the home shows only its
+   *  own door, which (after the card) opens it; Back comes home to it. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "count" || lessonKey === "compare" ? lessonKey : undefined;
+  /** On the home doors: the pill leaves the game. Anywhere else: it comes
    *  back here first. */
   const atHome = screen === "home";
 
   const handlePop = useCallback(
     (bucket: string) => {
       interrupt();
-      setScreen(bucket === "menu" ? "home" : "play");
+      if (bucket === "menu") {
+        setScreen("home");
+        return;
+      }
+      // back into the doors (browser Forward, or a reload): a module whose
+      // doors are all open comes back to its end screen, never to a blank one
+      const s = useDoorStore.getState();
+      const id = lesson ?? s.moduleId;
+      useDoorStore.setState({
+        moduleId: id,
+        screen: s.progress[id] >= levelCount(id) ? "final" : "play",
+      });
     },
-    [interrupt, setScreen]
+    [interrupt, setScreen, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
+    // a lesson opens on the home too, with only its own door on it
     onEnter: () => setScreen("home"),
   });
 
@@ -245,15 +268,19 @@ export function DoorCountGame() {
               where the design unit is declared, so the question about the
               shape of the screen and the answer are about the same box. */}
           <div className="dc-stage">
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence initial={false}>
               {screen === "home" && (
-                <motion.div key="home" className="dc-screen-wrap" {...PAGE_TRANSITION}>
-                  <DoorHome progress={progress} onOpen={(id) => gate(() => open(id), id)} />
+                <motion.div key="home" className="dc-screen-wrap" {...SCREEN}>
+                  <DoorHome
+                    progress={progress}
+                    only={lesson}
+                    onOpen={(id) => gate(() => open(id), id)}
+                  />
                 </motion.div>
               )}
 
               {playing && (
-                <motion.div key="play" className="dc-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="play" className="dc-screen-wrap" {...SCREEN}>
                   {/* the doors slide door-to-door inside the screen; the teacher
                       and the vault below stay put while they do */}
                   <AnimatePresence mode="sync" initial={false}>
@@ -271,7 +298,7 @@ export function DoorCountGame() {
               )}
 
               {screen === "final" && (
-                <motion.div key="final" className="dc-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="final" className="dc-screen-wrap" {...SCREEN}>
                   <DoorFinal
                     moduleId={moduleId}
                     onAgain={() => {
@@ -306,7 +333,13 @@ export function DoorCountGame() {
             is already the corridor's woodwork. */}
         <NavPillButton
           label={atHome ? "Back to Games" : "Back"}
-          ariaLabel={atHome ? "Back to the game portal" : "Back to the two doors"}
+          ariaLabel={
+            atHome
+              ? "Back to the game portal"
+              : lesson
+                ? "Back to the door"
+                : "Back to the two doors"
+          }
           tone="kitchen"
           surface="strong"
           pinned

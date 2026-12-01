@@ -8,11 +8,18 @@ import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useMagnetStore, type MagnetScreen } from "@games/magnet-match/store/magnetStore";
 import { TOTAL_GROUPS } from "@games/magnet-match/constants/letters";
 import { MagnetSplash } from "@games/magnet-match/components/MagnetSplash";
 import { MagnetLevel } from "@games/magnet-match/components/MagnetLevel";
 import { MagnetComplete } from "@games/magnet-match/components/MagnetComplete";
+
+/** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
 
 /** Coarse history bucket: splash is "menu"; the 9 auto-advancing groups and
  *  completion collapse into "play" (same grain as the other games). */
@@ -23,7 +30,13 @@ function toBucket(screen: MagnetScreen): "menu" | "play" {
 export function MagnetMatchGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
-  const { screen, groupIndex, setScreen, nextGroup, resetProgress } = useMagnetStore();
+  const { screen, groupIndex, setScreen, nextGroup, resetProgress, setLetterCase } =
+    useMagnetStore();
+  /** Opened as ONE LESSON: "upper" = letter names, "lower" = letter sounds.
+   *  It opens on the splash (that case only); its Play → How to Play card →
+   *  the lesson's run, and Back from play returns to the splash. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -32,8 +45,10 @@ export function MagnetMatchGame() {
       // re-entry with a stale ?step=play URL) — ignoring it left the game on
       // a menu screen while the URL claimed play, so the next Back press
       // appeared to do nothing (the space-letters routing bug, fixed
-      // portal-wide).
-      else if (bucket === "play") setScreen("play");
+      // portal-wide). A finished run lands on its finale: "play" with no
+      // group left to show was a blank screen (browser Forward after the end).
+      else if (bucket === "play")
+        setScreen(useMagnetStore.getState().groupIndex >= TOTAL_GROUPS ? "complete" : "play");
     },
     [setScreen]
   );
@@ -42,7 +57,13 @@ export function MagnetMatchGame() {
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => setScreen("splash"), // always enter through the intro, like every game
+    // always enter through the intro, like every game — a lesson too
+    onEnter: () => {
+      // each case keeps its own place in the alphabet: a lesson switches to
+      // its case (Play starts it again from A only once it has been finished)
+      if (lesson) setLetterCase(lesson);
+      setScreen("splash");
+    },
   });
 
   const handleStart = useCallback(() => {
@@ -57,9 +78,9 @@ export function MagnetMatchGame() {
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
             <MagnetSplash
               groupIndex={groupIndex}
               onStart={() => gate(handleStart)}
@@ -69,14 +90,14 @@ export function MagnetMatchGame() {
           </motion.div>
         )}
         {screen === "play" && groupIndex < TOTAL_GROUPS && (
-          <motion.div key={`play-${groupIndex}`} className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key={`play-${groupIndex}`} className="absolute inset-0" {...SCREEN}>
             {/* keyed by group — each trio remounts fresh: clean local state,
                 fresh shuffle, zero carry-over */}
             <MagnetLevel groupIndex={groupIndex} onGroupComplete={nextGroup} />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
             <MagnetComplete
               onPlayAgain={handleStartFromA}
               onExitPortal={() => router.push(PORTAL_ROUTE)}

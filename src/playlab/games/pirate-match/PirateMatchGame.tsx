@@ -7,6 +7,7 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useMatchStore, type MatchScreen } from "@games/pirate-match/store/matchStore";
 import {
   MatchSplash,
@@ -17,21 +18,36 @@ import {
 import { MatchLevel } from "@games/pirate-match/components/MatchLevel";
 import { MatchComplete } from "@games/pirate-match/components/MatchComplete";
 
+/** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /** Coarse history bucket: splash, case choice and the doorway are browsing
  *  ("menu"); rounds and the finale are "play" — the portal's grain. */
-function toBucket(screen: MatchScreen): "menu" | "play" {
+function toBucket(screen: MatchScreen, inLesson: boolean): "menu" | "play" {
+  // In a lesson the doorway is part of the lesson; splash + the size choice
+  // (the lesson's Play) are its home.
+  if (inLesson) return screen === "splash" || screen === "case" ? "menu" : "play";
   return screen === "level" || screen === "complete" ? "play" : "menu";
 }
 
 export function PirateMatchGame() {
   const router = useRouter();
   const { screen, currentLetter, letterCase, setScreen } = useMatchStore();
+  const setDifficulty = useMatchStore((s) => s.setDifficulty);
+  /** Opened as ONE LESSON (Easy or Hard): splash → the letter-size choice
+   *  (its pick is the lesson's Play: How to Play card) → the doorway; the
+   *  Easy/Hard question is not asked. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "easy" || lessonKey === "hard" ? lessonKey : undefined;
 
   const handlePop = useCallback(
     (bucket: string) => {
       // Back out of a round lands on the doorway — the screen the child
       // actually came from (the workflow rule Ocean Hunt set).
-      if (bucket === "menu") setScreen("start");
+      if (bucket === "menu") setScreen(lesson ? "case" : "start");
       // Restore the round when history says "play" (reload, forward-nav,
       // re-entry with a stale ?step=play URL) — ignoring it left the game on
       // a menu screen while the URL claimed play, so the next Back press
@@ -39,36 +55,39 @@ export function PirateMatchGame() {
       // portal-wide).
       else if (bucket === "play") setScreen(useMatchStore.getState().run ? "level" : "start");
     },
-    [setScreen]
+    [setScreen, lesson]
   );
 
   useGameSession({
     screen,
-    step: toBucket(screen),
+    step: toBucket(screen, !!lesson),
     onHistoryPop: handlePop,
-    onEnter: () => setScreen("splash"),
+    onEnter: () => {
+      if (lesson) setDifficulty(lesson);
+      setScreen("splash");
+    },
   });
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
             <MatchSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "case" && (
-          <motion.div key="case" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="case" className="absolute inset-0" {...SCREEN}>
             <MatchCaseSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "difficulty" && (
-          <motion.div key="difficulty" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="difficulty" className="absolute inset-0" {...SCREEN}>
             <MatchDifficultySelect />
           </motion.div>
         )}
         {screen === "start" && (
-          <motion.div key={`start-${letterCase}`} className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key={`start-${letterCase}`} className="absolute inset-0" {...SCREEN}>
             <MatchStart />
           </motion.div>
         )}
@@ -79,13 +98,13 @@ export function PirateMatchGame() {
           <motion.div
             key={`level-${currentLetter}-${letterCase}`}
             className="absolute inset-0"
-            {...PAGE_TRANSITION}
+            {...SCREEN}
           >
             <MatchLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
             <MatchComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

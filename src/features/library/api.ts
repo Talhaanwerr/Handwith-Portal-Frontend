@@ -200,7 +200,9 @@ export type ChildDashboardPayload = {
   continuePlaying: {
     sessionId: string;
     incomplete: boolean;
-    content: LibraryContentItem;
+    /** One of these two is set: an old content item, or a lesson of a game title. */
+    content: LibraryContentItem | null;
+    gameLesson: GameLessonInHistory | null;
   } | null;
   recentlyPlayed: {
     id: string;
@@ -208,7 +210,8 @@ export type ChildDashboardPayload = {
     durationSecs: number | null;
     score: number | null;
     completionPct: number | null;
-    content: LibraryContentItem;
+    content: LibraryContentItem | null;
+    gameLesson: GameLessonInHistory | null;
   }[];
   recommended: LibraryContentItem[];
 };

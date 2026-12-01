@@ -35,6 +35,8 @@ export function AllPage({ round, title, onDone, onMiss, onHome, onExitPortal }: 
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [found, setFound] = useState<readonly number[]>([]);
   const [wiggle, setWiggle] = useState<{ at: number; n: number }>({ at: -1, n: 0 });
+  /** Wrong picks this round: crossed out, and they cannot be tapped again. */
+  const [missed, setMissed] = useState<readonly number[]>([]);
 
   const cast = useMemo(
     () =>
@@ -58,7 +60,7 @@ export function AllPage({ round, title, onDone, onMiss, onHome, onExitPortal }: 
 
   const tap = useCallback(
     (i: number) => {
-      if (isSolved() || found.includes(i)) return;
+      if (isSolved() || found.includes(i) || missed.includes(i)) return;
       act();
       const el = itemRefs.current[i];
       if (field[i].shape === L.id) {
@@ -73,9 +75,10 @@ export function AllPage({ round, title, onDone, onMiss, onHome, onExitPortal }: 
       playIncorrectSound();
       setWiggle((w) => ({ at: i, n: w.n + 1 }));
       void sayNow([nameClip(field[i].shape), TRY]);
+      setMissed((m) => [...m, i]);
       miss();
     },
-    [L.id, act, burst, field, finish, found, isSolved, miss]
+    [L.id, act, burst, field, finish, found, isSolved, miss, missed]
   );
 
   const next = field.findIndex((f, i) => f.shape === L.id && !found.includes(i));
@@ -177,9 +180,10 @@ export function AllPage({ round, title, onDone, onMiss, onHome, onExitPortal }: 
                       itemRefs.current[i] = el;
                     }}
                     type="button"
-                    className="msh-tap msh-field-shape"
+                    className={`msh-tap msh-field-shape ${missed.includes(i) ? "is-missed" : ""}`}
                     onClick={() => tap(i)}
-                    disabled={gone}
+                    disabled={gone || missed.includes(i)}
+                    aria-disabled={missed.includes(i) || undefined}
                     aria-label={f.shape}
                   >
                     <span

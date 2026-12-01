@@ -210,6 +210,10 @@
 .fms-egg:disabled {
   cursor: default;
 }
+/* a wrong egg stays crossed out and cannot be picked again */
+.fms-egg.is-wrong {
+  opacity: 0.4;
+}
 .fms-shell {
   position: absolute;
   inset: 0;

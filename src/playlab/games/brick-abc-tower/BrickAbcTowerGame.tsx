@@ -87,6 +87,9 @@ function startOf(runs: readonly string[], ri: number): Brick[] {
   return [{ id: `a${ri}-0`, ...AT, y: 0, color: inkColor(l, ri), tag: up(l) }];
 }
 
+/** No refused tray bricks yet. */
+const NONE: readonly string[] = [];
+
 function AbcTower({ api, runs }: { api: PlayApi; runs: readonly string[] }) {
   const [ri, setRi] = useState(0);
   const [bricks, setBricks] = useState<Brick[]>(() => startOf(runs, 0));
@@ -177,6 +180,22 @@ function AbcTower({ api, runs }: { api: PlayApi; runs: readonly string[] }) {
   );
 
   const answer = tray.findIndex((k) => k.tag === up(next ?? ""));
+  // Letters already refused at THIS step stay crossed out in the tray and
+  // cannot be tried again; a new step (or round) starts clean.
+  const [missed, setMissed] = useState<{ key: string; ids: readonly string[] }>({
+    key: "",
+    ids: [],
+  });
+  const crossed = missed.key === `${ri}-${n}` ? missed.ids : NONE;
+  const trayOff = useCallback((k: BrickKind) => crossed.includes(k.tag ?? ""), [crossed]);
+  const cross = useCallback(
+    (id: string) => {
+      if (crossed.includes(id)) return false;
+      setMissed({ key: `${ri}-${n}`, ids: [...crossed, id] });
+      return true;
+    },
+    [crossed, ri, n]
+  );
 
   return (
     <BrickBoard
@@ -190,9 +209,11 @@ function AbcTower({ api, runs }: { api: PlayApi; runs: readonly string[] }) {
       snap={snap}
       accept={accept}
       onPlaced={onPlaced}
-      onRejected={() => {
+      onRejected={(b) => {
+        if (!cross(b.tag ?? "")) return;
         if (next) void playSequence(["instr-try-again", `letter-${run[n - 1]}`], 200);
       }}
+      trayOff={trayOff}
       locked={busy}
       handFrom={busy || answer < 0 ? undefined : answer}
       plateColor="#C9B6F2"

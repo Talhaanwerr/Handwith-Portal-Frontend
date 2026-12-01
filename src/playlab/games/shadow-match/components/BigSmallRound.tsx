@@ -37,7 +37,6 @@ export function BigSmallRound({ round, title, onDone, onMiss, onHome, onExitPort
   const r = SIZE_ROUNDS[round];
   const answer = sizeAnswer(r);
   const ask = ASK[r.ask].say;
-  const yes = ASK[r.ask].say;
   const stageRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const refRef = useRef<HTMLDivElement>(null);
@@ -69,7 +68,8 @@ export function BigSmallRound({ round, title, onDone, onMiss, onHome, onExitPort
         setRight(true);
         burst(spots.current[i]);
         playStarPop();
-        void sayAfter(yes);
+        // the right shadow: its word ("big" / "small") once more
+        void sayAfter(ask);
         finish(boardRef.current);
         return;
       }
@@ -79,7 +79,7 @@ export function BigSmallRound({ round, title, onDone, onMiss, onHome, onExitPort
       shake(refRef.current);
       onMiss();
     },
-    [answer, burst, finish, isSolved, onMiss, wrong, yes]
+    [answer, ask, burst, finish, isSolved, onMiss, wrong]
   );
 
   const register = useCallback((i: number, el: HTMLButtonElement | null) => {

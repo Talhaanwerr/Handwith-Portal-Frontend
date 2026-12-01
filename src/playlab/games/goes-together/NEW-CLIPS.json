@@ -1,0 +1,32 @@
+[
+  {
+    "id": "gtg-welcome",
+    "file": "/audio/goes-together/welcome.mp3",
+    "text": "Goes Together!"
+  },
+  {
+    "id": "gtg-done",
+    "file": "/audio/goes-together/done.mp3",
+    "text": "You found all the pairs!"
+  },
+  {
+    "id": "gtg-mode-weather",
+    "file": "/audio/goes-together/mode-weather.mp3",
+    "text": "What do we need in this weather?"
+  },
+  {
+    "id": "gtg-mode-homes",
+    "file": "/audio/goes-together/mode-homes.mp3",
+    "text": "Who lives where?"
+  },
+  {
+    "id": "gtg-mode-things",
+    "file": "/audio/goes-together/mode-things.mp3",
+    "text": "Which things go together?"
+  },
+  {
+    "id": "gtg-ask",
+    "file": "/audio/goes-together/ask.mp3",
+    "text": "What goes with it?"
+  }
+]

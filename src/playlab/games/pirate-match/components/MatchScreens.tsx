@@ -21,6 +21,7 @@ import { playClickSound } from "@shared/audio/sfx";
 import { PirateOcean, IslandMound, PalmTree } from "@shared/components/pirate/PirateOcean";
 import { PirateShip } from "@shared/components/pirate/PirateShip";
 import { PirateParrot } from "@shared/components/pirate/PirateMapAndParrot";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
  * The world every Pirate Match screen sits in — COMPOSED from the shared
@@ -126,6 +127,10 @@ export function MatchSplash({ onExitPortal }: { onExitPortal?: () => void }) {
 /** BIG/small — the SHARED picker; pirate.css paints the plates via pp-world. */
 export function MatchCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: () => void }) {
   const { setCase, setScreen } = useMatchStore();
+  /** One lesson is Easy or Hard already: no second question. Its pick is
+   *  the lesson's Play — the How to Play card, then the doorway. */
+  const inLesson = !!useGameLesson();
+  const { gate } = useHowToPlay();
 
   return (
     <div className="pm-screen pp-world relative h-full w-full">
@@ -134,11 +139,20 @@ export function MatchCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
         subtitle="Match each letter to its treasure picture"
         backdrop={<PirateWorld />}
         tone="pirate"
-        backAriaLabel="Back to Pirate Match home"
-        onBack={onExitPortal}
+        backAriaLabel={inLesson ? "Back to the game portal" : "Back to Pirate Match home"}
+        // the whole game goes home to its splash; in a lesson this screen is
+        // the home (the splash only passes through), so Back leaves
+        onBack={() => (inLesson ? onExitPortal() : setScreen("splash"))}
         onPick={(c: LetterCase) => {
-          setCase(c);
-          setScreen("difficulty");
+          if (!inLesson) {
+            setCase(c);
+            setScreen("difficulty");
+            return;
+          }
+          gate(() => {
+            setCase(c);
+            setScreen("start");
+          });
         }}
       />
     </div>
@@ -197,7 +211,10 @@ export function MatchDifficultySelect() {
 export function MatchStart() {
   const store = useMatchStore();
   const { letterCase, setScreen, beginRun } = store;
-  const { gate } = useHowToPlay();
+  const { gate: gateCard } = useHowToPlay();
+  /** A lesson already showed the How to Play card from its size choice. */
+  const inLesson = !!useGameLesson();
+  const gate = (start: () => void) => (inLesson ? start() : gateCard(start));
   const done = doneFor(store, letterCase);
 
   const nextUndone = continueLetter(ALPHA, done);

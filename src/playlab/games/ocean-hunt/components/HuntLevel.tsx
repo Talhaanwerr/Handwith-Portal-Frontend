@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHuntStore, displayLetter } from "@games/ocean-hunt/store/huntStore";
 import { sequenceWindow, optionsFor } from "@games/ocean-hunt/constants/sequence";
@@ -18,6 +17,7 @@ import { ANIMAL_ART } from "@shared/components/illustrations/AnimalArt";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
 import { cssVars } from "@shared/styles/cssVars";
 import { toRootPoint, registerTarget } from "@shared/utils/pointer";
 import {
@@ -75,6 +75,10 @@ interface DragState {
   x: number;
   y: number;
 }
+/** How long the seat takes (s); landing also runs on a timer this long plus
+ *  a margin, in case the animation never reports done. */
+const FLIGHT_S = 0.16;
+
 interface FlyState {
   fx: number;
   fy: number;
@@ -97,7 +101,6 @@ interface FlyState {
  * for good on the child's first real drag.
  */
 export function HuntLevel() {
-  const router = useRouter();
   const { currentLetter, letterCase, markDone, advance, setScreen } = useHuntStore();
   const store = useHuntStore();
 
@@ -135,6 +138,7 @@ export function HuntLevel() {
   const slotRef = useRef<HTMLButtonElement | null>(null);
   const optionRefs = useRef<Map<string, HTMLElement>>(new Map());
   const schedule = useScheduler();
+  useStopVoiceOnLeave();
 
   useEffect(() => {
     aliveRef.current = true;
@@ -156,10 +160,9 @@ export function HuntLevel() {
       .map((l) => `letter-${l.toLowerCase()}`);
     preloadClips([...ids, `letter-${currentLetter.toLowerCase()}`, cheerId]);
     const t = setTimeout(() => void playSequence(ids, 240), 400);
-    return () => {
-      clearTimeout(t);
-      stopVoice();
-    };
+    // stopping on leave is useStopVoiceOnLeave's job: rounds cross-fade, so a
+    // plain stopVoice() here cut off the next round's first line
+    return () => clearTimeout(t);
   }, [currentLetter, letters, missingIndex, cheerId]);
 
   /** Is this client point inside the empty bubble's snap radius? */
@@ -196,6 +199,12 @@ export function HuntLevel() {
     // loops on its own until the first real drag dismisses it.
   }, [currentLetter, placed, toRoot]);
 
+  // The ghost follows the finger with no React render per move: the
+  // position goes straight into its CSS variables. State changes only when
+  // the snap glow turns on or off, and when the drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
+
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, letter: string) => {
       if (drag || flying || placed) return;
@@ -205,6 +214,7 @@ export function HuntLevel() {
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
+      movedRef.current = false;
       setDrag({ letter, x: p.x, y: p.y });
     },
     [drag, flying, placed, toRoot]
@@ -214,14 +224,20 @@ export function HuntLevel() {
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag((d) => (d ? { ...d, x: p.x, y: p.y } : d));
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 6) movedRef.current = true;
+      ghostRef.current?.style.setProperty("--pl-x", `${p.x}px`);
+      ghostRef.current?.style.setProperty("--pl-y", `${p.y}px`);
       setSnapReady(drag.letter === currentLetter && nearSlot(e.clientX, e.clientY));
     },
     [drag, currentLetter, toRoot, nearSlot]
   );
 
-  /** The right letter has settled into its bubble. */
+  /** The right letter has settled into its bubble — once, however many
+   *  times the flight's animation and its back-up timer report it. */
+  const landedRef = useRef(false);
   const land = useCallback(() => {
+    if (landedRef.current) return;
+    landedRef.current = true;
     setFlying(null);
     setPlaced(true);
     stopVoice(); // end the arrival narration cleanly before the praise
@@ -249,6 +265,10 @@ export function HuntLevel() {
       const letter = drag.letter;
       setDrag(null);
       setSnapReady(false);
+      // a tap (no real movement) is not a drop
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved) return;
 
       if (!nearSlot(e.clientX, e.clientY)) return; // open water — silent
 
@@ -264,6 +284,7 @@ export function HuntLevel() {
       if (slot && rootRect) {
         const r = slot.getBoundingClientRect();
         const p = toRoot(e.clientX, e.clientY);
+        schedule(land, FLIGHT_S * 1000 + 150);
         setFlying({
           fx: p.x,
           fy: p.y,
@@ -274,7 +295,7 @@ export function HuntLevel() {
         land();
       }
     },
-    [drag, currentLetter, nearSlot, toRoot, land, rootRef]
+    [drag, currentLetter, nearSlot, toRoot, land, rootRef, schedule]
   );
 
   const shownTarget = displayLetter(currentLetter, letterCase);
@@ -305,7 +326,9 @@ export function HuntLevel() {
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to the doorway (router.back() did nothing in a fresh
+            // tab); a lesson opens on that doorway too
+            setScreen("start");
           }}
         />
         <div className="oh-pill flex shrink-0 items-center rounded-full px-4 py-2" role="status">
@@ -441,10 +464,10 @@ export function HuntLevel() {
       {/* the seat: a short settle from the drop point into the bubble */}
       {flying && (
         <motion.div
-          className="pointer-events-none absolute z-40"
-          initial={{ left: flying.fx, top: flying.fy }}
-          animate={{ left: flying.tx, top: flying.ty }}
-          transition={{ duration: 0.16, ease: [0.3, 0.7, 0.2, 1] }}
+          className="pointer-events-none absolute top-0 left-0 z-40"
+          initial={{ x: flying.fx, y: flying.fy }}
+          animate={{ x: flying.tx, y: flying.ty }}
+          transition={{ duration: FLIGHT_S, ease: [0.3, 0.7, 0.2, 1] }}
           onAnimationComplete={land}
           aria-hidden="true"
         >
@@ -455,6 +478,7 @@ export function HuntLevel() {
       {/* drag ghost — root-relative absolute, never position:fixed */}
       {drag && (
         <div
+          ref={ghostRef}
           className="oh-ghost pl-at pointer-events-none absolute z-40"
           style={cssVars({
             "--pl-x": `${drag.x}px`,

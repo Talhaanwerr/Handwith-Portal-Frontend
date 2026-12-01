@@ -52,6 +52,14 @@
 .rbw-slot.is-away {
   visibility: hidden;
 }
+/* a wrong card stays crossed out and cannot be tapped again */
+.rbw-slot.is-wrong {
+  pointer-events: none;
+  cursor: default;
+}
+.rbw-slot.is-wrong .rbw-wiggle {
+  opacity: 0.4;
+}
 .rbw-wiggle,
 .rbw-bounce {
   display: block;

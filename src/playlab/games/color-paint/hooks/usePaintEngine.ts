@@ -80,6 +80,8 @@ export function usePaintEngine({
   const mainPixelsRef = useRef(0);
   /** The part this stroke is confined to — chosen on pointer-down. */
   const activeRef = useRef<Path2D | null>(null);
+  /** The paint layer's 2D context, created once with the layer. */
+  const layerCtxRef = useRef<CanvasRenderingContext2D | null>(null);
   const lastRef = useRef<{ x: number; y: number } | null>(null);
   const movesRef = useRef(0);
   const doneRef = useRef(false);
@@ -96,6 +98,10 @@ export function usePaintEngine({
     layer.width = PAINT_PX;
     layer.height = PAINT_PX;
     paintRef.current = layer;
+    // The layer's ONE context, made here with willReadFrequently: the first
+    // getContext call fixes a canvas's options, and the completion count reads
+    // its pixels back again and again.
+    layerCtxRef.current = layer.getContext("2d", { willReadFrequently: true });
     pathsRef.current = regions.map((r) => new Path2D(r.path));
 
     // How many pixels the MAIN part covers, so completion is a share of the
@@ -162,7 +168,7 @@ export function usePaintEngine({
    * was chosen and the apple simply would not paint.
    */
   const regionAt = useCallback((x: number, y: number): Path2D | null => {
-    const ctx = paintRef.current?.getContext("2d");
+    const ctx = layerCtxRef.current;
     if (!ctx) return null;
     for (let i = pathsRef.current.length - 1; i >= 0; i--) {
       if (ctx.isPointInPath(pathsRef.current[i], x, y)) return pathsRef.current[i];
@@ -175,7 +181,7 @@ export function usePaintEngine({
       const layer = paintRef.current;
       const clip = activeRef.current;
       if (!layer || !clip || !color) return;
-      const ctx = layer.getContext("2d", { willReadFrequently: true });
+      const ctx = layerCtxRef.current;
       if (!ctx) return;
 
       ctx.save();
@@ -199,8 +205,7 @@ export function usePaintEngine({
   /** Is the main part covered enough? Fires onMainComplete exactly once. */
   const measure = useCallback(() => {
     if (doneRef.current) return;
-    const layer = paintRef.current;
-    const ctx = layer?.getContext("2d", { willReadFrequently: true });
+    const ctx = layerCtxRef.current;
     const main = pathsRef.current[0];
     if (!ctx || !main || mainPixelsRef.current === 0) return;
     if (countPainted(ctx, main) / mainPixelsRef.current >= COMPLETE_AT) {
@@ -255,7 +260,7 @@ export function usePaintEngine({
 
   const clear = useCallback(() => {
     const layer = paintRef.current;
-    const ctx = layer?.getContext("2d");
+    const ctx = layerCtxRef.current;
     if (!ctx || !layer) return;
     ctx.clearRect(0, 0, layer.width, layer.height);
     movesRef.current = 0;

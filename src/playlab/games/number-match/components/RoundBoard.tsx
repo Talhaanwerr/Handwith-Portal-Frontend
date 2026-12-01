@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import {
   THING_NAMES,
   answerFor,
@@ -36,6 +36,9 @@ const SHAKE_MS = 440;
 const FLIGHT_MS = 420;
 /** How far a carried number is allowed to lean, in degrees. */
 const MAX_TILT = 14;
+/** How far (px) a number must travel before letting go counts as a drop —
+ *  a tap is never a drop. */
+const MOVE_SLOP_PX = 8;
 /** How near a socket a dropped number counts as being over it. */
 const DROP_SLOP_PX = 44;
 /** The cards arrive, the things pop in, the question is asked, and THEN the
@@ -55,10 +58,20 @@ interface BoardProps {
   onSolved: () => void;
 }
 
+/** What is being carried — the only part of a drag React renders. */
 interface DragState {
+  value: number;
+}
+
+/** The whole drag, kept in a ref: the finger's moves never re-render the
+ *  board, they only move the ghost (through motion values). */
+interface HeldState {
   value: number;
   x: number;
   y: number;
+  /** Where the finger went down, so a tap is never taken for a drop. */
+  sx: number;
+  sy: number;
   /** Degrees. A carried thing leans the way it is moving and rights itself
    *  when it stops, which is most of what makes it feel held rather than
    *  dragged across glass. */
@@ -101,7 +114,12 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   /** The same drag, readable from a window listener, where state would be
    *  whatever it was when the listener was attached. */
-  const dragRef = useRef<DragState | null>(null);
+  const dragRef = useRef<HeldState | null>(null);
+  /** The ghost's place and lean, written on every move without a render. */
+  const ghostX = useMotionValue(0);
+  const ghostY = useMotionValue(0);
+  const tiltTarget = useMotionValue(0);
+  const ghostTilt = useSpring(tiltTarget, { stiffness: 260, damping: 18 });
   const chipRefs = useRef<Map<number, HTMLElement>>(new Map());
   const socketRefs = useRef<Map<number, HTMLElement>>(new Map());
   const solvedRef = useRef(false);
@@ -253,12 +271,16 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
         /* the window listeners below are the real safety net */
       }
       const p = toRoot(e.clientX, e.clientY);
-      dragRef.current = { value, x: p.x, y: p.y, tilt: 0 };
-      setDrag(dragRef.current);
+      dragRef.current = { value, x: p.x, y: p.y, sx: p.x, sy: p.y, tilt: 0 };
+      ghostX.set(p.x);
+      ghostY.set(p.y);
+      tiltTarget.jump(0);
+      ghostTilt.jump(0);
+      setDrag({ value });
       setPicked(null);
       playPickUpSound();
     },
-    [locked, flight, drag, toRoot]
+    [locked, flight, drag, toRoot, ghostX, ghostY, tiltTarget, ghostTilt]
   );
 
   const letGo = useCallback(
@@ -267,6 +289,9 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
       if (!current) return;
       dragRef.current = null;
       setDrag(null);
+      // a number that never left the finger's first spot was tapped, not dropped
+      const end = toRoot(clientX, clientY);
+      if (Math.hypot(end.x - current.sx, end.y - current.sy) < MOVE_SLOP_PX) return;
       const over = findDropTarget(
         socketRefs.current,
         clientX,
@@ -301,7 +326,10 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
       const travelled = p.x - held.x;
       const tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, held.tilt * 0.6 + travelled * 0.7));
       dragRef.current = { ...held, x: p.x, y: p.y, tilt };
-      setDrag(dragRef.current);
+      // no React state here: only the ghost moves
+      ghostX.set(p.x);
+      ghostY.set(p.y);
+      tiltTarget.set(tilt);
     };
     const up = (event: PointerEvent) => letGo(event.clientX, event.clientY);
     window.addEventListener("pointermove", move);
@@ -312,7 +340,7 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
     };
-  }, [dragging, toRoot, letGo]);
+  }, [dragging, toRoot, letGo, ghostX, ghostY, tiltTarget]);
 
   /* ── Render ───────────────────────────────────────────────────────────── */
 
@@ -411,10 +439,9 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
       {/* the number under the finger */}
       {drag && (
         <motion.span
-          className="nm-ghost pl-at"
-          style={cssVars({ "--pl-x": drag.x + "px", "--pl-y": drag.y + "px" })}
-          animate={{ rotate: drag.tilt }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          className="nm-ghost"
+          // moved by transform from motion values — no render per finger move
+          style={{ left: 0, top: 0, x: ghostX, y: ghostY, rotate: ghostTilt }}
           aria-hidden="true"
         >
           <Chip value={drag.value} big />

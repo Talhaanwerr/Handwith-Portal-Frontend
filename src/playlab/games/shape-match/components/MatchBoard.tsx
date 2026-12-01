@@ -104,6 +104,8 @@ export function MatchBoard({
     registerHole,
     picked,
     drag,
+    ghostRef,
+    tilt,
     flight,
     near,
     wrong,
@@ -232,9 +234,11 @@ export function MatchBoard({
         <motion.span
           className="sm-ghost"
           data-thing="yes"
-          style={cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" })}
-          animate={{ rotate: drag.tilt }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          ref={ghostRef}
+          style={{
+            ...cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" }),
+            rotate: tilt,
+          }}
           aria-hidden="true"
         >
           <ShapeGlyph piece={pieces[drag.id]} />

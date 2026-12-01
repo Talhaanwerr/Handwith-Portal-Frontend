@@ -52,6 +52,9 @@ function givenBricks(li: number): Brick[] {
   );
 }
 
+/** No refused tray bricks yet. */
+const NONE: readonly string[] = [];
+
 function Wall({ api }: { api: PlayApi }) {
   const [li, setLi] = useState(0);
   const [bricks, setBricks] = useState<Brick[]>(() => givenBricks(0));
@@ -123,6 +126,22 @@ function Wall({ api }: { api: PlayApi }) {
 
   // The hand shows the RIGHT brick, never a wrong one.
   const answer = tray.findIndex((k) => k.color === patternColor(level, n));
+  // Colours already refused at THIS step stay crossed out in the tray and
+  // cannot be tried again; a new step (or round) starts clean.
+  const [missed, setMissed] = useState<{ key: string; ids: readonly string[] }>({
+    key: "",
+    ids: [],
+  });
+  const crossed = missed.key === `${li}-${n}` ? missed.ids : NONE;
+  const trayOff = useCallback((k: BrickKind) => crossed.includes(k.color), [crossed]);
+  const cross = useCallback(
+    (id: string) => {
+      if (crossed.includes(id)) return false;
+      setMissed({ key: `${li}-${n}`, ids: [...crossed, id] });
+      return true;
+    },
+    [crossed, li, n]
+  );
 
   return (
     <BrickBoard
@@ -136,7 +155,10 @@ function Wall({ api }: { api: PlayApi }) {
       snap={snap}
       accept={accept}
       onPlaced={onPlaced}
-      onRejected={() => void playClip("brick-pattern-look")}
+      onRejected={(b) => {
+        if (cross(b.color)) void playClip("brick-pattern-look");
+      }}
+      trayOff={trayOff}
       marks={won ? undefined : [slot]}
       locked={busy}
       handFrom={busy || answer < 0 ? undefined : answer}

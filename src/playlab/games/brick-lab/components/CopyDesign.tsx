@@ -169,6 +169,8 @@ function Build({
       <div className="bk-copy-actions">
         <button
           className="bk-btn bk-hud-small font-rounded font-black"
+          // not during the win cheer: the next design is already on its way
+          disabled={won}
           onClick={onBack}
           aria-label="Back to the designs"
         >

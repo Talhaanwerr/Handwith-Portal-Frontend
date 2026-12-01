@@ -31,6 +31,10 @@ export type Four = readonly [string, string, string, string];
 export interface Place {
   /** Its clip id's tail (`owd-place-<key>`) — the clip says its name. */
   key: string;
+  /** Another kit's own clip for its name (Try It!), instead of `owd-place-<key>`. */
+  clip?: string;
+  /** A word to show instead of the sign's picture and the clip's text (Try It!). */
+  label?: string;
   /** The picture on its sign (never one of the lesson's eight things). */
   sign: string;
   /** Its colour and darker edge. */
@@ -141,7 +145,7 @@ export const ODD = "owd-odd";
 export const TRY = "instr-try-again";
 
 /** The clip that says a place's name. */
-export const placeClip = (p: Place): string => `owd-place-${p.key}`;
+export const placeClip = (p: Place): string => p.clip ?? `owd-place-${p.key}`;
 /** A thing's picture and the recorded clip that names it. */
 export const picOf = (thing: string): string => fluentSrc(thing) ?? "";
 export const sayOf = (thing: string): string => wordClip(thing) ?? "";

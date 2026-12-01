@@ -7,12 +7,13 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
 import { KitchenBackdrop } from "@games/magnet-match/components/KitchenBackdrop";
 import { useFoodSortStore, type FoodScreen } from "@games/food-sort/store/foodSortStore";
-import { moduleById, type ModuleId } from "@games/food-sort/constants/activities";
+import { MODULE_IDS, moduleById, type ModuleId } from "@games/food-sort/constants/activities";
 import { SortingBoard } from "@games/food-sort/components/SortingBoard";
 import { AllDone, PickScreen, SplashScreen } from "@games/food-sort/components/FoodScreens";
 
@@ -57,23 +58,30 @@ export function FoodSortGame() {
   const setScreen = useFoodSortStore((s) => s.setScreen);
   const begin = useFoodSortStore((s) => s.begin);
   const next = useFoodSortStore((s) => s.next);
+  /** Opened as ONE LESSON (one table set): straight into it, out after it. */
+  const lessonKey = useGameLesson();
+  const lesson = MODULE_IDS.find((m) => m === lessonKey);
 
   const current = moduleById(moduleId);
   const total = current.activities.length;
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "menu") setScreen("splash");
+      // a lesson has no module picker: its title is its home
+      if (lesson && (bucket === "menu" || bucket === "pick")) setScreen("splash");
+      else if (lesson && moduleId !== lesson) begin(lesson);
+      else if (bucket === "menu") setScreen("splash");
       else if (bucket === "pick") setScreen("pick");
       else setScreen(index >= total ? "done" : "play");
     },
-    [setScreen, index, total]
+    [setScreen, begin, moduleId, index, total, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
+    // a lesson opens on the title too; its Play goes straight to its tables
     onEnter: () => setScreen("splash"),
     silentScreen: "splash",
   });
@@ -84,6 +92,17 @@ export function FoodSortGame() {
   }, [router]);
 
   const toPick = useCallback(() => setScreen("pick"), [setScreen]);
+  /** The title's Play: the module picker, or — in a lesson — the "How to
+   *  Play" card and then the lesson's own tables. */
+  const start = useCallback(
+    () => (lesson ? gate(() => begin(lesson), lesson) : toPick()),
+    [lesson, gate, begin, toPick]
+  );
+  /** A table's Back: the picker, or the lesson's title. */
+  const back = useCallback(
+    () => (lesson ? setScreen("splash") : toPick()),
+    [lesson, setScreen, toPick]
+  );
   const pick = useCallback((m: ModuleId) => gate(() => begin(m), m), [gate, begin]);
 
   const activity = current.activities[Math.min(index, total - 1)];
@@ -100,7 +119,7 @@ export function FoodSortGame() {
         <AnimatePresence>
           {screen === "splash" && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
-              <SplashScreen onStart={toPick} onExitPortal={exitPortal} />
+              <SplashScreen onStart={start} onExitPortal={exitPortal} />
             </motion.div>
           )}
 
@@ -119,7 +138,7 @@ export function FoodSortGame() {
                 total={total}
                 first={index === 0}
                 onNext={next}
-                onBack={toPick}
+                onBack={back}
                 onExitPortal={exitPortal}
               />
             </motion.div>
@@ -131,7 +150,7 @@ export function FoodSortGame() {
                 label={current.label}
                 tables={total}
                 onAgain={() => begin(moduleId)}
-                onChoose={toPick}
+                onChoose={lesson ? undefined : toPick}
                 onExitPortal={exitPortal}
               />
             </motion.div>

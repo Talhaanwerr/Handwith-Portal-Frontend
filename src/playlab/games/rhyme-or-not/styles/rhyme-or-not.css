@@ -146,6 +146,10 @@
   opacity: 0.55;
   cursor: default;
 }
+/* the wrong thumb, once tapped, stays crossed out */
+.ryn-btn.is-wrong:disabled {
+  opacity: 0.3;
+}
 .ryn-btn:not(:disabled):active {
   translate: 0 0.6cqh;
 }

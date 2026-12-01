@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ANIMAL_ART } from "@shared/components/illustrations/AnimalArt";
@@ -77,13 +78,16 @@ interface ModuleDoneProps {
   outing: Module;
   /** Which module it is, 0-based — picks who comes to the party. */
   index: number;
-  /** There is another picture after this one. */
+  /** There is another picture after this one (in a lesson: play it again). */
   hasNext: boolean;
   onNext: () => void;
   onHome: () => void;
 }
 
 export function ModuleDone({ outing, index, hasNext, onNext, onHome }: ModuleDoneProps) {
+  /** One lesson of the game: no other pictures — "next" plays this one
+   *  again, and home is this lesson's own start screen. */
+  const inLesson = !!useGameLesson();
   const scene = SCENES[outing.scene];
 
   /** How far into the show we are. */
@@ -203,25 +207,25 @@ export function ModuleDone({ outing, index, hasNext, onNext, onHome }: ModuleDon
         {hasNext && (
           <Button
             size="lg"
-            aria-label="Play the next picture"
+            aria-label={inLesson ? "Play this picture again" : "Play the next picture"}
             onClick={() => {
               playClickSound();
               onNext();
             }}
           >
-            Next picture
+            {inLesson ? "Play again" : "Next picture"}
           </Button>
         )}
         <Button
           size={hasNext ? "md" : "lg"}
           variant={hasNext ? "secondary" : "primary"}
-          aria-label="Back to all the pictures"
+          aria-label={inLesson ? "Back to the start of this game" : "Back to all the pictures"}
           onClick={() => {
             playClickSound();
             onHome();
           }}
         >
-          All pictures
+          {inLesson ? "Home" : "All pictures"}
         </Button>
       </motion.div>
 

@@ -181,7 +181,9 @@ export function BagRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
 
           {/* the baggage belt */}
           <div className={`ptr-belt ${riding ? "ptr-belt--moving" : ""}`}>
-            <span className="ptr-belt-band" aria-hidden="true" />
+            <span className="ptr-belt-band" aria-hidden="true">
+              <span className="ptr-belt-slats" />
+            </span>
             <div className="ptr-belt-load">
               <AnimatePresence>
                 {!done.has(owner) && (

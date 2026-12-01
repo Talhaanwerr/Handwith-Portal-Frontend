@@ -37,7 +37,8 @@ export function StwComplete({
   module: ModuleId;
   misses: number;
   onPlayAgain: () => void;
-  onChoose: () => void;
+  /** Back to the three sorts (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
   onRecord: (m: ModuleId, stars: number) => void;
 }) {
@@ -122,13 +123,15 @@ export function StwComplete({
             >
               Play again
             </button>
-            <button
-              type="button"
-              className="stw-done-btn font-rounded font-black"
-              onClick={go(onChoose)}
-            >
-              Another game
-            </button>
+            {onChoose && (
+              <button
+                type="button"
+                className="stw-done-btn font-rounded font-black"
+                onClick={go(onChoose)}
+              >
+                Another game
+              </button>
+            )}
             <button
               type="button"
               className="stw-done-btn font-rounded font-black"

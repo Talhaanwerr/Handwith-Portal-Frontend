@@ -1,4 +1,15 @@
-import { shuffle } from "@shared/utils/random";
+import { unit } from "@shared/utils/hash";
+
+/** A fixed order for a letter's lists (GAME_DEV: no Math.random at render —
+ *  the challenge is built in a render-time useMemo). Same letter, same order;
+ *  `salt` keeps the lists of one letter from sharing an order. */
+function shuffle<T>(items: readonly T[], letter: string, salt: number): T[] {
+  const seed = letter.toLowerCase().charCodeAt(0) * 97 + salt * 13;
+  return items
+    .map((item, i) => ({ item, k: unit(seed + i * 31) }))
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.item);
+}
 import {
   TREAT_ALPHABET,
   letterData,
@@ -46,7 +57,7 @@ function distractorPool(letter: string): TreatWord[] {
 }
 
 function pickDistractors(letter: string, count: number): TreatWord[] {
-  const pool = shuffle(distractorPool(letter));
+  const pool = shuffle(distractorPool(letter), letter, 1);
   const withArt = pool.filter((w) => hasRealArt(w.id));
   const picked = withArt.slice(0, count);
   // only if the art-backed pool is somehow short - today it never is
@@ -61,7 +72,11 @@ export function buildChallenge(letter: string): ChallengeRound[] {
   const data = letterData(letter);
   const lower = data.lower;
   // targets: two DIFFERENT words that begin with the sound; real art first
-  const candidates = shuffle(data.vocabulary.filter((w) => w.initial));
+  const candidates = shuffle(
+    data.vocabulary.filter((w) => w.initial),
+    letter,
+    2
+  );
   const ranked = [
     ...candidates.filter((w) => hasRealArt(w.id)),
     ...candidates.filter((w) => !hasRealArt(w.id)),
@@ -75,7 +90,7 @@ export function buildChallenge(letter: string): ChallengeRound[] {
       promptClips:
         kind === "name" ? [`hunt-find-${lower}`] : [`treat-sound-${lower}`, `phonics-${lower}`],
       target,
-      choices: shuffle([target, ...pickDistractors(letter, CHOICES_PER_ROUND - 1)]),
+      choices: shuffle([target, ...pickDistractors(letter, CHOICES_PER_ROUND - 1)], letter, 3 + i),
     };
   });
 }

@@ -7,14 +7,24 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useJungleStore, type JungleScreen } from "@games/jungle-spy/store/jungleStore";
 import { JungleSplash, JungleGrid } from "@games/jungle-spy/components/JungleScreens";
 import { JungleLevel } from "@games/jungle-spy/components/JungleLevel";
 import { JungleComplete } from "@games/jungle-spy/components/JungleComplete";
 
+/** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /** Coarse history bucket: gameplay is its own step; splash/grid collapse into
  *  "menu" so browsing letters never spams history. */
-function toBucket(screen: JungleScreen): "menu" | "play" {
+function toBucket(screen: JungleScreen, inLesson: boolean): "menu" | "play" {
+  // In a lesson the letter board IS the lesson's part, so it sits with
+  // gameplay and the splash alone is the menu (back from the board → home).
+  if (inLesson) return screen === "splash" ? "menu" : "play";
   // the finale sits with gameplay: back from it returns to the letter board,
   // not out of the game
   return screen === "level" || screen === "complete" ? "play" : "menu";
@@ -22,12 +32,16 @@ function toBucket(screen: JungleScreen): "menu" | "play" {
 
 export function JungleSpyGame() {
   const router = useRouter();
-  const { screen, setScreen } = useJungleStore();
+  const { screen, setScreen, setCase } = useJungleStore();
+  /** Opened as ONE LESSON (ABC or abc): the splash offers only that case, and
+   *  its Play (after the How to Play card) opens that case's board. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
 
   // Back button: from "level" (play), returns to "grid" (letter/case select).
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "menu") setScreen("grid");
+      if (bucket === "menu") setScreen(lesson ? "splash" : "grid");
       // Restore the round when history says "play" (reload, forward-nav,
       // re-entry with a stale ?step=play URL) — ignoring it left the game on
       // a menu screen while the URL claimed play, so the next Back press
@@ -35,37 +49,41 @@ export function JungleSpyGame() {
       // portal-wide).
       else if (bucket === "play") setScreen(useJungleStore.getState().run ? "level" : "grid");
     },
-    [setScreen]
+    [setScreen, lesson]
   );
 
   useGameSession({
     screen,
-    step: toBucket(screen),
+    step: toBucket(screen, !!lesson),
     onHistoryPop: handlePop,
-    // Always land on the splash when entering the game fresh
-    onEnter: () => setScreen("splash"),
+    // Always land on the splash when entering the game fresh (a lesson too:
+    // its splash's Play leads into the lesson's board)
+    onEnter: () => {
+      if (lesson) setCase(lesson);
+      setScreen("splash");
+    },
   });
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
             <JungleSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "grid" && (
-          <motion.div key="grid" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="grid" className="absolute inset-0" {...SCREEN}>
             <JungleGrid onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "level" && (
-          <motion.div key="level" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="level" className="absolute inset-0" {...SCREEN}>
             <JungleLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
             <JungleComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

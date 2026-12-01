@@ -110,7 +110,7 @@ Export name examples already in the repo:
 - Prefer classes scoped to the game (prefix with the game id, e.g. `.star-catch-board`)
 - Shared look: Tailwind tokens already on the PlayLab `@theme` in `src/app/globals.css` (`font-rounded`, `bg-mint`, `bg-lavender`, …)
 
-`playlab.css` is imported only by `src/app/(play)/layout.tsx`. That layout wraps the game in `.pl-shell` (full viewport, overflow hidden). Do not copy that shell into the game.
+`playlab.css` is imported by `src/app/(play)/layout.tsx` and by `GamePlayer.tsx` (so games also style correctly on the Library and homework play pages). The play layout wraps the game in `.pl-shell` (full viewport, overflow hidden). Do not copy that shell into the game.
 
 ### 3. Images / audio files
 
@@ -157,17 +157,25 @@ You do **not** add `src/app/play/<game-id>/page.tsx`. One dynamic route already 
 
 Every folder in `src/playlab/games/` is a game with one `<PascalCase>Game.tsx` root, except these:
 
-| Folder                           | What it is                                                                                            |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `number-groups`                  | A game **and** the NgShell kit (`NgShell`, `NgStage`, `NgCheckpoint`, `createModuleStore`)            |
-| `word-lesson`, `shape-lesson`    | Lesson kits with no root. The `words-*` and `shape-*` folders are thin games built on them            |
-| `word-builder`                   | Lesson kit with no root. The five `word-builder-a` … `-u` folders are thin games built on it          |
-| `rainbow-words`                  | Lesson kit with no root. The seven `rainbow-words-red` … `-violet` folders are thin games built on it |
-| `our-world`                      | Lesson kit with no root. The six `our-world-*` folders are thin games built on it                     |
-| `sticker-studio`                 | Lesson kit with no root. The six `sticker-studio-*` folders are thin games built on it                |
-| `magic-colours`, `fruit-puzzles` | Art, rounds and CSS only. Played through `colours-*` and `fruit-easy` / `fruit-tricky`                |
-| `brick-lab/engine`               | The SVG brick engine the `brick-*` games share                                                        |
-| `blend-read`, `jigsaw-fun`       | Games whose `PictureArt` and `Cheer` components most newer games import                               |
+| Folder                           | What it is                                                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `number-groups`                  | A game **and** the NgShell kit (`NgShell`, `NgStage`, `NgCheckpoint`, `createModuleStore`)                                                                                     |
+| `word-lesson`, `shape-lesson`    | Lesson kits with no root. The `words-*` and `shape-*` folders are thin games built on them                                                                                     |
+| `word-builder`                   | Lesson kit with no root. The five `word-builder-a` … `-u` folders are thin games built on it                                                                                   |
+| `rainbow-words`                  | Lesson kit with no root. The seven `rainbow-words-red` … `-violet` folders are thin games built on it                                                                          |
+| `our-world`                      | Lesson kit with no root. The six `our-world-*` folders are thin games built on it                                                                                              |
+| `sticker-studio`                 | Lesson kit with no root. The six `sticker-studio-*` folders are thin games built on it                                                                                         |
+| `try-it`                         | Lesson kit with no root. The four `try-it-*` folders are thin games; its sort page is `our-world`'s                                                                            |
+| `feed-me`                        | Toddler lesson kit with no root. The three `feed-me-*` folders are thin games built on it                                                                                      |
+| `goes-together`                  | Toddler lesson kit with no root. The three `goes-together-*` folders are thin games built on it                                                                                |
+| `big-small`                      | Toddler lesson kit with no root. The three `big-small-*` folders are thin games built on it                                                                                    |
+| `peek-a-boo`                     | Toddler lesson kit with no root. The three `peek-a-boo-*` folders are thin games built on it                                                                                   |
+| `make-it`                        | Toddler lesson kit with no root. The three `make-it-*` folders are thin games built on it                                                                                      |
+| `tot-kit`                        | Shared by the five toddler kits above: the tap-one hook, the lesson-game factory, `tot.css`                                                                                    |
+| `magic-colours`, `fruit-puzzles` | Art, rounds and CSS only. Played through `colours-*` and `fruit-easy` / `fruit-tricky`                                                                                         |
+| `brick-lab/engine`               | The SVG brick engine the `brick-*` games share                                                                                                                                 |
+| `paint-studio`                   | Painting kit with no root: pictures, paint pots, worlds and CSS for `magic-fill` and `paint-number` (`glow-studio` uses its worlds). `magic-fill` has no stylesheet of its own |
+| `blend-read`, `jigsaw-fun`       | Games whose `PictureArt` and `Cheer` components most newer games import                                                                                                        |
 
 `NEW-CLIPS.json` and `HOW-TO-PLAY.json` at a game's root are read by the audio scripts in `scripts/` (and by the lesson kits). Leave them where they are.
 

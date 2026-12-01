@@ -4,6 +4,15 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { buildRun, advanceRun, type LetterRun, type RunIntent } from "@shared/utils/progression";
 import { ALPHA } from "@games/ocean-hunt/constants/sequence";
+import { asRecord, oneOf } from "@shared/utils/persisted";
+
+/** A saved letter list, keeping only letters this game has, once each. */
+function savedLetters(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((l): l is string => typeof l === "string"))].filter((l) =>
+    ALPHA.includes(l)
+  );
+}
 
 export type LetterCase = "upper" | "lower";
 export type HuntScreen = "splash" | "case" | "start" | "level" | "complete";
@@ -81,6 +90,15 @@ export const useHuntStore = create<HuntState>()(
     {
       name: "ocean-hunt-progress",
       partialize: (s) => ({ done: s.done, doneLower: s.doneLower, letterCase: s.letterCase }),
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        return {
+          ...current,
+          done: savedLetters(saved?.done),
+          doneLower: savedLetters(saved?.doneLower),
+          letterCase: oneOf(saved?.letterCase, ["upper", "lower"] as const, "upper"),
+        };
+      },
     }
   )
 );

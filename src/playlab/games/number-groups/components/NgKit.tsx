@@ -128,11 +128,14 @@ export function useRoundCelebration({
   const cheerId = useMemo(() => cheerFor(cheerSeed), [cheerSeed]);
 
   const aliveRef = useRef(true);
+  /** The frame `finish` waits for before the cheer shows (cancelled on unmount). */
+  const cheerFrame = useRef(0);
   useEffect(() => {
     aliveRef.current = true;
     const mine = ++roundSerial;
     return () => {
       aliveRef.current = false;
+      cancelAnimationFrame(cheerFrame.current);
       // Leaving for the NEXT round: that round is already on screen and
       // already talking (the old one only unmounts when its exit animation
       // ends), so stopping the voice here cut the new round's question off.
@@ -161,7 +164,7 @@ export function useRoundCelebration({
         const r = stampOn.getBoundingClientRect();
         stamp = { x: r.right - a.left - r.width * 0.06, y: r.top - a.top + r.height * 0.08 };
       }
-      requestAnimationFrame(() =>
+      cheerFrame.current = requestAnimationFrame(() =>
         schedule(() => {
           setSolved(true);
           fx.cheer(stamp);

@@ -281,7 +281,8 @@
 /* ── A phone held sideways: the road a little lower ──────────────────────── */
 
 @container ng (max-height: 520px) {
-  .mgc-game {
+  .ng-root .mgc-game,
+  .mgc-play {
     --mgc-floor: 3cqh;
     --mgc-road: 13cqh;
   }
@@ -298,7 +299,8 @@
 /* ── A phone held upright: the picture across the width, on the road ─────── */
 
 @container ng (orientation: portrait) {
-  .mgc-game {
+  .ng-root .mgc-game,
+  .mgc-play {
     --mgc-floor: 6cqh;
     --mgc-road: 15cqh;
   }

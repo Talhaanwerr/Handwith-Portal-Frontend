@@ -10,6 +10,7 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText, playClip, sayAfter, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
@@ -30,6 +31,12 @@ import { SceneBoard } from "@games/shape-match/components/SceneBoard";
 import { AnimalMeadow } from "@games/shape-match/components/AnimalMeadow";
 import { ModuleDone } from "@games/shape-match/components/ModuleDone";
 import { ShapeHome } from "@games/shape-match/components/ShapeHome";
+
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
 
 /** Coarse history bucket: the picker is "menu", everything else is "play" —
  *  the same grain every other game uses. */
@@ -116,6 +123,10 @@ export function ShapeMatchGame() {
   const store = useShapeStore();
   const { screen, round, finished, openModule, nextRound, nextModule, goHome, resetAll } = store;
   const moduleIndex = store.module;
+  /** Opened as ONE LESSON (one picture): its index, or -1 for the whole game. */
+  const lesson = useGameLesson();
+  const lessonIndex = lesson ? MODULES.findIndex((m) => m.id === lesson) : -1;
+  const inLesson = lessonIndex >= 0;
   const [phase, setPhase] = useState<Phase>("play");
   const [aside, setAside] = useState<Aside>("none");
   /** The board he has finished looking over — anything else means he is still
@@ -151,7 +162,7 @@ export function ShapeMatchGame() {
   /** The first module teaches every kind of round, ONCE — round 2 is the
    *  second three-piece puzzle, and a child who has just been shown that one
    *  does not need showing again. */
-  const teach = moduleIndex === 0 && round !== 2;
+  const teach = (inLesson || moduleIndex === 0) && round !== 2;
   /** Fixes the cards, the tray and the missing piece for this round. */
   const seed = moduleIndex * ROUNDS_PER_MODULE + round;
   const atHome = screen === "home";
@@ -210,6 +221,7 @@ export function ShapeMatchGame() {
   const handlePop = useCallback(
     (bucket: string) => {
       interrupt();
+      // a lesson's menu is its own start screen, as in the whole game
       if (bucket === "menu") goHome();
     },
     [interrupt, goHome]
@@ -219,7 +231,7 @@ export function ShapeMatchGame() {
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => goHome(),
+    onEnter: goHome,
   });
 
   /** ONE PIECE WENT IN — not the whole round, just one piece. */
@@ -304,15 +316,7 @@ export function ShapeMatchGame() {
     phase === "cheer"
       ? clipText(cheerFor(seed))
       : phase === "interlude"
-        ? next?.kind === "combine"
-          ? "Now a puzzle!"
-          : next?.kind === "jigsaw"
-            ? "Which piece is gone?"
-            : next?.kind === "scene"
-              ? "Now a picture!"
-              : next?.kind === "visitors"
-                ? "Look who is coming!"
-                : "One more!"
+        ? clipText(nextLine)
         : undefined;
 
   return (
@@ -324,15 +328,16 @@ export function ShapeMatchGame() {
                 restart when one screen replaces another */}
             <Meadow />
 
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence initial={false}>
               {screen === "home" && (
-                <motion.div key="home" className="sm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="home" className="sm-screen-wrap" {...SCREEN}>
                   <ShapeHome
                     finished={finished}
+                    only={inLesson ? lessonIndex : undefined}
                     onOpen={(index) =>
                       gate(() => {
                         interrupt();
-                        openModule(index);
+                        openModule(inLesson ? lessonIndex : index);
                       })
                     }
                     onReset={() => {
@@ -344,7 +349,7 @@ export function ShapeMatchGame() {
               )}
 
               {playing && current && (
-                <motion.div key="play" className="sm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="play" className="sm-screen-wrap" {...SCREEN}>
                   {/* the boards slide round to round; Leo stays where he is
                       while they do */}
                   <AnimatePresence mode="sync" initial={false}>
@@ -408,14 +413,16 @@ export function ShapeMatchGame() {
               )}
 
               {screen === "done" && MODULES[moduleIndex] && (
-                <motion.div key="done" className="sm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="done" className="sm-screen-wrap" {...SCREEN}>
                   <ModuleDone
                     outing={MODULES[moduleIndex]}
                     index={moduleIndex}
-                    hasNext={moduleIndex + 1 < TOTAL_MODULES}
+                    // in a lesson "next" is the same picture again
+                    hasNext={inLesson || moduleIndex + 1 < TOTAL_MODULES}
                     onNext={() => {
                       interrupt();
-                      nextModule();
+                      if (inLesson) openModule(lessonIndex);
+                      else nextModule();
                     }}
                     onHome={() => {
                       interrupt();
@@ -434,8 +441,14 @@ export function ShapeMatchGame() {
             step: out of a module to the pictures, and out of the pictures to
             the Library. */}
         <NavPillButton
-          label={atHome ? "Back to Games" : "Pictures"}
-          ariaLabel={atHome ? "Back to the game portal" : "Back to all the pictures"}
+          label={atHome ? "Back to Games" : inLesson ? "Back" : "Pictures"}
+          ariaLabel={
+            atHome
+              ? "Back to the game portal"
+              : inLesson
+                ? "Back to the start of this game"
+                : "Back to all the pictures"
+          }
           tone="plum"
           surface="strong"
           pinned

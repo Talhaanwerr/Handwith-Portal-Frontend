@@ -50,6 +50,7 @@ export function JfLevels({
   onPick,
   onBack,
   onExitPortal,
+  gated,
 }: PuzzleLevelsProps<ModuleId>) {
   const scene = sceneOf(module);
   useSayOnEnter(["jigsaw-how-many"]);
@@ -57,12 +58,15 @@ export function JfLevels({
   // the level's name and size, said as it is picked ("Easy! Four pieces.")
   const pick = useCallback(
     (level: Level) => {
-      gate(() => {
+      const go = () => {
         void playClip(`jigsaw-level-${level}`);
         onPick(level);
-      });
+      };
+      // a lesson already showed the card on its home
+      if (gated) go();
+      else gate(go);
     },
-    [onPick, gate]
+    [onPick, gate, gated]
   );
   const paint = useMemo(
     () =>

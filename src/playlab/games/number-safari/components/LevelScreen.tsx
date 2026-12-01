@@ -102,6 +102,9 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
   const [placed, setPlaced] = useState<number | null>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [wrong, setWrong] = useState<number | null>(null);
+  /** Numbers already tried and wrong this level: they stay crossed out and
+   *  cannot be tried (or counted as a miss) again. */
+  const [crossed, setCrossed] = useState<readonly number[]>([]);
   const [lit, setLit] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const doneRef = useRef(false);
@@ -149,13 +152,15 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
 
   const shakeHead = useCallback(
     (value: number) => {
+      if (crossed.includes(value)) return;
       playIncorrectSound();
       void playClip("instr-try-again");
       onMiss();
+      setCrossed([...crossed, value]);
       setWrong(value);
       schedule(() => setWrong(null), 450);
     },
-    [schedule, onMiss]
+    [schedule, onMiss, crossed]
   );
 
   /** The number in flight has arrived: it is in place, and that is the level. */
@@ -236,10 +241,10 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
 
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, value: number) => {
-      if (level.kind === "count" || flight || doneRef.current) return;
+      if (level.kind === "count" || flight || doneRef.current || crossed.includes(value)) return;
       start(e, value);
     },
-    [level.kind, flight, start]
+    [level.kind, flight, crossed, start]
   );
 
   /* ── Render ───────────────────────────────────────────────────────────── */
@@ -261,6 +266,7 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
       wrong={wrong === value}
       lit={lit === value}
       used={placed === value || flight?.value === value}
+      crossed={crossed.includes(value)}
       dragging={dragging === value}
       onPointerDown={(e) => startDrag(e, value)}
       onClick={() => tapBubble(value)}

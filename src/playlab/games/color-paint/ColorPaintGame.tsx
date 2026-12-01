@@ -16,6 +16,12 @@ import { PaintIntro } from "@games/color-paint/components/PaintIntro";
 import { PaintLevel } from "@games/color-paint/components/PaintLevel";
 import { PaintFinale } from "@games/color-paint/components/PaintFinale";
 
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /**
  * History step for a screen. The seven objects all collapse into "play", so
  * painting never spams history; the intro is its own step so browser Back
@@ -68,25 +74,21 @@ export function ColorPaintGame() {
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
-            <PaintSplash onPlay={() => gate(() => setScreen("intro"))} />
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+            <PaintSplash onPlay={() => gate(() => setScreen("intro"))} onExitPortal={exitPortal} />
           </motion.div>
         )}
         {screen === "intro" && (
-          <motion.div key="intro" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="intro" className="absolute inset-0" {...SCREEN}>
             <PaintIntro onStart={() => setScreen("level")} onExitPortal={exitPortal} />
           </motion.div>
         )}
         {screen === "level" && (
           // Keyed by object: each one mounts fresh, so no paint, phase or
           // audio can leak from one picture into the next.
-          <motion.div
-            key={`level-${activity.id}`}
-            className="absolute inset-0"
-            {...PAGE_TRANSITION}
-          >
+          <motion.div key={`level-${activity.id}`} className="absolute inset-0" {...SCREEN}>
             <PaintLevel
               activity={activity}
               index={index}
@@ -97,7 +99,7 @@ export function ColorPaintGame() {
           </motion.div>
         )}
         {screen === "finale" && (
-          <motion.div key="finale" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="finale" className="absolute inset-0" {...SCREEN}>
             <PaintFinale onPlayAgain={restart} onExitPortal={exitPortal} />
           </motion.div>
         )}

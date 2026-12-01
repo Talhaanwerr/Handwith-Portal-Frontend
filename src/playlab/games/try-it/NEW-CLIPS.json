@@ -1,0 +1,97 @@
+[
+  {
+    "id": "tri-welcome",
+    "file": "/audio/try-it/welcome.mp3",
+    "text": "Try It!"
+  },
+  {
+    "id": "tri-done",
+    "file": "/audio/try-it/done.mp3",
+    "text": "You are a little scientist!"
+  },
+  {
+    "id": "tri-mode-float",
+    "file": "/audio/try-it/mode-float.mp3",
+    "text": "Float or sink? Let's find out!"
+  },
+  {
+    "id": "tri-mode-roll",
+    "file": "/audio/try-it/mode-roll.mp3",
+    "text": "Roll or stay? Let's find out!"
+  },
+  {
+    "id": "tri-mode-grow",
+    "file": "/audio/try-it/mode-grow.mp3",
+    "text": "Does it grow? Let's find out!"
+  },
+  {
+    "id": "tri-mode-wind",
+    "file": "/audio/try-it/mode-wind.mp3",
+    "text": "Will the wind blow it away? Let's find out!"
+  },
+  {
+    "id": "tri-ask-float",
+    "file": "/audio/try-it/ask-float.mp3",
+    "text": "Will it float or sink?"
+  },
+  {
+    "id": "tri-ask-roll",
+    "file": "/audio/try-it/ask-roll.mp3",
+    "text": "Will it roll or stay?"
+  },
+  {
+    "id": "tri-ask-grow",
+    "file": "/audio/try-it/ask-grow.mp3",
+    "text": "Will it grow?"
+  },
+  {
+    "id": "tri-ask-wind",
+    "file": "/audio/try-it/ask-wind.mp3",
+    "text": "Will it fly away or stay?"
+  },
+  {
+    "id": "tri-is-floats",
+    "file": "/audio/try-it/is-floats.mp3",
+    "text": "It floats!"
+  },
+  {
+    "id": "tri-is-sinks",
+    "file": "/audio/try-it/is-sinks.mp3",
+    "text": "It sinks!"
+  },
+  {
+    "id": "tri-is-rolls",
+    "file": "/audio/try-it/is-rolls.mp3",
+    "text": "It rolls!"
+  },
+  {
+    "id": "tri-is-stays",
+    "file": "/audio/try-it/is-stays.mp3",
+    "text": "It stays!"
+  },
+  {
+    "id": "tri-is-grows",
+    "file": "/audio/try-it/is-grows.mp3",
+    "text": "It grows!"
+  },
+  {
+    "id": "tri-is-same",
+    "file": "/audio/try-it/is-same.mp3",
+    "text": "It does not grow!"
+  },
+  {
+    "id": "tri-is-flies",
+    "file": "/audio/try-it/is-flies.mp3",
+    "text": "It flies away!"
+  },
+  {
+    "id": "tri-is-put",
+    "file": "/audio/try-it/is-put.mp3",
+    "text": "It stays put!"
+  },
+  {
+    "id": "tri-watch",
+    "file": "/audio/try-it/watch.mp3",
+    "text": "Watch!"
+  }
+]

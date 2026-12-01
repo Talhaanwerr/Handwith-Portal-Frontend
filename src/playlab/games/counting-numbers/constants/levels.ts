@@ -340,3 +340,19 @@ export const TOTAL_LEVELS = LEVELS.length;
 
 /** A friend pops up to celebrate after every this many levels. */
 export const BREAK_EVERY = 4;
+
+/** The three kinds of level, each one lesson when the game is split. */
+export const LEVEL_KINDS: readonly Level["kind"][] = ["count", "sequence", "match"];
+
+const ofKind = (kind: Level["kind"]) => LEVELS.filter((l) => l.kind === kind);
+const BY_KIND: Readonly<Record<Level["kind"], readonly Level[]>> = {
+  count: ofKind("count"),
+  sequence: ofKind("sequence"),
+  match: ofKind("match"),
+};
+
+/** The levels of one kind, in the game's order — or every level. The same
+ *  list every time it is asked for. */
+export function levelsOf(kind?: Level["kind"]): readonly Level[] {
+  return kind ? BY_KIND[kind] : LEVELS;
+}

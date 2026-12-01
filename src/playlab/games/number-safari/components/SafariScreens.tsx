@@ -171,7 +171,8 @@ export function CompleteScreen({
   difficulty: Difficulty;
   stars: number;
   onAgain: () => void;
-  onChoose: () => void;
+  /** Back to the safari picker (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }) {
   return (
@@ -205,16 +206,18 @@ export function CompleteScreen({
           >
             Play again
           </button>
-          <button
-            type="button"
-            className="ns-done-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onChoose();
-            }}
-          >
-            Another safari
-          </button>
+          {onChoose && (
+            <button
+              type="button"
+              className="ns-done-btn font-rounded font-black"
+              onClick={() => {
+                playClickSound();
+                onChoose();
+              }}
+            >
+              Another safari
+            </button>
+          )}
           <button
             type="button"
             className="ns-done-btn font-rounded font-black"

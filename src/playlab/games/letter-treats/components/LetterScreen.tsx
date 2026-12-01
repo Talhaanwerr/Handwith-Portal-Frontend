@@ -10,6 +10,7 @@ import { CandyScene, Bee } from "@games/letter-treats/components/CandyScene";
 import { TreatArt } from "@games/letter-treats/components/TreatArt";
 import { HandDemo, HAND_DEMO_MS, HAND_TAP_AT_MS } from "@games/letter-treats/components/HandDemo";
 import { Sparkle, CANDY } from "@games/letter-treats/components/candy-world/CandyArt";
+import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
 
 /** Gap between "A" and "A says ah" - long enough to hear them as two ideas. */
 const NAME_SOUND_GAP_MS = 220;
@@ -54,6 +55,8 @@ interface LetterScreenProps {
  * backdrop (sky + hills only). Mounted with key={letter} by the router.
  */
 export function LetterScreen({ letter, onBack, onPlay }: LetterScreenProps) {
+  // silence on leave, unless the next screen has already started talking
+  useStopVoiceOnLeave();
   const data = letterData(letter);
   const lower = data.lower;
 
@@ -113,11 +116,12 @@ export function LetterScreen({ letter, onBack, onPlay }: LetterScreenProps) {
       later(() => setDemo((d) => (d === "waiting" ? "running" : d)), DEMO_DELAY_MS);
     });
     const timers = timersRef.current;
+    // stopping on leave is useStopVoiceOnLeave's job: screens cross-fade, so
+    // a plain stopVoice() here cut off the challenge's question
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
       timers.length = 0;
-      stopVoice();
     };
   }, [lower, data.vocabulary, later]);
 

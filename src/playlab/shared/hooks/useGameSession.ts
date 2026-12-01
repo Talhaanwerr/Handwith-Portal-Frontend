@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import { initAudio, warmSfx } from "@shared/audio/sfx";
 import { prepareMusic, startMusic, stopMusic } from "@shared/audio/music";
+import { stopVoice } from "@shared/audio/voice";
 import { useScreenHistorySync } from "@shared/hooks/useScreenHistorySync";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 interface GameSessionOptions {
   /** The game's current screen key — only used to decide when music starts. */
@@ -47,6 +49,13 @@ export function useGameSession({
   // First-render onEnter only — mount effect must not re-run when the parent
   // passes a new inline callback, and refs must not be written during render.
   const enterRef = useRef(onEnter);
+  /** Opened as ONE LESSON of a split game. A lesson keeps nothing to come
+   *  back to: its game's store still holds whichever part (or another lesson
+   *  of the same game) was played last, so a reload or a browser back /
+   *  forward into it must start the lesson again rather than rebuild a screen
+   *  from that stale state. */
+  const inLesson = useGameLesson() !== undefined;
+  const lessonRef = useRef(inLesson);
 
   useEffect(() => {
     initAudio();
@@ -60,7 +69,8 @@ export function useGameSession({
     // and the intro must not stomp it with the splash.
     const hasStep =
       typeof window !== "undefined" && new URLSearchParams(window.location.search).has("step");
-    if (!hasStep) enterRef.current?.();
+    // A lesson always starts again (see `inLesson`).
+    if (!hasStep || lessonRef.current) enterRef.current?.();
   }, []);
 
   // startMusic is a shared singleton and idempotent, so calling it on every
@@ -70,7 +80,16 @@ export function useGameSession({
     if (screen !== silentScreen) startMusic();
   }, [screen, silentScreen]);
 
-  useEffect(() => () => stopMusic(), []);
+  // Leaving the game (Back to Games, a route change) ends its music AND
+  // anything still being said or queued — a welcome line must not follow the
+  // child onto the Library page.
+  useEffect(
+    () => () => {
+      stopVoice();
+      stopMusic();
+    },
+    []
+  );
 
-  useScreenHistorySync(step, onHistoryPop);
+  useScreenHistorySync(step, onHistoryPop, "step", inLesson);
 }

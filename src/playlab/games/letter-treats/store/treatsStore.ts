@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { asRecord } from "@shared/utils/persisted";
 
 /**
  * Screen graph - one stack, Back always goes to the immediate parent:
@@ -22,6 +23,8 @@ interface TreatsState {
   openLetter: (letter: string) => void;
 }
 
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
 export const useTreatsStore = create<TreatsState>()(
   persist(
     (set) => ({
@@ -34,6 +37,14 @@ export const useTreatsStore = create<TreatsState>()(
     {
       name: "candy-abc-progress",
       partialize: (s) => ({ lastLetter: s.lastLetter }),
+      // a saved letter the alphabet does not have is dropped, not opened
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted)?.lastLetter;
+        return {
+          ...current,
+          lastLetter: typeof saved === "string" && LETTERS.includes(saved) ? saved : null,
+        };
+      },
     }
   )
 );

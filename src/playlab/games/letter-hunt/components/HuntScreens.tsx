@@ -11,6 +11,8 @@ import { cssVars } from "@shared/styles/cssVars";
 import { StartOptions } from "@shared/components/ui/StartOptions";
 import { playClickSound } from "@shared/audio/sfx";
 import { continueLetter } from "@shared/utils/progression";
+import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 
 export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -72,6 +74,9 @@ export function HuntSplash() {
 export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
   const store = useHuntStore();
   const { currentIndex, letterCase, setScreen, setCase, beginRun, jumpTo } = store;
+  /** One lesson is one case: the ABC / abc switch is not offered. */
+  const inLesson = !!useGameLesson();
+  const { gate } = useHowToPlay();
   // BIG letters and little letters are separate runs with separate finales
   const completed = completedFor(store, letterCase);
   const cased = (l: string) => (letterCase === "lower" ? l.toLowerCase() : l);
@@ -92,7 +97,12 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
    * a per-session one. Advancing WITHIN a run (the Next button) keeps the mode
    * and does not re-ask — only coming back out to home does.
    */
-  const enterLevel = () => setScreen("mode-select");
+  const enterLevel = () => {
+    // In a lesson the How to Play card opens from this Play (the mode picker
+    // then starts straight away); the whole game keeps it on the mode picker.
+    if (inLesson) gate(() => setScreen("mode-select"));
+    else setScreen("mode-select");
+  };
 
   /** START FROM A — a FRESH run: every letter from A onward, whether or not
    *  it has been completed before. Saved progress is left untouched. */
@@ -160,7 +170,7 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
         {/* BIG letters / little letters — the same picker Jungle Spy uses, so
           switching case works the same way in both alphabet games */}
         <div
-          className="shadow-soft relative z-10 flex items-center gap-1 rounded-full bg-white/70 p-1"
+          className={`shadow-soft relative z-10 ${inLesson ? "hidden" : "flex"} items-center gap-1 rounded-full bg-white/70 p-1`}
           role="group"
           aria-label="Letter style"
         >

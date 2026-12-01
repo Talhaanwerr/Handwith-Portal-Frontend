@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { LitSign, ShowPicture, ShowStage } from "@games/phonics-show/components/ShowStage";
 import { ShowGuideBar, ShowHand, lineText } from "@games/phonics-show/components/ShowGuide";
 import { ROUNDS, TOTAL_ROUNDS, answerOf, askLines } from "@games/sound-show/constants/rounds";
@@ -191,34 +191,34 @@ export function RoundScreen({ index, onSolved, onBack, onExitPortal }: RoundScre
           </LitSign>
         </motion.div>
 
-        <AnimatePresence>
-          {phase === "ask" && (
-            <ul className={`snd-pictures snd-pictures--${round.pictures.length}`}>
-              {round.pictures.map((picture, i) => (
-                <motion.li
-                  key={picture}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.18, type: "spring", stiffness: 200, damping: 18 }}
+        {/* the cards only ever arrive (the board remounts per round), so
+            no AnimatePresence: there is no exit to play */}
+        {phase === "ask" && (
+          <ul className={`snd-pictures snd-pictures--${round.pictures.length}`}>
+            {round.pictures.map((picture, i) => (
+              <motion.li
+                key={picture}
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.18, type: "spring", stiffness: 200, damping: 18 }}
+              >
+                <button
+                  ref={picture === answer ? answerRef : undefined}
+                  type="button"
+                  className={`snd-card ${chosen === picture ? "snd-card--right" : ""} ${
+                    wrong.includes(picture) ? "snd-card--wrong" : ""
+                  } ${hint && picture === answer ? "snd-card--hint" : ""}`}
+                  onClick={() => pick(picture)}
+                  disabled={chosen !== null || wrong.includes(picture)}
+                  aria-label={picture}
                 >
-                  <button
-                    ref={picture === answer ? answerRef : undefined}
-                    type="button"
-                    className={`snd-card ${chosen === picture ? "snd-card--right" : ""} ${
-                      wrong.includes(picture) ? "snd-card--wrong" : ""
-                    } ${hint && picture === answer ? "snd-card--hint" : ""}`}
-                    onClick={() => pick(picture)}
-                    disabled={chosen !== null || wrong.includes(picture)}
-                    aria-label={picture}
-                  >
-                    <ShowPicture word={picture} />
-                    {chosen === picture && <span className="snd-tick" aria-hidden="true" />}
-                  </button>
-                </motion.li>
-              ))}
-            </ul>
-          )}
-        </AnimatePresence>
+                  <ShowPicture word={picture} />
+                  {chosen === picture && <span className="snd-tick" aria-hidden="true" />}
+                </button>
+              </motion.li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <ShowHand show={idle} resetKey={handKey} root={screenRef} target={answerRef} />

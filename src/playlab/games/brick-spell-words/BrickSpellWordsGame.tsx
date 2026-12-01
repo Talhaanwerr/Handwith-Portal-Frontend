@@ -55,6 +55,9 @@ export function BrickSpellWordsGame() {
   );
 }
 
+/** No refused tray bricks yet. */
+const NONE: readonly string[] = [];
+
 function Spell({ api }: { api: PlayApi }) {
   const [wi, setWi] = useState(0);
   const [bricks, setBricks] = useState<Brick[]>([]);
@@ -123,9 +126,30 @@ function Spell({ api }: { api: PlayApi }) {
     [api, wi, word, thenAfter]
   );
 
-  const onRejected = useCallback(() => {
-    if (need) void playSequence(["instr-try-again", `phonics-${need}`], 150);
-  }, [need]);
+  // Letters already refused at THIS step stay crossed out in the tray and
+  // cannot be tried again; a new step (or round) starts clean.
+  const [missed, setMissed] = useState<{ key: string; ids: readonly string[] }>({
+    key: "",
+    ids: [],
+  });
+  const crossed = missed.key === `${wi}-${n}` ? missed.ids : NONE;
+  const trayOff = useCallback((k: BrickKind) => crossed.includes(k.tag ?? ""), [crossed]);
+  const cross = useCallback(
+    (id: string) => {
+      if (crossed.includes(id)) return false;
+      setMissed({ key: `${wi}-${n}`, ids: [...crossed, id] });
+      return true;
+    },
+    [crossed, wi, n]
+  );
+
+  const onRejected = useCallback(
+    (b: Brick) => {
+      if (!cross(b.tag ?? "")) return;
+      if (need) void playSequence(["instr-try-again", `phonics-${need}`], 150);
+    },
+    [need, cross]
+  );
 
   // Replay the word — only while nothing required is being said, so a tap
   // can never cut the instruction or the celebration off.
@@ -161,6 +185,7 @@ function Spell({ api }: { api: PlayApi }) {
       accept={accept}
       onPlaced={onPlaced}
       onRejected={onRejected}
+      trayOff={trayOff}
       marks={won ? undefined : slots.slice(n, n + 1)}
       locked={busy}
       handFrom={busy || answer < 0 ? undefined : answer}

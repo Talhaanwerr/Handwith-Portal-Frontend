@@ -49,6 +49,8 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   const [lens, setLens] = useState<{ at: number; kind: LensKind } | null>(null);
   const [found, setFound] = useState<readonly Word[]>([]);
   const [wrong, setWrong] = useState(false);
+  /** Things already tapped wrongly: crossed out, they cannot be missed twice. */
+  const [missed, setMissed] = useState<readonly Word[]>([]);
   /** The line in the guide bar while it is said. */
   const [line, setLine] = useState("");
 
@@ -147,7 +149,7 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   const tap = useCallback(
     (i: number) => {
       const w = things[i];
-      if ((phase !== "play" && phase !== "tour") || isSolved()) return;
+      if ((phase !== "play" && phase !== "tour") || isSolved() || missed.includes(w)) return;
       if (phase === "tour") {
         // a tap while the glass is still naming things is a real move: the
         // naming stops and the tap counts
@@ -167,6 +169,7 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
         hmm(thingRefs.current[i]);
         hmm(detRef.current);
         setWrong(true);
+        setMissed((m) => [...m, w]);
         setLine(clipText(TRY));
         onMiss();
         void playSequenceChecked([clipFor(w), TRY], 150);
@@ -203,6 +206,7 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
       found,
       hmm,
       isSolved,
+      missed,
       onMiss,
       phase,
       schedule,
@@ -268,9 +272,10 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
               type="button"
               className={`rdt-thing ${found.includes(w) ? "is-found" : ""} ${
                 wrong && w === next ? "is-hint" : ""
-              }`}
+              } ${missed.includes(w) ? "is-wrong" : ""}`}
               onClick={() => tap(i)}
               aria-label={w}
+              aria-disabled={missed.includes(w) || undefined}
             >
               <span className="rdt-thing-shadow" aria-hidden="true" />
               <span className="rdt-thing-pic">

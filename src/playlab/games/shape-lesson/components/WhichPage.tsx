@@ -46,6 +46,8 @@ export function WhichPage({ round, title, onDone, onMiss, onHome, onExitPortal }
   const stageRef = useRef<HTMLDivElement>(null);
   const boxRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [wiggle, setWiggle] = useState<{ at: number; n: number }>({ at: -1, n: 0 });
+  /** Wrong picks this round: crossed out, and they cannot be tapped again. */
+  const [missed, setMissed] = useState<readonly number[]>([]);
   const [won, setWon] = useState(false);
   const cast = useMemo(
     () => [
@@ -66,7 +68,7 @@ export function WhichPage({ round, title, onDone, onMiss, onHome, onExitPortal }
 
   const tap = useCallback(
     (i: number) => {
-      if (isSolved()) return;
+      if (isSolved() || missed.includes(i)) return;
       act();
       const el = boxRefs.current[i];
       if (i === answer) {
@@ -80,9 +82,10 @@ export function WhichPage({ round, title, onDone, onMiss, onHome, onExitPortal }
       playIncorrectSound();
       setWiggle((w) => ({ at: i, n: w.n + 1 }));
       void sayNow([nameClip(pair[i].shape), TRY]);
+      setMissed((m) => [...m, i]);
       miss();
     },
-    [L.id, act, answer, burst, finish, isSolved, miss, pair]
+    [L.id, act, answer, burst, finish, isSolved, miss, pair, missed]
   );
 
   const at = useCallback(() => boxRefs.current[answer], [answer]);
@@ -134,8 +137,10 @@ export function WhichPage({ round, title, onDone, onMiss, onHome, onExitPortal }
                 boxRefs.current[i] = el;
               }}
               type="button"
-              className={`msh-tap msh-which-shape ${boxClass(p.shape)}`}
+              className={`msh-tap msh-which-shape ${boxClass(p.shape)} ${missed.includes(i) ? "is-missed" : ""}`}
               onClick={() => tap(i)}
+              disabled={missed.includes(i)}
+              aria-disabled={missed.includes(i) || undefined}
               aria-label={p.shape}
             >
               <span

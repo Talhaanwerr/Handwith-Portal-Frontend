@@ -24,7 +24,10 @@ import { clipFor, type Word } from "@games/rhyme-or-not/constants/words";
 import { useHandPath } from "@games/magic-hat/components/useHandPath";
 import { RtrWorld } from "@games/rhyme-train/components/RtrWorld";
 import { EngineArt } from "@games/rhyme-train/components/TrainArt";
-import { PAINT, ROUNDS, TOOT, WHO, carOf } from "@games/rhyme-train/constants/rounds";
+import { PAINT, ROUNDS, SEATS, TOOT, WHO, carOf } from "@games/rhyme-train/constants/rounds";
+
+/** A carriage's window places, one per seat. */
+const SEAT_LIST = Array.from({ length: SEATS }, (_, s) => s);
 
 const TRY = "instr-try-again";
 
@@ -204,6 +207,13 @@ export function TrainRound({ round, title, onDone, onMiss, onHome, onExitPortal 
   }, []);
   const hear = useCallback((w: Word) => void playClip(clipFor(w)), []);
 
+  /** Each carriage's sitters, made once per passenger seated (not per render
+   *  — a new array every render would defeat the carriages' memo). */
+  const sitters = useMemo(
+    () => r.cars.map((_, k) => aboard.filter((i) => carOf(r, r.riders[i]) === k)),
+    [aboard, r]
+  );
+
   // the hand: the passenger who just missed, else the first still waiting
   const waiting = r.riders.map((_, i) => i).filter((i) => !aboard.includes(i));
   const shown = missed >= 0 && !aboard.includes(missed) ? missed : (waiting[0] ?? -1);
@@ -267,7 +277,7 @@ export function TrainRound({ round, title, onDone, onMiss, onHome, onExitPortal 
                 key={`${round}-${c}`}
                 index={k}
                 word={c}
-                riders={aboard.filter((i) => carOf(r, r.riders[i]) === k)}
+                riders={sitters[k]}
                 words={r.riders}
                 lit={over === k}
                 glow={missed >= 0 && k === carOf(r, r.riders[missed])}
@@ -355,7 +365,7 @@ const Carriage = memo(function Carriage({
       <span className="rtr-car-roof" />
       <span className="rtr-car-body">
         <span className="rtr-windows">
-          {[0, 1].map((s) => {
+          {SEAT_LIST.map((s) => {
             const who = riders[s];
             return (
               <span key={s} className="rtr-window">

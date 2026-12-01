@@ -7,28 +7,43 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHuntStore, type HuntScreen } from "@games/ocean-hunt/store/huntStore";
 import { HuntSplash, HuntCaseSelect, HuntStart } from "@games/ocean-hunt/components/HuntScreens";
 import { HuntLevel } from "@games/ocean-hunt/components/HuntLevel";
 import { HuntComplete } from "@games/ocean-hunt/components/HuntComplete";
 
+/** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /** Coarse history bucket: splash, case choice and the doorway are all
  *  browsing ("menu"); rounds and the finale are "play" — the same grain as
  *  every game in the portal. */
-function toBucket(screen: HuntScreen): "menu" | "play" {
+function toBucket(screen: HuntScreen, inLesson: boolean): "menu" | "play" {
+  // In a lesson the doorway is part of the lesson; splash + the size choice
+  // (that size only) are its home.
+  if (inLesson) return screen === "splash" || screen === "case" ? "menu" : "play";
   return screen === "level" || screen === "complete" ? "play" : "menu";
 }
 
 export function OceanHuntGame() {
   const router = useRouter();
   const { screen, currentLetter, letterCase, setScreen } = useHuntStore();
+  const setCase = useHuntStore((s) => s.setCase);
+  /** Opened as ONE LESSON (Big or Small letters): splash → the size choice
+   *  showing only that size (its Play → How to Play card) → its doorway. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
 
   const handlePop = useCallback(
     (bucket: string) => {
       // Back out of a round lands on the doorway, not the splash — the
       // screen the child actually came from (the workflow gap the dino
       // audit flagged, closed here from the start).
-      if (bucket === "menu") setScreen("start");
+      if (bucket === "menu") setScreen(lesson ? "case" : "start");
       // Restore the round when history says "play" (reload, forward-nav,
       // re-entry with a stale ?step=play URL) — ignoring it left the game on
       // a menu screen while the URL claimed play, so the next Back press
@@ -36,31 +51,34 @@ export function OceanHuntGame() {
       // portal-wide).
       else if (bucket === "play") setScreen(useHuntStore.getState().run ? "level" : "start");
     },
-    [setScreen]
+    [setScreen, lesson]
   );
 
   useGameSession({
     screen,
-    step: toBucket(screen),
+    step: toBucket(screen, !!lesson),
     onHistoryPop: handlePop,
-    onEnter: () => setScreen("splash"),
+    onEnter: () => {
+      if (lesson) setCase(lesson);
+      setScreen("splash");
+    },
   });
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
             <HuntSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "case" && (
-          <motion.div key="case" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="case" className="absolute inset-0" {...SCREEN}>
             <HuntCaseSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "start" && (
-          <motion.div key={`start-${letterCase}`} className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key={`start-${letterCase}`} className="absolute inset-0" {...SCREEN}>
             <HuntStart />
           </motion.div>
         )}
@@ -70,13 +88,13 @@ export function OceanHuntGame() {
           <motion.div
             key={`level-${currentLetter}-${letterCase}`}
             className="absolute inset-0"
-            {...PAGE_TRANSITION}
+            {...SCREEN}
           >
             <HuntLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
             <HuntComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

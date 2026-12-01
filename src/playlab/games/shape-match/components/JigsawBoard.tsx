@@ -77,6 +77,8 @@ export function JigsawBoard({ scene, seed, locked, teach, onWrong, onSolved }: J
     registerHole,
     picked,
     drag,
+    ghostRef,
+    tilt,
     flight,
     near,
     wrong,
@@ -202,9 +204,11 @@ export function JigsawBoard({ scene, seed, locked, teach, onWrong, onSolved }: J
         <motion.span
           className="sm-ghost"
           data-strip="yes"
-          style={cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" })}
-          animate={{ rotate: drag.tilt }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          ref={ghostRef}
+          style={{
+            ...cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" }),
+            rotate: tilt,
+          }}
           aria-hidden="true"
         >
           <Strip scene={scene} at={choices[drag.id]} />

@@ -41,6 +41,12 @@ export function ColorSort({ api }: { api: PlayApi }) {
   const root = useRef<HTMLDivElement>(null);
   const brickEl = useRef<HTMLButtonElement>(null);
   const targets = useRef(new Map<BrickColor, HTMLElement>());
+  /** One stable callback for every crate, so the memoised crates do not all
+   *  re-render (and re-register) whenever the board does. */
+  const registerCrate = useCallback((c: BrickColor, el: HTMLElement | null) => {
+    if (el) targets.current.set(c, el);
+    else targets.current.delete(c);
+  }, []);
   const { thenAfter } = useAfterVoice();
 
   // Each brick is named as it rolls in.
@@ -181,10 +187,7 @@ export function ColorSort({ api }: { api: PlayApi }) {
             color={c}
             items={filled[c] ?? []}
             lit={over === c}
-            register={(el) => {
-              if (el) targets.current.set(c, el);
-              else targets.current.delete(c);
-            }}
+            register={registerCrate}
           />
         ))}
       </div>
@@ -211,12 +214,13 @@ const Crate = memo(function Crate({
   color: BrickColor;
   items: readonly Item[];
   lit: boolean;
-  register: (el: HTMLElement | null) => void;
+  /** Stable across renders, so the memo holds; the crate passes its colour. */
+  register: (color: BrickColor, el: HTMLElement | null) => void;
 }) {
   const hex = COLORS[color].hex;
   return (
     <div
-      ref={register}
+      ref={(el) => register(color, el)}
       className={`bk-crate ${lit ? "bk-crate--lit" : ""}`}
       aria-label={`${COLORS[color].name} crate, ${items.length} bricks`}
     >

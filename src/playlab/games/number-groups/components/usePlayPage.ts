@@ -8,6 +8,11 @@ import { useRoundCelebration } from "@games/number-groups/components/NgKit";
 /** From the page coming in to its first line. */
 const INTRO_MS = 400;
 
+/** Bumped each time a page mounts; `introOwner` is the page whose opening
+ *  last started a line (see the unmount below — NgKit's roundSerial idea). */
+let introSerial = 0;
+let introOwner = 0;
+
 /**
  * What a lesson page of the newer games shares (Our World, Sticker Studio):
  * the stage, the kit's celebration, the misses, and the page's opening lines —
@@ -39,18 +44,29 @@ export function usePlayPage({
 
   useEffect(() => {
     let live = true;
+    /** The opening is still being said (and may queue its next line). */
+    let speaking = false;
+    const mine = ++introSerial;
     const t = setTimeout(() => {
       if (acted.current) {
         setReady(true);
         return;
       }
-      void playSequence([...introRef.current], 200).then(() => {
+      speaking = true;
+      void playSequence([...introRef.current], 200, () => {
+        introOwner = mine;
+      }).then(() => {
+        speaking = false;
         if (live) setReady(true);
       });
     }, INTRO_MS);
     return () => {
       live = false;
       clearTimeout(t);
+      // The page went mid-opening: its queued lines must not play on. Stop
+      // only while the voice is still this page's — a newer page that has
+      // started its own opening must not be cut off.
+      if (speaking && introOwner === mine) stopVoice();
     };
   }, []);
 

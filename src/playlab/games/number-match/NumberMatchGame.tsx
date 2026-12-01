@@ -27,6 +27,12 @@ function toBucket(screen: MatchScreen): "menu" | "play" {
   return screen === "home" ? "menu" : "play";
 }
 
+/** Screens cross-fade (no `mode="wait"`); a leaving screen takes no taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /** One round slides away to the left as the next arrives from the right. */
 const SLIDE = {
   initial: { x: "100%" },
@@ -96,7 +102,9 @@ export function NumberMatchGame() {
   const handlePop = useCallback(
     (bucket: string) => {
       interrupt();
-      setScreen(bucket === "menu" ? "home" : "play");
+      // a finished book comes back to its end screen, never to a blank one
+      if (bucket === "menu") setScreen("home");
+      else setScreen(useMatchStore.getState().done >= TOTAL_ROUNDS ? "final" : "play");
     },
     [interrupt, setScreen]
   );
@@ -177,9 +185,9 @@ export function NumberMatchGame() {
                 one screen replaces another */}
             <Drift />
 
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence initial={false}>
               {screen === "home" && (
-                <motion.div key="home" className="nm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="home" className="nm-screen-wrap" {...SCREEN}>
                   <MatchHome
                     done={done}
                     onStart={() => gate(open)}
@@ -194,7 +202,7 @@ export function NumberMatchGame() {
               )}
 
               {playing && (
-                <motion.div key="play" className="nm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="play" className="nm-screen-wrap" {...SCREEN}>
                   {/* the cards slide round to round inside the screen; the two
                       friends below stay where they are while they do */}
                   <AnimatePresence mode="sync" initial={false}>
@@ -211,7 +219,7 @@ export function NumberMatchGame() {
               )}
 
               {screen === "final" && (
-                <motion.div key="final" className="nm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="final" className="nm-screen-wrap" {...SCREEN}>
                   <MatchFinal
                     onAgain={() => {
                       interrupt();

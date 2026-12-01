@@ -374,10 +374,10 @@
   cursor: grab;
   -webkit-tap-highlight-color: transparent;
   transition: opacity 0.15s;
-  /* each piece (a whole picture clipped to its outline) is drawn once into a
-     layer of its own: taking one out of the box must not repaint the rest on
-     the frame its confetti starts — measured 299 → 117 ms at 4× CPU */
-  will-change: transform;
+  /* no will-change (GAME_DEV: "no will-change"). It once gave each piece a
+     layer of its own so taking one out of the box did not repaint the rest
+     on the frame its confetti starts — measured 299 → 117 ms at 4× CPU. If
+     that stall comes back, fix it without will-change. */
 }
 .jf-tpiece.is-lifted {
   opacity: 0.2;

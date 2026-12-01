@@ -58,29 +58,37 @@ function stepChoices(t: Brick, seed: number): BrickKind[] {
   const right: BrickKind = { w: t.w, d: t.d, color: t.color };
   const other = SAME_SIZE_COLORS.filter((c) => c !== t.color)[seed % 5];
   const wrongColor: BrickKind = { w: t.w, d: t.d, color: other };
-  const size = SIZES.filter(([w, d]) => !((w === t.w && d === t.d) || (w === t.d && d === t.w)))[
-    seed % 4
-  ];
+  // a different NUMBER of studs, not just a different shape: "big" and
+  // "small" are said by stud count, so a 1x4 offered beside a 2x2 (four studs
+  // each) could not be told apart in words
+  const sizes = SIZES.filter(([w, d]) => w * d !== t.w * t.d);
+  const size = sizes[seed % sizes.length];
   const wrongSize: BrickKind = { w: size[0], d: size[1], color: t.color };
   const all = [right, wrongColor, wrongSize];
   const r = seed % 3;
   return [...all.slice(r), ...all.slice(0, r)];
 }
 
-/** Square bricks (2x2, 1x1) are "small"; rectangles (2x4, 1x2, 2x3…) are "big". */
-const isSmall = (k: Pick<BrickKind, "w" | "d">) => k.w === k.d;
+/** "Small" and "big" are relative to the step's own tray: the brick with
+ *  fewer studs of the two sizes on offer is the small one. So a 1x2 beside a
+ *  2x4 is small and a 2x2 beside a 1x2 is big — the words always match what
+ *  the child sees side by side, and the target is named the same way. */
+function isSmall(k: Pick<BrickKind, "w" | "d">, tray: readonly BrickKind[]): boolean {
+  const fewest = Math.min(...tray.map((b) => b.w * b.d));
+  return k.w * k.d <= fewest;
+}
 
 /** What the voice says for a brick: its size, then its colour and "block" —
  *  "small" … "Red block!" — from the recorded size words and colour clips. */
-function brickClips(k: Pick<BrickKind, "w" | "d" | "color">): string[] {
+function brickClips(k: Pick<BrickKind, "w" | "d" | "color">, tray: readonly BrickKind[]): string[] {
   const clip = COLORS[k.color].clip;
-  return [isSmall(k) ? "word-small" : "word-big", ...(clip ? [clip] : [])];
+  return [isSmall(k, tray) ? "word-small" : "word-big", ...(clip ? [clip] : [])];
 }
 
 /** "Small red" / "Big white": the words a grown-up would say, shown under each
  *  tray brick so colour and size are never left to the picture alone. */
-function brickName(k: Pick<BrickKind, "w" | "d" | "color">): string {
-  return `${isSmall(k) ? "Small" : "Big"} ${COLORS[k.color].name}`;
+function brickName(k: Pick<BrickKind, "w" | "d" | "color">, tray: readonly BrickKind[]): string {
+  return `${isSmall(k, tray) ? "Small" : "Big"} ${COLORS[k.color].name}`;
 }
 
 /** How close (in studs, centre to centre) counts as "on the shadow". */
@@ -95,16 +103,6 @@ function Steps({ api }: { api: PlayApi }) {
   const model = STEP_MODELS[mi];
   const target = model.steps[step] as Brick | undefined;
 
-  // Every step says what to look for: "Red block!" — in full, before a tap
-  // on the board is accepted.
-  const introLines = useMemo(() => {
-    const lines = step === 0 ? ["brick-steps-look"] : [];
-    if (target) lines.push(...brickClips(target));
-    return lines;
-  }, [target, step]);
-  const intro = useIntro(introLines, `${mi}-${step}`, step === 0 ? 600 : 350);
-  const busy = intro || won;
-
   // Three bricks to choose from: the right one, one the right size in the
   // wrong colour, one the right colour in the wrong size — so the child looks
   // at both colour and shape. Their order changes every step.
@@ -112,6 +110,17 @@ function Steps({ api }: { api: PlayApi }) {
     () => (target ? stepChoices(target, mi * 7 + step) : []),
     [target, mi, step]
   );
+
+  // Every step says what to look for: "Red block!" — in full, before a tap
+  // on the board is accepted.
+  const introLines = useMemo(() => {
+    const lines = step === 0 ? ["brick-steps-look"] : [];
+    if (target) lines.push(...brickClips(target, choices));
+    return lines;
+  }, [target, step, choices]);
+  const intro = useIntro(introLines, `${mi}-${step}`, step === 0 ? 600 : 350);
+  const busy = intro || won;
+
   const tray: BrickKind[] = won ? [] : choices;
   const answer = choices.findIndex((k) => isTarget(k, target));
   const hints = useMemo(() => (target ? [{ ...target, id: `hint-${target.id}` }] : []), [target]);
@@ -174,10 +183,13 @@ function Steps({ api }: { api: PlayApi }) {
       onPlaced={onPlaced}
       accept={(b) => isTarget(b, target)}
       onRejected={() => {
-        void playSequence(["brick-steps-shadow", ...(target ? brickClips(target) : [])], 150);
+        void playSequence(
+          ["brick-steps-shadow", ...(target ? brickClips(target, choices) : [])],
+          150
+        );
       }}
       trayLabel={(k) => (
-        <span className="bk-tray-name font-rounded font-black">{brickName(k)}</span>
+        <span className="bk-tray-name font-rounded font-black">{brickName(k, choices)}</span>
       )}
       hints={won ? undefined : hints}
       locked={busy}

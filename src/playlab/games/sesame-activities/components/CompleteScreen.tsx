@@ -24,7 +24,8 @@ export function CompleteScreen({
   moduleId: ModuleId;
   stars: number;
   onPlayAgain: () => void;
-  onChoose: () => void;
+  /** Back to the two games (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }) {
   const cheer = cheerFor(stars + 1);
@@ -72,9 +73,11 @@ export function CompleteScreen({
             >
               Play again
             </button>
-            <button className="sa-done-btn font-rounded font-black" onClick={onChoose}>
-              Choose another
-            </button>
+            {onChoose && (
+              <button className="sa-done-btn font-rounded font-black" onClick={onChoose}>
+                Choose another
+              </button>
+            )}
             <button className="sa-done-btn font-rounded font-black" onClick={onExitPortal}>
               Back to Games
             </button>

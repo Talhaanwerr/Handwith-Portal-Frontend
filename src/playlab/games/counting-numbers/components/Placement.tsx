@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Burst } from "@shared/components/game/Burst";
 import { Sparkle } from "@games/counting-numbers/components/CountingArt";
@@ -64,8 +64,13 @@ export interface Flight {
   ty: number;
 }
 
+/** How long a number takes to fly into place. */
+const FLIGHT_MS = 500;
+
 /** The chosen number on its way into place. Root-relative absolute, never
- *  fixed — the portal's rule for anything that flies. */
+ *  fixed — the portal's rule for anything that flies. Moved by transform from
+ *  the root's corner, and it lands ON THE CLOCK (once), never only on the
+ *  animation's completion callback, which a browser may never fire. */
 export function FlyingNumber({
   flight,
   tone,
@@ -75,13 +80,21 @@ export function FlyingNumber({
   tone: string;
   onArrive: () => void;
 }) {
+  const arriveRef = useRef(onArrive);
+  useEffect(() => {
+    arriveRef.current = onArrive;
+  }, [onArrive]);
+  useEffect(() => {
+    const timer = setTimeout(() => arriveRef.current(), FLIGHT_MS + 150);
+    return () => clearTimeout(timer);
+  }, [flight]);
+
   return (
     <motion.div
-      className="cn-flight pointer-events-none absolute z-40"
-      initial={{ left: flight.fx, top: flight.fy, scale: 1.05 }}
-      animate={{ left: flight.tx, top: flight.ty, scale: 1 }}
-      transition={{ duration: 0.5, ease: [0.3, 0.7, 0.2, 1] }}
-      onAnimationComplete={onArrive}
+      className="cn-flight pointer-events-none absolute top-0 left-0 z-40"
+      initial={{ x: flight.fx, y: flight.fy, scale: 1.05 }}
+      animate={{ x: flight.tx, y: flight.ty, scale: 1 }}
+      transition={{ duration: FLIGHT_MS / 1000, ease: [0.3, 0.7, 0.2, 1] }}
       aria-hidden="true"
     >
       <span className={`cn-bubble cn-bubble--${tone} cn-bubble--flying`}>
@@ -115,17 +128,22 @@ export function ProgressStrip({ value }: { value: number }) {
         animateFromZero
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.25 }}
       />
+      {/* the track is the bar's own width, so its x in % is a % of the bar */}
       <motion.span
-        className="cn-progress-mascot"
-        initial={{ left: "0%", rotate: 0 }}
-        animate={{ left: pct, rotate: [0, -12, 12, -8, 8, 0] }}
-        transition={{
-          left: { duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.25 },
-          rotate: { duration: 1.4, delay: 0.25, ease: "easeInOut" },
-        }}
+        className="cn-progress-track"
+        initial={{ x: "0%" }}
+        animate={{ x: pct }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.25 }}
         aria-hidden="true"
       >
-        <MascotFace />
+        <motion.span
+          className="cn-progress-mascot"
+          initial={{ rotate: 0 }}
+          animate={{ rotate: [0, -12, 12, -8, 8, 0] }}
+          transition={{ duration: 1.4, delay: 0.25, ease: "easeInOut" }}
+        >
+          <MascotFace />
+        </motion.span>
       </motion.span>
     </motion.div>
   );

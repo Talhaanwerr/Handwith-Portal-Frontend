@@ -40,6 +40,9 @@ import {
 /** How far past a target's edge a drop still counts — generous for small
  *  fingers, the portal's usual. */
 const DROP_SLOP_PX = 40;
+/** How far (px) a number must travel before letting go counts as a drop —
+ *  a tap is never a drop. */
+const MOVE_SLOP_PX = 8;
 /** After the last right answer: a beat with the confetti, then the progress
  *  strip rises, holds, and the next level slides in. */
 const STRIP_AFTER_MS = 900;
@@ -49,15 +52,20 @@ interface LevelScreenProps {
   level: Level;
   /** 0-based, for the progress strip. */
   index: number;
+  /** How many levels the run has (a lesson is shorter than the whole game). */
+  total?: number;
   /** Input is ignored while the game is paused. */
   paused: boolean;
   onComplete: () => void;
 }
 
+/** What is being carried — the only part of a drag React renders. Where the
+ *  finger is lives in a ref and is written straight onto the ghost. */
 interface DragState {
   value: number;
-  x: number;
-  y: number;
+  /** Where the finger went down, root-relative. */
+  sx: number;
+  sy: number;
 }
 
 /** A place a number can go, and the number that belongs there. */
@@ -85,7 +93,13 @@ function targetsFor(level: Level): Target[] {
  * answer and the right one lights up green. Wrong is never a failure — the
  * number shakes its head and stays.
  */
-export function LevelScreen({ level, index, paused, onComplete }: LevelScreenProps) {
+export function LevelScreen({
+  level,
+  index,
+  total = TOTAL_LEVELS,
+  paused,
+  onComplete,
+}: LevelScreenProps) {
   const targets = useMemo(() => targetsFor(level), [level]);
   const choices = level.choices;
 
@@ -108,6 +122,10 @@ export function LevelScreen({ level, index, paused, onComplete }: LevelScreenPro
   const rootRef = useRef<HTMLDivElement>(null);
   const bubbleRefs = useRef<Map<number, HTMLElement>>(new Map());
   const targetRefs = useRef<Map<string, HTMLElement>>(new Map());
+  /** The number under the finger, moved by transform with no render. */
+  const ghostRef = useRef<HTMLDivElement>(null);
+  /** Where the finger is now, root-relative — read when the ghost mounts. */
+  const fingerRef = useRef({ x: 0, y: 0 });
   const schedule = useScheduler();
 
   const toRoot = useCallback((x: number, y: number) => toRootPoint(rootRef.current, x, y), []);
@@ -144,12 +162,13 @@ export function LevelScreen({ level, index, paused, onComplete }: LevelScreenPro
     setFlight(null);
     if (!targetId) return;
     playPlaceSound();
-    setPlaced((p) => {
-      const next = { ...p, [targetId]: flight.value };
-      if (Object.keys(next).length >= targets.length) finish();
-      return next;
-    });
-  }, [flight, targets.length, finish]);
+    // worked out HERE, never inside the state updater: React may run an
+    // updater during a render, and finishing from there is a side effect
+    // (sounds, timers, the game moving on) in the middle of rendering
+    const next = { ...placed, [targetId]: flight.value };
+    setPlaced(next);
+    if (Object.keys(next).length >= targets.length) finish();
+  }, [flight, placed, targets.length, finish]);
 
   const shakeHead = useCallback(
     (value: number) => {
@@ -224,7 +243,8 @@ export function LevelScreen({ level, index, paused, onComplete }: LevelScreenPro
       if (level.kind === "count" || paused || flight || drag) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       const p = toRoot(e.clientX, e.clientY);
-      setDrag({ value, x: p.x, y: p.y });
+      fingerRef.current = p;
+      setDrag({ value, sx: p.x, sy: p.y });
       setSelected(null);
     },
     [level.kind, paused, flight, drag, toRoot]
@@ -234,7 +254,10 @@ export function LevelScreen({ level, index, paused, onComplete }: LevelScreenPro
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag((d) => (d ? { ...d, x: p.x, y: p.y } : d));
+      fingerRef.current = p;
+      // no React state per move: only the ghost moves
+      const ghost = ghostRef.current;
+      if (ghost) ghost.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
     },
     [drag, toRoot]
   );
@@ -242,8 +265,11 @@ export function LevelScreen({ level, index, paused, onComplete }: LevelScreenPro
   const endDrag = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
-      const { value } = drag;
+      const { value, sx, sy } = drag;
       setDrag(null);
+      // a number that never left the finger's first spot was tapped, not dropped
+      const end = toRoot(e.clientX, e.clientY);
+      if (Math.hypot(end.x - sx, end.y - sy) < MOVE_SLOP_PX) return;
       const over = findDropTarget(
         targetRefs.current,
         e.clientX,
@@ -330,8 +356,16 @@ export function LevelScreen({ level, index, paused, onComplete }: LevelScreenPro
           follows, captured by the bubble, clears it) */}
       {drag && !paused && (
         <div
-          className="cn-flight pl-at pointer-events-none absolute z-40"
-          style={cssVars({ "--pl-x": `${drag.x}px`, "--pl-y": `${drag.y}px` })}
+          ref={(el) => {
+            // placed where the finger is the moment it appears; every move
+            // after that writes the transform directly (see moveDrag)
+            ghostRef.current = el;
+            if (el) {
+              const { x, y } = fingerRef.current;
+              el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+            }
+          }}
+          className="cn-flight pointer-events-none absolute top-0 left-0 z-40"
           aria-hidden="true"
         >
           <span className={`cn-bubble cn-bubble--${level.tone} cn-bubble--flying`}>
@@ -341,7 +375,7 @@ export function LevelScreen({ level, index, paused, onComplete }: LevelScreenPro
       )}
 
       <AnimatePresence>
-        {showStrip && <ProgressStrip key="strip" value={(index + 1) / TOTAL_LEVELS} />}
+        {showStrip && <ProgressStrip key="strip" value={(index + 1) / total} />}
       </AnimatePresence>
     </div>
   );

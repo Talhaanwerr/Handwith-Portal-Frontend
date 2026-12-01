@@ -8,6 +8,7 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText, stopVoice } from "@shared/audio/voice";
 import {
@@ -15,6 +16,7 @@ import {
   type CsfScreen,
 } from "@games/color-shape-friends/store/colorShapeFriendsStore";
 import {
+  MODULES,
   PICK_CLIP,
   SORTER_BOARDS,
   TAP_ROUNDS,
@@ -71,19 +73,27 @@ export function ColorShapeFriendsGame() {
   const begin = useColorShapeFriendsStore((s) => s.begin);
   const addMiss = useColorShapeFriendsStore((s) => s.addMiss);
   const nextRound = useColorShapeFriendsStore((s) => s.nextRound);
+  /** Opened as ONE LESSON (Colours, Shapes or the Sorter): the title screen
+   *  shows only that module's card, which (after the card) starts it; every
+   *  Back inside it comes home to that title. */
+  const lessonKey = useGameLesson();
+  const lesson = MODULES.find((m) => m.id === lessonKey)?.id;
 
   const handlePop = useCallback(
     (bucket: string) => {
       if (bucket === "menu") goHome();
+      // forward into a lesson's play: its own module again
+      else if (lesson) begin(lesson);
     },
-    [goHome]
+    [goHome, begin, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => goHome(), // always enter through the title screen
+    // always enter through the title screen — a lesson too
+    onEnter: goHome,
     silentScreen: "home",
   });
 
@@ -104,7 +114,7 @@ export function ColorShapeFriendsGame() {
         <AnimatePresence initial={false}>
           {screen === "home" && (
             <motion.div key="home" className="csf-screen-wrap" {...SCREEN}>
-              <HomeScreen best={best} onPick={begin} />
+              <HomeScreen best={best} only={lesson} onPick={begin} />
             </motion.div>
           )}
           {screen === "play" && (
@@ -121,7 +131,7 @@ export function ColorShapeFriendsGame() {
                 module={active}
                 stars={starsFor(misses)}
                 onAgain={() => begin(active)}
-                onChoose={goHome}
+                onChoose={lesson ? undefined : goHome}
                 onExitPortal={exitPortal}
               />
             </motion.div>
@@ -149,7 +159,7 @@ export function ColorShapeFriendsGame() {
           <>
             <NavPillButton
               label="Back"
-              ariaLabel="Back to choosing a game"
+              ariaLabel={lesson ? "Back to the title screen" : "Back to choosing a game"}
               tone="kitchen"
               surface="strong"
               pinned

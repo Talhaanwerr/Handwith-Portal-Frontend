@@ -64,6 +64,8 @@ export function PaintLevel({ activity, index, total, onDone, onBack }: PaintLeve
   const [phase, setPhase] = useState<Phase>("ask");
   const [picked, setPicked] = useState<PaintColorId | null>(null);
   const [wrongId, setWrongId] = useState<PaintColorId | null>(null);
+  /** Crayons already picked wrong in this ask: crossed out, never re-tappable. */
+  const [missed, setMissed] = useState<ReadonlySet<PaintColorId>>(() => new Set());
   const canvasHandle = useRef<PaintCanvasHandle | null>(null);
   const schedule = useScheduler();
 
@@ -106,15 +108,17 @@ export function PaintLevel({ activity, index, total, onDone, onBack }: PaintLeve
         setPhase("paint");
         return;
       }
-      // Gentle: a shake, "try again", and the crayon is right back where it
-      // was. The correct colour stays on the row the whole time.
+      // Gentle: a shake, "try again", then the crayon stays crossed out for
+      // the rest of the ask. The correct colour stays on the row the whole time.
+      if (missed.has(id)) return;
       playIncorrectSound();
       stopVoice();
       void playClip(TRY_AGAIN_CLIP);
       setWrongId(id);
+      setMissed((prev) => new Set(prev).add(id));
       schedule(() => setWrongId(null), WOBBLE_MS);
     },
-    [phase, activity.target, schedule]
+    [phase, activity.target, schedule, missed]
   );
 
   /** The main part is coloured — the lesson is banked. The picture stays. */
@@ -127,6 +131,8 @@ export function PaintLevel({ activity, index, total, onDone, onBack }: PaintLeve
 
   const crayonState = (id: PaintColorId): CrayonState => {
     if (wrongId === id) return "wrong";
+    // free play unlocks every crayon again, the missed ones included
+    if (phase !== "free" && missed.has(id)) return "crossed";
     if (picked === id) return "active";
     if (phase === "paint" && picked !== null) return "dim";
     return "idle";

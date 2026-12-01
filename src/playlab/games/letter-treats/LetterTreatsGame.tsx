@@ -29,6 +29,12 @@ import { useTreatsStore, type TreatScreen } from "@games/letter-treats/store/tre
  * changes stay inside "play" and never push. From the alphabet, Back is
  * "Back to Games" - a push to PORTAL_ROUTE that leaves the game.
  */
+/** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 type Bucket = "letters" | "play" | "challenge";
 const RANK: Record<Bucket, number> = { letters: 0, play: 1, challenge: 2 };
 
@@ -130,23 +136,19 @@ export function LetterTreatsGame() {
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
             <TreatSplash />
           </motion.div>
         )}
         {screen === "alphabet-set" && (
-          <motion.div key="alphabet-set" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="alphabet-set" className="absolute inset-0" {...SCREEN}>
             <AlphabetSetScreen onExitPortal={exitPortal} />
           </motion.div>
         )}
         {screen === "letter" && (
-          <motion.div
-            key={`letter-${currentLetter}`}
-            className="absolute inset-0"
-            {...PAGE_TRANSITION}
-          >
+          <motion.div key={`letter-${currentLetter}`} className="absolute inset-0" {...SCREEN}>
             {/* keyed by letter: a new letter is a fresh screen */}
             <LetterScreen
               letter={currentLetter}
@@ -156,11 +158,7 @@ export function LetterTreatsGame() {
           </motion.div>
         )}
         {screen === "challenge" && (
-          <motion.div
-            key={`challenge-${currentLetter}`}
-            className="absolute inset-0"
-            {...PAGE_TRANSITION}
-          >
+          <motion.div key={`challenge-${currentLetter}`} className="absolute inset-0" {...SCREEN}>
             <ChallengeScreen
               letter={currentLetter}
               onBack={goBack}

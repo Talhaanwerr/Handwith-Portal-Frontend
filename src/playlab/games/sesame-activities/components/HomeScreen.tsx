@@ -79,9 +79,12 @@ function CardArt({ id }: { id: ModuleId }) {
 export function HomeScreen({
   best,
   onPick,
+  only,
 }: {
   best: Record<ModuleId, number>;
   onPick: (id: ModuleId) => void;
+  /** Opened as one lesson: only that module's card (the lesson's Play). */
+  only?: ModuleId;
 }) {
   useSayOnEnter([WELCOME_CLIP]);
   const { gate } = useHowToPlay();
@@ -116,7 +119,7 @@ export function HomeScreen({
         </motion.div>
 
         <div className="sa-cards">
-          {MODULE_IDS.map((id, i) => (
+          {MODULE_IDS.filter((id) => !only || id === only).map((id, i) => (
             <motion.button
               key={id}
               className={`sa-card sa-card--${id}`}

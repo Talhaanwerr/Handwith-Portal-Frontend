@@ -1,0 +1,52 @@
+[
+  {
+    "id": "name-fish",
+    "file": "/audio/names/fish.mp3",
+    "text": "fish"
+  },
+  {
+    "id": "name-butterfly",
+    "file": "/audio/names/butterfly.mp3",
+    "text": "butterfly"
+  },
+  {
+    "id": "name-turtle",
+    "file": "/audio/names/turtle.mp3",
+    "text": "turtle"
+  },
+  {
+    "id": "name-owl",
+    "file": "/audio/names/owl.mp3",
+    "text": "owl"
+  },
+  {
+    "id": "name-duck",
+    "file": "/audio/names/duck.mp3",
+    "text": "duck"
+  },
+  {
+    "id": "name-heart",
+    "file": "/audio/names/heart.mp3",
+    "text": "heart"
+  },
+  {
+    "id": "name-tree",
+    "file": "/audio/names/tree.mp3",
+    "text": "tree"
+  },
+  {
+    "id": "name-star",
+    "file": "/audio/names/star.mp3",
+    "text": "star"
+  },
+  {
+    "id": "name-moon",
+    "file": "/audio/names/moon.mp3",
+    "text": "moon"
+  },
+  {
+    "id": "name-flower",
+    "file": "/audio/names/flower.mp3",
+    "text": "flower"
+  }
+]

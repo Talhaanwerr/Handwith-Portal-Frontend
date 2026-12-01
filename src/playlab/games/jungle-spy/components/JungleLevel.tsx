@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { useJungleStore } from "@games/jungle-spy/store/jungleStore";
 import { animalFor, JUNGLE_ANIMALS, animalPhotoPath } from "@games/jungle-spy/constants/animals";
@@ -550,7 +550,6 @@ function respread(bubbles: Bubble[], play: PlayArea, target: string, round: numb
 }
 
 export function JungleLevel() {
-  const router = useRouter();
   const store = useJungleStore();
   const { currentLetter, letterCase, markFound, setScreen, advance } = store;
   /** Last animal of the RUN the child is actually playing — not "every animal
@@ -760,25 +759,17 @@ export function JungleLevel() {
 
       {/* Top bar */}
       <div className="relative z-10 flex w-full max-w-2xl items-center justify-between gap-2">
-        <button
+        <NavPillButton
+          label="Letters"
+          ariaLabel="Back to the letter grid"
+          tone="jungle"
           onClick={() => {
             playClickSound();
-            router.back();
+            // straight to the grid: browser history may hold nothing to go
+            // back to (a fresh tab, a reload)
+            setScreen("grid");
           }}
-          className="shadow-soft flex min-h-[44px] items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-2"
-          aria-label="Back to the letter grid"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M15 18l-6-6 6-6"
-              stroke="#3DAA72"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="font-rounded text-jungle text-xs font-bold">Letters</span>
-        </button>
+        />
 
         <div className="shadow-soft flex items-center gap-2 rounded-full bg-white/80 px-4 py-2">
           <span className="font-rounded text-plum/70 text-sm font-bold">I spy the letter</span>

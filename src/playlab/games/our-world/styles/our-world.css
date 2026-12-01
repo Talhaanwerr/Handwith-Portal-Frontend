@@ -53,6 +53,14 @@
 .owd-slot.is-away {
   visibility: hidden;
 }
+/* a wrong card stays crossed out and cannot be tapped again */
+.owd-slot.is-wrong {
+  pointer-events: none;
+  cursor: default;
+}
+.owd-slot.is-wrong .owd-wiggle {
+  opacity: 0.4;
+}
 .owd-in,
 .owd-wiggle {
   display: block;
@@ -187,6 +195,32 @@
   cursor: pointer;
 }
 
+/* ─── The child in the corner (Try It!) ──────────────────────────────────── */
+.owd-kid {
+  position: absolute;
+  left: 0.5cqw;
+  bottom: 1cqh;
+  width: min(24cqh, 10cqw);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 50% 100%;
+  animation: owd-kid-bob 3.2s ease-in-out infinite;
+}
+.owd-kid.is-happy {
+  animation: owd-kid-jump 0.55s ease-out 3;
+}
+@keyframes owd-kid-bob {
+  50% {
+    transform: translateY(-3%) rotate(-3deg);
+  }
+}
+@keyframes owd-kid-jump {
+  40% {
+    transform: translateY(-22%) scale(1.06);
+  }
+}
+
 /* ─── A lesson's home card ─────────────────────────────────────────────── */
 .owd-mini {
   position: absolute;
@@ -224,6 +258,12 @@
 
 /* ─── Upright ──────────────────────────────────────────────────────────── */
 @container ng (orientation: portrait) {
+  /* upright, the child stands on the floor under the board */
+  .owd-kid {
+    left: 5cqw;
+    bottom: -30cqw;
+    width: 24cqw;
+  }
   .owd-play {
     --owd-card: min(20cqw, 13cqh);
   }

@@ -1,0 +1,6 @@
+"use client";
+
+import { makeMakeIt } from "@games/make-it/components/MakeIt";
+
+/** Make It: Night Sky — the "sky" lesson of the make-it kit as its own game. */
+export const MakeItSkyGame = makeMakeIt("sky");

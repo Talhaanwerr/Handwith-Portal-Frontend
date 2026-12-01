@@ -31,19 +31,32 @@ import {
   type Place,
 } from "@games/our-world/constants/rounds";
 
-type PageProps = RoundProps & { lesson: Lesson; half: number };
-type Page = ReturnType<typeof usePlayPage>;
+/** `world` and `cls` let another kit (Try It!) put these pages in its
+ *  own room, under its own play class. */
+export type PageProps = RoundProps & {
+  lesson: Lesson;
+  half: number;
+  world?: ReactNode;
+  cls?: string;
+  /** A child in the corner of the page, who jumps when it is won. */
+  kid?: boolean;
+};
+export type Page = ReturnType<typeof usePlayPage>;
 
-const ENTER = { type: "spring", stiffness: 240, damping: 17 } as const;
+/** The child in the corner: a whole figure, arms up (Openclipart 302972,
+ *  "happy boy standing", public domain). */
+const KID = "/games/asset/kid.svg";
+
+export const ENTER = { type: "spring", stiffness: 240, damping: 17 } as const;
 
 /** A thing's picture. */
-function Pic({ thing }: { thing: string }) {
+export function Pic({ thing }: { thing: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={picOf(thing)} alt="" className="owd-pic" draggable={false} />;
 }
 
 /** What rains in a page's cheer: its own things. */
-const castOf = (things: readonly string[]) =>
+export const castOf = (things: readonly string[]) =>
   things.map((t) => (
     <span key={t} className="ng-cast">
       <Pic thing={t} />
@@ -51,7 +64,7 @@ const castOf = (things: readonly string[]) =>
   ));
 
 /** The frame round every page: the park, the line, the hand. */
-function Frame({
+export function Frame({
   page,
   rp,
   p,
@@ -61,7 +74,7 @@ function Frame({
   children,
 }: {
   page: string;
-  rp: PageProps;
+  rp: RoundProps & { world?: ReactNode; cls?: string; kid?: boolean };
   p: Page;
   say: string;
   hand: { fx: number; fy: number; tx: number; ty: number } | null;
@@ -71,8 +84,8 @@ function Frame({
   return (
     <NgStage
       stageRef={p.stageRef}
-      playClass={`owd-play owd-play--${page}`}
-      world={<LessonWorld scene="park" />}
+      playClass={`owd-play owd-play--${page} ${rp.cls ?? ""}`}
+      world={rp.world ?? <LessonWorld scene="park" />}
       round={rp.round}
       solved={p.solved}
       say={p.say(say)}
@@ -87,28 +100,50 @@ function Frame({
         </>
       }
     >
+      {rp.kid && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={KID}
+          alt=""
+          className={`owd-kid ${p.solved ? "is-happy" : ""}`}
+          draggable={false}
+          aria-hidden="true"
+        />
+      )}
       <div className={`owd-board owd-board--${page}`}>{children}</div>
     </NgStage>
   );
 }
 
 /** A place: its sign's picture over its name, in its own colour. */
-function PlaceSign({ place, cls = "" }: { place: Place; cls?: string }) {
+export function PlaceSign({ place, cls = "" }: { place: Place; cls?: string }) {
   return (
     <span
       className={`owd-place ${cls}`}
       style={cssVars({ "--owd-accent": place.accent, "--owd-edge": place.edge })}
     >
-      <span className="owd-place-pic">
-        <Pic thing={place.sign} />
+      {!place.label && (
+        <span className="owd-place-pic">
+          <Pic thing={place.sign} />
+        </span>
+      )}
+      <span className="owd-place-name font-rounded font-black">
+        {place.label ?? clipText(placeClip(place))}
       </span>
-      <span className="owd-place-name font-rounded font-black">{clipText(placeClip(place))}</span>
     </span>
   );
 }
 
 /** A thing on its white card; wiggles when it was the wrong one. */
-function Card({ thing, cls = "", wiggle = 0 }: { thing: string; cls?: string; wiggle?: number }) {
+export function Card({
+  thing,
+  cls = "",
+  wiggle = 0,
+}: {
+  thing: string;
+  cls?: string;
+  wiggle?: number;
+}) {
   return (
     <span key={wiggle} className={`owd-wiggle ${wiggle > 0 ? "is-wiggling" : ""}`}>
       <span className={`owd-card ${cls}`}>
@@ -123,7 +158,7 @@ function Card({ thing, cls = "", wiggle = 0 }: { thing: string; cls?: string; wi
 /** Two places and four things: drag each thing to the place it belongs in.
  *  A right drop names the thing and it stays in the place; a wrong one slides
  *  home and the right place glows. Tapping a place says its name. */
-function SortPage(props: PageProps) {
+export function SortPage(props: PageProps) {
   const { lesson, half, round } = props;
   const items = useMemo(() => sortItems(lesson, half), [lesson, half]);
   const cast = useMemo(() => castOf(items.map((i) => i.thing)), [items]);
@@ -294,6 +329,9 @@ function TapPage(props: PageProps & { odd?: boolean }) {
   const cast = useMemo(() => castOf(items.map((i) => i.thing)), [items]);
   const [found, setFound] = useState(false);
   const [wiggle, setWiggle] = useState<readonly number[]>(() => items.map(() => 0));
+  // a wrong card stays crossed out: it cannot be tapped (or missed) again
+  const wrongRef = useRef<ReadonlySet<number>>(new Set());
+  const [wrong, setWrong] = useState<ReadonlySet<number>>(() => new Set());
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const [intro] = useState(() => (place ? [placeClip(place), ask] : [ask]));
   const p = usePlayPage({ ...props, intro, cast });
@@ -301,7 +339,7 @@ function TapPage(props: PageProps & { odd?: boolean }) {
 
   const tap = useCallback(
     (k: number) => {
-      if (isSolved()) return;
+      if (isSolved() || wrongRef.current.has(k)) return;
       act();
       if (k === answer) {
         setFound(true);
@@ -311,6 +349,8 @@ function TapPage(props: PageProps & { odd?: boolean }) {
         finish(refs.current[k]);
         return;
       }
+      wrongRef.current = new Set(wrongRef.current).add(k);
+      setWrong(wrongRef.current);
       setWiggle((w) => w.map((n, j) => (j === k ? n + 1 : n)));
       miss();
       void playSequence([TRY, ask], 200);
@@ -353,9 +393,10 @@ function TapPage(props: PageProps & { odd?: boolean }) {
             ref={(el) => {
               refs.current[k] = el;
             }}
-            className="owd-slot"
+            className={`owd-slot ${wrong.has(k) ? "is-wrong" : ""}`}
             onClick={() => tap(k)}
             aria-label={it.thing}
+            aria-disabled={wrong.has(k) || undefined}
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...ENTER, delay: 0.15 + k * 0.1 }}

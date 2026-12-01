@@ -9,6 +9,9 @@ interface MainMenuScreenProps {
   onSelectModule: (module: Module) => void;
   /** Optional: shown as a small back pill returning to the game portal */
   onExitPortal?: () => void;
+  /** Opened as ONE LESSON: only that module's card shows — it is the Play
+   *  button — and nothing asks the child to choose. */
+  only?: Module;
 }
 
 /** The cards communicate their purpose visually — big glyphs, minimal text */
@@ -47,7 +50,8 @@ const MODULES = [
   },
 ];
 
-export function MainMenuScreen({ onSelectModule, onExitPortal }: MainMenuScreenProps) {
+export function MainMenuScreen({ onSelectModule, onExitPortal, only }: MainMenuScreenProps) {
+  const cards = only ? MODULES.filter((m) => m.id === only) : MODULES;
   return (
     <div className="bg-wash-meadow relative flex h-full w-full flex-col items-center gap-4 overflow-x-hidden overflow-y-auto px-5 py-6">
       {/* Garden environment: birds & butterflies in the outer bands */}
@@ -148,15 +152,21 @@ export function MainMenuScreen({ onSelectModule, onExitPortal }: MainMenuScreenP
           <p className="font-rounded text-plum/70 text-sm font-bold">
             Trace letters and numbers with your finger
           </p>
-          <p className="font-rounded text-plum/50 text-sm font-semibold">
-            Choose what to learn today
-          </p>
+          {!only && (
+            <p className="font-rounded text-plum/50 text-sm font-semibold">
+              Choose what to learn today
+            </p>
+          )}
         </div>
       </motion.div>
 
       {/* Module cards — four big visual tiles, no text-heavy labels */}
-      <div className="relative z-10 grid w-full max-w-md grid-cols-2 gap-4 md:max-w-lg md:gap-5">
-        {MODULES.map((mod, i) => (
+      <div
+        className={`relative z-10 grid w-full gap-4 md:gap-5 ${
+          only ? "max-w-[14rem] grid-cols-1" : "max-w-md grid-cols-2 md:max-w-lg"
+        }`}
+      >
+        {cards.map((mod, i) => (
           <motion.button
             key={mod.id}
             onClick={() => onSelectModule(mod.id)}
@@ -188,7 +198,7 @@ export function MainMenuScreen({ onSelectModule, onExitPortal }: MainMenuScreenP
         animate={{ opacity: 1 }}
         transition={{ delay: 0.7 }}
       >
-        Tap a mode to begin
+        {only ? "Tap to begin" : "Tap a mode to begin"}
       </motion.p>
     </div>
   );

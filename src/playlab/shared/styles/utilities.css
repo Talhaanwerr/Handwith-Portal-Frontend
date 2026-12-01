@@ -161,8 +161,8 @@
   width: 0;
   height: 0;
   pointer-events: none;
+  /* translate3d already gives the ghost its own layer (GAME_DEV: no will-change) */
   transform: translate3d(var(--pl-x, 0px), var(--pl-y, 0px), 0);
-  will-change: transform;
 }
 
 /** FigureBreak: the dimmed board and the figure rising over it. The figure's

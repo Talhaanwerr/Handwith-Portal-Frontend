@@ -1,29 +1,35 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
-import { useCountingStore, type CountingScreen } from "@games/counting-numbers/store/countingStore";
+import {
+  useCountRun,
+  useCountingStore,
+  useMatchRun,
+  useSequenceRun,
+  type CountingScreen,
+} from "@games/counting-numbers/store/countingStore";
 import {
   BREAK_EVERY,
-  LEVELS,
-  TOTAL_LEVELS,
+  LEVEL_KINDS,
+  levelsOf,
   type CharacterId,
 } from "@games/counting-numbers/constants/levels";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { LevelScreen } from "@games/counting-numbers/components/LevelScreen";
 import {
   CelebrationBreak,
   FinalScreen,
-  PauseSheet,
   TitleScreen,
 } from "@games/counting-numbers/components/CountingScreens";
-import { CornerControls } from "@shared/components/game/CornerControls";
 
 /** Coarse history bucket: the title is "menu"; the levels and the summary
  *  collapse into "play". */
@@ -40,6 +46,8 @@ const SLIDE = {
   exit: { x: "-100%" },
   transition: { duration: 0.55, ease: [0.4, 0, 0.2, 1] as const },
 };
+/** The leaving scene takes no taps while it slides away. */
+const SCREEN = { ...SLIDE, exit: { ...SLIDE.exit, pointerEvents: "none" as const } };
 
 /** How long the friend's cheer holds between levels. */
 const BREAK_MS = 2300;
@@ -51,48 +59,59 @@ const CHEERERS: readonly CharacterId[] = ["pip", "nova", "dot", "rusty", "momo"]
  * NUMBERS 1 – 5.
  *
  * A counting game in the shape of a children's TV activity: one central
- * widescreen canvas with soft colour either side, tiny controls in the
- * corners, and twenty-two levels of the same three puzzles — match, missing
+ * widescreen canvas with soft colour either side, the portal's Back pill in
+ * the corner, and twenty-two levels of the same three puzzles — match, missing
  * number, how many — each ending in the chosen number flying into place,
  * confetti, and a green progress strip before the next one slides in.
  */
 export function CountingNumbersGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
-  const { screen, levelIndex, setScreen, goTo, nextLevel, resetProgress } = useCountingStore();
-  const [paused, setPaused] = useState(false);
-  /** Bumped by ↻ so the current level remounts fresh. */
-  const [replay, setReplay] = useState(0);
+  /** Opened as ONE LESSON (Counting, Missing Number or Match): only that
+   *  kind of level, with its own saved place. It opens on the title like the
+   *  whole game; the title's Play (after the card) starts the lesson's run. */
+  const lessonKey = useGameLesson();
+  const lesson = LEVEL_KINDS.find((k) => k === lessonKey);
+  const levels = levelsOf(lesson);
+  const total = levels.length;
+  // every run's store is read, always in the same order; the lesson's is used
+  const runs = {
+    all: useCountingStore(),
+    count: useCountRun(),
+    sequence: useSequenceRun(),
+    match: useMatchRun(),
+  };
+  const { screen, levelIndex, setScreen, nextLevel, resetProgress } = runs[lesson ?? "all"];
   /** The friend cheering between levels, if one is. */
   const [cheerer, setCheerer] = useState<CharacterId | null>(null);
   const schedule = useScheduler();
 
-  const handlePop = useCallback(
-    (bucket: string) => {
-      if (bucket === "menu") setScreen("title");
-      else if (bucket === "play") setScreen(levelIndex >= TOTAL_LEVELS ? "final" : "play");
-    },
-    [setScreen, levelIndex]
-  );
+  // plain functions: the React compiler memoizes them (the store a lesson
+  // uses is picked per render, which hand-written useCallback deps can't keep)
+  const handlePop = (bucket: string) => {
+    if (bucket === "menu") setScreen("title");
+    else if (bucket === "play") setScreen(levelIndex >= total ? "final" : "play");
+  };
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
+    // a lesson opens on the title too (its run is the lesson's own store)
     onEnter: () => setScreen("title"),
     silentScreen: "title",
   });
 
-  const start = useCallback(() => {
+  const start = () => {
     playClickSound();
-    if (levelIndex >= TOTAL_LEVELS) resetProgress();
+    if (levelIndex >= total) resetProgress();
     setScreen("play");
-  }, [levelIndex, resetProgress, setScreen]);
+  };
 
   /** A level is done. Every BREAK_EVERY levels a friend cheers first. */
-  const complete = useCallback(() => {
+  const complete = () => {
     const finished = levelIndex + 1;
-    if (finished % BREAK_EVERY === 0 && finished < TOTAL_LEVELS) {
+    if (finished % BREAK_EVERY === 0 && finished < total) {
       setCheerer(CHEERERS[(finished / BREAK_EVERY - 1) % CHEERERS.length]);
       schedule(() => {
         setCheerer(null);
@@ -101,9 +120,9 @@ export function CountingNumbersGame() {
       return;
     }
     nextLevel();
-  }, [levelIndex, nextLevel, schedule]);
+  };
 
-  const level = LEVELS[Math.min(levelIndex, TOTAL_LEVELS - 1)];
+  const level = levels[Math.min(levelIndex, total - 1)];
   const scene = screen === "play" ? level.scene : screen === "final" ? "final" : "field";
 
   return (
@@ -116,23 +135,24 @@ export function CountingNumbersGame() {
         <div className="cn-canvas">
           <AnimatePresence mode="sync" initial={false}>
             {screen === "title" && (
-              <motion.div key="title" className="cn-screen" {...SLIDE}>
+              <motion.div key="title" className="cn-screen" {...SCREEN}>
                 <TitleScreen onStart={() => gate(start)} />
               </motion.div>
             )}
-            {screen === "play" && levelIndex < TOTAL_LEVELS && (
-              <motion.div key={`level-${levelIndex}-${replay}`} className="cn-screen" {...SLIDE}>
-                {/* keyed by level and replay — every level mounts fresh */}
+            {screen === "play" && levelIndex < total && (
+              <motion.div key={`level-${levelIndex}`} className="cn-screen" {...SCREEN}>
+                {/* keyed by level — every level mounts fresh */}
                 <LevelScreen
                   level={level}
                   index={levelIndex}
-                  paused={paused || cheerer !== null}
+                  total={total}
+                  paused={cheerer !== null}
                   onComplete={complete}
                 />
               </motion.div>
             )}
             {screen === "final" && (
-              <motion.div key="final" className="cn-screen" {...SLIDE}>
+              <motion.div key="final" className="cn-screen" {...SCREEN}>
                 <FinalScreen onAgain={start} />
               </motion.div>
             )}
@@ -140,41 +160,23 @@ export function CountingNumbersGame() {
 
           <AnimatePresence>
             {cheerer && <CelebrationBreak key="break" id={cheerer} />}
-            {paused && <PauseSheet key="pause" onResume={() => setPaused(false)} />}
           </AnimatePresence>
         </div>
 
-        <CornerControls
-          paused={paused}
-          onExit={() => {
+        {/* The portal's own control, pinned where every game puts it. It
+            goes back to the title — never to the level before — and on the
+            title it leaves the game. */}
+        <NavPillButton
+          label={screen === "title" ? "Back to Games" : "Back"}
+          ariaLabel={screen === "title" ? "Back to the game portal" : "Back to the title screen"}
+          tone="plum"
+          surface="strong"
+          pinned
+          onClick={() => {
             playClickSound();
-            router.push(PORTAL_ROUTE);
-          }}
-          onBack={() => {
-            playClickSound();
-            setPaused(false);
-            if (screen !== "play" || levelIndex === 0) setScreen("title");
-            else goTo(levelIndex - 1);
-          }}
-          onReplay={() => {
-            playClickSound();
-            setPaused(false);
-            if (screen === "play") setReplay((n) => n + 1);
-            else if (screen === "title") gate(start);
-            else start();
-          }}
-          onTogglePause={() => {
-            playClickSound();
-            if (screen === "play") setPaused((p) => !p);
-          }}
-          onForward={() => {
-            playClickSound();
-            setPaused(false);
-            if (screen === "title") gate(start);
-            else if (screen === "play") {
-              if (levelIndex + 1 >= TOTAL_LEVELS) nextLevel();
-              else goTo(levelIndex + 1);
-            }
+            setCheerer(null);
+            if (screen === "title") router.push(PORTAL_ROUTE);
+            else setScreen("title");
           }}
         />
       </div>

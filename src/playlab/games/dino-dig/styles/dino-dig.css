@@ -123,29 +123,49 @@
  *  rather than by changing the box size, so the surrounding tiles never
  *  reflow as the active letter moves along the strip. */
 .dd-tile--active {
+  position: relative;
   background: linear-gradient(160deg, #ffe27a 0%, #ffc21f 55%, #f5a300 100%);
   color: #4a3000;
   transform: scale(1.5);
   z-index: 1;
   box-shadow:
     0 0 0 2px rgba(255, 226, 122, 0.9),
-    0 0 12px 3px rgba(255, 194, 31, 0.75);
+    0 0 10px 2px rgba(255, 194, 31, 0.6);
   animation: dd-tile-shine 1.7s ease-in-out infinite;
+}
+
+/* The brighter glow is a fixed shadow on a layer that fades in and out —
+   animating box-shadow itself repainted the strip every frame. */
+.dd-tile--active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 3px rgba(255, 240, 170, 1),
+    0 0 20px 6px rgba(255, 194, 31, 0.9);
+  opacity: 0;
+  animation: dd-tile-glow 1.7s ease-in-out infinite;
 }
 
 @keyframes dd-tile-shine {
   0%,
   100% {
-    box-shadow:
-      0 0 0 2px rgba(255, 226, 122, 0.9),
-      0 0 10px 2px rgba(255, 194, 31, 0.6);
     transform: scale(1.45);
   }
   50% {
-    box-shadow:
-      0 0 0 3px rgba(255, 240, 170, 1),
-      0 0 20px 6px rgba(255, 194, 31, 0.9);
     transform: scale(1.62);
+  }
+}
+
+@keyframes dd-tile-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

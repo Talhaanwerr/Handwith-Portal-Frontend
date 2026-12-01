@@ -24,6 +24,7 @@ import { continueLetter } from "@shared/utils/progression";
 import { StartOptions } from "@shared/components/ui/StartOptions";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { ANIMAL_ART } from "@shared/components/illustrations/AnimalArt";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /** Four familiar faces flanking the title — existing art, no new assets. */
 const JSP_TITLE_ANIMALS = ["monkey", "lion", "giraffe", "elephant"] as const;
@@ -104,10 +105,21 @@ export function JungleBackdrop() {
 /** Splash: title + pick a case (ABC / abc) */
 export function JungleSplash({ onExitPortal }: { onExitPortal?: () => void }) {
   const { setCase, setScreen } = useJungleStore();
+  /** One lesson is one case: only that case's button is shown, and it is the
+   *  lesson's Play — the How to Play card first, then the lesson's board. */
+  const lesson = useGameLesson();
+  const { gate } = useHowToPlay();
   const pick = (c: "upper" | "lower") => {
     playClickSound();
-    setCase(c);
-    setScreen("grid");
+    if (!lesson) {
+      setCase(c);
+      setScreen("grid");
+      return;
+    }
+    gate(() => {
+      setCase(c);
+      setScreen("grid");
+    });
   };
   return (
     <div className="jsp-bg-canopy pl-screen-shell">
@@ -207,29 +219,31 @@ export function JungleSplash({ onExitPortal }: { onExitPortal?: () => void }) {
           {[
             { c: "upper" as const, label: "ABC", aria: "Play with uppercase letters" },
             { c: "lower" as const, label: "abc", aria: "Play with lowercase letters" },
-          ].map((b, i) => (
-            <motion.button
-              key={b.c}
-              onClick={() => pick(b.c)}
-              className={`jsp-case-btn flex items-center justify-center rounded-4xl shadow-lg ${
-                i === 0 ? "jsp-case-btn--upper" : "jsp-case-btn--lower"
-              }`}
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.15 + i * 0.08 }}
-              whileTap={{ scale: 0.94 }}
-              whileHover={{ scale: 1.05 }}
-              aria-label={b.aria}
-            >
-              <span
-                className={`jsp-case-glyph font-rounded font-black ${
-                  i === 0 ? "jsp-case-glyph--upper" : "jsp-case-glyph--lower"
+          ]
+            .filter((b) => !lesson || b.c === lesson)
+            .map((b, i) => (
+              <motion.button
+                key={b.c}
+                onClick={() => pick(b.c)}
+                className={`jsp-case-btn flex items-center justify-center rounded-4xl shadow-lg ${
+                  b.c === "upper" ? "jsp-case-btn--upper" : "jsp-case-btn--lower"
                 }`}
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.15 + i * 0.08 }}
+                whileTap={{ scale: 0.94 }}
+                whileHover={{ scale: 1.05 }}
+                aria-label={b.aria}
               >
-                {b.label}
-              </span>
-            </motion.button>
-          ))}
+                <span
+                  className={`jsp-case-glyph font-rounded font-black ${
+                    b.c === "upper" ? "jsp-case-glyph--upper" : "jsp-case-glyph--lower"
+                  }`}
+                >
+                  {b.label}
+                </span>
+              </motion.button>
+            ))}
         </div>
 
         {/* The whole gang waits at the bottom, gently bobbing */}
@@ -270,7 +284,12 @@ export function JungleSplash({ onExitPortal }: { onExitPortal?: () => void }) {
 export function JungleGrid({ onExitPortal = () => {} }: { onExitPortal?: () => void }) {
   const store = useJungleStore();
   const { letterCase, setScreen, setCase, beginRun, jumpTo } = store;
-  const { gate } = useHowToPlay();
+  /** One lesson is one case: the ABC / abc switch is not offered. */
+  const inLesson = !!useGameLesson();
+  const { gate: gateCard } = useHowToPlay();
+  /** A lesson already showed the How to Play card from its splash's Play, so
+   *  its board starts straight away; the whole game keeps its card here. */
+  const gate = (start: () => void) => (inLesson ? start() : gateCard(start));
   // progress is per case: switching BIG ↔ little switches to that run's board
   const found = foundFor(store, letterCase);
   const foundCount = found.length;
@@ -303,16 +322,18 @@ export function JungleGrid({ onExitPortal = () => {} }: { onExitPortal?: () => v
     <div className="jsp-bg-canopy pl-screen-shell">
       <JungleBackdrop />
 
-      {/* Back to this game's home (the ABC/abc splash) — pinned top-left */}
+      {/* Back to this game's home (the ABC/abc splash) — pinned top-left.
+          In a lesson it goes to the lesson's home, the splash. */}
       <NavPillButton
         label="Back"
-        ariaLabel="Back to all games"
+        ariaLabel={inLesson ? "Back to the start" : "Back to all games"}
         tone="jungle"
         surface="soft"
         pinned
         onClick={() => {
           playClickSound();
-          onExitPortal();
+          if (inLesson) setScreen("splash");
+          else onExitPortal();
         }}
       />
 
@@ -376,7 +397,11 @@ export function JungleGrid({ onExitPortal = () => {} }: { onExitPortal?: () => v
         {/* Top bar — case toggle now centered on its own, no longer sharing
           the row with the back button */}
         <div className="relative z-10 flex w-full max-w-md items-center justify-center md:max-w-2xl">
-          <div className="flex rounded-full bg-white/70 p-1" role="group" aria-label="Letter size">
+          <div
+            className={`${inLesson ? "hidden" : "flex"} rounded-full bg-white/70 p-1`}
+            role="group"
+            aria-label="Letter size"
+          >
             {(["upper", "lower"] as const).map((c) => (
               <button
                 key={c}

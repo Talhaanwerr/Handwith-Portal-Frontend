@@ -1,0 +1,315 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   TRY IT! — four experiments. Every class is `tri-`; the cards, signs and the
+   sort page are Our World's (`owd-`). Sizes come from the stage (`cqh` /
+   `cqw`). Every experiment animates `transform` and `opacity` only.
+   ───────────────────────────────────────────────────────────────────────── */
+.tri-play {
+  /* the rig's box, and the thing on it */
+  --tri-w: min(56cqw, 92cqh);
+  --tri-h: 44cqh;
+  --tri-thing: min(17cqh, 12cqw);
+}
+.tri-play.owd-play--test .owd-board {
+  gap: 4cqh;
+}
+
+/* ─── The rig ──────────────────────────────────────────────────────────── */
+.tri-rig {
+  position: relative;
+  flex: none;
+  width: var(--tri-w);
+  height: var(--tri-h);
+  border: max(4px, 0.9cqh) solid #ffffff;
+  border-radius: 5cqh;
+  background: linear-gradient(#d9f1ff, #f4fbff);
+  box-shadow: 0 1.4cqh 0 rgba(60, 40, 20, 0.22);
+  overflow: hidden;
+}
+.tri-set,
+.tri-front {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tri-thing {
+  position: absolute;
+  display: block;
+  width: var(--tri-thing);
+  height: var(--tri-thing);
+}
+.tri-help {
+  position: absolute;
+  display: block;
+  width: calc(var(--tri-thing) * 0.8);
+  height: calc(var(--tri-thing) * 0.8);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 1 · Float or sink: a tub of water, the thing dropped in from above */
+.tri-rig--float .tri-set {
+  top: 46%;
+  background: linear-gradient(#63b7ec, #2f7fc4);
+}
+.tri-rig--float .tri-front {
+  top: 46%;
+  background: rgba(99, 183, 236, 0.45);
+  border-top: 0.8cqh solid rgba(255, 255, 255, 0.75);
+}
+.tri-rig--float .tri-thing {
+  left: calc(50% - var(--tri-thing) / 2);
+  top: 3%;
+}
+.tri-rig--float.is-a .tri-thing {
+  animation: tri-float 1.8s ease-out forwards;
+}
+.tri-rig--float.is-b .tri-thing {
+  animation: tri-sink 1.8s ease-in forwards;
+}
+@keyframes tri-float {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(calc(var(--tri-h) * 0.42));
+  }
+  55% {
+    transform: translateY(calc(var(--tri-h) * 0.2));
+  }
+  75% {
+    transform: translateY(calc(var(--tri-h) * 0.3));
+  }
+  100% {
+    transform: translateY(calc(var(--tri-h) * 0.25));
+  }
+}
+@keyframes tri-sink {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(calc(var(--tri-h) * 0.56)) rotate(14deg);
+  }
+}
+
+/* 2 · Roll or stay: a hill, the thing at its top */
+.tri-rig--roll .tri-set {
+  background: linear-gradient(#7cc35e, #5aa544);
+  clip-path: polygon(0 34%, 100% 88%, 100% 100%, 0 100%);
+}
+.tri-rig--roll .tri-thing {
+  left: 4%;
+  top: 2%;
+}
+.tri-rig--roll.is-a .tri-thing {
+  animation: tri-roll 1.7s ease-in forwards;
+}
+.tri-rig--roll.is-b .tri-thing {
+  animation: tri-rock 1.2s ease-in-out 2;
+}
+@keyframes tri-roll {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    transform: translate(calc(var(--tri-w) * 0.9 - var(--tri-thing)), calc(var(--tri-h) * 0.5))
+      rotate(720deg);
+  }
+}
+@keyframes tri-rock {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  30% {
+    transform: translate(3%, 2%) rotate(5deg);
+  }
+  60% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+}
+
+/* 3 · Grow or not: soil, the sun, water falling */
+.tri-rig--grow .tri-set {
+  top: 78%;
+  background: linear-gradient(#a8703f, #7d4f27);
+  border-top: 1cqh solid #7cc35e;
+}
+.tri-rig--grow .tri-thing {
+  left: calc(50% - var(--tri-thing) / 2);
+  bottom: 20%;
+  transform-origin: 50% 100%;
+}
+.tri-help--sun {
+  right: 5%;
+  top: 6%;
+}
+.tri-help--water {
+  left: calc(50% - var(--tri-thing) * 0.4);
+  top: -22%;
+  opacity: 0;
+}
+.tri-rig--grow.is-a .tri-help--water,
+.tri-rig--grow.is-b .tri-help--water {
+  animation: tri-drip 0.55s linear 3;
+}
+.tri-rig--grow.is-a .tri-help--sun,
+.tri-rig--grow.is-b .tri-help--sun {
+  animation: tri-shine 0.9s ease-in-out 2;
+}
+.tri-rig--grow.is-a .tri-thing {
+  animation: tri-grow 1.8s ease-out forwards;
+}
+.tri-rig--grow.is-b .tri-thing {
+  animation: tri-rock 0.9s ease-in-out 0.9s 1;
+}
+@keyframes tri-drip {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(var(--tri-h) * 0.5));
+    opacity: 0.4;
+  }
+}
+@keyframes tri-shine {
+  50% {
+    transform: scale(1.25) rotate(20deg);
+  }
+}
+@keyframes tri-grow {
+  0%,
+  45% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.7);
+  }
+}
+
+/* 4 · Fly or stay: the ground, the wind blowing from the left */
+.tri-rig--wind .tri-set {
+  top: 80%;
+  background: linear-gradient(#7cc35e, #5aa544);
+}
+.tri-rig--wind .tri-thing {
+  left: calc(42% - var(--tri-thing) / 2);
+  bottom: 19%;
+}
+.tri-help--wind {
+  left: 4%;
+  bottom: 24%;
+  transform-origin: 0 50%;
+}
+.tri-rig--wind.is-a .tri-help--wind,
+.tri-rig--wind.is-b .tri-help--wind {
+  animation: tri-puff 0.8s ease-in-out 2;
+}
+.tri-rig--wind.is-a .tri-thing {
+  animation: tri-fly 1.7s ease-in 0.2s forwards;
+}
+.tri-rig--wind.is-b .tri-thing {
+  animation: tri-rock 0.8s ease-in-out 0.2s 2;
+}
+@keyframes tri-puff {
+  50% {
+    transform: scale(1.35);
+  }
+}
+@keyframes tri-fly {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    transform: translate(calc(var(--tri-w) * 0.42), calc(var(--tri-h) * -0.5)) rotate(50deg);
+  }
+}
+
+/* ─── The two guesses ──────────────────────────────────────────────────── */
+.tri-guesses {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4cqw;
+}
+.tri-guess {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: min(34cqw, 60cqh);
+  min-height: 48px;
+  padding: 1.6cqh 2.4cqw;
+  border: max(4px, 0.9cqh) solid var(--owd-accent);
+  border-radius: 5cqh;
+  background: color-mix(in srgb, var(--owd-accent) 16%, #ffffff);
+  box-shadow: 0 1.4cqh 0 var(--owd-edge);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.3s;
+}
+.tri-guess.is-open:nth-child(1) {
+  animation: tri-nudge 2.4s ease-in-out 1.6s infinite;
+}
+.tri-guess.is-open:nth-child(2) {
+  animation: tri-nudge 2.4s ease-in-out 2.8s infinite;
+}
+@keyframes tri-nudge {
+  0%,
+  30%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.06);
+  }
+}
+.tri-guess.is-mine {
+  box-shadow:
+    0 1.4cqh 0 var(--owd-edge),
+    0 0 0 1cqh #ffffff;
+}
+.tri-guess.is-true {
+  box-shadow:
+    0 1.4cqh 0 var(--owd-edge),
+    0 0 0 1.2cqh var(--owd-glow);
+}
+/* (the button's own opacity belongs to its entrance animation) */
+.tri-guess.is-off .owd-place {
+  opacity: 0.35;
+}
+
+/* the buttons and the sort signs are one word each, no picture */
+.tri-play .owd-place-name {
+  font-size: clamp(20px, min(8cqh, 5cqw), 60px);
+  text-align: center;
+}
+.tri-play .owd-bin .owd-place-name {
+  font-size: clamp(16px, min(6cqh, 3.6cqw), 44px);
+}
+
+/* ─── A short screen (a phone on its side) ─────────────────────────────── */
+@container ng (max-height: 520px) {
+  .tri-play {
+    --tri-h: 40cqh;
+  }
+  .tri-play.owd-play--test .owd-board {
+    gap: 3cqh;
+  }
+}
+
+/* ─── Upright ──────────────────────────────────────────────────────────── */
+@container ng (orientation: portrait) {
+  .tri-play {
+    --tri-w: 88cqw;
+    --tri-h: 34cqh;
+    --tri-thing: min(22cqw, 12cqh);
+  }
+  .tri-guesses {
+    gap: 3cqw;
+  }
+  .tri-guess {
+    min-width: 43cqw;
+    padding: 1.4cqh 1.6cqw;
+  }
+}

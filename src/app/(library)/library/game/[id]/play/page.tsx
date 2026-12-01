@@ -170,7 +170,7 @@ function LibraryPlayContent() {
       <div className="relative min-h-0 flex-1">
         {playable.kind === "playlab" ? (
           <div className="absolute inset-0">
-            <GamePlayer gameId={playable.gameId} />
+            <GamePlayer gameId={playable.gameId} exitTo={`/library/game/${id}`} />
           </div>
         ) : (
           <iframe

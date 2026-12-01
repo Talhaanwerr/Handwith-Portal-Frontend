@@ -56,6 +56,9 @@
 @import "./games/plane-trip/styles/plane-trip.css";
 @import "./games/plane-snacks/styles/plane-snacks.css";
 @import "./games/magic-colours/styles/magic-colours.css";
+@import "./games/paint-studio/styles/paint-studio.css";
+@import "./games/paint-number/styles/paint-number.css";
+@import "./games/glow-studio/styles/glow-studio.css";
 @import "./games/fruit-puzzles/styles/fruit-puzzles.css";
 @import "./games/rhyme-or-not/styles/rhyme-or-not.css";
 @import "./games/rhyme-match/styles/rhyme-match.css";
@@ -72,6 +75,8 @@
 @import "./games/rainbow-words/styles/rainbow-words.css";
 @import "./games/our-world/styles/our-world.css";
 @import "./games/sticker-studio/styles/sticker-studio.css";
+@import "./games/try-it/styles/try-it.css";
+@import "./games/tot-kit/styles/tot.css";
 /* Math Maze */
 @import "./games/math-maze/styles/math-maze.css";
 /* Sorting Food */

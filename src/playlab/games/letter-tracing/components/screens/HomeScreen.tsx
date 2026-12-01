@@ -215,9 +215,9 @@ export function HomeScreen({ onContinue, onStartFromA, onSelectLetter, onBack }:
           {/* Progress bar */}
           <div className="bg-lavender mt-3 h-2.5 w-full overflow-hidden rounded-full">
             <motion.div
-              className="bg-plum h-full rounded-full"
-              initial={{ width: 0 }}
-              animate={{ width: `${(completedCount / total) * 100}%` }}
+              className="bg-plum h-full w-full origin-left rounded-full"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: total ? Math.min(1, completedCount / total) : 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
             />
           </div>

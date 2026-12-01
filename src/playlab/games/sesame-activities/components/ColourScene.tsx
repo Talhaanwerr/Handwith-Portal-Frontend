@@ -38,7 +38,7 @@ const SPARK = [<span key="s" className="sa-spark" />];
 export function ColourScene({ round, onMiss, onNext }: RoundProps) {
   const [cheerRound, setCheerRound] = useState<number | null>(null);
   const solved = cheerRound === round;
-  const cheer = clipText(cheerFor(round)) || "Great job!";
+  const cheer = clipText(cheerFor(round)) || clipText("cheer-great-job");
 
   return (
     <div className="sa-world sa-world--park">

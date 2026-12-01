@@ -43,6 +43,9 @@ export function FlyRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
   const [phase, setPhase] = useState<Phase>("wait");
   const [hint, setHint] = useState(false);
   const [wobble, setWobble] = useState(0);
+  /** This trip's wrong planets: crossed out, a drop on one is not a second
+   *  miss. Cleared when the next trip comes on. */
+  const [wrong, setWrong] = useState<readonly number[]>([]);
   /** The planet whose word is being said in the trip's opening. */
   const [naming, setNaming] = useState(-1);
   /** The trip whose opening has been said — the hand waits for it. */
@@ -142,6 +145,7 @@ export function FlyRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
         else {
           setIdx(idx + 1);
           setWobble(0);
+          setWrong([]);
           go("wait");
         }
       }, 1100);
@@ -159,7 +163,7 @@ export function FlyRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
         void playClip(clipFor(trip.target));
         return;
       }
-      if (target === null) {
+      if (target === null || wrong.includes(target)) {
         slideBack(stageRef.current, rocketRef.current, info);
         return;
       }
@@ -173,6 +177,7 @@ export function FlyRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
       setWobble((n) => n + 1);
       setHint(true);
       setNaming(-1);
+      setWrong((w) => [...w, target]);
       onMiss();
     },
   });
@@ -250,7 +255,8 @@ export function FlyRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
               key={`${idx}-${w}`}
               index={i}
               word={w}
-              lit={over === i}
+              lit={over === i && !wrong.includes(i)}
+              spent={wrong.includes(i)}
               naming={naming === i}
               hint={hint && i === answer && !docked}
               docked={docked && i === answer}
@@ -293,6 +299,7 @@ const Planet = memo(function Planet({
   word,
   lit,
   naming,
+  spent,
   hint,
   docked,
   blast,
@@ -304,6 +311,8 @@ const Planet = memo(function Planet({
   word: Word;
   lit: boolean;
   naming: boolean;
+  /** Flown to wrongly already: crossed out. */
+  spent: boolean;
   hint: boolean;
   docked: boolean;
   blast: boolean;
@@ -314,10 +323,11 @@ const Planet = memo(function Planet({
   return (
     <div
       ref={(el) => register(index, el)}
-      className={`rrk-planet-slot rrk-planet-slot--${index}`}
+      className={`rrk-planet-slot rrk-planet-slot--${index} ${spent ? "is-wrong" : ""}`}
       onClick={() => onTap(index)}
       role="button"
       aria-label={`${word} planet`}
+      aria-disabled={spent || undefined}
     >
       <motion.span
         className="rrk-planet-in"

@@ -1,0 +1,23 @@
+TO RECORD - Try It! (20 Nov 2026)
+One line per recording. The browser voice reads these until they are recorded.
+
+TRY IT! (18)
+Try It!
+You are a little scientist!
+Float or sink? Let's find out!
+Roll or stay? Let's find out!
+Does it grow? Let's find out!
+Will the wind blow it away? Let's find out!
+Will it float or sink?
+Will it roll or stay?
+Will it grow?
+Will it fly away or stay?
+It floats!
+It sinks!
+It rolls!
+It stays!
+It grows!
+It does not grow!
+It flies away!
+It stays put!
+Watch!

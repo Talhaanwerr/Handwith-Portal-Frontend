@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSpaceStore, displayLetter } from "@games/space-letters/store/spaceStore";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
@@ -83,7 +82,13 @@ interface DragState {
   x: number;
   y: number;
 }
+/** How long the seat takes (s); landing also runs on a timer this long plus
+ *  a margin, in case the animation never reports done. */
+const FLIGHT_S = 0.16;
+
 interface FlyState {
+  /** Which flight this is — a piece lands exactly once per flight. */
+  id: number;
   piece: PieceKey;
   fx: number;
   fy: number;
@@ -104,7 +109,6 @@ interface FlyState {
  * play is obvious: these go up there.
  */
 export function SpaceLevel() {
-  const router = useRouter();
   const store = useSpaceStore();
   const { currentLetter, letterCase, markBuilt, setScreen, advance } = store;
   const run = store.run;
@@ -201,10 +205,9 @@ export function SpaceLevel() {
     const t = setTimeout(() => {
       void playSequence([`letter-${letterKey}`, vocabClipId(currentLetter)], 300);
     }, 350);
-    return () => {
-      clearTimeout(t);
-      stopVoice();
-    };
+    // stopping on leave is useStopVoiceOnLeave's job: rounds cross-fade, so a
+    // plain stopVoice() here cut off the next round's first line
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLetter]);
 
@@ -252,6 +255,12 @@ export function SpaceLevel() {
     return () => clearTimeout(t);
   }, [placed, pieces, celebrating, toRoot]);
 
+  // The ghost follows the finger with no React render per move: the
+  // position goes straight into its CSS variables. State changes only when
+  // the snap preview turns on or off, and when the drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
+
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, piece: PieceKey) => {
       if (celebrating || drag || flying || placed.includes(piece)) return;
@@ -260,6 +269,7 @@ export function SpaceLevel() {
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
+      movedRef.current = false;
       setDrag({ piece, x: p.x, y: p.y });
     },
     [celebrating, drag, flying, placed, toRoot]
@@ -269,7 +279,9 @@ export function SpaceLevel() {
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag((d) => (d ? { ...d, x: p.x, y: p.y } : d));
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 6) movedRef.current = true;
+      ghostRef.current?.style.setProperty("--pl-x", `${p.x}px`);
+      ghostRef.current?.style.setProperty("--pl-y", `${p.y}px`);
       setSnapReady(isNearOwnPlace(drag.piece, e.clientX, e.clientY));
     },
     [drag, toRoot, isNearOwnPlace]
@@ -294,12 +306,29 @@ export function SpaceLevel() {
     [placed, pieces, currentLetter, markBuilt, schedule]
   );
 
+  /** Land a flight exactly once — by its animation finishing or by the
+   *  timer, whichever comes first. */
+  const flightRef = useRef(0);
+  const landedRef = useRef(0);
+  const landFlight = useCallback(
+    (id: number, piece: PieceKey) => {
+      if (landedRef.current >= id) return;
+      landedRef.current = id;
+      land(piece);
+    },
+    [land]
+  );
+
   const endDrag = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const piece = drag.piece;
       setDrag(null);
       setSnapReady(false);
+      // a tap (no real movement) is not a drop
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved) return;
 
       // Does the piece belong where it was set down? Nothing else is asked —
       // no comparison against the other slots, so a piece is never pulled
@@ -310,7 +339,10 @@ export function SpaceLevel() {
         if (el && rootRect) {
           const r = el.getBoundingClientRect();
           const p = toRoot(e.clientX, e.clientY);
+          const id = ++flightRef.current;
+          schedule(() => landFlight(id, piece), FLIGHT_S * 1000 + 150);
           setFlying({
+            id,
             piece,
             fx: p.x,
             fy: p.y,
@@ -336,7 +368,7 @@ export function SpaceLevel() {
         e.clientY <= board.bottom + SNAP_MIN_PX;
       if (aimedAtBoard) playIncorrectSound();
     },
-    [drag, land, rootRef, toRoot, isNearOwnPlace]
+    [drag, land, landFlight, schedule, rootRef, toRoot, isNearOwnPlace]
   );
 
   const goNext = useCallback(() => {
@@ -373,7 +405,9 @@ export function SpaceLevel() {
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to the letter map (router.back() did nothing in a
+            // fresh tab); a lesson opens on that map too
+            setScreen("grid");
           }}
         />
         <div className="spl-pill flex items-center gap-2 rounded-full px-4 py-2" role="status">
@@ -485,11 +519,11 @@ export function SpaceLevel() {
           across the board under its own power. */}
       {flying && (
         <motion.div
-          className="pointer-events-none absolute z-40"
-          initial={{ left: flying.fx, top: flying.fy }}
-          animate={{ left: flying.tx, top: flying.ty }}
-          transition={{ duration: 0.16, ease: [0.3, 0.7, 0.2, 1] }}
-          onAnimationComplete={() => land(flying.piece)}
+          className="pointer-events-none absolute top-0 left-0 z-40"
+          initial={{ x: flying.fx, y: flying.fy }}
+          animate={{ x: flying.tx, y: flying.ty }}
+          transition={{ duration: FLIGHT_S, ease: [0.3, 0.7, 0.2, 1] }}
+          onAnimationComplete={() => landFlight(flying.id, flying.piece)}
           aria-hidden="true"
         >
           <div
@@ -514,6 +548,7 @@ export function SpaceLevel() {
       {/* Drag ghost — root-relative absolute, never position:fixed. */}
       {drag && (
         <div
+          ref={ghostRef}
           className="pl-lp-loose pl-at pl-center-self pointer-events-none absolute z-40"
           style={cssVars({
             "--pl-x": `${drag.x}px`,

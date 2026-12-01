@@ -19,6 +19,7 @@
  */
 
 import type { ReactNode } from "react";
+import { GAME_LESSONS } from "@/constants/gameLessons";
 import { OnOffIcon } from "@games/on-off/components/OnOffIcon";
 import { SortTwoWaysIcon } from "@games/sort-two-ways/components/SortTwoWaysIcon";
 import { NumberGroupsIcon } from "@games/number-groups/components/NumberGroupsIcon";
@@ -76,7 +77,37 @@ import { StickerStudioFarmIcon } from "@games/sticker-studio-farm/components/Sti
 import { StickerStudioParkIcon } from "@games/sticker-studio-park/components/StickerStudioParkIcon";
 import { StickerStudioStreetIcon } from "@games/sticker-studio-street/components/StickerStudioStreetIcon";
 import { StickerStudioPartyIcon } from "@games/sticker-studio-party/components/StickerStudioPartyIcon";
+import { TryItFloatIcon } from "@games/try-it-float/components/TryItFloatIcon";
+import { TryItRollIcon } from "@games/try-it-roll/components/TryItRollIcon";
+import { TryItGrowIcon } from "@games/try-it-grow/components/TryItGrowIcon";
+import { TryItWindIcon } from "@games/try-it-wind/components/TryItWindIcon";
+import { FeedMeFarmIcon } from "@games/feed-me-farm/components/FeedMeFarmIcon";
+import { FeedMeJungleIcon } from "@games/feed-me-jungle/components/FeedMeJungleIcon";
+import { FeedMeWildIcon } from "@games/feed-me-wild/components/FeedMeWildIcon";
+import { GoesTogetherWeatherIcon } from "@games/goes-together-weather/components/GoesTogetherWeatherIcon";
+import { GoesTogetherHomesIcon } from "@games/goes-together-homes/components/GoesTogetherHomesIcon";
+import { GoesTogetherThingsIcon } from "@games/goes-together-things/components/GoesTogetherThingsIcon";
+import { BigSmallAnimalsIcon } from "@games/big-small-animals/components/BigSmallAnimalsIcon";
+import { BigSmallFoodIcon } from "@games/big-small-food/components/BigSmallFoodIcon";
+import { BigSmallToysIcon } from "@games/big-small-toys/components/BigSmallToysIcon";
+import { PeekABooGardenIcon } from "@games/peek-a-boo-garden/components/PeekABooGardenIcon";
+import { PeekABooHomeIcon } from "@games/peek-a-boo-home/components/PeekABooHomeIcon";
+import { PeekABooFarmIcon } from "@games/peek-a-boo-farm/components/PeekABooFarmIcon";
+import { MakeItGardenIcon } from "@games/make-it-garden/components/MakeItGardenIcon";
+import { MakeItSkyIcon } from "@games/make-it-sky/components/MakeItSkyIcon";
+import { MakeItPartyIcon } from "@games/make-it-party/components/MakeItPartyIcon";
 import { ColoursRoadIcon } from "@games/colours-road/components/ColoursRoadIcon";
+import {
+  MagicFillAliveIcon,
+  MagicFillPatternsIcon,
+  MagicFillSplashIcon,
+} from "@games/magic-fill/components/MfMini";
+import {
+  PaintNumberDotsIcon,
+  PaintNumberMosaicIcon,
+  PaintNumberNumbersIcon,
+} from "@games/paint-number/components/PnMini";
+import { GlowMirrorIcon, GlowStampIcon, GlowTraceIcon } from "@games/glow-studio/components/GsMini";
 import { ColoursSeaIcon } from "@games/colours-sea/components/ColoursSeaIcon";
 import { ColoursSkyIcon } from "@games/colours-sky/components/ColoursSkyIcon";
 import { ColoursSpaceIcon } from "@games/colours-space/components/ColoursSpaceIcon";
@@ -1645,7 +1676,7 @@ export function ColorShapeFriendsIcon() {
 }
 
 /** id → scene, for the portal card. */
-export const GAME_SCENE_ICONS: Record<string, () => ReactNode> = {
+const WHOLE_GAME_ICONS: Record<string, () => ReactNode> = {
   "letter-tracing": LetterTracingIcon,
   "jungle-spy": JungleSpyIcon,
   "letter-hunt": LetterHuntIcon,
@@ -1717,7 +1748,36 @@ export const GAME_SCENE_ICONS: Record<string, () => ReactNode> = {
   "sticker-studio-park": StickerStudioParkIcon,
   "sticker-studio-street": StickerStudioStreetIcon,
   "sticker-studio-party": StickerStudioPartyIcon,
+  "try-it-float": TryItFloatIcon,
+  "try-it-roll": TryItRollIcon,
+  "try-it-grow": TryItGrowIcon,
+  "try-it-wind": TryItWindIcon,
+  "feed-me-farm": FeedMeFarmIcon,
+  "feed-me-jungle": FeedMeJungleIcon,
+  "feed-me-wild": FeedMeWildIcon,
+  "goes-together-weather": GoesTogetherWeatherIcon,
+  "goes-together-homes": GoesTogetherHomesIcon,
+  "goes-together-things": GoesTogetherThingsIcon,
+  "big-small-animals": BigSmallAnimalsIcon,
+  "big-small-food": BigSmallFoodIcon,
+  "big-small-toys": BigSmallToysIcon,
+  "peek-a-boo-garden": PeekABooGardenIcon,
+  "peek-a-boo-home": PeekABooHomeIcon,
+  "peek-a-boo-farm": PeekABooFarmIcon,
+  "make-it-garden": MakeItGardenIcon,
+  "make-it-sky": MakeItSkyIcon,
+  "make-it-party": MakeItPartyIcon,
   "colours-road": ColoursRoadIcon,
+  // the painting lessons each have their own card (their games are hidden)
+  "magic-fill-splash": MagicFillSplashIcon,
+  "magic-fill-patterns": MagicFillPatternsIcon,
+  "magic-fill-alive": MagicFillAliveIcon,
+  "paint-number-dots": PaintNumberDotsIcon,
+  "paint-number-numbers": PaintNumberNumbersIcon,
+  "paint-number-mosaic": PaintNumberMosaicIcon,
+  "glow-studio-trace": GlowTraceIcon,
+  "glow-studio-mirror": GlowMirrorIcon,
+  "glow-studio-stamp": GlowStampIcon,
   "colours-sea": ColoursSeaIcon,
   "colours-sky": ColoursSkyIcon,
   "colours-space": ColoursSpaceIcon,
@@ -1756,4 +1816,14 @@ export const GAME_SCENE_ICONS: Record<string, () => ReactNode> = {
   "tiny-toy-shop": TinyToyShopIcon,
   "brick-first-sound": BrickFirstSoundIcon,
   "brick-abc-tower": BrickAbcTowerIcon,
+};
+
+/** Every game's icon; a LESSON of a split game wears its game's icon. */
+export const GAME_SCENE_ICONS: Record<string, () => ReactNode> = {
+  ...WHOLE_GAME_ICONS,
+  ...Object.fromEntries(
+    GAME_LESSONS.flatMap((l) =>
+      WHOLE_GAME_ICONS[l.game] ? [[l.id, WHOLE_GAME_ICONS[l.game]] as const] : []
+    )
+  ),
 };

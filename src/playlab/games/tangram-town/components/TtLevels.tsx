@@ -33,6 +33,7 @@ export function TtLevels({
   onPick,
   onBack,
   onExitPortal,
+  gated,
 }: PuzzleLevelsProps<ModuleId>) {
   const { gate } = useHowToPlay();
   const fig = figureOf(module);
@@ -66,7 +67,8 @@ export function TtLevels({
         tone="ocean"
         backAriaLabel="Back to the Tangram Town pictures"
         onBack={onBack}
-        onPick={(level) => gate(() => onPick(level), level)}
+        // a lesson already showed the card on its home
+        onPick={(level) => (gated ? onPick(level) : gate(() => onPick(level), level))}
         options={options}
       />
       <LeavePill className="tt-leave" onExit={onExitPortal} />

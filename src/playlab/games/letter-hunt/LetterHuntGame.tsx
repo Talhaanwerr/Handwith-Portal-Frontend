@@ -7,6 +7,7 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHuntStore, type HuntScreen } from "@games/letter-hunt/store/huntStore";
 import { HuntSplash, HuntHome } from "@games/letter-hunt/components/HuntScreens";
 import { HuntLevel } from "@games/letter-hunt/components/HuntLevel";
@@ -27,13 +28,23 @@ import { HuntModeSelect } from "@games/letter-hunt/components/HuntModeSelect";
  * The finale sits with gameplay, so Back from it returns home rather than
  * dropping out of the game entirely.
  */
+/** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 function toBucket(screen: HuntScreen): "menu" | "play" {
   return screen === "level" || screen === "complete" ? "play" : "menu";
 }
 
 export function LetterHuntGame() {
   const router = useRouter();
-  const { screen, setScreen } = useHuntStore();
+  const { screen, setScreen, setCase } = useHuntStore();
+  /** Opened as ONE LESSON (ABC or abc): splash → that case's home → Play
+   *  (the How to Play card) → Free / 5 Star → the hunt. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
 
   // Back button: from "level" (play), returns to "home" (menu) instead of
   // exiting straight to the portal. "play" popped-to has no meaningful target
@@ -58,34 +69,39 @@ export function LetterHuntGame() {
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => setScreen("splash"), // always enter through the short splash
+    // always enter through the short splash — a lesson too, with its case
+    // already set (the home then offers only that case's letters)
+    onEnter: () => {
+      if (lesson) setCase(lesson);
+      setScreen("splash");
+    },
   });
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
             <HuntSplash />
           </motion.div>
         )}
         {screen === "home" && (
-          <motion.div key="home" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="home" className="absolute inset-0" {...SCREEN}>
             <HuntHome onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "mode-select" && (
-          <motion.div key="mode-select" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="mode-select" className="absolute inset-0" {...SCREEN}>
             <HuntModeSelect />
           </motion.div>
         )}
         {screen === "level" && (
-          <motion.div key="level" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="level" className="absolute inset-0" {...SCREEN}>
             <HuntLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
             <HuntComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

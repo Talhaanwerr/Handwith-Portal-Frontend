@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { playClip } from "@shared/audio/voice";
 import { centreIn } from "@games/number-groups/components/NgKit";
 
@@ -16,7 +16,9 @@ export interface HandPath {
  * appears (and on resize): from `from` to `to`. Shadow Match's `useHandAt`,
  * except that it is SILENT unless `speak` — the first round's hand comes
  * 1.8 s in, and a "Watch carefully!" there would talk over the round's own
- * question. `from` and `to` must be stable (useCallback).
+ * question. Even then it says "Watch carefully!" only the FIRST time it
+ * shows in a round (the round remounts the hook), not every time it comes
+ * back. `from` and `to` must be stable (useCallback).
  */
 export function useHandPath(
   idle: boolean,
@@ -26,6 +28,7 @@ export function useHandPath(
   speak: boolean
 ): HandPath | null {
   const [hand, setHand] = useState<HandPath | null>(null);
+  const spoken = useRef(false);
   useEffect(() => {
     if (!idle) return;
     const measure = () => {
@@ -36,7 +39,10 @@ export function useHandPath(
       const q = centreIn(stageRef.current, b);
       setHand({ fx: p.x, fy: p.y, tx: q.x, ty: q.y });
     };
-    if (speak) void playClip("instr-watch-carefully");
+    if (speak && !spoken.current) {
+      spoken.current = true;
+      void playClip("instr-watch-carefully");
+    }
     const raf = requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
     return () => {

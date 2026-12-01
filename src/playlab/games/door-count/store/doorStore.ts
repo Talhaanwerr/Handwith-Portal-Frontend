@@ -2,7 +2,8 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { levelCount, type ModuleId } from "@games/door-count/constants/levels";
+import { asRecord, oneOf, wholeNumber } from "@shared/utils/persisted";
+import { MODULE_ORDER, levelCount, type ModuleId } from "@games/door-count/constants/levels";
 
 export type DoorScreen = "home" | "play" | "final";
 
@@ -50,6 +51,20 @@ export const useDoorStore = create<DoorState>()(
       // the screen is session flow, not progress: a refresh re-enters through
       // the home screen, exactly like every other game in the portal
       partialize: (s) => ({ progress: s.progress, moduleId: s.moduleId }),
+      // what comes back is checked: an unknown module or a door number out of
+      // range falls back to the fresh default instead of a blank corridor
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        const progress = asRecord(saved?.progress);
+        return {
+          ...current,
+          moduleId: oneOf(saved?.moduleId, MODULE_ORDER, current.moduleId),
+          progress: {
+            count: wholeNumber(progress?.count, 0, levelCount("count"), 0),
+            compare: wholeNumber(progress?.compare, 0, levelCount("compare"), 0),
+          },
+        };
+      },
     }
   )
 );

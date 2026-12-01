@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
@@ -13,7 +12,7 @@ import { cssVars } from "@shared/styles/cssVars";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { playClickSound, playStarPop, playIncorrectSound } from "@shared/audio/sfx";
 import { playClip, playSequence, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
-import { shuffle } from "@shared/utils/random";
+import { unit } from "@shared/utils/hash";
 import {
   GROUPS,
   TOTAL_GROUPS,
@@ -45,24 +44,40 @@ const GROUP_DONE_MS = 3800;
 
 interface DragState {
   letter: string;
+  /** where the drag started — the ghost then moves without React state */
   x: number;
   y: number;
 }
 
+/** How long the correct-drop flight takes; landing also runs on a timer
+ *  this long plus a margin, in case the animation never reports done. */
+const FLIGHT_S = 0.28;
+
+/** The tray's order for a group: a fixed hash of the group, never
+ *  Math.random at render, and never the same order as the pot's slots. */
+function trayOrder(group: readonly string[], groupIndex: number): string[] {
+  const order = group
+    .map((l, i) => ({ l, k: unit(groupIndex * 97 + i) }))
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.l);
+  return order.every((l, i) => l === group[i]) ? [...order.slice(1), order[0]] : order;
+}
+
 export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
-  const router = useRouter();
   const group = GROUPS[groupIndex];
   // Uppercase: letter names. Lowercase: phonics sounds. Never mixed.
   const letterCase = useMagnetStore((s) => s.letterCase);
+  const setScreen = useMagnetStore((s) => s.setScreen);
 
   /** letters already matched into the pot this group */
   const [matched, setMatched] = useState<string[]>([]);
-  // magnets on the tray, shuffled once per group (component remounts per
-  // group via key, so a fresh order every time)
-  const tray = useMemo(() => shuffle([...group]), [group]);
+  // magnets on the tray, in a mixed order fixed per group (component
+  // remounts per group via key)
+  const tray = useMemo(() => trayOrder(group, groupIndex), [group, groupIndex]);
   const [drag, setDrag] = useState<DragState | null>(null);
   /** a correctly-dropped magnet mid-flight from the drop point to its slot */
   const [flying, setFlying] = useState<{
+    id: number;
     letter: string;
     fx: number;
     fy: number;
@@ -142,6 +157,12 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
     return () => clearTimeout(t);
   }, [tray, matched, toRoot]);
 
+  // The ghost follows the finger with no React render per move: the
+  // position goes straight into its CSS variables. State changes only when
+  // the hovered slot changes, and when the drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
+
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, letter: string) => {
       if (celebrating || drag || flying || matched.includes(letter)) return;
@@ -150,6 +171,7 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound(); // soft pickup
       const p = toRoot(e.clientX, e.clientY);
+      movedRef.current = false;
       setDrag({ letter, x: p.x, y: p.y });
     },
     [celebrating, drag, flying, matched, toRoot]
@@ -159,7 +181,9 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag({ ...drag, x: p.x, y: p.y });
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 6) movedRef.current = true;
+      ghostRef.current?.style.setProperty("--pl-x", `${p.x}px`);
+      ghostRef.current?.style.setProperty("--pl-y", `${p.y}px`);
       // anticipation cue: which unmatched slot is under the magnet right now?
       let over: string | null = null;
       let best = Infinity;
@@ -216,11 +240,29 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
     [matched, group, onGroupComplete, schedule, letterCase]
   );
 
+  /** Land a flight exactly once — by its animation finishing or by the
+   *  timer, whichever comes first. */
+  const flightRef = useRef(0);
+  const landedRef = useRef(0);
+  const landFlight = useCallback(
+    (id: number, letter: string) => {
+      if (landedRef.current >= id) return;
+      landedRef.current = id;
+      land(letter);
+    },
+    [land]
+  );
+
   const endDrag = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const letter = drag.letter;
       setDrag(null);
+      setHoverSlot(null);
+      // a tap (no real movement) is not a drop
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved) return;
 
       // nearest hit target among inflated rects (nearest-center wins where
       // the generous zones overlap)
@@ -255,7 +297,10 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
         if (el && root) {
           const r = el.getBoundingClientRect();
           const p = toRoot(e.clientX, e.clientY);
+          const id = ++flightRef.current;
+          schedule(() => landFlight(id, letter), FLIGHT_S * 1000 + 150);
           setFlying({
+            id,
             letter,
             fx: p.x,
             fy: p.y,
@@ -273,7 +318,7 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
         schedule(() => setWrongSlot(null), 500);
       }
     },
-    [drag, toRoot, land, schedule, rootRef]
+    [drag, toRoot, land, landFlight, schedule, rootRef]
   );
 
   // Both sizes are live multiples of --mm-pot, which .mm-stage defines on
@@ -306,7 +351,9 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to the splash (router.back() did nothing in a fresh
+            // tab) — a lesson's home too
+            setScreen("splash");
           }}
         />
 
@@ -437,7 +484,9 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
                         ))}
                       </div>
                     )}
-                    <AnimatePresence mode="wait" initial={false}>
+                    {/* popLayout, not mode="wait": the gray magnet leaves
+                        out of flow while the coloured one lands */}
+                    <AnimatePresence mode="popLayout" initial={false}>
                       {isMatched ? (
                         <motion.div
                           key="filled"
@@ -502,11 +551,11 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
           slot, shrinking from hand-size to slot-size, then land() fires */}
       {flying && (
         <motion.div
-          className="pointer-events-none absolute z-40"
-          initial={{ left: flying.fx, top: flying.fy }}
-          animate={{ left: flying.tx, top: flying.ty }}
-          transition={{ duration: 0.28, ease: [0.2, 0.8, 0.3, 1] }}
-          onAnimationComplete={() => land(flying.letter)}
+          className="pointer-events-none absolute top-0 left-0 z-40"
+          initial={{ x: flying.fx, y: flying.fy }}
+          animate={{ x: flying.tx, y: flying.ty }}
+          transition={{ duration: FLIGHT_S, ease: [0.2, 0.8, 0.3, 1] }}
+          onAnimationComplete={() => landFlight(flying.id, flying.letter)}
           aria-hidden="true"
         >
           <div className="pl-center-self">
@@ -528,6 +577,7 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
       {/* drag ghost — root-relative absolute (never position:fixed) */}
       {drag && (
         <div
+          ref={ghostRef}
           className="mm-ghost pl-at pointer-events-none absolute z-40"
           style={cssVars({ "--pl-x": `${drag.x}px`, "--pl-y": `${drag.y}px` })}
           aria-hidden="true"

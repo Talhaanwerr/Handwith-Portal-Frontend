@@ -193,6 +193,9 @@ function PickPage(props: PageProps & { clouds?: boolean }) {
   const [found, setFound] = useState<readonly boolean[]>(() => cards.map(() => false));
   const foundRef = useRef<boolean[]>(cards.map(() => false));
   const [wiggle, setWiggle] = useState<readonly number[]>(() => cards.map(() => 0));
+  // a wrong card stays crossed out: it cannot be tapped (or missed) again
+  const wrongRef = useRef<ReadonlySet<number>>(new Set());
+  const [wrong, setWrong] = useState<ReadonlySet<number>>(() => new Set());
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const rowRef = useRef<HTMLDivElement>(null);
   const p = usePage(props, [ask, sayOf(word)]);
@@ -200,7 +203,7 @@ function PickPage(props: PageProps & { clouds?: boolean }) {
 
   const tap = useCallback(
     (k: number) => {
-      if (isSolved() || foundRef.current[k]) return;
+      if (isSolved() || foundRef.current[k] || wrongRef.current.has(k)) return;
       act();
       if (cards[k] === word) {
         foundRef.current[k] = true;
@@ -211,6 +214,8 @@ function PickPage(props: PageProps & { clouds?: boolean }) {
         if (cards.every((c, j) => c !== word || foundRef.current[j])) finish(rowRef.current);
         return;
       }
+      wrongRef.current = new Set(wrongRef.current).add(k);
+      setWrong(wrongRef.current);
       setWiggle((w) => w.map((n, j) => (j === k ? n + 1 : n)));
       miss();
       void playSequence([TRY, ask, sayOf(word)], 200);
@@ -247,9 +252,10 @@ function PickPage(props: PageProps & { clouds?: boolean }) {
             ref={(el) => {
               refs.current[k] = el;
             }}
-            className={`rbw-slot ${clouds ? "rbw-slot--cloud" : ""}`}
+            className={`rbw-slot ${clouds ? "rbw-slot--cloud" : ""} ${wrong.has(k) ? "is-wrong" : ""}`}
             onClick={() => tap(k)}
             aria-label={`the word ${c}`}
+            aria-disabled={wrong.has(k) || undefined}
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...ENTER, delay: 0.1 + k * 0.08 }}
@@ -281,6 +287,8 @@ function FillPage(props: PageProps) {
   const answer = options.findIndex((w) => w.toLowerCase() === right);
   const [done, setDone] = useState(false);
   const [wiggle, setWiggle] = useState<readonly number[]>([0, 0, 0]);
+  const wrongRef = useRef<ReadonlySet<number>>(new Set());
+  const [wrong, setWrong] = useState<ReadonlySet<number>>(() => new Set());
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const lineRef = useRef<HTMLDivElement>(null);
   const live = useRef(true);
@@ -296,7 +304,7 @@ function FillPage(props: PageProps) {
 
   const tap = useCallback(
     (k: number) => {
-      if (isSolved() || busy.current) return;
+      if (isSolved() || busy.current || wrongRef.current.has(k)) return;
       act();
       if (k === answer) {
         busy.current = true;
@@ -309,6 +317,8 @@ function FillPage(props: PageProps) {
         });
         return;
       }
+      wrongRef.current = new Set(wrongRef.current).add(k);
+      setWrong(wrongRef.current);
       setWiggle((w) => w.map((n, j) => (j === k ? n + 1 : n)));
       miss();
       void playSequence([TRY, FILL], 200);
@@ -367,9 +377,10 @@ function FillPage(props: PageProps) {
             ref={(el) => {
               refs.current[k] = el;
             }}
-            className={`rbw-slot ${done && k === answer ? "is-away" : ""}`}
+            className={`rbw-slot ${done && k === answer ? "is-away" : ""} ${wrong.has(k) ? "is-wrong" : ""}`}
             onClick={() => tap(k)}
             aria-label={`the word ${w}`}
+            aria-disabled={wrong.has(k) || undefined}
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...ENTER, delay: 0.2 + k * 0.1 }}

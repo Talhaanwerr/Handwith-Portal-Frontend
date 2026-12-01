@@ -10,6 +10,7 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText, playClip } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
@@ -85,7 +86,13 @@ export function BrickShell({
   modules,
   world,
 }: BrickShellProps) {
-  const [mod, setMod] = useState(0);
+  /** Opened as ONE LESSON (one module): the title screen shows one Play
+   *  button for that module (no module cards), and its Play goes straight
+   *  into it. Back from play comes home to this title, as in the whole game. */
+  const lessonKey = useGameLesson();
+  const lessonIndex = modules?.findIndex((m) => m.id === lessonKey) ?? -1;
+  const inLesson = lessonIndex >= 0;
+  const [mod, setMod] = useState(inLesson ? lessonIndex : 0);
   const active = modules?.[mod];
   const router = useRouter();
   const [screen, setScreen] = useState<Screen>("splash");
@@ -106,8 +113,11 @@ export function BrickShell({
   useGameSession({
     screen,
     step: screen === "splash" ? "menu" : "play",
-    onHistoryPop: (step) => setScreen(step === "menu" ? "splash" : "play"),
-    onEnter: () => setScreen("splash"),
+    onHistoryPop: (step) => (step === "menu" ? home() : setScreen("play")),
+    onEnter: () => {
+      if (inLesson) setMod(lessonIndex);
+      setScreen("splash");
+    },
   });
 
   const api = useMemo(() => ({ finish, home, exit }), [finish, home, exit]);
@@ -121,13 +131,15 @@ export function BrickShell({
             <motion.div key="splash" className="bk-layer" {...SCREEN}>
               <Splash
                 title={title}
-                tagline={tagline}
-                hero={hero}
-                heroPlate={heroPlate}
+                tagline={inLesson && modules ? modules[lessonIndex].label : tagline}
+                hero={inLesson && modules ? modules[lessonIndex].hero : hero}
+                heroPlate={inLesson && modules ? modules[lessonIndex].heroPlate : heroPlate}
                 welcomeClip={welcomeClip}
-                modules={modules}
+                // a lesson is one module: one Play button, no module cards
+                modules={inLesson ? undefined : modules}
                 world={world}
-                onPlay={(i) => {
+                onPlay={(picked) => {
+                  const i = inLesson ? lessonIndex : picked;
                   playClickSound();
                   // The "How to Play" card opens first; play starts on its Play.
                   gate(() => {

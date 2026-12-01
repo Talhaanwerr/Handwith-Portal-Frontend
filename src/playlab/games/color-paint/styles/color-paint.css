@@ -109,6 +109,12 @@
 .cp-crayon.is-dim {
   opacity: 0.45;
 }
+/* A wrong pick during the ask: crossed out for the rest of the ask, and
+   cannot be tapped again. */
+.cp-crayon.is-crossed {
+  opacity: 0.4;
+  pointer-events: none;
+}
 
 /** Free play's two ways out — "Start over" and "Next", side by side under the
  *  crayons. Both are Candy Land's own button styles. */

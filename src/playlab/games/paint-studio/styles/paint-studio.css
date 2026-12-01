@@ -1,0 +1,195 @@
+/**
+ * Paint Studio — the kit Magic Fill and Paint by Number paint with: the
+ * picture on a sheet of paper taped to the studio table, and the paint pots
+ * beside it. Runs in Count & Match's shell (guided), so everything is sized in
+ * the `ng` container's units (1cqh = 1% of the stage's height).
+ */
+
+.ps-game {
+  /* one paint pot: a real target for a small finger on a 568 × 320 phone */
+  --ps-pot: min(15.5cqh, 9cqw);
+}
+
+/* the magic-colours scenes, wrapped so their own units apply */
+.ps-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── The board: picture + pots ───────────────────────────────────────────── */
+
+.ps-board {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqw;
+}
+
+.ps-frame {
+  position: relative;
+  display: flex;
+  height: 100%;
+  max-width: calc(100% - 2 * var(--ps-pot) - 6cqw);
+  aspect-ratio: 4 / 3;
+  align-items: center;
+  justify-content: center;
+}
+.ps-frame--mosaic {
+  aspect-ratio: 372 / 292;
+}
+
+/* a sheet of drawing paper taped to the table, behind the picture */
+.ps-easel {
+  position: absolute;
+  inset: -1.5cqh -1cqw;
+  border-radius: 2.6cqh;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.9), transparent 60%), #fffdf5;
+  box-shadow:
+    0 1.2cqh 0 rgba(90, 60, 30, 0.18),
+    0 2.4cqh 4cqh rgba(60, 40, 20, 0.16);
+  transform: rotate(-1.2deg);
+}
+.ps-easel::before,
+.ps-easel::after {
+  content: "";
+  position: absolute;
+  top: -1.6cqh;
+  width: 12cqh;
+  height: 4cqh;
+  border-radius: 0.6cqh;
+  background: rgba(255, 214, 102, 0.75);
+  box-shadow: 0 0.3cqh 0 rgba(160, 120, 40, 0.2);
+}
+.ps-easel::before {
+  left: 6%;
+  transform: rotate(-8deg);
+}
+.ps-easel::after {
+  right: 6%;
+  transform: rotate(7deg);
+}
+
+.ps-pic {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.ps-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.ps-svg [data-at]:focus-visible {
+  stroke: #ffc93c;
+  stroke-width: 6px;
+}
+
+/* ── The pots ────────────────────────────────────────────────────────────── */
+
+.ps-pots {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(2, var(--ps-pot));
+  gap: 1.6cqh 1.2cqw;
+  align-content: center;
+}
+.ps-pots--few {
+  --ps-pot: min(19cqh, 11cqw);
+  grid-template-columns: var(--ps-pot);
+}
+
+.ps-pot {
+  position: relative;
+  width: var(--ps-pot);
+  height: var(--ps-pot);
+  padding: 0.6cqh;
+  border: 0.5cqh solid rgba(255, 255, 255, 0.9);
+  border-radius: 2.6cqh;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0.8cqh 0 rgba(70, 50, 100, 0.22);
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ps-pot:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+.ps-pot.is-on {
+  background: #ffffff;
+  transform: translateY(-0.9cqh) scale(1.08);
+  box-shadow:
+    0 0 0 0.7cqh #ffc93c,
+    0 1.4cqh 0 rgba(70, 50, 100, 0.25);
+}
+.ps-pot:focus-visible {
+  outline: 0.5cqh solid #3b82f6;
+  outline-offset: 0.4cqh;
+}
+.ps-pot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* ── A lesson in miniature (its card's own size container) ───────────────── */
+
+.ps-mini {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.9), transparent 55%), #fff7e8;
+}
+.ps-mini-pic {
+  display: block;
+  width: 86cqw;
+  height: 78cqh;
+  overflow: visible;
+}
+
+/* ── A phone held sideways: smaller gaps ─────────────────────────────────── */
+
+@container ng (max-height: 520px) {
+  .ps-play {
+    --ps-pot: min(17cqh, 9cqw);
+  }
+  .ps-pots {
+    gap: 1.2cqh 1cqw;
+  }
+}
+
+/* ── A phone held upright: the picture on top, the pots in rows below ──── */
+
+@container ng (orientation: portrait) {
+  .ps-play {
+    --ps-pot: min(10cqh, 20cqw);
+  }
+  .ps-board {
+    flex-direction: column;
+    gap: 3cqh;
+  }
+  .ps-frame {
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: calc(100% - 2 * var(--ps-pot) - 6cqh);
+  }
+  .ps-pots {
+    grid-template-columns: repeat(4, var(--ps-pot));
+  }
+  .ps-pots--few {
+    --ps-pot: min(11cqh, 24cqw);
+    grid-template-columns: repeat(3, var(--ps-pot));
+  }
+}

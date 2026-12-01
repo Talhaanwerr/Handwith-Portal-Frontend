@@ -534,12 +534,13 @@
     touch-action: pan-x;
   }
   .bk-swatches {
-    grid-template-columns: repeat(5, 30px);
+    grid-template-columns: repeat(5, 44px);
     width: auto;
   }
+  /* never under 44px: a paint pot is a tap target */
   .bk-swatch {
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -815,7 +816,18 @@
   position: absolute;
   inset: 4px 10px auto;
   height: 55%;
+  overflow: hidden;
   border-radius: 9999px;
+}
+/* the slats, 130px (five slats) longer than the belt so they can be slid
+   along by a transform rather than by animating background-position */
+.bk-belt-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: -130px;
   background: repeating-linear-gradient(90deg, #5c6678 0 22px, #4a5364 22px 26px);
   background-size: 26px 100%;
 }
@@ -825,15 +837,15 @@
   height: 30%;
   background: radial-gradient(circle, #9aa6b8 0 38%, transparent 40%) 0 50% / 26px 100% repeat-x;
 }
-.bk-belt--run .bk-belt-top {
+.bk-belt--run .bk-belt-top::before {
   animation: bk-belt 0.85s ease-out both;
 }
 @keyframes bk-belt {
   from {
-    background-position: -130px 0;
+    transform: translateX(-130px);
   }
   to {
-    background-position: 0 0;
+    transform: translateX(0);
   }
 }
 .bk-belt-brick {
@@ -1285,15 +1297,26 @@
   height: 44px;
   border-radius: 50%;
 }
+/* Short or narrow screens: the pots stay 44px (36px was too small a tap
+   target) and the bar scrolls sideways instead, stopping short of the three
+   camera buttons on the right. */
 @media (max-width: 900px), (max-height: 520px) {
   .bk-swatches--bar {
-    grid-template-columns: repeat(5, 36px);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 44px;
     gap: 6px;
+    max-width: calc(100% - 184px);
     padding: 6px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    touch-action: pan-x;
+    scrollbar-width: none;
   }
   .bk-swatches--bar .bk-swatch {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -1856,4 +1879,20 @@
     gap: 8px;
     transform: none;
   }
+}
+
+/* A tray brick already tried and refused this step: faded and crossed out,
+   and it cannot be picked up again (GAME_DEV's wrong-answer rule). */
+.bk-tray .bk-tray-item--off {
+  opacity: 0.4;
+  cursor: default;
+}
+.bk-tray .bk-tray-item--off::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  background:
+    linear-gradient(45deg, transparent 46%, #c0392b 46% 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, #c0392b 46% 54%, transparent 54%);
+  pointer-events: none;
 }

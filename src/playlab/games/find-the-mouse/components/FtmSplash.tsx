@@ -29,9 +29,12 @@ const MODE_CLIPS: Record<FtmMode, string> = {
  * and these cards need a picture of the game on them.
  */
 export function FtmSplash({
+  only,
   onPick,
   onExitPortal,
 }: {
+  /** Opened as ONE LESSON: only that mode's card — the lesson's Play. */
+  only?: FtmMode;
   onPick: (mode: FtmMode) => void;
   onExitPortal: () => void;
 }) {
@@ -72,62 +75,66 @@ export function FtmSplash({
         </motion.div>
 
         <div className="ftm-modes">
-          <motion.button
-            type="button"
-            className="ftm-mode ftm-mode--peek"
-            onClick={() => pick("peek")}
-            initial={{ y: 26, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.12, type: "spring", stiffness: 220, damping: 19 }}
-            whileTap={{ scale: 0.96 }}
-            aria-label="Peek-a-Mouse: watch which hole the mouse peeks from, then tap that hole"
-          >
-            <span className="ftm-mini" aria-hidden="true">
-              <span className="ftm-mini-hole" />
-              <span className="ftm-mini-hole">
-                <span className="ftm-mini-mask">
-                  <span className="ftm-mini-head ftm-mini-head--peekaboo">
-                    <MouseHead />
-                  </span>
-                </span>
-              </span>
-              <span className="ftm-mini-hole" />
-            </span>
-            <span className="ftm-mode-name font-rounded font-black">Peek-a-Mouse</span>
-            <span className="ftm-mode-tag font-rounded font-bold">Watch where it hides</span>
-            <span className="ftm-mode-go" aria-hidden="true">
-              ▶
-            </span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            className="ftm-mode ftm-mode--count"
-            onClick={() => pick("count")}
-            initial={{ y: 26, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.22, type: "spring", stiffness: 220, damping: 19 }}
-            whileTap={{ scale: 0.96 }}
-            aria-label="Count the Mice: count how many mice are peeking, then tap the number"
-          >
-            <span className="ftm-mini" aria-hidden="true">
-              {[1, 2, 3].map((n) => (
-                <span key={n} className="ftm-mini-hole">
+          {only !== "count" && (
+            <motion.button
+              type="button"
+              className="ftm-mode ftm-mode--peek"
+              onClick={() => pick("peek")}
+              initial={{ y: 26, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.12, type: "spring", stiffness: 220, damping: 19 }}
+              whileTap={{ scale: 0.96 }}
+              aria-label="Peek-a-Mouse: watch which hole the mouse peeks from, then tap that hole"
+            >
+              <span className="ftm-mini" aria-hidden="true">
+                <span className="ftm-mini-hole" />
+                <span className="ftm-mini-hole">
                   <span className="ftm-mini-mask">
-                    <span className="ftm-mini-head">
+                    <span className="ftm-mini-head ftm-mini-head--peekaboo">
                       <MouseHead />
                     </span>
                   </span>
-                  <span className="ftm-mini-num font-rounded font-black">{n}</span>
                 </span>
-              ))}
-            </span>
-            <span className="ftm-mode-name font-rounded font-black">Count the Mice</span>
-            <span className="ftm-mode-tag font-rounded font-bold">How many can you see?</span>
-            <span className="ftm-mode-go" aria-hidden="true">
-              ▶
-            </span>
-          </motion.button>
+                <span className="ftm-mini-hole" />
+              </span>
+              <span className="ftm-mode-name font-rounded font-black">Peek-a-Mouse</span>
+              <span className="ftm-mode-tag font-rounded font-bold">Watch where it hides</span>
+              <span className="ftm-mode-go" aria-hidden="true">
+                ▶
+              </span>
+            </motion.button>
+          )}
+
+          {only !== "peek" && (
+            <motion.button
+              type="button"
+              className="ftm-mode ftm-mode--count"
+              onClick={() => pick("count")}
+              initial={{ y: 26, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.22, type: "spring", stiffness: 220, damping: 19 }}
+              whileTap={{ scale: 0.96 }}
+              aria-label="Count the Mice: count how many mice are peeking, then tap the number"
+            >
+              <span className="ftm-mini" aria-hidden="true">
+                {[1, 2, 3].map((n) => (
+                  <span key={n} className="ftm-mini-hole">
+                    <span className="ftm-mini-mask">
+                      <span className="ftm-mini-head">
+                        <MouseHead />
+                      </span>
+                    </span>
+                    <span className="ftm-mini-num font-rounded font-black">{n}</span>
+                  </span>
+                ))}
+              </span>
+              <span className="ftm-mode-name font-rounded font-black">Count the Mice</span>
+              <span className="ftm-mode-tag font-rounded font-bold">How many can you see?</span>
+              <span className="ftm-mode-go" aria-hidden="true">
+                ▶
+              </span>
+            </motion.button>
+          )}
         </div>
       </div>
 

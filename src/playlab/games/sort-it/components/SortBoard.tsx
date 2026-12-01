@@ -16,7 +16,7 @@ import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
-import { useDragDrop } from "@shared/hooks/useDragDrop";
+import { useDragDrop, type DropInfo } from "@shared/hooks/useDragDrop";
 import { registerTarget, toRootPoint } from "@shared/utils/pointer";
 import {
   playClickSound,
@@ -153,8 +153,9 @@ export function SortBoard({
    *  changing their mind — and the WRONG board is a gentle nudge and nothing
    *  else: no buzzer, no red, nothing counted. */
   const drop = useCallback(
-    (object: SortObject, target: string | null) => {
-      if (!target) return;
+    (object: SortObject, target: string | null, info: DropInfo) => {
+      // a tap (a press that never moved) is never a drop
+      if (!target || !info.moved) return;
       if (target !== object.group) {
         playIncorrectSound();
         void playClip("instr-try-again");
@@ -236,11 +237,13 @@ export function SortBoard({
             about measuring things against each other, and the ruler says that
             without being another face on the screen */}
         <motion.span
-          className="so-progress-ruler"
-          animate={{ left: `${(done / activity.objects.length) * 100}%` }}
+          className="so-progress-track"
+          animate={{ x: `${(done / activity.objects.length) * 100}%` }}
           transition={{ type: "spring", stiffness: 180, damping: 20 }}
           aria-hidden="true"
-        />
+        >
+          <span className="so-progress-ruler" />
+        </motion.span>
         <span className="so-round font-rounded font-black">
           {index + 1} / {total}
         </span>

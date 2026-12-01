@@ -21,15 +21,20 @@ import { useAfterVoice, useIntro } from "@shared/hooks/useAfterVoice";
 /** Bricks the child may stack beyond the number asked, so reaching the number
  *  is something they must notice — not something the game does for them. */
 const EXTRA = 2;
+/** The highest number with a recorded "number-N" clip that a tower counts
+ *  through — every brick says its number, so a tower never grows past it
+ *  (the ten-tower gets no extras rather than a silent 11 and 12). */
+const MAX_COUNT = 10;
 
 /**
  * NUMBER TOWER module — "Build a tower of five." The child stacks bricks on
  * one spot; every brick says its number and the counter turns over to it.
  * The game does NOT finish by itself when the fifth brick lands: the child may
- * keep stacking (two bricks past the number), and must decide the tower is
- * right and tap "That's it!". Too few or too many is met gently — the tower
- * is counted aloud and the child can take a brick off and try again. Past
- * number + 2 a brick will not click on. Six towers, 3 up to 10.
+ * keep stacking (two bricks past the number, never past ten), and must decide
+ * the tower is right and tap "That's it!". Too few or too many is met gently —
+ * the tower is counted aloud and the child can take a brick off and try
+ * again. Past number + 2 (or ten) a brick will not click on. Six towers, 3 up
+ * to 10.
  */
 export function NumberTower({ api }: { api: PlayApi }) {
   const [round, setRound] = useState(0);
@@ -37,7 +42,7 @@ export function NumberTower({ api }: { api: PlayApi }) {
   const [won, setWon] = useState(false);
   const [tries, setTries] = useState(0);
   const target = TOWER_TARGETS[round];
-  const cap = target + EXTRA;
+  const cap = Math.min(target + EXTRA, MAX_COUNT);
   const count = bricks.length;
   const { thenAfter } = useAfterVoice();
 

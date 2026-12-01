@@ -24,6 +24,12 @@ import { ShowDone, ShowSplash } from "@games/phonics-show/components/ShowScreens
 const SHOWCASE = QUESTIONS.slice(0, 3).map((q) => ({ word: q.word, letter: answerOf(q) }));
 const RAIN = QUESTIONS.slice(0, 6).map((q) => q.word);
 
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
+const SCREEN = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};
+
 /** Coarse history buckets, so Back walks the game the way a child walked in. */
 function toBucket(screen: ShowScreen): "menu" | "play" {
   return screen === "splash" ? "menu" : "play";
@@ -70,9 +76,9 @@ export function PhonicsShowGame() {
   return (
     <GameStage>
       <div className="pgs-root">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
               <ShowSplash
                 title="Phonics Game Show"
                 level="Level 2 Phonics"
@@ -86,7 +92,7 @@ export function PhonicsShowGame() {
           )}
 
           {screen === "play" && index < TOTAL_QUESTIONS && (
-            <motion.div key="play" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="play" className="absolute inset-0" {...SCREEN}>
               {/* the run's first question shows the teaching hand by itself */}
               <FirstPlayHand on={index === 0}>
                 <QuestionScreen
@@ -100,7 +106,7 @@ export function PhonicsShowGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN}>
               <ShowDone
                 rain={RAIN}
                 firstTry={firstTry}

@@ -134,11 +134,13 @@ export function BubbleStream() {
         <motion.span
           key={i}
           className="fs-bubble pl-at pl-box absolute rounded-full"
-          style={cssVars({ "--pl-x": b.x, "--pl-size": `${b.size}px` })}
-          initial={{ top: "105%" }}
-          animate={{ top: "-6%", x: [0, 6, -4, 0] }}
+          // parked just below the screen and risen on a transform — animating
+          // `top` re-laid the page out every frame, forever
+          style={cssVars({ "--pl-x": b.x, "--pl-y": "105%", "--pl-size": `${b.size}px` })}
+          initial={{ y: "0vh" }}
+          animate={{ y: "-112vh", x: [0, 6, -4, 0] }}
           transition={{
-            top: { duration: b.dur, delay: b.delay, repeat: Infinity, ease: "linear" },
+            y: { duration: b.dur, delay: b.delay, repeat: Infinity, ease: "linear" },
             x: { duration: b.dur / 2, delay: b.delay, repeat: Infinity, ease: "easeInOut" },
           }}
         />

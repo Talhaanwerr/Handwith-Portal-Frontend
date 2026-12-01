@@ -7,6 +7,7 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import {
   useFindTheMouseStore,
   type FtmScreen,
@@ -52,20 +53,28 @@ export function FindTheMouseGame() {
   } = useFindTheMouseStore();
 
   const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  /** Opened as ONE LESSON (Peek-a-Mouse or Count the Mice): the title shows
+   *  only its card, which (after the How to Play card) starts it; every way
+   *  back comes home to that title. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "peek" || lessonKey === "count" ? lessonKey : undefined;
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "play" && mode) setScreen(round >= ROUND_COUNT ? "complete" : "play");
+      // a lesson's play is always its own mode
+      if (bucket === "play" && lesson && mode !== lesson) startMode(lesson);
+      else if (bucket === "play" && mode) setScreen(round >= ROUND_COUNT ? "complete" : "play");
       else setScreen("picker");
     },
-    [setScreen, mode, round]
+    [setScreen, startMode, mode, round, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => toPicker(),
+    // a lesson opens on the title too
+    onEnter: toPicker,
     silentScreen: "picker",
   });
 
@@ -75,7 +84,7 @@ export function FindTheMouseGame() {
         <AnimatePresence>
           {screen === "picker" && (
             <motion.div key="picker" className="ftm-layer" {...SCREEN}>
-              <FtmSplash onPick={startMode} onExitPortal={exitPortal} />
+              <FtmSplash only={lesson} onPick={startMode} onExitPortal={exitPortal} />
             </motion.div>
           )}
 
@@ -109,7 +118,9 @@ export function FindTheMouseGame() {
                 mode={mode}
                 misses={misses}
                 onPlayAgain={restartMode}
-                onChooseMode={() => startMode(mode === "peek" ? "count" : "peek")}
+                onChooseMode={
+                  lesson ? undefined : () => startMode(mode === "peek" ? "count" : "peek")
+                }
                 onExitPortal={exitPortal}
               />
             </motion.div>

@@ -13,6 +13,7 @@ import { useMagnetStore } from "@games/magnet-match/store/magnetStore";
 import { ChefArt, SoupPot, PuzzleMagnet } from "@games/magnet-match/components/MagnetArt";
 import { KitchenBackdrop } from "@games/magnet-match/components/KitchenBackdrop";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 interface MagnetSplashProps {
   groupIndex: number;
@@ -36,6 +37,7 @@ export function MagnetSplash({
 }: MagnetSplashProps) {
   const letterCase = useMagnetStore((s) => s.letterCase);
   const setLetterCase = useMagnetStore((s) => s.setLetterCase);
+  const inLesson = useGameLesson() !== undefined;
   const hasProgress = groupIndex > 0 && groupIndex < TOTAL_GROUPS;
   const nextLetters = hasProgress
     ? GROUPS[groupIndex].map((l) => caseLetter(l, letterCase)).join(" ")
@@ -116,29 +118,32 @@ export function MagnetSplash({
           </motion.div>
 
           {/* Which letters: big ABC (names) or small abc (sounds). */}
-          <div className="mm-case" role="radiogroup" aria-label="Letter case">
-            {(
-              [
-                ["upper", "ABC", "Uppercase letters"],
-                ["lower", "abc", "Lowercase letters"],
-              ] as [LetterCase, string, string][]
-            ).map(([c, label, name]) => (
-              <button
-                key={c}
-                type="button"
-                role="radio"
-                aria-checked={letterCase === c}
-                aria-label={name}
-                className={`mm-case-btn font-rounded ${letterCase === c ? "mm-case-btn--on" : ""}`}
-                onClick={() => {
-                  playClickSound();
-                  setLetterCase(c);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {/* One lesson is one case: the switch is not offered. */}
+          {!inLesson && (
+            <div className="mm-case" role="radiogroup" aria-label="Letter case">
+              {(
+                [
+                  ["upper", "ABC", "Uppercase letters"],
+                  ["lower", "abc", "Lowercase letters"],
+                ] as [LetterCase, string, string][]
+              ).map(([c, label, name]) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={letterCase === c}
+                  aria-label={name}
+                  className={`mm-case-btn font-rounded ${letterCase === c ? "mm-case-btn--on" : ""}`}
+                  onClick={() => {
+                    playClickSound();
+                    setLetterCase(c);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <motion.div
             initial={{ y: 14, opacity: 0 }}

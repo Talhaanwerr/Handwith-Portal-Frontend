@@ -13,12 +13,16 @@ import { makeRound } from "@games/our-world/components/OwdRounds";
 function OwdMini({ id }: { id: ModuleId }) {
   return (
     <span className="owd-mini" aria-hidden="true">
-      {LESSONS[id].places.map((p) => (
-        <span key={p.key} className="owd-mini-card">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fluentSrc(p.things[0]) ?? ""} alt="" draggable={false} />
-        </span>
-      ))}
+      {LESSONS[id].places.map((p) => {
+        const src = fluentSrc(p.things[0]);
+        return (
+          <span key={p.key} className="owd-mini-card">
+            {/* a thing with no picture on file leaves its card plain (never an empty src) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {src && <img src={src} alt="" draggable={false} />}
+          </span>
+        );
+      })}
     </span>
   );
 }

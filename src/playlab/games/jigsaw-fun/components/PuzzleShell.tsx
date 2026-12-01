@@ -7,6 +7,8 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import type { NavTone } from "@shared/components/ui/NavPillButton";
 import { cheerFor } from "@shared/audio/cheers";
 import { playClip } from "@shared/audio/voice";
@@ -22,6 +24,9 @@ export interface PuzzleLevelsProps<M extends string> {
   onPick: (level: Level) => void;
   onBack: () => void;
   onExitPortal: () => void;
+  /** The "How to Play" card was already shown (a LESSON gates on its home
+   *  card): picking a level then just plays, never opening the card twice. */
+  gated?: boolean;
 }
 
 /** What a game's puzzle board is handed. */
@@ -103,30 +108,46 @@ export function PuzzleShell<M extends string>({
     store;
 
   const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  /** Opened as ONE LESSON (one picture): the home shows only that picture,
+   *  and tapping it opens the "How to Play" card before its levels. Back
+   *  comes home to that picture, as in the whole game. */
+  const lessonKey = useGameLesson();
+  const lesson = moduleIds.find((m) => m === lessonKey);
+  const { gate } = useHowToPlay();
+  const homeCards = useMemo(
+    () => (lesson ? cards.filter((c) => c.id === lesson) : cards),
+    [cards, lesson]
+  );
   const picked = voice?.picked;
   const pick = useCallback(
     (m: M) => {
-      const clip = picked?.(m);
-      if (clip) void playClip(clip);
-      choose(m);
+      const go = () => {
+        const clip = picked?.(m);
+        if (clip) void playClip(clip);
+        choose(m);
+      };
+      // a lesson's one picture is its Play button; the whole game gates on
+      // the level picked instead (each game's Levels)
+      if (lesson) gate(go, lesson);
+      else go();
     },
-    [picked, choose]
+    [picked, choose, lesson, gate]
   );
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "menu" || !module) setScreen("home");
+      if (bucket === "menu" || !module || (lesson && module !== lesson)) setScreen("home");
       else if (bucket === "level") setScreen("level");
       else play(level);
     },
-    [setScreen, play, module, level]
+    [setScreen, play, module, level, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => toHome(),
+    onEnter: toHome,
     silentScreen: "home",
   });
 
@@ -152,7 +173,7 @@ export function PuzzleShell<M extends string>({
                 subtitle={subtitle}
                 tone={tone}
                 world={world}
-                cards={cards}
+                cards={homeCards}
                 best={best}
                 welcome={voice?.welcome}
                 onPick={pick}
@@ -168,6 +189,7 @@ export function PuzzleShell<M extends string>({
                 onPick={play}
                 onBack={toHome}
                 onExitPortal={exitPortal}
+                gated={lesson !== undefined}
               />
             </motion.div>
           )}
@@ -194,7 +216,7 @@ export function PuzzleShell<M extends string>({
                 cheerId={cheerFor(cheerSeed(pictureIndex, level, misses + 1))}
                 afterCheer={voice?.finished?.(level)}
                 onPlay={play}
-                onChoose={toHome}
+                onChoose={lesson ? undefined : toHome}
                 onExitPortal={exitPortal}
               />
             </motion.div>

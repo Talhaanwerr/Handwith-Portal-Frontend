@@ -28,10 +28,13 @@ const MODE_CLIP: Record<ModuleId, string> = {
  */
 export function StwHome({
   best,
+  only,
   onPick,
   onExitPortal,
 }: {
   best: Partial<Record<ModuleId, number>>;
+  /** Opened as ONE LESSON: only that module's card — the lesson's Play. */
+  only?: ModuleId;
   onPick: (m: ModuleId) => void;
   onExitPortal: () => void;
 }) {
@@ -58,7 +61,7 @@ export function StwHome({
         </motion.div>
 
         <div className="stw-modes">
-          {MODULES.map((m, i) => {
+          {MODULES.filter((m) => !only || m.id === only).map((m, i) => {
             const set = m.sets[0];
             const first = set.boards[0];
             return (

@@ -7,6 +7,7 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { PAGE_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { ROUND_COUNT, type GameVoice, type ModuleInfo } from "@games/number-groups/constants/kit";
 import type { ModuleScreen, ModuleStore } from "@games/number-groups/store/createModuleStore";
 import { NgHome } from "@games/number-groups/components/NgHome";
@@ -39,10 +40,10 @@ function toBucket(screen: ModuleScreen): "menu" | "play" {
  * (`roundCount`, the same number its store was made with).
  */
 export function NgShell<Id extends string>({
-  title,
+  title: gameTitle,
   voice,
   store,
-  modules,
+  modules: allModules,
   rounds,
   Mini,
   world,
@@ -86,6 +87,13 @@ export function NgShell<Id extends string>({
   breakEvery?: number;
 }) {
   const router = useRouter();
+  /** Opened as ONE LESSON (one module): the game is that module alone, shown
+   *  the way a one-module game is — its title and one Play card. */
+  const lessonKey = useGameLesson();
+  const lessonModule = allModules.find((m) => m.id === lessonKey);
+  const modules = lessonModule ? [lessonModule] : allModules;
+  // a lesson is a game of its own: its title screen shows the lesson's name
+  const title = lessonModule?.name ?? gameTitle;
   const { screen, module, round, misses, best } = store;
   const { setScreen, toHome, start, advance, miss, restart, record } = store;
 
@@ -118,10 +126,13 @@ export function NgShell<Id extends string>({
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "play" && module) setScreen(round >= roundCount ? "complete" : "play");
+      // in a lesson, only ever this lesson's own module (the store may still
+      // hold another lesson of the same game)
+      const mine = !lessonModule || module === lessonModule.id;
+      if (bucket === "play" && module && mine) setScreen(round >= roundCount ? "complete" : "play");
       else setScreen("home");
     },
-    [setScreen, module, round, roundCount]
+    [setScreen, module, round, roundCount, lessonModule]
   );
 
   useGameSession({
@@ -134,7 +145,7 @@ export function NgShell<Id extends string>({
 
   const Round: ComponentType<RoundProps> | null = module ? rounds[module] : null;
   const info = modules.find((m) => m.id === module);
-  const solo = single && modules.length === 1;
+  const solo = (single || !!lessonModule) && modules.length === 1;
 
   return (
     <GameStage>
