@@ -7,8 +7,9 @@ import { ROUTES } from "@/constants";
 import { useLibrary } from "@/providers/library-provider";
 import { useAuthStore } from "@/store/auth-store";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
-import { libraryAuthApi } from "@/features/library/auth-api";
+import { libraryAuthApi, type LibraryMeUser } from "@/features/library/auth-api";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
+import { libraryTokenManager } from "@/lib/library-token";
 import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { Loader2 } from "lucide-react";
 
@@ -32,7 +33,7 @@ export default function LibraryProfileAccountPage() {
   useEffect(() => {
     const user = meQuery.data?.data;
     if (!user) return;
-    const token = useLibraryAuthStore.getState().accessToken;
+    const token = libraryTokenManager.getAccessToken();
     if (token) setSession(token, user);
   }, [meQuery.data, setSession]);
 
@@ -55,13 +56,18 @@ export default function LibraryProfileAccountPage() {
     );
   }
 
-  const me = meQuery.data?.data ?? libraryUser;
+  const meFromApi = meQuery.data?.data;
+  const me = meFromApi ?? libraryUser;
   const email = me?.email ?? portalUser?.email ?? "—";
   const firstName = me?.firstName ?? portalUser?.firstName ?? "";
   const lastName = me?.lastName ?? portalUser?.lastName ?? "";
   const tier = me?.tier ?? session?.tier ?? (authMode === "portal" ? "PREMIUM" : "FREE");
   const verified =
     authMode === "portal" ? true : (me?.emailVerified ?? session?.emailVerified ?? false);
+  const childCount: number | null =
+    meFromApi && typeof (meFromApi as LibraryMeUser).childCount === "number"
+      ? (meFromApi as LibraryMeUser).childCount
+      : null;
 
   return (
     <div className="space-y-6">
@@ -92,11 +98,11 @@ export default function LibraryProfileAccountPage() {
             <dt className="text-xs tracking-wide text-stone-400 uppercase">Email status</dt>
             <dd className="mt-1 text-stone-900">{verified ? "Verified" : "Not verified"}</dd>
           </div>
-          {authMode === "library" && me && "childCount" in me ? (
+          {authMode === "library" && childCount !== null ? (
             <div>
               <dt className="text-xs tracking-wide text-stone-400 uppercase">Children</dt>
               <dd className="mt-1 text-stone-900">
-                {me.childCount}{" "}
+                {childCount}{" "}
                 <Link
                   href={ROUTES.LIBRARY_CHILDREN}
                   className="ml-2 text-sm text-stone-600 underline hover:text-stone-900"
