@@ -9,15 +9,15 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { LeavePill } from "@games/jigsaw-fun/components/JfStage";
-import { FinaleRain, useFinaleCheer } from "@games/jigsaw-fun/components/Cheer";
-import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
+import { LeavePill } from "@shared/kits/puzzles/components/JfStage";
+import { FinaleRain, useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
 import { FishArt } from "@games/feed-the-fish/components/FishArt";
 import { FeedRound, FtfWorld } from "@games/feed-the-fish/components/FeedRound";
 import {
@@ -29,10 +29,6 @@ import {
 } from "@games/feed-the-fish/constants/rounds";
 
 /** GAME_DEV: no `mode="wait"`; the leaving screen takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 type Screen = "pick" | "play" | "done";
 
@@ -92,7 +88,7 @@ export function FeedTheFishGame() {
         <CandyDefs />
         <AnimatePresence>
           {screen === "pick" && (
-            <motion.div key="pick" className="ftf-layer" {...SCREEN}>
+            <motion.div key="pick" className="ftf-layer" {...SCREEN_TRANSITION}>
               <Pick
                 only={lesson}
                 onPick={(m) =>
@@ -107,7 +103,7 @@ export function FeedTheFishGame() {
             </motion.div>
           )}
           {screen === "play" && (
-            <motion.div key={`play-${run}`} className="ftf-layer" {...SCREEN}>
+            <motion.div key={`play-${run}`} className="ftf-layer" {...SCREEN_TRANSITION}>
               <FeedRound info={MODULES[mod]} onDone={() => setScreen("done")} />
               <NavPillButton
                 label="Back"
@@ -124,7 +120,7 @@ export function FeedTheFishGame() {
             </motion.div>
           )}
           {screen === "done" && (
-            <motion.div key="done" className="ftf-layer" {...SCREEN}>
+            <motion.div key="done" className="ftf-layer" {...SCREEN_TRANSITION}>
               <Done
                 seed={run}
                 onAgain={() => {

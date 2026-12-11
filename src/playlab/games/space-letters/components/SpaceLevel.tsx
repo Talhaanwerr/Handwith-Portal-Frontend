@@ -10,6 +10,7 @@ import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { registerTarget, toRootPoint } from "@shared/utils/pointer";
 import { SpaceBackdrop } from "@games/space-letters/components/SpaceScreens";
@@ -21,7 +22,7 @@ import {
   type PieceKey,
 } from "@shared/components/game/LetterPuzzle";
 import { pieceGeometry, layoutForGlyph, type JigsawLayout } from "@shared/utils/letterJigsaw";
-import { vocabClipId } from "@games/space-letters/constants/vocab";
+import { vocabClipId } from "@shared/art/spaceVocab";
 import { VocabObject } from "@games/space-letters/components/VocabObject";
 import { SpaceWin } from "@games/space-letters/components/SpaceWin";
 import {
@@ -180,9 +181,13 @@ export function SpaceLevel() {
    *  previewed as the piece itself, faint, in its real place. */
   const [snapReady, setSnapReady] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
-  const [hint, setHint] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
-  const hintDismissedRef = useRef(false);
-  const hintCycleRef = useRef(0);
+  const [hint, setHint] = useState<{
+    fx: number;
+    fy: number;
+    tx: number;
+    ty: number;
+    key: string;
+  } | null>(null);
 
   const [rootRef, dims] = useElementSize();
   const assemblyRef = useRef<HTMLDivElement>(null);
@@ -227,33 +232,34 @@ export function SpaceLevel() {
     return dist <= Math.max(SNAP_MIN_PX, board.width * SNAP_RATIO);
   }, []);
 
-  // Ghost-hand demo: cycles through the still-unplaced pieces, dismissed for
-  // good the moment the child drags anything for real (same contract as
-  // magnet-match's hint).
+  // Ghost-hand demo on the next piece still to place. The shared clock
+  // (useIdleHand) decides WHEN: at once for the game's first hint, then
+  // after 10 s with no touch, every time the board waits for a move. Any
+  // touch hides it and restarts the clock, and so does every seated piece
+  // (the reset key counts them). Measured in an animation frame when it
+  // shows, never during render.
+  const handKey = `${currentLetter}#${placed.length}`;
+  const idle = useIdleHand(!celebrating && !drag && !flying, handKey);
+  const nextPiece = pieces.find((p) => !placed.includes(p));
   useEffect(() => {
-    if (hintDismissedRef.current || celebrating) return;
-    const remaining = pieces.filter((p) => !placed.includes(p));
-    // Nothing to hint once every piece is placed. Deliberately NO setHint(null)
-    // here: the hint's render is already gated on completion, and clearing
-    // state synchronously in an effect body is what react-hooks/set-state-in-
-    // effect rejects (it forces an immediate re-render).
-    if (remaining.length === 0) return;
-    const piece = remaining[hintCycleRef.current % remaining.length];
-    const delay = hintCycleRef.current === 0 ? 1900 : 3200;
-    const t = setTimeout(() => {
-      if (hintDismissedRef.current) return;
-      const from = looseRefs.current.get(piece);
-      const to = targetRefs.current.get(piece);
+    if (!idle || !nextPiece) return;
+    const measure = () => {
+      const from = looseRefs.current.get(nextPiece);
+      const to = targetRefs.current.get(nextPiece);
       if (!from || !to) return;
       const f = from.getBoundingClientRect();
       const g = to.getBoundingClientRect();
       const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
       const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
-      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-      hintCycleRef.current += 1;
-    }, delay);
-    return () => clearTimeout(t);
-  }, [placed, pieces, celebrating, toRoot]);
+      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y, key: handKey });
+    };
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [idle, nextPiece, handKey, toRoot]);
 
   // The ghost follows the finger with no React render per move: the
   // position goes straight into its CSS variables. State changes only when
@@ -264,8 +270,6 @@ export function SpaceLevel() {
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, piece: PieceKey) => {
       if (celebrating || drag || flying || placed.includes(piece)) return;
-      hintDismissedRef.current = true;
-      setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
@@ -381,8 +385,6 @@ export function SpaceLevel() {
     void playClip("instr-again");
     setPlaced([]);
     setCelebrating(false);
-    hintDismissedRef.current = false;
-    hintCycleRef.current = 0;
   }, []);
 
   return (
@@ -509,8 +511,8 @@ export function SpaceLevel() {
 
       {/* Ghost hand — visual instruction first, so a child who cannot read
           can still start unaided. */}
-      {hint && !drag && !flying && !celebrating && (
-        <TeachingHand fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
+      {idle && hint && hint.key === handKey && (
+        <TeachingHand key={hint.key} fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
       )}
 
       {/* The seat: the piece settles the short distance from where it was let

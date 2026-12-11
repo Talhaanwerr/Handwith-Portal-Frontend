@@ -10,6 +10,7 @@ import { useElementSize } from "@shared/hooks/useElementSize";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { cssVars } from "@shared/styles/cssVars";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
+import { handDelay, markHandShown } from "@shared/hooks/useIdleHand";
 import { playClickSound, playStarPop, playIncorrectSound } from "@shared/audio/sfx";
 import { playClip, playSequence, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
 import { unit } from "@shared/utils/hash";
@@ -27,7 +28,7 @@ import {
   OwlArt,
   PuzzleMagnet as Magnet,
 } from "@games/magnet-match/components/MagnetArt";
-import { KitchenBackdrop } from "@games/magnet-match/components/KitchenBackdrop";
+import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
 import { MagnetWin } from "@games/magnet-match/components/MagnetWin";
 
 interface MagnetLevelProps {
@@ -37,6 +38,9 @@ interface MagnetLevelProps {
 
 /** Generous drop tolerance around each gray target (px) */
 const DROP_SLOP_PX = 30;
+/** The group's magnets and holes have settled by now: a teaching hand shown
+ *  sooner is measured again then. */
+const HAND_SETTLED_MS = 1900;
 /** Celebration length before auto-advancing to the next group — long enough
  *  for the soup to fountain, the big magnet to swing in and the letters to
  *  snap on (see MagnetWin), without the child waiting on it. */
@@ -88,7 +92,8 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
   const [hoverSlot, setHoverSlot] = useState<string | null>(null);
   /** Ghost hand shown until the child drags anything (see TeachingHand). */
   const [hint, setHint] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
-  const hintDismissedRef = useRef(false);
+  // every pick-up hides the hand and starts its 10 s wait again
+  const [pickups, setPickups] = useState(0);
   /** slot that just received a wrong magnet — shakes gently */
   const [wrongSlot, setWrongSlot] = useState<string | null>(null);
   /** slot that just got filled — shows the landing ring/sparkle burst */
@@ -132,30 +137,44 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
     [rootRef]
   );
 
-  // Teaching nudge: once the group has settled (and the intro narration has
-  // had its say), a ghost hand demonstrates the very first move — press this
-  // magnet, carry it to that hole. It measures the REAL elements through the
+  // Teaching nudge: a ghost hand demonstrates the very first move — press
+  // this magnet, carry it to that hole — at once if it is the game's first
+  // hint, otherwise after 10 s. It measures the REAL elements through the
   // same toRoot() the drag engine uses, so it always points at where things
-  // actually are. It loops until the child touches a magnet, then never
-  // returns for this group. MagnetLevel is remounted per group, so a new trio
-  // gets one fresh demonstration and nothing more.
+  // actually are. It loops until the child touches a magnet; after that it
+  // comes back only when the child has not picked one up for 10 s.
   useEffect(() => {
-    if (hintDismissedRef.current) return;
-    const t = setTimeout(() => {
-      if (hintDismissedRef.current) return;
+    const place = () => {
       const letter = tray.find((l) => !matched.includes(l));
-      if (!letter) return;
+      if (!letter) return false;
       const from = trayRefs.current.get(letter);
       const to = targetRefs.current.get(letter);
-      if (!from || !to) return;
+      if (!from || !to) return false;
       const f = from.getBoundingClientRect();
       const g = to.getBoundingClientRect();
       const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
       const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
       setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-    }, 1900);
-    return () => clearTimeout(t);
-  }, [tray, matched, toRoot]);
+      return true;
+    };
+    const wait = handDelay();
+    let shown = false;
+    const t = setTimeout(() => {
+      shown = place();
+      if (shown) markHandShown();
+    }, wait);
+    // measured again once the group has settled
+    const settle = setTimeout(
+      () => {
+        if (shown) place();
+      },
+      Math.max(wait, HAND_SETTLED_MS)
+    );
+    return () => {
+      clearTimeout(t);
+      clearTimeout(settle);
+    };
+  }, [tray, matched, toRoot, pickups]);
 
   // The ghost follows the finger with no React render per move: the
   // position goes straight into its CSS variables. State changes only when
@@ -166,7 +185,7 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, letter: string) => {
       if (celebrating || drag || flying || matched.includes(letter)) return;
-      hintDismissedRef.current = true; // the child has got it — never nag again
+      setPickups((n) => n + 1); // the hand waits 10 s again from here
       setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound(); // soft pickup

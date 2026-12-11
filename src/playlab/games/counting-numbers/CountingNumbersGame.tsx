@@ -22,7 +22,7 @@ import {
   LEVEL_KINDS,
   levelsOf,
   type CharacterId,
-} from "@games/counting-numbers/constants/levels";
+} from "@shared/art/counting-numbers/levels";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { LevelScreen } from "@games/counting-numbers/components/LevelScreen";
 import {

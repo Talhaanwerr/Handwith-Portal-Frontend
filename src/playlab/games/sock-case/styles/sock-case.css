@@ -4,7 +4,7 @@
  * bare).
  *
  * The root, the screens, the chrome (teacher, star trail, pills), the carried
- * pieces and the cross are Count & Match's (`ng-`, number-groups.css); the
+ * pieces and the cross are Count & Match's (`ng-`, ng.css (shared/kits/ng)); the
  * playroom is Jigsaw Fun's (`jf-`). Only the washing line, the socks, the
  * basket and the magnifying glass are styled here. Sized in container units
  * of the shared `.ng-root`; portrait at the bottom.

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
-import { SiteScene } from "@games/cvc-match/components/SiteScene";
+import { SiteScene } from "@shared/worlds/SiteScene";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useMazeStore, type MazeScreen } from "@games/math-maze/store/mazeStore";
 import { LEVEL_ORDER, mazeFor, starsFor, type LevelId } from "@games/math-maze/constants/mazes";
@@ -30,10 +30,6 @@ function toBucket(screen: MazeScreen): "menu" | "pick" | "play" {
  * strand that card on show while the game had moved on underneath it
  * (reproduced in the test harness).
  */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /**
  * MATH MAZE — find the way to the prize by tapping the numbers in order.
@@ -105,19 +101,19 @@ export function MathMazeGame() {
         <SiteScene />
         <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen onStart={start} onExitPortal={exitPortal} />
             </motion.div>
           )}
 
           {screen === "pick" && (
-            <motion.div key="pick" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="pick" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <PickScreen onPick={pick} onBack={() => setScreen("splash")} />
             </motion.div>
           )}
 
           {screen === "play" && (
-            <motion.div key={`play-${maze.id}`} className="absolute inset-0" {...SCREEN}>
+            <motion.div key={`play-${maze.id}`} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* keyed by maze — every walk starts clean */}
               <MazeBoard
                 maze={maze}
@@ -130,7 +126,7 @@ export function MathMazeGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <DoneScreen
                 maze={maze}
                 stars={starsFor(misses)}

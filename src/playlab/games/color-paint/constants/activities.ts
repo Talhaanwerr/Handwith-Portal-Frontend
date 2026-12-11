@@ -1,4 +1,4 @@
-import type { PaintColorId } from "@games/color-paint/constants/colors";
+import type { PaintColorId } from "@shared/art/paintColors";
 
 /**
  * The things a child paints, in order.

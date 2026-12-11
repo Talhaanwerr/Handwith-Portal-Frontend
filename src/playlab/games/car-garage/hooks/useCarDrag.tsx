@@ -6,7 +6,7 @@ import { useDragDrop } from "@shared/hooks/useDragDrop";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { cssVars } from "@shared/styles/cssVars";
 import { playPickUpSound, playThudSound } from "@shared/audio/sfx";
-import { centreIn } from "@games/number-groups/components/NgKit";
+import { centreIn } from "@shared/kits/ng/components/NgKit";
 
 /** How long a part takes to settle onto the car, or to glide home. */
 const SNAP_MS = 240;

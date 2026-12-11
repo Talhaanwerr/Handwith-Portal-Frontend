@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
@@ -31,10 +31,6 @@ function toBucket(screen: SesameScreen): "menu" | "play" {
  * — see GAME_DEV.md "Be wary of": a second screen change while one screen is
  * still leaving could otherwise strand the old screen on show for good.
  */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /**
  * PLAY STREET PALS — two calm modules, each ONE activity played for six
@@ -99,18 +95,18 @@ export function SesameActivitiesGame() {
       <div className="sa-root">
         <AnimatePresence>
           {screen === "home" && (
-            <motion.div key="home" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <HomeScreen best={best} onPick={start} only={lesson} />
             </motion.div>
           )}
           {screen === "play" && (
-            <motion.div key={playKey} className="absolute inset-0" {...SCREEN}>
+            <motion.div key={playKey} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {moduleId === "colours" && <ColourScene round={round} onMiss={miss} onNext={next} />}
               {moduleId === "snack" && <SnackScene round={round} onMiss={miss} onNext={next} />}
             </motion.div>
           )}
           {screen === "complete" && (
-            <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <CompleteScreen
                 moduleId={moduleId}
                 stars={lastStars}

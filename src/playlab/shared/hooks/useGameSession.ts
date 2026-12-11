@@ -5,6 +5,7 @@ import { initAudio, warmSfx } from "@shared/audio/sfx";
 import { prepareMusic, startMusic, stopMusic } from "@shared/audio/music";
 import { stopVoice } from "@shared/audio/voice";
 import { useScreenHistorySync } from "@shared/hooks/useScreenHistorySync";
+import { resetHandSession } from "@shared/hooks/useIdleHand";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 
 interface GameSessionOptions {
@@ -59,6 +60,8 @@ export function useGameSession({
 
   useEffect(() => {
     initAudio();
+    // a game opening gets its one instant hint again (see useIdleHand)
+    resetHandSession();
     // Build the sound effects and compose the music in idle moments now,
     // not on the frame of the first round or the first celebration.
     warmSfx();

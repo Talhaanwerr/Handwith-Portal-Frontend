@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LitSign, ShowPicture, ShowStage } from "@games/phonics-show/components/ShowStage";
-import { ShowGuideBar, ShowHand, lineText } from "@games/phonics-show/components/ShowGuide";
-import { QUESTIONS, TOTAL_QUESTIONS, answerOf } from "@games/phonics-show/constants/questions";
+import { LitSign, ShowPicture, ShowStage } from "@shared/kits/show/components/ShowStage";
+import { ShowGuideBar, ShowHand, lineText } from "@shared/kits/show/components/ShowGuide";
+import { QUESTIONS, TOTAL_QUESTIONS, answerOf } from "@shared/art/phonics-show/questions";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
@@ -38,9 +38,8 @@ interface QuestionScreenProps {
  * be picked twice. Only a right FIRST tap counts towards the stars.
  *
  * The guide bar at the top shows the progress and the line being said; once
- * the ask has been heard, a child who waits (7 s, or a moment on the run's
- * first question — see FirstPlayHand) sees the teaching hand tap the right
- * letter.
+ * the ask has been heard, the teaching hand taps the right letter — at once
+ * the first time in the game, after 10 s without a touch every time after.
  */
 export function QuestionScreen({ index, onSolved, onBack, onExitPortal }: QuestionScreenProps) {
   const question = QUESTIONS[index];

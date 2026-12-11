@@ -7,8 +7,8 @@ import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Playroom } from "@games/jigsaw-fun/components/JfStage";
+import { Teacher } from "@shared/art/Teacher";
+import { Playroom } from "@shared/kits/puzzles/components/JfStage";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
 import { MODULES, slotsOf, type ModuleId } from "@games/sort-two-ways/constants/boards";
 

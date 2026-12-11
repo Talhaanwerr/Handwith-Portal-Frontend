@@ -3,7 +3,7 @@
  *
  * The world around the easel is Candy Land, borrowed wholesale: `lt-screen`,
  * `lt-wash`, `lt-title`, `lt-go`, `lt-question`, `lt-hint`, `lt-primary`,
- * `lt-secondary` and `lt-celebrate-tint` all come from letter-treats.css and
+ * `lt-secondary` and `lt-celebrate-tint` all come from shared/styles/candy.css and
  * are used here unchanged. What this file adds is the EASEL — the painting
  * card, the crayons and the finale's rainbow — which is deliberately chunkier
  * than the rest of the portal: thick borders, big flat shapes, no gloss.

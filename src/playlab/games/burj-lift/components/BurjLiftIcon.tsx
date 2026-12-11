@@ -1,4 +1,4 @@
-import { BurjTowerArt } from "@shared/components/dubai/BurjTower";
+import { BurjTowerArt } from "@shared/worlds/dubai/BurjTower";
 import { KidArt } from "@games/burj-lift/components/KidArt";
 
 /**

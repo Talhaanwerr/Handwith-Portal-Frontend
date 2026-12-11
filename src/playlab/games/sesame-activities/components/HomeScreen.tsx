@@ -7,21 +7,14 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import {
-  BirdArt,
-  BoArt,
-  GlossyBall,
-  PlateArt,
-  RubyArt,
-  StreetArt,
-} from "@games/sesame-activities/components/SesameArt";
+import { Picture } from "@shared/art/PictureArt";
+import { BirdArt, BoArt, GlossyBall, PlateArt, RubyArt, StreetArt } from "@shared/art/SesameArt";
 import {
   MODULE_IDS,
   MODULES,
   WELCOME_CLIP,
   type ModuleId,
-} from "@games/sesame-activities/constants/content";
+} from "@shared/art/sesame-activities/content";
 
 /** The pals' street: sky, sun, drifting clouds, a row of townhouses with
  *  trees and a lamppost, and the pavement. The home screen and the finish

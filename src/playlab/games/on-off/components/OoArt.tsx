@@ -2,12 +2,12 @@
 
 import { memo } from "react";
 import { cssVars } from "@shared/styles/cssVars";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { Playroom as RoomWorld } from "@games/color-shape-friends/components/Playroom";
-import { Rug } from "@games/color-shape-friends/components/SceneDecor";
-import { Playroom as PuzzleRoom } from "@games/jigsaw-fun/components/JfStage";
-import { PerchTreeArt } from "@games/sesame-activities/components/SesameArt";
-import { TableAndChair } from "@games/counting-numbers/components/CountingArt";
+import { Picture } from "@shared/art/PictureArt";
+import { Playroom as RoomWorld } from "@shared/worlds/Playroom";
+import { Rug } from "@shared/worlds/SceneDecor";
+import { Playroom as PuzzleRoom } from "@shared/kits/puzzles/components/JfStage";
+import { PerchTreeArt } from "@shared/art/SesameArt";
+import { TableAndChair } from "@shared/art/counting/CountingArt";
 import type { BackdropId, Box, SurfaceId } from "@games/on-off/constants/scenes";
 
 /**

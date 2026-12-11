@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { BrickBoard } from "@games/brick-lab/engine/BrickBoard";
-import { ModelView, type PlayApi } from "@games/brick-lab/engine/BrickShell";
-import { RoundWin } from "@games/brick-lab/engine/RoundWin";
-import type { Brick } from "@games/brick-lab/engine/geometry";
+import { BrickBoard } from "@shared/kits/bricks/BrickBoard";
+import { ModelView, type PlayApi } from "@shared/kits/bricks/BrickShell";
+import { RoundWin } from "@shared/kits/bricks/RoundWin";
+import type { Brick } from "@shared/kits/bricks/geometry";
 import {
   DESIGNS,
   compareBuild,

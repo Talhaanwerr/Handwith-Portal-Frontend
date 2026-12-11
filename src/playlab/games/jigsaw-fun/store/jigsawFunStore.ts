@@ -1,7 +1,7 @@
 "use client";
 
-import { createPuzzleStore } from "@games/jigsaw-fun/store/puzzleStore";
-import { MODULE_IDS, starsFor, type ModuleId } from "@games/jigsaw-fun/constants/jigsaw";
+import { createPuzzleStore } from "@shared/kits/puzzles/store/puzzleStore";
+import { MODULE_IDS, starsFor, type ModuleId } from "@shared/kits/puzzles/constants/jigsaw";
 
 /** Saved under the same name as before levels: an old run through 4 → 6 → 9
  *  played every cut, so its stars carry to all three levels. */

@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  ArcticSky,
-  ArcticAurora,
-  ArcticCloud,
-  Snowfall,
-} from "@shared/components/arctic/ArcticSky";
-import { SnowGround, Iceberg, IceCliff, Igloo } from "@shared/components/arctic/ArcticLand";
-import { ArcticPine } from "@shared/components/arctic/ArcticCamp";
-import { Penguin, PolarBear } from "@shared/components/arctic/ArcticAnimals";
+import { ArcticSky, ArcticAurora, ArcticCloud, Snowfall } from "@shared/worlds/arctic/ArcticSky";
+import { SnowGround, Iceberg, IceCliff, Igloo } from "@shared/worlds/arctic/ArcticLand";
+import { ArcticPine } from "@shared/worlds/arctic/ArcticCamp";
+import { Penguin, PolarBear } from "@shared/worlds/arctic/ArcticAnimals";
 
 /**
  * THE ICE — the world every Snow Words screen stands in, composed from the

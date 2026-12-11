@@ -6,18 +6,19 @@ import { playIncorrectSound, playStarPop } from "@shared/audio/sfx";
 import { clipText, playClip, playSequence, sayAfter } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { Thing } from "@games/number-groups/components/SumParts";
-import { CabinWorld } from "@games/plane-seats/components/CabinWorld";
-import { PaxFigure, Seat, Ticket } from "@games/plane-seats/components/SeatParts";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { Thing } from "@shared/kits/ng/components/SumParts";
+import { CabinWorld } from "@shared/kits/plane/components/CabinWorld";
+import { PaxFigure, Seat, Ticket } from "@shared/kits/plane/components/SeatParts";
 import {
   SEATS,
   TICKET_ROUNDS,
   findClip,
   type TicketModule,
-} from "@games/plane-seats/constants/rounds";
+} from "@shared/kits/plane/constants/rounds";
+import { wait } from "@shared/utils/wait";
 
 /** A passenger walking up the aisle, in seconds and in milliseconds. */
 const WALK_S = 0.9;
@@ -26,8 +27,6 @@ const WALK_MS = 950;
 const SIT_MS = 1100;
 /** Into the seat: a shared layout animation carries the very same passenger. */
 const SLIDE = { type: "spring" as const, stiffness: 200, damping: 22 };
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * ONE ROUND OF BOARDING — three passengers, one after another.

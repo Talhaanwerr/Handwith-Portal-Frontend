@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { FirstPlayHand } from "@shared/hooks/useIdleHand";
-import { createShowStore, type ShowScreen } from "@games/phonics-show/store/showStore";
-import { ShowDone, ShowSplash } from "@games/phonics-show/components/ShowScreens";
+import { createShowStore, type ShowScreen } from "@shared/kits/show/store/showStore";
+import { ShowDone, ShowSplash } from "@shared/kits/show/components/ShowScreens";
 import { ROUNDS, TOTAL_ROUNDS, answerOf, starsFor } from "@games/sound-show/constants/rounds";
 import { RoundScreen } from "@games/sound-show/components/RoundScreen";
 
@@ -22,10 +22,6 @@ const SHOWCASE = ROUNDS.slice(0, 3).map((r) => ({ word: answerOf(r), letter: r.l
 const RAIN = ROUNDS.slice(0, 6).map(answerOf);
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history buckets, so Back walks the game the way a child walked in. */
 function toBucket(screen: ShowScreen): "menu" | "play" {
@@ -74,7 +70,7 @@ export function SoundShowGame() {
       <div className="pgs-root snd-root">
         <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ShowSplash
                 title="Sound Show"
                 level="Level 1 Phonics"
@@ -88,7 +84,7 @@ export function SoundShowGame() {
           )}
 
           {screen === "play" && index < TOTAL_ROUNDS && (
-            <motion.div key="play" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="play" className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* the run's first question shows the teaching hand by itself */}
               <FirstPlayHand on={index === 0}>
                 <RoundScreen
@@ -102,7 +98,7 @@ export function SoundShowGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ShowDone
                 rain={RAIN}
                 firstTry={firstTry}

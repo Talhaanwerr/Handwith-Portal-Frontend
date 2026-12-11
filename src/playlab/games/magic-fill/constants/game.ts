@@ -13,8 +13,8 @@
  *                it is done it swims, flies, hops or walks away.
  */
 
-import type { GameVoice, ModuleInfo } from "@games/number-groups/constants/kit";
-import type { PicId } from "@games/paint-studio/constants/pictures";
+import type { GameVoice, ModuleInfo } from "@shared/kits/ng/constants/kit";
+import type { PicId } from "@shared/kits/paint-studio/constants/pictures";
 
 export type MfModule = "splash" | "patterns" | "alive";
 

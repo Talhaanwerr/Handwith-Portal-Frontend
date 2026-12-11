@@ -1,10 +1,10 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { StreetBackdrop } from "@games/tiny-toy-shop/components/ShopParts";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { StreetBackdrop } from "@shared/art/ShopParts";
 import { MODULES, MODULE_IDS, VOICE, type ModuleId } from "@games/drum-beats/constants/rounds";
 import { ModuleMini } from "@games/drum-beats/components/BeatMinis";
 import { BigRound, LittleRound } from "@games/drum-beats/components/BeatRound";

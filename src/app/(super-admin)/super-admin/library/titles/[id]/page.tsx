@@ -47,7 +47,7 @@ export default function EditGameTitlePage({ params }: Props) {
         </Link>
         <PageHeader
           title={title.name}
-          description={`${CATEGORY_LABELS[title.category] ?? title.category} · ${AGE_LABELS[title.ageRange] ?? title.ageRange} · ${title.lessonCount} lessons`}
+          description={`${CATEGORY_LABELS[title.category] ?? title.category} · ${AGE_LABELS[title.ageRange] ?? title.ageRange} · ${title.lessonCount} active lesson${title.lessonCount === 1 ? "" : "s"}`}
         />
       </div>
 

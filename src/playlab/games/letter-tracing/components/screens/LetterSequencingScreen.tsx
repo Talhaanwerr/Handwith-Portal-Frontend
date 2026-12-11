@@ -5,6 +5,7 @@ import { shuffle } from "@shared/utils/random";
 import { useState, useCallback, useRef, useEffect, useLayoutEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@shared/components/ui/Button";
+import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { CelebrationSparkles } from "@shared/components/animations/Sparkles";
 import { playClip, preloadClips, clipText } from "@shared/audio/voice";
 // Shared SFX (not a local Web Audio implementation): keeps this screen's
@@ -17,6 +18,7 @@ import { RotateDevicePrompt } from "@shared/components/ui/RotateDevicePrompt";
 import { cssVars, type PlayLabCssVar } from "@shared/styles/cssVars";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
 
 interface LetterSequencingScreenProps {
   onHome: () => void;
@@ -32,6 +34,9 @@ interface Puzzle {
 // ─── Puzzle generation ────────────────────────────────────────────────────────
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+/** The puzzle's tiles have finished arriving: the teaching hand is measured
+ *  again then. */
+const HAND_SETTLED_MS = 1200;
 
 function generatePuzzles(difficulty: Difficulty): Puzzle[] {
   const size = difficulty === "easy" ? 3 : difficulty === "medium" ? 6 : 9;
@@ -107,9 +112,14 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   /** Available-letter tiles, keyed by letter (unique within a puzzle) */
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  /** Once the child drags anything, the teaching hand never returns */
-  const hintDismissedRef = useRef(false);
-  const [hint, setHint] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
+  /** Where the teaching hand goes (`key`: the board state it was measured for) */
+  const [hint, setHint] = useState<{
+    fx: number;
+    fy: number;
+    tx: number;
+    ty: number;
+    key: string;
+  } | null>(null);
   // Live VIEWPORT size — the celebration must span the entire game screen
   // (left → center → right) on phone landscape, tablet and desktop alike.
   const [dimensions, setDimensions] = useState({ w: 380, h: 700 });
@@ -126,18 +136,20 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
 
   const currentPuzzle = PUZZLES[difficulty][puzzleIndex];
 
-  // Teaching nudge: on the first puzzle, after a moment of inactivity, a
-  // ghost hand demonstrates dragging the FIRST letter into its slot — so a
-  // child who has never played immediately sees how the game works.
+  // Teaching nudge: a ghost hand drags the next letter the order needs into
+  // its slot. The shared clock (useIdleHand) decides WHEN: at once for the
+  // game's first hint, then after 10 s with no touch, on every puzzle; any
+  // touch hides it and every letter placed starts the clock over. Measured in
+  // an animation frame when it shows, and again once the tiles have arrived.
+  const nextSlot = slots.findIndex((sl) => sl === null);
+  const handKey = `${difficulty}#${puzzleIndex}#${slots.filter((sl) => sl !== null).length}`;
+  const idle = useIdleHand(phase === "playing" && !drag && !celebrating && nextSlot >= 0, handKey);
   useEffect(() => {
-    if (phase !== "playing") return;
-    if (puzzleIndex !== 0 || hintDismissedRef.current) return;
-    if (!slots.every((sl) => sl === null)) return;
-    const t = setTimeout(() => {
-      if (hintDismissedRef.current) return;
-      const targetLetter = currentPuzzle.letters[0];
+    if (!idle || nextSlot < 0) return;
+    const place = () => {
+      const targetLetter = currentPuzzle.letters[nextSlot];
       const cardEl = cardRefs.current.get(targetLetter);
-      const slotEl = slotRefs.current[0];
+      const slotEl = slotRefs.current[nextSlot];
       const contEl = containerRef.current;
       if (!cardEl || !slotEl || !contEl) return;
       const cont = contEl.getBoundingClientRect();
@@ -148,10 +160,18 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
         fy: cr.top + cr.height / 2 - cont.top,
         tx: sr.left + sr.width / 2 - cont.left,
         ty: sr.top + sr.height / 2 - cont.top,
+        key: handKey,
       });
-    }, 1200);
-    return () => clearTimeout(t);
-  }, [phase, puzzleIndex, slots, currentPuzzle]);
+    };
+    const raf = requestAnimationFrame(place);
+    const settle = setTimeout(place, HAND_SETTLED_MS);
+    window.addEventListener("resize", place);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(settle);
+      window.removeEventListener("resize", place);
+    };
+  }, [idle, nextSlot, handKey, currentPuzzle]);
 
   const startGame = useCallback((diff: Difficulty) => {
     setDifficulty(diff);
@@ -161,8 +181,6 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
     setPuzzleIndex(0);
     setPhase("playing");
     setDrag(null);
-    hintDismissedRef.current = false;
-    setHint(null);
     preloadClips([
       "instr-put-letters-in-order",
       "instr-try-again",
@@ -188,8 +206,6 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
       sourceSlotIndex: number,
       e: React.PointerEvent<HTMLElement>
     ) => {
-      hintDismissedRef.current = true;
-      setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       const rect = e.currentTarget.getBoundingClientRect();
       movedRef.current = false;
@@ -333,22 +349,13 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
     return (
       <div className="bg-wash-sky-lavender relative flex h-full w-full flex-col items-center justify-between gap-4 overflow-x-hidden overflow-y-auto px-6 py-6">
         <div className="flex w-full max-w-md items-center md:max-w-xl">
-          <motion.button
+          <NavPillButton
+            label="Back"
+            ariaLabel="Back to the letter menu"
+            tone="plum"
+            surface="soft"
             onClick={onHome}
-            className="shadow-soft flex h-10 w-10 items-center justify-center rounded-2xl bg-white/70"
-            whileTap={{ scale: 0.93 }}
-            aria-label="Go back to main menu"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9M19 10V20C19 20.5523 18.5523 21 18 21H15M9 21V15C9 14.4477 9.44772 14 10 14H14C14.5523 14 15 14.4477 15 15V21M9 21H15"
-                stroke="#7C5CBF"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </motion.button>
+          />
         </div>
 
         <motion.div
@@ -517,22 +524,13 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
 
       {/* Top bar */}
       <div className="relative z-10 flex w-full max-w-md items-center gap-3 md:max-w-2xl">
-        <motion.button
+        <NavPillButton
+          label="Back"
+          ariaLabel="Back to the letter menu"
+          tone="plum"
+          surface="soft"
           onClick={onHome}
-          className="shadow-soft flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/70"
-          whileTap={{ scale: 0.93 }}
-          aria-label="Back to main menu"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9M19 10V20C19 20.5523 18.5523 21 18 21H15M9 21V15C9 14.4477 9.44772 14 10 14H14C14.5523 14 15 14.4477 15 15V21M9 21H15"
-              stroke="#7C5CBF"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </motion.button>
+        />
         <div className="flex-1">
           <p className="font-rounded text-plum/60 text-sm font-bold">
             Letter Order · <span className="capitalize">{difficulty}</span>
@@ -625,7 +623,9 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
         })}
       </motion.div>
 
-      {hint && !drag && <TeachingHand fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />}
+      {idle && hint && hint.key === handKey && (
+        <TeachingHand key={hint.key} fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
+      )}
 
       {/* Available letters */}
       <div className="flex w-full max-w-md flex-col items-center gap-3 md:max-w-2xl">

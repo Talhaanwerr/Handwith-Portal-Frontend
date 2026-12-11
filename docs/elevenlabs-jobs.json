@@ -1,0 +1,1983 @@
+[
+  {
+    "part": 1,
+    "ids": ["name-fish"],
+    "files": ["/audio/names/fish.mp3"],
+    "paste": "fish",
+    "text": "fish"
+  },
+  {
+    "part": 1,
+    "ids": ["name-butterfly"],
+    "files": ["/audio/names/butterfly.mp3"],
+    "paste": "butterfly",
+    "text": "butterfly"
+  },
+  {
+    "part": 1,
+    "ids": ["name-turtle"],
+    "files": ["/audio/names/turtle.mp3"],
+    "paste": "turtle",
+    "text": "turtle"
+  },
+  {
+    "part": 1,
+    "ids": ["name-owl"],
+    "files": ["/audio/names/owl.mp3"],
+    "paste": "owl",
+    "text": "owl"
+  },
+  {
+    "part": 1,
+    "ids": ["name-duck"],
+    "files": ["/audio/names/duck.mp3"],
+    "paste": "duck",
+    "text": "duck"
+  },
+  {
+    "part": 1,
+    "ids": ["name-heart"],
+    "files": ["/audio/names/heart.mp3"],
+    "paste": "heart",
+    "text": "heart"
+  },
+  {
+    "part": 1,
+    "ids": ["name-tree"],
+    "files": ["/audio/names/tree.mp3"],
+    "paste": "tree",
+    "text": "tree"
+  },
+  {
+    "part": 1,
+    "ids": ["name-star"],
+    "files": ["/audio/names/star.mp3"],
+    "paste": "star",
+    "text": "star"
+  },
+  {
+    "part": 1,
+    "ids": ["name-moon"],
+    "files": ["/audio/names/moon.mp3"],
+    "paste": "moon",
+    "text": "moon"
+  },
+  {
+    "part": 1,
+    "ids": ["name-flower"],
+    "files": ["/audio/names/flower.mp3"],
+    "paste": "flower",
+    "text": "flower"
+  },
+  {
+    "part": 1,
+    "ids": ["bjl-mode-colour"],
+    "files": ["/audio/burj-lift/mode-colour.mp3"],
+    "paste": "Colour Floors! Match the balloon to its floor.",
+    "text": "Colour Floors! Match the balloon to its floor."
+  },
+  {
+    "part": 1,
+    "ids": ["mf-welcome"],
+    "files": ["/audio/magic-fill/welcome.mp3"],
+    "paste": "Welcome to Magic Fill!",
+    "text": "Welcome to Magic Fill!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-done"],
+    "files": ["/audio/magic-fill/done.mp3"],
+    "paste": "What a beautiful picture!",
+    "text": "What a beautiful picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-mode-splash"],
+    "files": ["/audio/magic-fill/mode-splash.mp3"],
+    "paste": "Colour Splash! Pick a colour and tap the picture.",
+    "text": "Colour Splash! Pick a colour and tap the picture."
+  },
+  {
+    "part": 1,
+    "ids": ["mf-mode-patterns"],
+    "files": ["/audio/magic-fill/mode-patterns.mp3"],
+    "paste": "Patterns and glitter! Make it sparkle.",
+    "text": "Patterns and glitter! Make it sparkle."
+  },
+  {
+    "part": 1,
+    "ids": ["mf-mode-alive"],
+    "files": ["/audio/magic-fill/mode-alive.mp3"],
+    "paste": "Bring it alive! Colour the animal and watch it move.",
+    "text": "Bring it alive! Colour the animal and watch it move."
+  },
+  {
+    "part": 1,
+    "ids": ["mf-tap-splash"],
+    "files": ["/audio/magic-fill/tap-splash.mp3"],
+    "paste": "Pick a paint. Then tap the picture!",
+    "text": "Pick a paint. Then tap the picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-tap-patterns"],
+    "files": ["/audio/magic-fill/tap-patterns.mp3"],
+    "paste": "Pick a pattern. Then tap the picture!",
+    "text": "Pick a pattern. Then tap the picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-tap-alive"],
+    "files": ["/audio/magic-fill/tap-alive.mp3"],
+    "paste": "Colour every part, and it comes alive!",
+    "text": "Colour every part, and it comes alive!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-pat-stripes"],
+    "files": ["/audio/magic-fill/pat-stripes.mp3"],
+    "paste": "Stripes!",
+    "text": "Stripes!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-pat-dots"],
+    "files": ["/audio/magic-fill/pat-dots.mp3"],
+    "paste": "Dots!",
+    "text": "Dots!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-pat-stars"],
+    "files": ["/audio/magic-fill/pat-stars.mp3"],
+    "paste": "Stars!",
+    "text": "Stars!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-pat-hearts"],
+    "files": ["/audio/magic-fill/pat-hearts.mp3"],
+    "paste": "Hearts!",
+    "text": "Hearts!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-pat-zigzag"],
+    "files": ["/audio/magic-fill/pat-zigzag.mp3"],
+    "paste": "Zigzags!",
+    "text": "Zigzags!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-pat-glitter"],
+    "files": ["/audio/magic-fill/pat-glitter.mp3"],
+    "paste": "Glitter!",
+    "text": "Glitter!"
+  },
+  {
+    "part": 1,
+    "ids": ["mf-pat-rainbow"],
+    "files": ["/audio/magic-fill/pat-rainbow.mp3"],
+    "paste": "Rainbow!",
+    "text": "Rainbow!"
+  },
+  {
+    "part": 1,
+    "ids": ["pn-welcome"],
+    "files": ["/audio/paint-number/welcome.mp3"],
+    "paste": "Welcome to Paint by Number!",
+    "text": "Welcome to Paint by Number!"
+  },
+  {
+    "part": 1,
+    "ids": ["pn-done"],
+    "files": ["/audio/paint-number/done.mp3"],
+    "paste": "You painted it all!",
+    "text": "You painted it all!"
+  },
+  {
+    "part": 1,
+    "ids": ["pn-mode-dots"],
+    "files": ["/audio/paint-number/mode-dots.mp3"],
+    "paste": "Match the dot! Paint each part with the colour of its dot.",
+    "text": "Match the dot! Paint each part with the colour of its dot."
+  },
+  {
+    "part": 1,
+    "ids": ["pn-mode-numbers"],
+    "files": ["/audio/paint-number/mode-numbers.mp3"],
+    "paste": "Numbers one to five! Find the number, then paint.",
+    "text": "Numbers one to five! Find the number, then paint."
+  },
+  {
+    "part": 1,
+    "ids": ["pn-mode-mosaic"],
+    "files": ["/audio/paint-number/mode-mosaic.mp3"],
+    "paste": "Numbers one to ten! Find the hidden picture.",
+    "text": "Numbers one to ten! Find the hidden picture."
+  },
+  {
+    "part": 1,
+    "ids": ["pn-tap-dots"],
+    "files": ["/audio/paint-number/tap-dots.mp3"],
+    "paste": "Pick the colour of a dot. Then tap that part!",
+    "text": "Pick the colour of a dot. Then tap that part!"
+  },
+  {
+    "part": 1,
+    "ids": ["pn-tap-numbers"],
+    "files": ["/audio/paint-number/tap-numbers.mp3"],
+    "paste": "Pick a number. Then tap the part with that number!",
+    "text": "Pick a number. Then tap the part with that number!"
+  },
+  {
+    "part": 1,
+    "ids": ["pn-tap-mosaic"],
+    "files": ["/audio/paint-number/tap-mosaic.mp3"],
+    "paste": "Pick a number. Then tap a square with that number!",
+    "text": "Pick a number. Then tap a square with that number!"
+  },
+  {
+    "part": 1,
+    "ids": ["pn-try-dot"],
+    "files": ["/audio/paint-number/try-dot.mp3"],
+    "paste": "Oops! Look at the dot.",
+    "text": "Oops! Look at the dot."
+  },
+  {
+    "part": 1,
+    "ids": ["pn-try-number"],
+    "files": ["/audio/paint-number/try-number.mp3"],
+    "paste": "Oops! Look at the number.",
+    "text": "Oops! Look at the number."
+  },
+  {
+    "part": 1,
+    "ids": ["pn-pick-first"],
+    "files": ["/audio/paint-number/pick-first.mp3"],
+    "paste": "First pick a paint pot!",
+    "text": "First pick a paint pot!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-welcome"],
+    "files": ["/audio/glow-studio/welcome.mp3"],
+    "paste": "Welcome to Glow Studio!",
+    "text": "Welcome to Glow Studio!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-done"],
+    "files": ["/audio/glow-studio/done.mp3"],
+    "paste": "Your glowing pictures are amazing!",
+    "text": "Your glowing pictures are amazing!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-mode-trace"],
+    "files": ["/audio/glow-studio/mode-trace.mp3"],
+    "paste": "Trace and glow! Follow the dots with your finger.",
+    "text": "Trace and glow! Follow the dots with your finger."
+  },
+  {
+    "part": 1,
+    "ids": ["gs-mode-mirror"],
+    "files": ["/audio/glow-studio/mode-mirror.mp3"],
+    "paste": "Mirror magic! Draw, and watch the magic.",
+    "text": "Mirror magic! Draw, and watch the magic."
+  },
+  {
+    "part": 1,
+    "ids": ["gs-mode-stamp"],
+    "files": ["/audio/glow-studio/mode-stamp.mp3"],
+    "paste": "Stamp the night! Fill the sky with glowing stamps.",
+    "text": "Stamp the night! Fill the sky with glowing stamps."
+  },
+  {
+    "part": 1,
+    "ids": ["gs-tap-trace"],
+    "files": ["/audio/glow-studio/tap-trace.mp3"],
+    "paste": "Trace the dots with your finger!",
+    "text": "Trace the dots with your finger!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-tap-mirror"],
+    "files": ["/audio/glow-studio/tap-mirror.mp3"],
+    "paste": "Draw anywhere, and watch it mirror!",
+    "text": "Draw anywhere, and watch it mirror!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-tap-done"],
+    "files": ["/audio/glow-studio/tap-done.mp3"],
+    "paste": "Tap the tick when you are done!",
+    "text": "Tap the tick when you are done!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-name-snowflake"],
+    "files": ["/audio/glow-studio/name-snowflake.mp3"],
+    "paste": "Snowflake!",
+    "text": "Snowflake!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-stamp-star-3"],
+    "files": ["/audio/glow-studio/stamp-star-3.mp3"],
+    "paste": "Stamp three stars in the sky!",
+    "text": "Stamp three stars in the sky!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-stamp-moon-4"],
+    "files": ["/audio/glow-studio/stamp-moon-4.mp3"],
+    "paste": "Stamp four moons in the sky!",
+    "text": "Stamp four moons in the sky!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-stamp-firefly-5"],
+    "files": ["/audio/glow-studio/stamp-firefly-5.mp3"],
+    "paste": "Stamp five fireflies in the sky!",
+    "text": "Stamp five fireflies in the sky!"
+  },
+  {
+    "part": 1,
+    "ids": ["gs-stamp-planet-6"],
+    "files": ["/audio/glow-studio/stamp-planet-6.mp3"],
+    "paste": "Stamp six planets in the sky!",
+    "text": "Stamp six planets in the sky!"
+  },
+  {
+    "part": 1,
+    "ids": ["word-shirt"],
+    "files": ["/audio/words/shirt.mp3"],
+    "paste": "shirt!",
+    "text": "shirt"
+  },
+  {
+    "part": 1,
+    "ids": ["wbd-welcome"],
+    "files": ["/audio/word-builder/welcome.mp3"],
+    "paste": "Word Builder!",
+    "text": "Word Builder!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-welcome"],
+    "files": ["/audio/rainbow-words/welcome.mp3"],
+    "paste": "Rainbow Words!",
+    "text": "Rainbow Words!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-done"],
+    "files": ["/audio/rainbow-words/done.mp3"],
+    "paste": "You read every word!",
+    "text": "You read every word!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-mode-red"],
+    "files": ["/audio/rainbow-words/mode-red.mp3"],
+    "paste": "Red words! Let's read!",
+    "text": "Red words! Let’s read!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-mode-orange"],
+    "files": ["/audio/rainbow-words/mode-orange.mp3"],
+    "paste": "Orange words! Let's read!",
+    "text": "Orange words! Let’s read!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-mode-yellow"],
+    "files": ["/audio/rainbow-words/mode-yellow.mp3"],
+    "paste": "Yellow words! Let's read!",
+    "text": "Yellow words! Let’s read!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-mode-green"],
+    "files": ["/audio/rainbow-words/mode-green.mp3"],
+    "paste": "Green words! Let's read!",
+    "text": "Green words! Let’s read!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-mode-blue"],
+    "files": ["/audio/rainbow-words/mode-blue.mp3"],
+    "paste": "Blue words! Let's read!",
+    "text": "Blue words! Let’s read!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-mode-indigo"],
+    "files": ["/audio/rainbow-words/mode-indigo.mp3"],
+    "paste": "Indigo words! Let's read!",
+    "text": "Indigo words! Let’s read!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-mode-violet"],
+    "files": ["/audio/rainbow-words/mode-violet.mp3"],
+    "paste": "Violet words! Let's read!",
+    "text": "Violet words! Let’s read!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-meet"],
+    "files": ["/audio/rainbow-words/meet.mp3"],
+    "paste": "This word is",
+    "text": "This word is"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-tap"],
+    "files": ["/audio/rainbow-words/tap.mp3"],
+    "paste": "Tap the word to hear it!",
+    "text": "Tap the word to hear it!"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-find"],
+    "files": ["/audio/rainbow-words/find.mp3"],
+    "paste": "Find the word",
+    "text": "Find the word"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-catch"],
+    "files": ["/audio/rainbow-words/catch.mp3"],
+    "paste": "Tap every cloud that says",
+    "text": "Tap every cloud that says"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-fill"],
+    "files": ["/audio/rainbow-words/fill.mp3"],
+    "paste": "Which word is missing?",
+    "text": "Which word is missing?"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-i"],
+    "files": ["/audio/sight-words/i.mp3"],
+    "paste": "I",
+    "text": "I"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-see"],
+    "files": ["/audio/sight-words/see.mp3"],
+    "paste": "see",
+    "text": "see"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-a"],
+    "files": ["/audio/sight-words/a.mp3"],
+    "paste": "uh",
+    "text": "a"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-the"],
+    "files": ["/audio/sight-words/the.mp3"],
+    "paste": "the",
+    "text": "the"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-is"],
+    "files": ["/audio/sight-words/is.mp3"],
+    "paste": "is",
+    "text": "is"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-my"],
+    "files": ["/audio/sight-words/my.mp3"],
+    "paste": "my",
+    "text": "my"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-go"],
+    "files": ["/audio/sight-words/go.mp3"],
+    "paste": "go",
+    "text": "go"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-we"],
+    "files": ["/audio/sight-words/we.mp3"],
+    "paste": "we",
+    "text": "we"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-like"],
+    "files": ["/audio/sight-words/like.mp3"],
+    "paste": "like",
+    "text": "like"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-it"],
+    "files": ["/audio/sight-words/it.mp3"],
+    "paste": "it",
+    "text": "it"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-look"],
+    "files": ["/audio/sight-words/look.mp3"],
+    "paste": "look",
+    "text": "look"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-at"],
+    "files": ["/audio/sight-words/at.mp3"],
+    "paste": "at",
+    "text": "at"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-this"],
+    "files": ["/audio/sight-words/this.mp3"],
+    "paste": "this",
+    "text": "this"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-and"],
+    "files": ["/audio/sight-words/and.mp3"],
+    "paste": "and",
+    "text": "and"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-has"],
+    "files": ["/audio/sight-words/has.mp3"],
+    "paste": "has",
+    "text": "has"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-play"],
+    "files": ["/audio/sight-words/play.mp3"],
+    "paste": "play",
+    "text": "play"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-to"],
+    "files": ["/audio/sight-words/to.mp3"],
+    "paste": "to",
+    "text": "to"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-he"],
+    "files": ["/audio/sight-words/he.mp3"],
+    "paste": "he",
+    "text": "he"
+  },
+  {
+    "part": 1,
+    "ids": ["sw-little"],
+    "files": ["/audio/sight-words/little.mp3"],
+    "paste": "little",
+    "text": "little"
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-red-1"],
+    "files": ["/audio/rainbow-words/s-red-1.mp3"],
+    "paste": "I see a cat.",
+    "text": "I see a cat."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-red-2"],
+    "files": ["/audio/rainbow-words/s-red-2.mp3"],
+    "paste": "I see a dog.",
+    "text": "I see a dog."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-red-3"],
+    "files": ["/audio/rainbow-words/s-red-3.mp3"],
+    "paste": "I see a bus.",
+    "text": "I see a bus."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-orange-1"],
+    "files": ["/audio/rainbow-words/s-orange-1.mp3"],
+    "paste": "The dog is big.",
+    "text": "The dog is big."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-orange-2"],
+    "files": ["/audio/rainbow-words/s-orange-2.mp3"],
+    "paste": "The bus is big.",
+    "text": "The bus is big."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-orange-3"],
+    "files": ["/audio/rainbow-words/s-orange-3.mp3"],
+    "paste": "The bed is big.",
+    "text": "The bed is big."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-yellow-1"],
+    "files": ["/audio/rainbow-words/s-yellow-1.mp3"],
+    "paste": "My dog can go.",
+    "text": "My dog can go."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-yellow-2"],
+    "files": ["/audio/rainbow-words/s-yellow-2.mp3"],
+    "paste": "My cat can go.",
+    "text": "My cat can go."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-yellow-3"],
+    "files": ["/audio/rainbow-words/s-yellow-3.mp3"],
+    "paste": "My bus can go.",
+    "text": "My bus can go."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-green-1"],
+    "files": ["/audio/rainbow-words/s-green-1.mp3"],
+    "paste": "We like the hat.",
+    "text": "We like the hat."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-green-2"],
+    "files": ["/audio/rainbow-words/s-green-2.mp3"],
+    "paste": "We like the cup.",
+    "text": "We like the cup."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-green-3"],
+    "files": ["/audio/rainbow-words/s-green-3.mp3"],
+    "paste": "We like it.",
+    "text": "We like it."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-blue-1"],
+    "files": ["/audio/rainbow-words/s-blue-1.mp3"],
+    "paste": "Look at the fox.",
+    "text": "Look at the fox."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-blue-2"],
+    "files": ["/audio/rainbow-words/s-blue-2.mp3"],
+    "paste": "Look at the hen.",
+    "text": "Look at the hen."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-blue-3"],
+    "files": ["/audio/rainbow-words/s-blue-3.mp3"],
+    "paste": "This is a box.",
+    "text": "This is a box."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-indigo-1"],
+    "files": ["/audio/rainbow-words/s-indigo-1.mp3"],
+    "paste": "The hen has a hat.",
+    "text": "The hen has a hat."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-indigo-2"],
+    "files": ["/audio/rainbow-words/s-indigo-2.mp3"],
+    "paste": "The cat and the dog.",
+    "text": "The cat and the dog."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-indigo-3"],
+    "files": ["/audio/rainbow-words/s-indigo-3.mp3"],
+    "paste": "The dog can play.",
+    "text": "The dog can play."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-violet-1"],
+    "files": ["/audio/rainbow-words/s-violet-1.mp3"],
+    "paste": "I see the little hen.",
+    "text": "I see the little hen."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-violet-2"],
+    "files": ["/audio/rainbow-words/s-violet-2.mp3"],
+    "paste": "I go to the bus.",
+    "text": "I go to the bus."
+  },
+  {
+    "part": 1,
+    "ids": ["rbw-s-violet-3"],
+    "files": ["/audio/rainbow-words/s-violet-3.mp3"],
+    "paste": "He can go.",
+    "text": "He can go."
+  },
+  {
+    "part": 1,
+    "ids": ["owd-welcome"],
+    "files": ["/audio/our-world/welcome.mp3"],
+    "paste": "Our World!",
+    "text": "Our World!"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-done"],
+    "files": ["/audio/our-world/done.mp3"],
+    "paste": "You know where everything belongs!",
+    "text": "You know where everything belongs!"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-mode-animals"],
+    "files": ["/audio/our-world/mode-animals.mp3"],
+    "paste": "Animals! Farm or jungle?",
+    "text": "Animals! Farm or jungle?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-mode-sea"],
+    "files": ["/audio/our-world/mode-sea.mp3"],
+    "paste": "Sea and sky!",
+    "text": "Sea and sky!"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-mode-road"],
+    "files": ["/audio/our-world/mode-road.mp3"],
+    "paste": "On the road, or in the house?",
+    "text": "On the road, or in the house?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-mode-food"],
+    "files": ["/audio/our-world/mode-food.mp3"],
+    "paste": "What do we eat?",
+    "text": "What do we eat?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-mode-play"],
+    "files": ["/audio/our-world/mode-play.mp3"],
+    "paste": "Clothes and toys!",
+    "text": "Clothes and toys!"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-mode-body"],
+    "files": ["/audio/our-world/mode-body.mp3"],
+    "paste": "My body and my kitchen!",
+    "text": "My body and my kitchen!"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-sort"],
+    "files": ["/audio/our-world/sort.mp3"],
+    "paste": "Put each one where it belongs!",
+    "text": "Put each one where it belongs!"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-pick"],
+    "files": ["/audio/our-world/pick.mp3"],
+    "paste": "Which one belongs here?",
+    "text": "Which one belongs here?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-farm"],
+    "files": ["/audio/our-world/odd-farm.mp3"],
+    "paste": "Which one is not a farm animal?",
+    "text": "Which one is not a farm animal?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-jungle"],
+    "files": ["/audio/our-world/odd-jungle.mp3"],
+    "paste": "Which one is not a jungle animal?",
+    "text": "Which one is not a jungle animal?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-sea"],
+    "files": ["/audio/our-world/odd-sea.mp3"],
+    "paste": "Which one does not live in the sea?",
+    "text": "Which one does not live in the sea?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-sky"],
+    "files": ["/audio/our-world/odd-sky.mp3"],
+    "paste": "Which one is not in the sky?",
+    "text": "Which one is not in the sky?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-road"],
+    "files": ["/audio/our-world/odd-road.mp3"],
+    "paste": "Which one does not go on the road?",
+    "text": "Which one does not go on the road?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-home"],
+    "files": ["/audio/our-world/odd-home.mp3"],
+    "paste": "Which one is not in the house?",
+    "text": "Which one is not in the house?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-eat"],
+    "files": ["/audio/our-world/odd-eat.mp3"],
+    "paste": "Which one can we not eat?",
+    "text": "Which one can we not eat?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-no-eat"],
+    "files": ["/audio/our-world/odd-no-eat.mp3"],
+    "paste": "Which one can we eat?",
+    "text": "Which one can we eat?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-wear"],
+    "files": ["/audio/our-world/odd-wear.mp3"],
+    "paste": "Which one do we not wear?",
+    "text": "Which one do we not wear?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-toys"],
+    "files": ["/audio/our-world/odd-toys.mp3"],
+    "paste": "Which one is not a toy?",
+    "text": "Which one is not a toy?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-body"],
+    "files": ["/audio/our-world/odd-body.mp3"],
+    "paste": "Which one is not a body part?",
+    "text": "Which one is not a body part?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-odd-kitchen"],
+    "files": ["/audio/our-world/odd-kitchen.mp3"],
+    "paste": "Which one is not in the kitchen?",
+    "text": "Which one is not in the kitchen?"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-farm"],
+    "files": ["/audio/our-world/place-farm.mp3"],
+    "paste": "On the farm",
+    "text": "On the farm"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-jungle"],
+    "files": ["/audio/our-world/place-jungle.mp3"],
+    "paste": "In the jungle",
+    "text": "In the jungle"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-sea"],
+    "files": ["/audio/our-world/place-sea.mp3"],
+    "paste": "In the sea",
+    "text": "In the sea"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-sky"],
+    "files": ["/audio/our-world/place-sky.mp3"],
+    "paste": "In the sky",
+    "text": "In the sky"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-road"],
+    "files": ["/audio/our-world/place-road.mp3"],
+    "paste": "On the road",
+    "text": "On the road"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-home"],
+    "files": ["/audio/our-world/place-home.mp3"],
+    "paste": "In the house",
+    "text": "In the house"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-eat"],
+    "files": ["/audio/our-world/place-eat.mp3"],
+    "paste": "We eat it",
+    "text": "We eat it"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-no-eat"],
+    "files": ["/audio/our-world/place-no-eat.mp3"],
+    "paste": "We do not eat it",
+    "text": "We do not eat it"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-wear"],
+    "files": ["/audio/our-world/place-wear.mp3"],
+    "paste": "We wear it",
+    "text": "We wear it"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-toys"],
+    "files": ["/audio/our-world/place-toys.mp3"],
+    "paste": "We play with it",
+    "text": "We play with it"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-body"],
+    "files": ["/audio/our-world/place-body.mp3"],
+    "paste": "My body",
+    "text": "My body"
+  },
+  {
+    "part": 1,
+    "ids": ["owd-place-kitchen"],
+    "files": ["/audio/our-world/place-kitchen.mp3"],
+    "paste": "In the kitchen",
+    "text": "In the kitchen"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-welcome"],
+    "files": ["/audio/sticker-studio/welcome.mp3"],
+    "paste": "Sticker Studio!",
+    "text": "Sticker Studio!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-done"],
+    "files": ["/audio/sticker-studio/done.mp3"],
+    "paste": "What a lovely picture!",
+    "text": "What a lovely picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-mode-garden"],
+    "files": ["/audio/sticker-studio/mode-garden.mp3"],
+    "paste": "Let's make a garden picture!",
+    "text": "Let’s make a garden picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-mode-space"],
+    "files": ["/audio/sticker-studio/mode-space.mp3"],
+    "paste": "Let's make a space picture!",
+    "text": "Let’s make a space picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-mode-farm"],
+    "files": ["/audio/sticker-studio/mode-farm.mp3"],
+    "paste": "Let's make a farm picture!",
+    "text": "Let’s make a farm picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-mode-park"],
+    "files": ["/audio/sticker-studio/mode-park.mp3"],
+    "paste": "Let's make a park picture!",
+    "text": "Let’s make a park picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-mode-street"],
+    "files": ["/audio/sticker-studio/mode-street.mp3"],
+    "paste": "Let's make a street picture!",
+    "text": "Let’s make a street picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-mode-party"],
+    "files": ["/audio/sticker-studio/mode-party.mp3"],
+    "paste": "Let's make a party picture!",
+    "text": "Let’s make a party picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-put"],
+    "files": ["/audio/sticker-studio/put.mp3"],
+    "paste": "Put the",
+    "text": "Put the"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-in"],
+    "files": ["/audio/sticker-studio/in.mp3"],
+    "paste": "in your picture!",
+    "text": "in your picture!"
+  },
+  {
+    "part": 1,
+    "ids": ["stk-free"],
+    "files": ["/audio/sticker-studio/free.mp3"],
+    "paste": "Now make your own picture! Tap Done when you finish.",
+    "text": "Now make your own picture! Tap Done when you finish."
+  },
+  {
+    "part": 1,
+    "ids": ["tri-welcome"],
+    "files": ["/audio/try-it/welcome.mp3"],
+    "paste": "Try It!",
+    "text": "Try It!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-done"],
+    "files": ["/audio/try-it/done.mp3"],
+    "paste": "You are a little scientist!",
+    "text": "You are a little scientist!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-mode-float"],
+    "files": ["/audio/try-it/mode-float.mp3"],
+    "paste": "Float or sink? Let's find out!",
+    "text": "Float or sink? Let's find out!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-mode-roll"],
+    "files": ["/audio/try-it/mode-roll.mp3"],
+    "paste": "Roll or stay? Let's find out!",
+    "text": "Roll or stay? Let's find out!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-ask-float"],
+    "files": ["/audio/try-it/ask-float.mp3"],
+    "paste": "Will it float or sink?",
+    "text": "Will it float or sink?"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-ask-roll"],
+    "files": ["/audio/try-it/ask-roll.mp3"],
+    "paste": "Will it roll or stay?",
+    "text": "Will it roll or stay?"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-is-floats"],
+    "files": ["/audio/try-it/is-floats.mp3"],
+    "paste": "It floats!",
+    "text": "It floats!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-is-sinks"],
+    "files": ["/audio/try-it/is-sinks.mp3"],
+    "paste": "It sinks!",
+    "text": "It sinks!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-is-rolls"],
+    "files": ["/audio/try-it/is-rolls.mp3"],
+    "paste": "It rolls!",
+    "text": "It rolls!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-is-stays"],
+    "files": ["/audio/try-it/is-stays.mp3"],
+    "paste": "It stays!",
+    "text": "It stays!"
+  },
+  {
+    "part": 1,
+    "ids": ["tri-watch"],
+    "files": ["/audio/try-it/watch.mp3"],
+    "paste": "Watch!",
+    "text": "Watch!"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-anchor"],
+    "files": ["/audio/treats/word-anchor.mp3"],
+    "paste": "anchor",
+    "text": "anchor"
+  },
+  {
+    "part": 2,
+    "ids": ["name-ant"],
+    "files": ["/audio/names/ant.mp3"],
+    "paste": "ant",
+    "text": "ant"
+  },
+  {
+    "part": 2,
+    "ids": ["name-apple"],
+    "files": ["/audio/names/apple.mp3"],
+    "paste": "apple",
+    "text": "apple"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-astronaut"],
+    "files": ["/audio/treats/word-astronaut.mp3"],
+    "paste": "astronaut",
+    "text": "astronaut"
+  },
+  {
+    "part": 2,
+    "ids": ["word-bag"],
+    "files": ["/audio/words/bag.mp3"],
+    "paste": "bag",
+    "text": "bag"
+  },
+  {
+    "part": 2,
+    "ids": ["name-ball"],
+    "files": ["/audio/names/ball.mp3"],
+    "paste": "ball",
+    "text": "ball"
+  },
+  {
+    "part": 2,
+    "ids": ["name-banana"],
+    "files": ["/audio/names/banana.mp3"],
+    "paste": "banana",
+    "text": "banana"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-bear"],
+    "files": ["/audio/treats/word-bear.mp3"],
+    "paste": "bear",
+    "text": "bear"
+  },
+  {
+    "part": 2,
+    "ids": ["word-bed"],
+    "files": ["/audio/words/bed.mp3"],
+    "paste": "bed",
+    "text": "bed"
+  },
+  {
+    "part": 2,
+    "ids": ["word-big"],
+    "files": ["/audio/words/big.mp3"],
+    "paste": "big",
+    "text": "big"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level5-bike"],
+    "files": ["/audio/blend/word-level5-bike.mp3"],
+    "paste": "bike",
+    "text": "bike"
+  },
+  {
+    "part": 2,
+    "ids": ["word-bin"],
+    "files": ["/audio/words/bin.mp3"],
+    "paste": "bin",
+    "text": "bin"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level3-blue"],
+    "files": ["/audio/blend/word-level3-blue.mp3"],
+    "paste": "blue",
+    "text": "blue"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level3-bowl"],
+    "files": ["/audio/blend/word-level3-bowl.mp3"],
+    "paste": "bowl",
+    "text": "bowl"
+  },
+  {
+    "part": 2,
+    "ids": ["name-box"],
+    "files": ["/audio/names/box.mp3"],
+    "paste": "box",
+    "text": "box"
+  },
+  {
+    "part": 2,
+    "ids": ["word-bug"],
+    "files": ["/audio/words/bug.mp3"],
+    "paste": "bug",
+    "text": "bug"
+  },
+  {
+    "part": 2,
+    "ids": ["name-bus"],
+    "files": ["/audio/names/bus.mp3"],
+    "paste": "bus",
+    "text": "bus"
+  },
+  {
+    "part": 2,
+    "ids": ["name-cake"],
+    "files": ["/audio/names/cake.mp3"],
+    "paste": "cake",
+    "text": "cake"
+  },
+  {
+    "part": 2,
+    "ids": ["word-can"],
+    "files": ["/audio/words/can.mp3"],
+    "paste": "can",
+    "text": "can"
+  },
+  {
+    "part": 2,
+    "ids": ["word-cap"],
+    "files": ["/audio/words/cap.mp3"],
+    "paste": "cap",
+    "text": "cap"
+  },
+  {
+    "part": 2,
+    "ids": ["name-car"],
+    "files": ["/audio/names/car.mp3"],
+    "paste": "car",
+    "text": "car"
+  },
+  {
+    "part": 2,
+    "ids": ["name-cat"],
+    "files": ["/audio/names/cat.mp3"],
+    "paste": "cat",
+    "text": "cat"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level4-chair"],
+    "files": ["/audio/blend/word-level4-chair.mp3"],
+    "paste": "chair",
+    "text": "chair"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level4-cheese"],
+    "files": ["/audio/blend/word-level4-cheese.mp3"],
+    "paste": "cheese",
+    "text": "cheese"
+  },
+  {
+    "part": 2,
+    "ids": ["leo-shape-circle"],
+    "files": ["/audio/leo/shape-circle.mp3"],
+    "paste": "circle",
+    "text": "circle"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level4-clock"],
+    "files": ["/audio/blend/word-level4-clock.mp3"],
+    "paste": "clock",
+    "text": "clock"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level5-cloud"],
+    "files": ["/audio/blend/word-level5-cloud.mp3"],
+    "paste": "cloud",
+    "text": "cloud"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-cow"],
+    "files": ["/audio/treats/word-cow.mp3"],
+    "paste": "cow",
+    "text": "cow"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level2-crab"],
+    "files": ["/audio/blend/word-level2-crab.mp3"],
+    "paste": "crab",
+    "text": "crab"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level4-crown"],
+    "files": ["/audio/blend/word-level4-crown.mp3"],
+    "paste": "crown",
+    "text": "crown"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level5-cube"],
+    "files": ["/audio/blend/word-level5-cube.mp3"],
+    "paste": "cube",
+    "text": "cube"
+  },
+  {
+    "part": 2,
+    "ids": ["name-cup"],
+    "files": ["/audio/names/cup.mp3"],
+    "paste": "cup",
+    "text": "cup"
+  },
+  {
+    "part": 2,
+    "ids": ["name-dog"],
+    "files": ["/audio/names/dog.mp3"],
+    "paste": "dog",
+    "text": "dog"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-doll"],
+    "files": ["/audio/treats/word-doll.mp3"],
+    "paste": "doll",
+    "text": "doll"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-door"],
+    "files": ["/audio/treats/word-door.mp3"],
+    "paste": "door",
+    "text": "door"
+  },
+  {
+    "part": 2,
+    "ids": ["word-dot"],
+    "files": ["/audio/words/dot.mp3"],
+    "paste": "dot",
+    "text": "dot"
+  },
+  {
+    "part": 2,
+    "ids": ["name-drum"],
+    "files": ["/audio/names/drum.mp3"],
+    "paste": "drum",
+    "text": "drum"
+  },
+  {
+    "part": 2,
+    "ids": ["name-egg"],
+    "files": ["/audio/names/egg.mp3"],
+    "paste": "egg",
+    "text": "egg"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-elephant"],
+    "files": ["/audio/treats/word-elephant.mp3"],
+    "paste": "elephant",
+    "text": "elephant"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-engine"],
+    "files": ["/audio/treats/word-engine.mp3"],
+    "paste": "engine",
+    "text": "engine"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-envelope"],
+    "files": ["/audio/treats/word-envelope.mp3"],
+    "paste": "envelope",
+    "text": "envelope"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-eye"],
+    "files": ["/audio/treats/word-eye.mp3"],
+    "paste": "eye",
+    "text": "eye"
+  },
+  {
+    "part": 2,
+    "ids": ["name-fan"],
+    "files": ["/audio/names/fan.mp3"],
+    "paste": "fan",
+    "text": "fan"
+  },
+  {
+    "part": 2,
+    "ids": ["name-flag"],
+    "files": ["/audio/names/flag.mp3"],
+    "paste": "flag",
+    "text": "flag"
+  },
+  {
+    "part": 2,
+    "ids": ["name-fox"],
+    "files": ["/audio/names/fox.mp3"],
+    "paste": "fox",
+    "text": "fox"
+  },
+  {
+    "part": 2,
+    "ids": ["name-frog"],
+    "files": ["/audio/names/frog.mp3"],
+    "paste": "frog",
+    "text": "frog"
+  },
+  {
+    "part": 2,
+    "ids": ["word-gem"],
+    "files": ["/audio/words/gem.mp3"],
+    "paste": "gem",
+    "text": "gem"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-globe"],
+    "files": ["/audio/treats/word-globe.mp3"],
+    "paste": "globe",
+    "text": "globe"
+  },
+  {
+    "part": 2,
+    "ids": ["word-g"],
+    "files": ["/audio/words/goat.mp3"],
+    "paste": "goat",
+    "text": "goat"
+  },
+  {
+    "part": 2,
+    "ids": ["name-grapes"],
+    "files": ["/audio/names/grapes.mp3"],
+    "paste": "grapes",
+    "text": "grapes"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-guitar"],
+    "files": ["/audio/treats/word-guitar.mp3"],
+    "paste": "guitar",
+    "text": "guitar"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-hand"],
+    "files": ["/audio/treats/word-hand.mp3"],
+    "paste": "hand",
+    "text": "hand"
+  },
+  {
+    "part": 2,
+    "ids": ["name-hat"],
+    "files": ["/audio/names/hat.mp3"],
+    "paste": "hat",
+    "text": "hat"
+  },
+  {
+    "part": 2,
+    "ids": ["name-hen"],
+    "files": ["/audio/names/hen.mp3"],
+    "paste": "hen",
+    "text": "hen"
+  },
+  {
+    "part": 2,
+    "ids": ["name-house"],
+    "files": ["/audio/names/house.mp3"],
+    "paste": "house",
+    "text": "house"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-jacket"],
+    "files": ["/audio/treats/word-jacket.mp3"],
+    "paste": "jacket",
+    "text": "jacket"
+  },
+  {
+    "part": 2,
+    "ids": ["name-jar"],
+    "files": ["/audio/names/jar.mp3"],
+    "paste": "jar",
+    "text": "jar"
+  },
+  {
+    "part": 2,
+    "ids": ["name-jet"],
+    "files": ["/audio/names/jet.mp3"],
+    "paste": "jet",
+    "text": "jet"
+  },
+  {
+    "part": 2,
+    "ids": ["name-juice"],
+    "files": ["/audio/names/juice.mp3"],
+    "paste": "juice",
+    "text": "juice"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-kettle"],
+    "files": ["/audio/treats/word-kettle.mp3"],
+    "paste": "kettle",
+    "text": "kettle"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-key"],
+    "files": ["/audio/treats/word-key.mp3"],
+    "paste": "key",
+    "text": "key"
+  },
+  {
+    "part": 2,
+    "ids": ["word-kid"],
+    "files": ["/audio/words/kid.mp3"],
+    "paste": "kid",
+    "text": "kid"
+  },
+  {
+    "part": 2,
+    "ids": ["word-k"],
+    "files": ["/audio/words/kite.mp3"],
+    "paste": "kite",
+    "text": "kite"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-ladder"],
+    "files": ["/audio/treats/word-ladder.mp3"],
+    "paste": "ladder",
+    "text": "ladder"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-lamp"],
+    "files": ["/audio/treats/word-lamp.mp3"],
+    "paste": "lamp",
+    "text": "lamp"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-leaf"],
+    "files": ["/audio/treats/word-leaf.mp3"],
+    "paste": "leaf",
+    "text": "leaf"
+  },
+  {
+    "part": 2,
+    "ids": ["word-leg"],
+    "files": ["/audio/words/leg.mp3"],
+    "paste": "leg",
+    "text": "leg"
+  },
+  {
+    "part": 2,
+    "ids": ["name-lemon"],
+    "files": ["/audio/names/lemon.mp3"],
+    "paste": "lemon",
+    "text": "lemon"
+  },
+  {
+    "part": 2,
+    "ids": ["name-lion"],
+    "files": ["/audio/names/lion.mp3"],
+    "paste": "lion",
+    "text": "lion"
+  },
+  {
+    "part": 2,
+    "ids": ["word-lip"],
+    "files": ["/audio/words/lip.mp3"],
+    "paste": "lip",
+    "text": "lip"
+  },
+  {
+    "part": 2,
+    "ids": ["word-log"],
+    "files": ["/audio/words/log.mp3"],
+    "paste": "log",
+    "text": "log"
+  },
+  {
+    "part": 2,
+    "ids": ["word-map"],
+    "files": ["/audio/words/map.mp3"],
+    "paste": "map",
+    "text": "map"
+  },
+  {
+    "part": 2,
+    "ids": ["name-milk"],
+    "files": ["/audio/names/milk.mp3"],
+    "paste": "milk",
+    "text": "milk"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-monkey"],
+    "files": ["/audio/treats/word-monkey.mp3"],
+    "paste": "monkey",
+    "text": "monkey"
+  },
+  {
+    "part": 2,
+    "ids": ["name-mouse"],
+    "files": ["/audio/names/mouse.mp3"],
+    "paste": "mouse",
+    "text": "mouse"
+  },
+  {
+    "part": 2,
+    "ids": ["word-mug"],
+    "files": ["/audio/words/mug.mp3"],
+    "paste": "mug",
+    "text": "mug"
+  },
+  {
+    "part": 2,
+    "ids": ["name-nest"],
+    "files": ["/audio/names/nest.mp3"],
+    "paste": "nest",
+    "text": "nest"
+  },
+  {
+    "part": 2,
+    "ids": ["name-net"],
+    "files": ["/audio/names/net.mp3"],
+    "paste": "net",
+    "text": "net"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-nose"],
+    "files": ["/audio/treats/word-nose.mp3"],
+    "paste": "nose",
+    "text": "nose"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-ocean"],
+    "files": ["/audio/treats/word-ocean.mp3"],
+    "paste": "ocean",
+    "text": "ocean"
+  },
+  {
+    "part": 2,
+    "ids": ["word-o"],
+    "files": ["/audio/words/octopus.mp3"],
+    "paste": "octopus",
+    "text": "octopus"
+  },
+  {
+    "part": 2,
+    "ids": ["name-orange"],
+    "files": ["/audio/names/orange.mp3"],
+    "paste": "orange",
+    "text": "orange"
+  },
+  {
+    "part": 2,
+    "ids": ["word-pan"],
+    "files": ["/audio/words/pan.mp3"],
+    "paste": "pan",
+    "text": "pan"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-panda"],
+    "files": ["/audio/treats/word-panda.mp3"],
+    "paste": "panda",
+    "text": "panda"
+  },
+  {
+    "part": 2,
+    "ids": ["name-pen"],
+    "files": ["/audio/names/pen.mp3"],
+    "paste": "pen",
+    "text": "pen"
+  },
+  {
+    "part": 2,
+    "ids": ["word-pin"],
+    "files": ["/audio/words/pin.mp3"],
+    "paste": "pin",
+    "text": "pin"
+  },
+  {
+    "part": 2,
+    "ids": ["name-pineapple"],
+    "files": ["/audio/names/pineapple.mp3"],
+    "paste": "pineapple",
+    "text": "pineapple"
+  },
+  {
+    "part": 2,
+    "ids": ["name-pizza"],
+    "files": ["/audio/names/pizza.mp3"],
+    "paste": "pizza",
+    "text": "pizza"
+  },
+  {
+    "part": 2,
+    "ids": ["word-pot"],
+    "files": ["/audio/words/pot.mp3"],
+    "paste": "pot",
+    "text": "pot"
+  },
+  {
+    "part": 2,
+    "ids": ["word-r"],
+    "files": ["/audio/words/rabbit.mp3"],
+    "paste": "rabbit",
+    "text": "rabbit"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-rain"],
+    "files": ["/audio/treats/word-rain.mp3"],
+    "paste": "rain",
+    "text": "rain"
+  },
+  {
+    "part": 2,
+    "ids": ["word-rat"],
+    "files": ["/audio/words/rat.mp3"],
+    "paste": "rat",
+    "text": "rat"
+  },
+  {
+    "part": 2,
+    "ids": ["leo-shape-rectangle"],
+    "files": ["/audio/leo/shape-rectangle.mp3"],
+    "paste": "rectangle",
+    "text": "rectangle"
+  },
+  {
+    "part": 2,
+    "ids": ["word-red"],
+    "files": ["/audio/words/red.mp3"],
+    "paste": "red",
+    "text": "red"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-ring"],
+    "files": ["/audio/treats/word-ring.mp3"],
+    "paste": "ring",
+    "text": "ring"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-robot"],
+    "files": ["/audio/treats/word-robot.mp3"],
+    "paste": "robot",
+    "text": "robot"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-rocket"],
+    "files": ["/audio/treats/word-rocket.mp3"],
+    "paste": "rocket",
+    "text": "rocket"
+  },
+  {
+    "part": 2,
+    "ids": ["mgc-name-boat"],
+    "files": ["/audio/magic-colours/name-boat.mp3"],
+    "paste": "sailboat",
+    "text": "sailboat"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level2-shell"],
+    "files": ["/audio/blend/word-level2-shell.mp3"],
+    "paste": "shell",
+    "text": "shell"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level2-ship"],
+    "files": ["/audio/blend/word-level2-ship.mp3"],
+    "paste": "ship",
+    "text": "ship"
+  },
+  {
+    "part": 2,
+    "ids": ["name-shoe"],
+    "files": ["/audio/names/shoe.mp3"],
+    "paste": "shoe",
+    "text": "shoe"
+  },
+  {
+    "part": 2,
+    "ids": ["name-six"],
+    "files": ["/audio/names/six.mp3"],
+    "paste": "six",
+    "text": "six"
+  },
+  {
+    "part": 2,
+    "ids": ["word-sky"],
+    "files": ["/audio/words/sky.mp3"],
+    "paste": "sky",
+    "text": "sky"
+  },
+  {
+    "part": 2,
+    "ids": ["name-snake"],
+    "files": ["/audio/names/snake.mp3"],
+    "paste": "snake",
+    "text": "snake"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level3-spoon"],
+    "files": ["/audio/blend/word-level3-spoon.mp3"],
+    "paste": "spoon",
+    "text": "spoon"
+  },
+  {
+    "part": 2,
+    "ids": ["leo-shape-square"],
+    "files": ["/audio/leo/shape-square.mp3"],
+    "paste": "square",
+    "text": "square"
+  },
+  {
+    "part": 2,
+    "ids": ["name-sun"],
+    "files": ["/audio/names/sun.mp3"],
+    "paste": "sun",
+    "text": "sun"
+  },
+  {
+    "part": 2,
+    "ids": ["word-tap"],
+    "files": ["/audio/words/tap.mp3"],
+    "paste": "tap",
+    "text": "tap"
+  },
+  {
+    "part": 2,
+    "ids": ["word-ten"],
+    "files": ["/audio/words/ten.mp3"],
+    "paste": "ten",
+    "text": "ten"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level4-thumb"],
+    "files": ["/audio/blend/word-level4-thumb.mp3"],
+    "paste": "thumb",
+    "text": "thumb"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level5-tie"],
+    "files": ["/audio/blend/word-level5-tie.mp3"],
+    "paste": "tie",
+    "text": "tie"
+  },
+  {
+    "part": 2,
+    "ids": ["word-t"],
+    "files": ["/audio/words/tiger.mp3"],
+    "paste": "tiger",
+    "text": "tiger"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level3-toes"],
+    "files": ["/audio/blend/word-level3-toes.mp3"],
+    "paste": "toes",
+    "text": "toes"
+  },
+  {
+    "part": 2,
+    "ids": ["blend-word-level5-toys"],
+    "files": ["/audio/blend/word-level5-toys.mp3"],
+    "paste": "toys",
+    "text": "toys"
+  },
+  {
+    "part": 2,
+    "ids": ["name-train"],
+    "files": ["/audio/names/train.mp3"],
+    "paste": "train",
+    "text": "train"
+  },
+  {
+    "part": 2,
+    "ids": ["leo-shape-triangle"],
+    "files": ["/audio/leo/shape-triangle.mp3"],
+    "paste": "triangle",
+    "text": "triangle"
+  },
+  {
+    "part": 2,
+    "ids": ["word-u"],
+    "files": ["/audio/words/umbrella.mp3"],
+    "paste": "umbrella",
+    "text": "umbrella"
+  },
+  {
+    "part": 2,
+    "ids": ["name-van"],
+    "files": ["/audio/names/van.mp3"],
+    "paste": "van",
+    "text": "van"
+  },
+  {
+    "part": 2,
+    "ids": ["treat-word-vest"],
+    "files": ["/audio/treats/word-vest.mp3"],
+    "paste": "vest",
+    "text": "vest"
+  },
+  {
+    "part": 2,
+    "ids": ["name-whale"],
+    "files": ["/audio/names/whale.mp3"],
+    "paste": "whale",
+    "text": "whale"
+  },
+  {
+    "part": 2,
+    "ids": ["name-yellow"],
+    "files": ["/audio/names/yellow.mp3"],
+    "paste": "yellow",
+    "text": "yellow"
+  }
+]

@@ -13,8 +13,8 @@
  *              planets into the sky, counting the ones asked for out loud.
  */
 
-import type { GameVoice, ModuleInfo } from "@games/number-groups/constants/kit";
-import { circle, path, star } from "@games/paint-studio/constants/shapes";
+import type { GameVoice, ModuleInfo } from "@shared/kits/ng/constants/kit";
+import { circle, path, star } from "@shared/kits/paint-studio/constants/shapes";
 
 export type GsModule = "trace" | "mirror" | "stamp";
 

@@ -9,13 +9,7 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { playClickSound, playCorrectSound, playThudSound } from "@shared/audio/sfx";
 import { cheerFor } from "@shared/audio/cheers";
 import { clipText, playClip, sayAfter } from "@shared/audio/voice";
-import {
-  BirdArt,
-  CrossMark,
-  GlossyBall,
-  GrassLedgeArt,
-  PerchTreeArt,
-} from "@games/sesame-activities/components/SesameArt";
+import { BirdArt, CrossMark, GlossyBall, GrassLedgeArt, PerchTreeArt } from "@shared/art/SesameArt";
 import { CheerPop, SceneHud, type RoundProps } from "@games/sesame-activities/components/SceneHud";
 import {
   COLOUR_ROUNDS,
@@ -23,7 +17,7 @@ import {
   ballClip,
   colourAnswer,
   colourClip,
-} from "@games/sesame-activities/constants/content";
+} from "@shared/art/sesame-activities/content";
 
 /** How long the burst + cheer stay up before the next round. */
 const ADVANCE_MS = 1300;

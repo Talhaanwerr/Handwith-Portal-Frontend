@@ -1,8 +1,8 @@
 "use client";
 
 import { AlphabetFinale } from "@shared/components/game/AlphabetFinale";
-import { PirateWorld } from "@games/pirate-match/components/MatchScreens";
-import { PirateParrot } from "@shared/components/pirate/PirateMapAndParrot";
+import { PirateWorld } from "@shared/worlds/pirate/PirateWorld";
+import { PirateParrot } from "@shared/worlds/pirate/PirateMapAndParrot";
 import { useMatchStore } from "@games/pirate-match/store/matchStore";
 import { clipText } from "@shared/audio/voice";
 

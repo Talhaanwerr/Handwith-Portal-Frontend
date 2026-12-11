@@ -1,4 +1,4 @@
-import type { PictureId } from "@games/blend-read/components/PictureArt";
+import type { PictureId } from "@shared/art/PictureArt";
 import { unit } from "@shared/utils/hash";
 import manifest from "@shared/audio/manifest.json";
 
@@ -433,7 +433,7 @@ export function landingWord(board: Board, thing: Thing): string {
 }
 
 /** Stars for a module from its wrong drops — the puzzle games' scale. */
-export { starsFor } from "@games/jigsaw-fun/constants/jigsaw";
+export { starsFor } from "@shared/kits/puzzles/constants/jigsaw";
 
 /* ── The self-check ─────────────────────────────────────────────────────── */
 

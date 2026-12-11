@@ -7,12 +7,12 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import { ROUND_COUNT } from "@games/number-groups/constants/kit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { CrossMark } from "@shared/art/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import {
   CarArt,
   spotBox,
@@ -24,7 +24,7 @@ import { CarBay, SpotBox, playHonk, useDriveOff } from "@games/car-garage/compon
 import { PieceArt } from "@games/car-garage/components/StepStrip";
 import { ODD_NAME, OddArt } from "@games/car-garage/components/OddArt";
 import { useCarDrag, type Verdict } from "@games/car-garage/hooks/useCarDrag";
-import { useSaidLine } from "@games/car-garage/hooks/useSaidLine";
+import { useSaidLine } from "@shared/hooks/useSaidLine";
 import {
   MISSING_ASK,
   MISSING_ROUNDS,

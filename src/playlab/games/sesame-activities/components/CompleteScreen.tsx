@@ -7,9 +7,9 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playCelebrationSound } from "@shared/audio/sfx";
 import { cheerFor } from "@shared/audio/cheers";
 import { clipText, playClip, sayAfter } from "@shared/audio/voice";
-import { BirdArt } from "@games/sesame-activities/components/SesameArt";
+import { BirdArt } from "@shared/art/SesameArt";
 import { StreetWorld } from "@games/sesame-activities/components/HomeScreen";
-import { MODULES, ROUNDS, type ModuleId } from "@games/sesame-activities/constants/content";
+import { MODULES, ROUNDS, type ModuleId } from "@shared/art/sesame-activities/content";
 
 /** The finish: back on the street, confetti, and the white star card — the
  *  cheer (shared `cheerFor()` rotation), the stars this run earned, and

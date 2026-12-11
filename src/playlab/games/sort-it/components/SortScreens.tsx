@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { BigSmallPal } from "@games/sort-it/components/BigSmallPal";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { Confetti } from "@shared/components/game/Confetti";

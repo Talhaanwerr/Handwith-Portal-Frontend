@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Key, VaultDoor } from "@games/door-count/components/DoorArt";
-import { LEVELS_PER_CORRIDOR } from "@games/door-count/constants/levels";
+import { Key, VaultDoor } from "@shared/art/DoorArt";
+import { LEVELS_PER_CORRIDOR } from "@shared/art/door-count/levels";
 import { Ripple } from "@shared/components/game/Ripple";
 import { cssVars } from "@shared/styles/cssVars";
 

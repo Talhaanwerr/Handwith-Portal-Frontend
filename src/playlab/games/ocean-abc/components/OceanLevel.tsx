@@ -9,7 +9,7 @@ import { OceanWorld } from "@games/ocean-abc/components/OceanScreens";
 import { BuildStage } from "@games/ocean-abc/components/BuildStage";
 import { PopStage } from "@games/ocean-abc/components/PopStage";
 import { TraceStage } from "@games/ocean-abc/components/TraceStage";
-import { materialFor } from "@games/ocean-abc/constants/materials";
+import { materialFor } from "@shared/art/oceanMaterials";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";

@@ -13,9 +13,9 @@
  *               the picture appears.
  */
 
-import { RAINBOW_ORDER, type PaintColorId } from "@games/color-paint/constants/colors";
-import type { GameVoice, ModuleInfo } from "@games/number-groups/constants/kit";
-import { PICTURES, type PicId } from "@games/paint-studio/constants/pictures";
+import { RAINBOW_ORDER, type PaintColorId } from "@shared/art/paintColors";
+import type { GameVoice, ModuleInfo } from "@shared/kits/ng/constants/kit";
+import { PICTURES, type PicId } from "@shared/kits/paint-studio/constants/pictures";
 import { checkMosaics } from "@games/paint-number/constants/mosaics";
 
 export type PnModule = "dots" | "numbers" | "mosaic";

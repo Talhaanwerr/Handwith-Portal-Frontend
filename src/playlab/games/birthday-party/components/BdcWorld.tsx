@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { CandyScene } from "@games/letter-treats/components/CandyScene";
+import { CandyScene } from "@shared/worlds/CandyScene";
 
 /**
  * BIRTHDAY PARTY'S WORLD — Letter Treats' Candy Land, reused as it is: the

@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { asRecord, wholeNumber } from "@shared/utils/persisted";
-import { TOTAL_ROUNDS } from "@games/number-match/constants/rounds";
+import { TOTAL_ROUNDS } from "@shared/art/numbers/matchRounds";
 
 export type MatchScreen = "home" | "play" | "final";
 

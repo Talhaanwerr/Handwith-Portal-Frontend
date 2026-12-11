@@ -4,16 +4,18 @@ import type { GameTitleDetail } from "../../api";
 import { CATEGORY_ICONS } from "../../labels";
 import { ageFigure } from "../../title-content";
 import { cn } from "@/lib/utils";
+import { libChip, libEyebrow, libLink, libMarker, libPlanChip } from "../../theme";
 import { SafeImage } from "./SafeImage";
 
+/** One sticker per line, in the library's three colours. */
 const LINE_STYLES = [
-  { Icon: Ear, tile: "bg-emerald-50 text-emerald-700" },
-  { Icon: Layers, tile: "bg-amber-50 text-amber-700" },
-  { Icon: Sparkles, tile: "bg-indigo-50 text-indigo-700" },
+  { Icon: Ear, tile: "bg-lib-violet text-white" },
+  { Icon: Layers, tile: "bg-lib-neon text-lib-ink" },
+  { Icon: Sparkles, tile: "bg-lib-orange text-lib-ink" },
 ] as const;
 
-/** Where "See Premium" goes: a page, greyed out (payments not built yet), or hidden. */
-export type PremiumLink = { href: string } | { soon: true } | null;
+/** Where "See Premium" goes, or null to hide it (the account already has Premium). */
+export type PremiumLink = { href: string } | null;
 
 type Props = {
   title: GameTitleDetail;
@@ -32,8 +34,8 @@ type Props = {
  */
 export function TitleHero({ title, lines, lessonCount, premium }: Props) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-stone-200 bg-white md:relative md:min-h-[340px] md:border-0 md:bg-transparent">
-      <div className="relative aspect-[4/3] w-full bg-gradient-to-br from-stone-200 via-stone-100 to-amber-50 sm:aspect-[16/9] md:absolute md:inset-0 md:aspect-auto">
+    <section className="border-lib-ink overflow-hidden rounded-[28px] border-2 bg-white shadow-[0_5px_0_#1b2547] md:relative md:min-h-[340px]">
+      <div className="from-lib-ink/10 via-lib-ink/5 relative aspect-[4/3] w-full bg-gradient-to-br to-white sm:aspect-[16/9] md:absolute md:inset-0 md:aspect-auto">
         <SafeImage
           src={title.thumbnailUrl}
           className="h-full w-full object-cover"
@@ -47,24 +49,29 @@ export function TitleHero({ title, lines, lessonCount, premium }: Props) {
           }
         />
         {/* keeps the header text readable over any banner picture */}
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-white/90 via-white/60 to-transparent md:block" />
-        <PlanCard premium={premium} className="absolute inset-x-2 bottom-2 md:hidden" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-white/95 via-white/70 to-transparent md:block" />
       </div>
 
-      <div className="relative flex flex-col gap-6 p-5 sm:p-6 md:min-h-[340px] md:flex-row md:items-center md:justify-between md:gap-8 md:p-10">
+      <div className="border-lib-ink relative flex flex-col gap-6 border-t-2 p-5 sm:p-6 md:min-h-[340px] md:flex-row md:items-center md:justify-between md:gap-8 md:border-t-0 md:p-10">
         <div className="min-w-0 md:max-w-[26rem] lg:max-w-[32rem]">
-          <h1 className="font-serif text-3xl leading-tight text-stone-900 md:text-[2.75rem]">
-            {title.name}
+          <h1 className="font-display text-lib-ink text-[2.15rem] leading-[1.02] font-bold tracking-[-0.005em] text-balance uppercase md:text-[3.1rem]">
+            <span className={libMarker}>{title.name}</span>
           </h1>
 
           {lines.length > 0 && (
-            <ul className="mt-3 space-y-1.5">
+            <ul className="mt-4 space-y-1.5">
               {lines.slice(0, 3).map((line, i) => {
                 const { Icon, tile } = LINE_STYLES[i % LINE_STYLES.length]!;
                 return (
-                  <li key={line} className="flex items-center gap-3 text-[15px] text-stone-700">
+                  <li
+                    key={line}
+                    className="text-lib-ink/80 flex items-center gap-3 text-[15px] font-semibold"
+                  >
                     <span
-                      className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", tile)}
+                      className={cn(
+                        "border-lib-ink grid h-8 w-8 shrink-0 -rotate-3 place-items-center rounded-xl border-2",
+                        tile
+                      )}
                     >
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
@@ -75,7 +82,7 @@ export function TitleHero({ title, lines, lessonCount, premium }: Props) {
             </ul>
           )}
 
-          <dl className="mt-5 flex divide-x divide-stone-300/70">
+          <dl className="divide-lib-ink/10 mt-5 flex divide-x-2">
             <Figure
               value={String(lessonCount)}
               label={lessonCount === 1 ? "lesson" : "lessons"}
@@ -86,7 +93,8 @@ export function TitleHero({ title, lines, lessonCount, premium }: Props) {
           </dl>
         </div>
 
-        <PlanCard premium={premium} className="hidden w-full md:block md:w-80 lg:w-[27rem]" />
+        {/* below the title on phones, so it never covers the game picture */}
+        <PlanCard premium={premium} className="w-full md:w-80 lg:w-[27rem]" />
       </div>
     </section>
   );
@@ -97,8 +105,8 @@ function Figure({ value, label, first }: { value: string; label: string; first?:
     <div className={cn("px-4", first && "pl-0")}>
       <dt className="sr-only">{label}</dt>
       <dd>
-        <span className="block text-lg font-semibold text-stone-900">{value}</span>
-        <span className="text-xs text-stone-500">{label}</span>
+        <span className="font-heading text-lib-ink block text-xl font-semibold">{value}</span>
+        <span className="text-lib-ink/60 text-xs">{label}</span>
       </dd>
     </div>
   );
@@ -107,8 +115,8 @@ function Figure({ value, label, first }: { value: string; label: string; first?:
 /**
  * Free vs Premium in one see-through card. There is no Play or Unlock button:
  * Premium opens every game in the library, not one course. "See Premium" goes
- * to sign-up when signed out; payments are not built yet, so a signed-in Free
- * account sees it greyed out. A Premium account does not see it.
+ * to sign-up when signed out and to the account's Plan page when signed in on
+ * Free. A Premium account does not see it.
  */
 function PlanCard({ premium, className }: { premium: PremiumLink; className?: string }) {
   const freePoints = ["Lesson 1 of every game", "Saves your place"];
@@ -116,30 +124,17 @@ function PlanCard({ premium, className }: { premium: PremiumLink; className?: st
   return (
     <div
       className={cn(
-        "rounded-2xl border border-white/70 bg-white/65 p-4 shadow-lg shadow-stone-900/10 backdrop-blur-md",
+        "border-lib-ink rounded-3xl border-2 bg-white/90 p-4 shadow-[0_4px_0_#1b2547] backdrop-blur-md",
         className
       )}
     >
       <div className="mb-2.5 flex items-center justify-between gap-3">
-        <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
-          Free and Premium
-        </p>
-        {premium &&
-          ("href" in premium ? (
-            <Link
-              href={premium.href}
-              className="text-xs font-semibold text-stone-900 underline underline-offset-2 hover:text-indigo-700"
-            >
-              See Premium
-            </Link>
-          ) : (
-            <span
-              className="cursor-not-allowed text-xs font-semibold text-stone-400 underline underline-offset-2"
-              title="Payments coming soon"
-            >
-              See Premium
-            </span>
-          ))}
+        <p className={libEyebrow}>Free and Premium</p>
+        {premium && (
+          <Link href={premium.href} className={cn(libLink, "text-xs")}>
+            See Premium
+          </Link>
+        )}
       </div>
       <div className="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         <PlanColumn name="Free" points={freePoints} tone="free" />
@@ -147,7 +142,7 @@ function PlanCard({ premium, className }: { premium: PremiumLink; className?: st
           name="Premium"
           points={premiumPoints}
           tone="premium"
-          className="border-l border-stone-900/10 pl-3 md:mt-3 md:border-t md:border-l-0 md:pt-3 md:pl-0 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4"
+          className="border-lib-ink/10 border-l-2 pl-3 md:mt-3 md:border-t-2 md:border-l-0 md:pt-3 md:pl-0 lg:mt-0 lg:border-t-0 lg:border-l-2 lg:pt-0 lg:pl-4"
         />
       </div>
     </div>
@@ -167,24 +162,29 @@ function PlanColumn({
 }) {
   return (
     <div className={cn("min-w-0 pr-2", className)}>
-      <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-stone-900">
-        {name}
+      <p className="mb-1.5 flex flex-wrap items-center gap-1.5">
+        <span
+          className={cn(
+            libChip,
+            "border-lib-ink border-2",
+            tone === "free" ? libPlanChip.FREE : libPlanChip.PREMIUM
+          )}
+        >
+          {name}
+        </span>
         {tone === "premium" && (
-          <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wide whitespace-nowrap text-amber-800 uppercase">
-            All games
-          </span>
+          <span className="text-lib-ink/60 text-[11px] font-bold whitespace-nowrap">All games</span>
         )}
       </p>
       <ul className="space-y-1">
         {points.map((p) => (
-          <li key={p} className="flex items-start gap-1.5 text-[13px] leading-snug text-stone-700">
-            <Check
-              className={cn(
-                "mt-0.5 h-3.5 w-3.5 shrink-0",
-                tone === "free" ? "text-emerald-600" : "text-amber-600"
-              )}
+          <li key={p} className="text-lib-ink/80 flex items-start gap-1.5 text-[13px] leading-snug">
+            <span
               aria-hidden
-            />
+              className="bg-lib-violet mt-px grid h-4 w-4 shrink-0 place-items-center rounded-full text-white"
+            >
+              <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
+            </span>
             {p}
           </li>
         ))}

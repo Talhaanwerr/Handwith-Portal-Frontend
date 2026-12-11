@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { BrickShell, ModelView, type PlayApi } from "@games/brick-lab/engine/BrickShell";
-import { BrickBoard, type SnapResult } from "@games/brick-lab/engine/BrickBoard";
-import { RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
-import { COLORS, type Brick, type BrickKind } from "@games/brick-lab/engine/geometry";
-import type { Landing } from "@games/brick-lab/engine/world";
-import { HERO_HOUSE, HERO_PLATE, STEP_MODELS } from "@games/brick-lab/constants/models";
+import { BrickShell, ModelView, type PlayApi } from "@shared/kits/bricks/BrickShell";
+import { BrickBoard, type SnapResult } from "@shared/kits/bricks/BrickBoard";
+import { RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
+import { COLORS, type Brick, type BrickKind } from "@shared/kits/bricks/geometry";
+import type { Landing } from "@shared/kits/bricks/world";
+import { HERO_HOUSE, HERO_PLATE, STEP_MODELS } from "@shared/kits/bricks/constants/models";
 import { playSequence } from "@shared/audio/voice";
 import { useAfterVoice, useIntro } from "@shared/hooks/useAfterVoice";
 import { playStarPop } from "@shared/audio/sfx";

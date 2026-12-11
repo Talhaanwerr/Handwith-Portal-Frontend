@@ -8,15 +8,15 @@ import { useDragDrop } from "@shared/hooks/useDragDrop";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import { clipFor, type Word } from "@games/rhyme-or-not/constants/words";
-import { slideBack } from "@games/rhyme-match/utils/slideBack";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import { clipFor, type Word } from "@shared/art/rhyme/words";
+import { slideBack } from "@shared/utils/slideBack";
 import { MhtWorld } from "@games/magic-hat/components/MhtWorld";
 import { HatArt } from "@games/magic-hat/components/HatArt";
-import { useHandPath } from "@games/magic-hat/components/useHandPath";
+import { useHandPath } from "@shared/hooks/useHandPath";
 import {
   ALL_RHYME,
   MAKE,
@@ -108,7 +108,8 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     const first = ROUNDS[round];
     const t = setTimeout(() => {
       // the first round's hand shows the move WHILE the word is said (silent,
-      // FirstPlayHand's 1.8 s) — a child must not wait out the whole opening
+      // and at once: the game's first hint) — a child must not wait out the
+      // whole opening
       if (round === 0) setReady(0);
       void sayAfter(clipFor(first.start));
       void sayAfter(MAKE);

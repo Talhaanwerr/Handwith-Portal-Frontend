@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useBirthdayPartyStore } from "@games/birthday-party/store/birthdayPartyStore";
 import { MODULES, VOICE, type ModuleId } from "@games/birthday-party/constants/rounds";
 import { PartyWorld } from "@games/birthday-party/components/BdcWorld";
@@ -23,7 +23,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * (as many candles as the birthday friend's age, then blow them out).
  *
  * The shell, the chrome, the celebrations and the store are Count & Match's
- * (`@games/number-groups`); the world is Letter Treats' Candy Land. Only the
+ * (`@shared/kits/ng`); the world is Letter Treats' Candy Land. Only the
  * party props (hats, cake, candles, badge, table) are drawn here.
  */
 export function BirthdayPartyGame() {

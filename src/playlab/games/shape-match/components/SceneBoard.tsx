@@ -12,7 +12,7 @@ import { SCENES, spotsOf } from "@games/shape-match/constants/scenes";
 import { THING_NAMES } from "@games/shape-match/constants/things";
 import { ScenePicture, Thing } from "@games/shape-match/components/SceneArt";
 import { Banner } from "@games/shape-match/components/Banner";
-import { Tick, Twinkle } from "@games/shape-match/components/ShapeArt";
+import { Tick, Twinkle } from "@shared/art/shapes/ShapeArt";
 import { FLIGHT_MS, SHAKE_MS, useCarry } from "@games/shape-match/hooks/useCarry";
 import { useDemoHand } from "@games/shape-match/hooks/useDemoHand";
 

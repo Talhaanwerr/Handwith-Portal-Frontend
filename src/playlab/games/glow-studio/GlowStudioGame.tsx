@@ -1,10 +1,10 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { NightWorld } from "@games/paint-studio/components/PsWorlds";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { NightWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { TraceRound } from "@games/glow-studio/components/TraceRound";
 import { MirrorRound } from "@games/glow-studio/components/MirrorRound";
 import { StampRound } from "@games/glow-studio/components/StampRound";

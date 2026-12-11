@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
-import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
-import { KitchenBackdrop } from "@games/magnet-match/components/KitchenBackdrop";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
+import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
 import { useFoodSortStore, type FoodScreen } from "@games/food-sort/store/foodSortStore";
 import { MODULE_IDS, moduleById, type ModuleId } from "@games/food-sort/constants/activities";
 import { SortingBoard } from "@games/food-sort/components/SortingBoard";
@@ -31,10 +31,6 @@ function toBucket(screen: FoodScreen): "menu" | "pick" | "play" {
  * a second screen change, arriving while a screen was still leaving, strand
  * that screen on show while the game had moved on underneath it.
  */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /**
  * SORTING FOOD — four modules of sorting tables a child picks between:
@@ -118,19 +114,19 @@ export function FoodSortGame() {
 
         <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen onStart={start} onExitPortal={exitPortal} />
             </motion.div>
           )}
 
           {screen === "pick" && (
-            <motion.div key="pick" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="pick" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <PickScreen finished={finished} onPick={pick} onBack={() => setScreen("splash")} />
             </motion.div>
           )}
 
           {screen === "play" && index < total && (
-            <motion.div key={activity.id} className="absolute inset-0" {...SCREEN}>
+            <motion.div key={activity.id} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* keyed by table — every table starts clean */}
               <SortingBoard
                 activity={activity}
@@ -145,7 +141,7 @@ export function FoodSortGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <AllDone
                 label={current.label}
                 tables={total}

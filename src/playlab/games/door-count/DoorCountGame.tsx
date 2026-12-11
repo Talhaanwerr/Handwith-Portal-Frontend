@@ -7,7 +7,7 @@ import { GameStage } from "@shared/components/game/GameStage";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useScheduler } from "@shared/hooks/useScheduler";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -22,10 +22,10 @@ import {
   keysBefore,
   levelCount,
   type ModuleId,
-} from "@games/door-count/constants/levels";
+} from "@shared/art/door-count/levels";
 import { DoorLevel } from "@games/door-count/components/DoorLevel";
 import { CorridorClear, DoorFinal, DoorHome } from "@games/door-count/components/DoorScreens";
-import { Teacher } from "@games/door-count/components/Teacher";
+import { Teacher } from "@shared/art/Teacher";
 import { FlyingKey, Vault, type KeyFlight } from "@games/door-count/components/Vault";
 
 /** Coarse history bucket: the home screen is "menu", the doors and the end
@@ -40,10 +40,6 @@ function toBucket(screen: DoorScreen): "menu" | "play" {
  * (home, doors, the end) use the portal's shared PAGE_TRANSITION.
  */
 /** Screens cross-fade (no `mode="wait"`); a leaving screen takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 const SLIDE = {
   initial: { x: "100%" },
@@ -270,7 +266,7 @@ export function DoorCountGame() {
           <div className="dc-stage">
             <AnimatePresence initial={false}>
               {screen === "home" && (
-                <motion.div key="home" className="dc-screen-wrap" {...SCREEN}>
+                <motion.div key="home" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
                   <DoorHome
                     progress={progress}
                     only={lesson}
@@ -280,7 +276,7 @@ export function DoorCountGame() {
               )}
 
               {playing && (
-                <motion.div key="play" className="dc-screen-wrap" {...SCREEN}>
+                <motion.div key="play" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
                   {/* the doors slide door-to-door inside the screen; the teacher
                       and the vault below stay put while they do */}
                   <AnimatePresence mode="sync" initial={false}>
@@ -298,7 +294,7 @@ export function DoorCountGame() {
               )}
 
               {screen === "final" && (
-                <motion.div key="final" className="dc-screen-wrap" {...SCREEN}>
+                <motion.div key="final" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
                   <DoorFinal
                     moduleId={moduleId}
                     onAgain={() => {

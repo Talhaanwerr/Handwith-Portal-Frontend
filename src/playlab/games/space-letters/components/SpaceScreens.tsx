@@ -17,7 +17,7 @@ import { playClip } from "@shared/audio/voice";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useScheduler } from "@shared/hooks/useScheduler";
-import { SpaceScene } from "@games/space-letters/components/SpaceScene";
+import { SpaceScene } from "@shared/worlds/SpaceScene";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
@@ -160,9 +160,11 @@ export function SpaceModeSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
     <div className="spl-screen pl-screen-shell">
       <SpaceBackdrop />
 
+      {/* In a lesson this screen is the lesson's home, so its pill is the
+          "Back to Games" every home screen has; it leaves the same way. */}
       <NavPillButton
-        label="Back"
-        ariaLabel="Back to all games"
+        label={lesson ? "Back to Games" : "Back"}
+        ariaLabel={lesson ? "Back to the game portal" : "Back to all games"}
         tone="space"
         surface="strong"
         pinned

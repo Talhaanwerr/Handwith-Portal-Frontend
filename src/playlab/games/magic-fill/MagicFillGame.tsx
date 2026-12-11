@@ -1,8 +1,8 @@
 "use client";
 
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import { StudioWorld } from "@games/paint-studio/components/PsWorlds";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { FILL_ROUNDS } from "@games/magic-fill/components/FillRound";
 import { MfMini } from "@games/magic-fill/components/MfMini";
 import { MODULES, ROUND_TOTAL, STORE_KEY, TITLE, VOICE } from "@games/magic-fill/constants/game";

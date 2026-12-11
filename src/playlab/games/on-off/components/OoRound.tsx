@@ -15,10 +15,10 @@ import {
   playStarPop,
   playThudSound,
 } from "@shared/audio/sfx";
-import { clipText, playClip, stopVoice, voiceIdle } from "@shared/audio/voice";
+import { clipText, playClip, voiceIdle } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { PieceBurst, RoundCheer } from "@games/jigsaw-fun/components/Cheer";
+import { Picture } from "@shared/art/PictureArt";
+import { PieceBurst, RoundCheer } from "@shared/kits/puzzles/components/Cheer";
 import { OoStage } from "@games/on-off/components/OoStage";
 import { SurfaceArt, boxVars } from "@games/on-off/components/OoArt";
 import {
@@ -33,6 +33,7 @@ import {
   surfaceBox,
   targetBox,
 } from "@games/on-off/constants/scenes";
+import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
 
 /** The glide into the silhouette (or back home): 150–250 ms, ease-out. */
 const GLIDE_S = 0.2;
@@ -44,8 +45,6 @@ const STAMP_MS = 150;
 const BURST_MS = 900;
 /** How long the finished scene stays up before the next round. */
 const ADVANCE_MS = 2600;
-/** Bumped each time a round mounts; see the unmount below (NgKit's pattern). */
-let roundSerial = 0;
 
 interface RoundProps {
   /** Index into ROUNDS. */
@@ -121,15 +120,13 @@ export function OoRound({ round, onDone, onMiss, onHome, onExitPortal }: RoundPr
 
   /** False once this round has gone: a late "next round" must not fire. */
   const aliveRef = useRef(true);
+  // the narrator stops on leaving (Back, home, the end), never when the
+  // next round has already mounted and is talking
+  useStopVoiceOnLeave();
   useEffect(() => {
     aliveRef.current = true;
-    const mine = ++roundSerial;
     return () => {
       aliveRef.current = false;
-      // Leaving for the NEXT round: that round is already on screen and
-      // talking (the old one unmounts only when its exit ends), so stop the
-      // voice only when no newer round has mounted — Back, home, the end.
-      if (mine === roundSerial) stopVoice();
     };
   }, []);
 

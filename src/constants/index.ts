@@ -27,6 +27,9 @@ export const ROUTES = {
   LIBRARY_CHILDREN: "/library/children",
   LIBRARY_SETUP_CHILD: "/library/setup-child",
   LIBRARY_REPORT: "/library/report",
+  /** Parent profile hub (Account / Plan + sub-nav to dashboard, history, etc.) */
+  LIBRARY_PROFILE: "/library/profile",
+  LIBRARY_PROFILE_PLAN: "/library/profile/plan",
   SUPER_ADMIN_LIBRARY_ANALYTICS: "/super-admin/library/analytics",
   THERAPY_CHILDREN: "/therapy/children",
   THERAPY_HOMEWORK: "/therapy/homework",

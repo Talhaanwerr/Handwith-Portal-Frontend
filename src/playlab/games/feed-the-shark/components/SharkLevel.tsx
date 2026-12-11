@@ -18,8 +18,8 @@ import { playClip, preloadClips, clipText, stopVoice } from "@shared/audio/voice
 import { unit } from "@shared/utils/hash";
 import { ROUNDS, TOTAL_ROUNDS, type LetterPair } from "@games/feed-the-shark/constants/letters";
 import { useSharkStore } from "@games/feed-the-shark/store/sharkStore";
-import { FriendlyShark, LetterFish } from "@games/feed-the-shark/components/SharkArt";
-import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
+import { FriendlyShark, LetterFish } from "@shared/art/SharkArt";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
 
 interface SharkLevelProps {
   roundIndex: number;

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson, useLeaveGame } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -18,10 +18,6 @@ import { PlayScreen } from "@games/blend-read/components/PlayScreen";
 import { CompleteModal } from "@games/blend-read/components/CompleteModal";
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Three history buckets — title, level menu, play — the grain
  *  `useScreenHistorySync` itself recommends; "complete" collapses into
@@ -101,7 +97,7 @@ export function BlendReadGame() {
       <div className="br-root">
         <AnimatePresence initial={false}>
           {screen === "splash" && (
-            <motion.div key="splash" className="br-screen-wrap" {...SCREEN}>
+            <motion.div key="splash" className="br-screen-wrap" {...SCREEN_TRANSITION}>
               <TitleScreen
                 onPlay={toMenu}
                 lesson={lesson ? { title: LEVELS[lesson].title, onExit: leave } : undefined}
@@ -110,7 +106,7 @@ export function BlendReadGame() {
           )}
 
           {screen === "menu" && (
-            <motion.div key="menu" className="br-screen-wrap" {...SCREEN}>
+            <motion.div key="menu" className="br-screen-wrap" {...SCREEN_TRANSITION}>
               <LevelMenu
                 progress={progress}
                 onBack={() => router.push(PORTAL_ROUTE)}
@@ -120,7 +116,7 @@ export function BlendReadGame() {
           )}
 
           {screen === "play" && (
-            <motion.div key="play" className="br-screen-wrap" {...SCREEN}>
+            <motion.div key="play" className="br-screen-wrap" {...SCREEN_TRANSITION}>
               <PlayScreen
                 question={question}
                 questionNumber={index + 1}
@@ -132,7 +128,7 @@ export function BlendReadGame() {
           )}
 
           {screen === "complete" && (
-            <motion.div key="complete" className="br-screen-wrap" {...SCREEN}>
+            <motion.div key="complete" className="br-screen-wrap" {...SCREEN_TRANSITION}>
               <CompleteModal onHome={toLevels} onReplay={() => restartLevel(levelId)} />
             </motion.div>
           )}

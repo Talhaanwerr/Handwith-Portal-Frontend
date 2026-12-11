@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
@@ -24,7 +24,7 @@ import {
   roundCount,
   starsFor,
 } from "@games/color-shape-friends/constants/rounds";
-import { Playroom } from "@games/color-shape-friends/components/Playroom";
+import { Playroom } from "@shared/worlds/Playroom";
 import { Hud } from "@games/color-shape-friends/components/Hud";
 import { HomeScreen } from "@games/color-shape-friends/components/HomeScreen";
 import { TapRound } from "@games/color-shape-friends/components/TapRound";
@@ -39,10 +39,6 @@ function toBucket(screen: CsfScreen): "menu" | "play" {
 
 /** Cross-fading screens, per GAME_DEV.md: never `mode="wait"`; the screen on
  *  its way out takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 const HOME_PROMPT = clipText(PICK_CLIP);
 
@@ -113,12 +109,16 @@ export function ColorShapeFriendsGame() {
 
         <AnimatePresence initial={false}>
           {screen === "home" && (
-            <motion.div key="home" className="csf-screen-wrap" {...SCREEN}>
+            <motion.div key="home" className="csf-screen-wrap" {...SCREEN_TRANSITION}>
               <HomeScreen best={best} only={lesson} onPick={begin} />
             </motion.div>
           )}
           {screen === "play" && (
-            <motion.div key={`${active}-${round}`} className="csf-screen-wrap" {...SCREEN}>
+            <motion.div
+              key={`${active}-${round}`}
+              className="csf-screen-wrap"
+              {...SCREEN_TRANSITION}
+            >
               {tapRound && active !== "sorter" && (
                 <TapRound module={active} round={tapRound} onMiss={addMiss} onSolved={nextRound} />
               )}
@@ -126,7 +126,7 @@ export function ColorShapeFriendsGame() {
             </motion.div>
           )}
           {screen === "complete" && (
-            <motion.div key="complete" className="csf-screen-wrap" {...SCREEN}>
+            <motion.div key="complete" className="csf-screen-wrap" {...SCREEN_TRANSITION}>
               <CompleteScreen
                 module={active}
                 stars={starsFor(misses)}

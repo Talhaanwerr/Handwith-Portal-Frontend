@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHuntStore, type HuntScreen } from "@games/letter-hunt/store/huntStore";
@@ -29,10 +29,6 @@ import { HuntModeSelect } from "@games/letter-hunt/components/HuntModeSelect";
  * dropping out of the game entirely.
  */
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 function toBucket(screen: HuntScreen): "menu" | "play" {
   return screen === "level" || screen === "complete" ? "play" : "menu";
@@ -81,27 +77,27 @@ export function LetterHuntGame() {
     <GameStage>
       <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntSplash />
           </motion.div>
         )}
         {screen === "home" && (
-          <motion.div key="home" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntHome onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "mode-select" && (
-          <motion.div key="mode-select" className="absolute inset-0" {...SCREEN}>
-            <HuntModeSelect />
+          <motion.div key="mode-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
+            <HuntModeSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "level" && (
-          <motion.div key="level" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="level" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

@@ -9,7 +9,7 @@
  * use every number from 1 to 10.
  */
 
-import { PAINT_COLORS } from "@games/color-paint/constants/colors";
+import { PAINT_COLORS } from "@shared/art/paintColors";
 
 export const COLS = 9;
 export const ROWS = 7;

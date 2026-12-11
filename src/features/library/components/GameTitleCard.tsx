@@ -1,44 +1,51 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { ROUTES } from "@/constants";
 import type { GameTitleCard as GameTitleCardType } from "../api";
 import { CATEGORY_LABELS, CATEGORY_ICONS, AGE_LABELS, labelOrRaw } from "../labels";
 import { cn } from "@/lib/utils";
+import { libCard, libChip, libPlanChip } from "../theme";
 
 type Props = {
   title: GameTitleCardType;
   className?: string;
 };
 
+/** A game on a white card that lifts onto an ink shadow; the picture keeps its own colour. */
 export function GameTitleCard({ title, className }: Props) {
+  const [imgFailed, setImgFailed] = useState(false);
   const skillTags = title.tags.filter((t) => t.category === "SKILL_AREA").slice(0, 3);
 
   const hasFreeLessons = title.freeLessons > 0;
   const hasPaidLessons = title.paidLessons > 0;
-  const tierBadge =
-    hasFreeLessons && hasPaidLessons ? "Free & Premium" : hasPaidLessons ? "Premium" : "Free";
-  const tierClass =
-    hasFreeLessons && hasPaidLessons
-      ? "bg-sky-100 text-sky-800"
-      : hasPaidLessons
-        ? "bg-amber-100 text-amber-800"
-        : "bg-emerald-100 text-emerald-800";
+  // fixed plan colours: a game with both gets both chips
+  const tiers: ("FREE" | "PREMIUM")[] = [
+    ...(hasFreeLessons || !hasPaidLessons ? (["FREE"] as const) : []),
+    ...(hasPaidLessons ? (["PREMIUM"] as const) : []),
+  ];
+
+  const showImg = Boolean(title.thumbnailUrl) && !imgFailed;
 
   return (
     <Link
       href={`${ROUTES.LIBRARY_TITLE}/${title.id}`}
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:border-stone-300 hover:shadow-sm",
+        libCard,
+        "group hover:border-lib-ink focus-visible:outline-lib-violet flex h-full flex-col overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-[0_6px_0_#1b2547] focus-visible:outline-3 focus-visible:outline-offset-2",
         className
       )}
     >
-      {/* Thumbnail */}
-      <div className="relative aspect-[16/10] bg-stone-100">
-        {title.thumbnailUrl ? (
+      <div className="bg-lib-ink/5 relative aspect-[16/10]">
+        {showImg ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={title.thumbnailUrl}
+            src={title.thumbnailUrl!}
             alt=""
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <div className="flex h-full items-center justify-center text-5xl" aria-hidden>
@@ -46,52 +53,47 @@ export function GameTitleCard({ title, className }: Props) {
           </div>
         )}
 
-        {/* Tier badge */}
-        <span
-          className={cn(
-            "absolute top-2 right-2 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
-            tierClass
-          )}
-        >
-          {tierBadge}
+        <span className="absolute top-2.5 right-2.5 flex gap-1">
+          {tiers.map((tier) => (
+            <span key={tier} className={cn(libChip, libPlanChip[tier], "border-lib-ink border-2")}>
+              {tier === "PREMIUM" ? "Premium" : "Free"}
+            </span>
+          ))}
         </span>
 
-        {/* Featured star */}
         {title.isFeatured && (
-          <span className="absolute top-2 left-2 rounded-md bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
-            ★ Featured
+          <span className={cn(libChip, "bg-lib-ink text-lib-neon absolute top-2.5 left-2.5")}>
+            <Star aria-hidden className="h-3 w-3 fill-current" />
+            Featured
           </span>
         )}
       </div>
 
-      {/* Body */}
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-medium tracking-wide text-stone-500 uppercase">
+      <div className="border-lib-ink/10 flex flex-1 flex-col gap-2 border-t-2 p-4">
+        <div className="text-lib-ink/50 flex items-center justify-between gap-2 text-[11px] font-extrabold tracking-wide uppercase">
           <span>{labelOrRaw(CATEGORY_LABELS, title.category)}</span>
           <span>{AGE_LABELS[title.ageRange] ?? title.ageRange}</span>
         </div>
 
-        <h3 className="font-medium text-stone-900 group-hover:text-stone-700">{title.name}</h3>
+        <h3 className="font-display text-lib-ink group-hover:text-lib-violet text-[17px] leading-snug font-semibold">
+          {title.name}
+        </h3>
 
         {title.description && (
-          <p className="line-clamp-2 text-sm text-stone-500">{title.description}</p>
+          <p className="text-lib-ink/60 line-clamp-2 text-sm">{title.description}</p>
         )}
 
-        {/* Lesson count */}
-        <p className="mt-auto text-xs text-stone-500">
+        <p className="text-lib-ink/60 mt-auto text-xs font-semibold">
           {title.lessonCount} lesson{title.lessonCount !== 1 ? "s" : ""}
-          {hasFreeLessons && (
-            <span className="ml-1 text-emerald-700">· {title.freeLessons} free</span>
-          )}
+          {hasFreeLessons && <span className="text-lib-ink ml-1">· {title.freeLessons} free</span>}
         </p>
 
-        {/* Skill tags */}
         {skillTags.length > 0 && (
           <ul className="flex flex-wrap gap-1.5 pt-1">
             {skillTags.map((tag) => (
               <li
                 key={tag.id}
-                className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-600"
+                className="bg-lib-cream text-lib-ink/70 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               >
                 {tag.label}
               </li>

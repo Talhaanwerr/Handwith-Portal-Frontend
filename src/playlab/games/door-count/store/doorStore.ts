@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { asRecord, oneOf, wholeNumber } from "@shared/utils/persisted";
-import { MODULE_ORDER, levelCount, type ModuleId } from "@games/door-count/constants/levels";
+import { MODULE_ORDER, levelCount, type ModuleId } from "@shared/art/door-count/levels";
 
 export type DoorScreen = "home" | "play" | "final";
 

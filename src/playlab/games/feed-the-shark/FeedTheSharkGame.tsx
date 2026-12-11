@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -16,10 +16,6 @@ import { SharkLevel } from "@games/feed-the-shark/components/SharkLevel";
 import { SharkComplete } from "@games/feed-the-shark/components/SharkComplete";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history bucket: splash is "menu", gameplay + completion collapse
  *  into "play" (13 auto-advancing rounds must not stack 13 history entries —
@@ -86,7 +82,7 @@ export function FeedTheSharkGame() {
     <GameStage>
       <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SharkSplash
               onStart={() => gate(handleStart, mode)}
               onExitPortal={() => router.push(PORTAL_ROUTE)}
@@ -95,14 +91,18 @@ export function FeedTheSharkGame() {
           </motion.div>
         )}
         {screen === "play" && roundIndex < TOTAL_ROUNDS && (
-          <motion.div key={`play-${roundIndex}`} className="absolute inset-0" {...SCREEN}>
+          <motion.div
+            key={`play-${roundIndex}`}
+            className="absolute inset-0"
+            {...SCREEN_TRANSITION}
+          >
             {/* keyed by round — each pair remounts fresh: clean local state,
                 fresh shark shuffle, zero carry-over, no manual reset logic */}
             <SharkLevel roundIndex={roundIndex} onRoundComplete={nextRound} />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SharkComplete
               onPlayAgain={handlePlayAgain}
               onExitPortal={() => router.push(PORTAL_ROUTE)}

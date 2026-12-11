@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { playClickSound } from "@shared/audio/sfx";
-import { ADD_LEVEL_CHOICES, type AddLevel } from "@games/tiny-toy-shop/constants/rounds";
+import { ADD_LEVEL_CHOICES, type AddLevel } from "@shared/art/tiny-toy-shop/rounds";
 
 /**
  * Easy / Medium / Hard — shown when the Add Them Up card is tapped, before the

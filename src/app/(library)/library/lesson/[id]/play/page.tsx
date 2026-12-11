@@ -28,7 +28,7 @@ import { GameTitleView, useGameTitle } from "@/features/library/components/title
 import { PlayerBar, type PlayerMode } from "@/features/library/components/player/PlayerBar";
 import { LessonBoard } from "@/features/library/components/player/LessonBoard";
 import { GamePlayer } from "@/features/super-admin/library/GamePlayer";
-import { Button } from "@/components/ui/button";
+import { libButton } from "@/features/library/theme";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -145,16 +145,18 @@ function LessonPlayContent() {
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-stone-600" />
+        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
       </div>
     );
   }
 
   if (isError || !lesson || !playable) {
     return (
-      <div className="space-y-3 p-6">
-        <p className="text-stone-700">Could not load this lesson.</p>
-        <Link href={ROUTES.LIBRARY_TITLE} className="text-sm underline">
+      <div className="border-lib-ink/20 space-y-4 rounded-3xl border-2 border-dashed bg-white/60 py-16 text-center">
+        <p className="font-heading text-lib-ink text-xl font-semibold">
+          Could not load this lesson.
+        </p>
+        <Link href={ROUTES.LIBRARY_TITLE} className={libButton("secondary", "sm")}>
           Back to games
         </Link>
       </div>
@@ -164,10 +166,10 @@ function LessonPlayContent() {
   if (playable.kind === "unavailable") {
     return (
       <div className="mx-auto max-w-lg space-y-4 px-4 py-12 text-center">
-        <h1 className="font-serif text-2xl text-stone-900">{lesson.name}</h1>
-        <p className="text-sm text-stone-600">{playable.reason}</p>
-        <Link href={`${ROUTES.LIBRARY_LESSON}/${id}`}>
-          <Button variant="outline">Back</Button>
+        <h1 className="font-heading text-lib-ink text-2xl font-semibold">{lesson.name}</h1>
+        <p className="text-lib-ink/70 text-sm">{playable.reason}</p>
+        <Link href={`${ROUTES.LIBRARY_LESSON}/${id}`} className={libButton("secondary", "md")}>
+          Back
         </Link>
       </div>
     );
@@ -183,12 +185,14 @@ function LessonPlayContent() {
           <GameTitleView id={parentTitle.id} />
         </div>
       )}
-      {minimized && <div className="fixed inset-0 z-40 bg-stone-900/60" aria-hidden />}
+      {minimized && <div className="bg-lib-ink/60 fixed inset-0 z-40" aria-hidden />}
 
       <div
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-stone-900 transition-[width,height,border-radius] duration-300",
-          minimized ? "w-[70vw] rounded-2xl shadow-2xl" : "h-dvh w-screen rounded-none"
+          "bg-lib-ink fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden transition-[width,height,border-radius] duration-300",
+          minimized
+            ? "border-lib-ink w-[70vw] rounded-[28px] border-4 shadow-[0_10px_0_rgba(0,0,0,0.35)]"
+            : "h-dvh w-screen rounded-none"
         )}
         // minimized: the game itself is 70% of the screen, with the same bar on top of it
         style={
@@ -201,7 +205,11 @@ function LessonPlayContent() {
           lessonCount={lessons.length}
           mode={mode}
           onMode={setMode}
-          onLeave={() => router.push(gameHref)}
+          onLeave={() => {
+            // leaving with ✕ still saves the play (time on the dashboard and in history)
+            if (!summary) void finishPlay();
+            router.push(gameHref);
+          }}
         />
 
         <div ref={stageRef} className="relative min-h-0 flex-1 bg-white">
@@ -252,7 +260,7 @@ export default function LessonPlayPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[50vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-stone-600" />
+          <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
         </div>
       }
     >

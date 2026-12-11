@@ -1,6 +1,6 @@
 "use client";
 
-import { Thing } from "@games/number-groups/components/SumParts";
+import { Thing } from "@shared/kits/ng/components/SumParts";
 import type { ModuleId } from "@games/drum-beats/constants/rounds";
 
 /** A module in miniature for its home card: the drum and its row of dots. */

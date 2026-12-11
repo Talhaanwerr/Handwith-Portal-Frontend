@@ -4,11 +4,21 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Loader2, Play } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { GAMES } from "@/constants/games";
 import { libraryApi } from "@/features/library/api";
 import { LibraryContentCard } from "@/features/library/components/LibraryContentCard";
 import { ChildSelectModal } from "@/features/library/components/ChildSelectModal";
+import {
+  DetailFact,
+  DetailPlanChip,
+  PlayCardHead,
+  detailNoticeClass,
+  playCardClass,
+} from "@/features/library/components/DetailParts";
+import { libButton, libEyebrow, libLink, libMarker } from "@/features/library/theme";
+import { cn } from "@/lib/utils";
 import {
   AGE_LABELS,
   DIFFICULTY_LABELS,
@@ -22,7 +32,6 @@ import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token
 import { useLibrary } from "@/providers/library-provider";
 import { parseLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { libraryTokenManager } from "@/lib/library-token";
-import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-error";
 import { GAME_SCENE_ICONS } from "@shared/components/icons/GameSceneIcons";
 
@@ -160,12 +169,20 @@ export default function LibraryGameDetailPage() {
     }
   }
 
-  if (isLoading) return <p className="text-sm text-stone-500">Loading…</p>;
+  if (isLoading) {
+    return (
+      <div className="text-lib-ink/60 flex min-h-[60vh] items-center justify-center gap-2 font-semibold">
+        <Loader2 className="text-lib-violet h-5 w-5 animate-spin" /> Loading…
+      </div>
+    );
+  }
   if (isError || !item) {
     return (
-      <div className="space-y-3">
-        <p className="text-stone-700">Content not found or not published.</p>
-        <Link href={ROUTES.LIBRARY_BROWSE} className="text-sm text-stone-600 underline">
+      <div className="border-lib-ink/20 space-y-4 rounded-3xl border-2 border-dashed bg-white/60 py-16 text-center">
+        <p className="font-heading text-lib-ink text-xl font-semibold">
+          Content not found or not published.
+        </p>
+        <Link href={ROUTES.LIBRARY_BROWSE} className={libButton("secondary", "sm")}>
           Back to browse
         </Link>
       </div>
@@ -179,14 +196,17 @@ export default function LibraryGameDetailPage() {
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
-      <Link href={ROUTES.LIBRARY_BROWSE} className="text-sm text-stone-500 hover:text-stone-800">
-        ← Browse
+      <Link
+        href={ROUTES.LIBRARY_BROWSE}
+        className="text-lib-ink/60 hover:text-lib-violet inline-flex items-center gap-1.5 text-sm font-semibold"
+      >
+        <ArrowLeft aria-hidden className="h-4 w-4" /> Browse
       </Link>
 
       <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-start">
         <div className="space-y-4">
           <div
-            className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100"
+            className="border-lib-ink bg-lib-ink/5 overflow-hidden rounded-3xl border-2 shadow-[0_5px_0_#1b2547]"
             style={
               !item.thumbnailUrl && gameMeta ? { backgroundColor: gameMeta.colors.bg } : undefined
             }
@@ -211,37 +231,30 @@ export default function LibraryGameDetailPage() {
                 {gameMeta.glyph}
               </div>
             ) : (
-              <div className="flex aspect-[16/10] items-center justify-center text-sm text-stone-400">
+              <div className="text-lib-ink/40 flex aspect-[16/10] items-center justify-center text-sm font-semibold">
                 {labelOrRaw(TYPE_LABELS, item.type)}
               </div>
             )}
           </div>
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium tracking-wide text-stone-500 uppercase">
-              {labelOrRaw(TYPE_LABELS, item.type)} · {item.tier === "PREMIUM" ? "Premium" : "Free"}
+          <div className="space-y-2.5 pt-2">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className={libEyebrow}>{labelOrRaw(TYPE_LABELS, item.type)}</span>
+              <DetailPlanChip tier={item.tier} />
             </p>
-            <h1 className="font-serif text-3xl text-stone-900">{item.title}</h1>
-            {item.description && <p className="text-stone-600">{item.description}</p>}
+            <h1 className="font-heading text-lib-ink text-3xl font-semibold sm:text-4xl">
+              <span className={libMarker}>{item.title}</span>
+            </h1>
+            {item.description && (
+              <p className="text-lib-ink/75 leading-relaxed">{item.description}</p>
+            )}
           </div>
 
-          <dl className="grid grid-cols-2 gap-3 text-sm text-stone-600 sm:grid-cols-4">
-            <div>
-              <dt className="text-stone-400">Age</dt>
-              <dd>{labelOrRaw(AGE_LABELS, item.ageRange)}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-400">Difficulty</dt>
-              <dd>{labelOrRaw(DIFFICULTY_LABELS, item.difficulty)}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-400">Duration</dt>
-              <dd>{labelOrRaw(DURATION_LABELS, item.duration)}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-400">Plays</dt>
-              <dd>{item.playCount}</dd>
-            </div>
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <DetailFact label="Age" value={labelOrRaw(AGE_LABELS, item.ageRange)} />
+            <DetailFact label="Difficulty" value={labelOrRaw(DIFFICULTY_LABELS, item.difficulty)} />
+            <DetailFact label="Duration" value={labelOrRaw(DURATION_LABELS, item.duration)} />
+            <DetailFact label="Plays" value={String(item.playCount)} />
           </dl>
 
           {item.tags.length > 0 && (
@@ -249,7 +262,7 @@ export default function LibraryGameDetailPage() {
               {item.tags.map((tag) => (
                 <li
                   key={tag.id}
-                  className="rounded-full bg-stone-200/70 px-2.5 py-0.5 text-xs text-stone-700"
+                  className="border-lib-ink/10 text-lib-ink rounded-full border-2 bg-white px-3 py-0.5 text-xs font-semibold"
                 >
                   {tag.label}
                 </li>
@@ -258,55 +271,74 @@ export default function LibraryGameDetailPage() {
           )}
         </div>
 
-        <aside className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+        <aside className={playCardClass}>
           {allowed ? (
             <>
-              <h2 className="font-medium text-stone-900">Ready to play?</h2>
-              <p className="text-sm text-stone-500">
+              <PlayCardHead icon="play" title="Ready to play?" />
+              <p className="text-lib-ink/70 text-sm leading-relaxed">
                 {authMode === "library"
                   ? "We'll save this play to the selected child profile when possible."
                   : "You can play free content without an account. Sign in to track progress."}
               </p>
-              <Button className="w-full" onClick={startPlayFlow} disabled={isStarting}>
+              <button
+                type="button"
+                className={libButton("primary", "lg", "w-full")}
+                onClick={startPlayFlow}
+                disabled={isStarting}
+              >
+                {isStarting ? (
+                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Play aria-hidden className="h-4 w-4 fill-current" />
+                )}
                 {isStarting ? "Starting…" : "Play now"}
-              </Button>
+              </button>
             </>
           ) : authMode === "library" || authMode === "portal" ? (
             <>
-              <h2 className="font-medium text-stone-900">Premium content</h2>
-              <p className="text-sm text-stone-500">
+              <PlayCardHead icon="lock" title="Premium content" />
+              <p className="text-lib-ink/70 text-sm leading-relaxed">
                 Your account is on the Free plan. Upgrade to Premium to unlock this item and all
                 Premium content.
               </p>
-              <Button className="w-full" disabled title="Payments coming soon">
+              <button
+                type="button"
+                className={libButton("primary", "lg", "bg-lib-orange text-lib-ink w-full")}
+                disabled
+                title="Payments coming soon"
+              >
                 Upgrade to Premium
-              </Button>
-              <p className="text-center text-xs text-stone-400">
+              </button>
+              <p className="text-lib-ink/50 text-center text-xs">
                 Self-serve billing is not available yet. Ask your admin to set your account to
                 Premium, or check back soon.
               </p>
             </>
           ) : (
             <>
-              <h2 className="font-medium text-stone-900">Premium content</h2>
-              <p className="text-sm text-stone-500">
+              <PlayCardHead icon="lock" title="Premium content" />
+              <p className="text-lib-ink/70 text-sm leading-relaxed">
                 Create a free account or log in, then upgrade to Premium to play this item.
               </p>
-              <div className="flex flex-col gap-2">
-                <Link href={ROUTES.LIBRARY_REGISTER}>
-                  <Button className="w-full">Create free account</Button>
+              <div className="flex flex-col gap-3">
+                <Link
+                  href={ROUTES.LIBRARY_REGISTER}
+                  className={libButton("primary", "lg", "w-full")}
+                >
+                  Create free account
                 </Link>
-                <Link href={ROUTES.LIBRARY_LOGIN}>
-                  <Button variant="outline" className="w-full">
-                    Log in
-                  </Button>
+                <Link
+                  href={ROUTES.LIBRARY_LOGIN}
+                  className={libButton("secondary", "lg", "w-full")}
+                >
+                  Log in
                 </Link>
               </div>
             </>
           )}
 
           {playError && (
-            <p role="alert" className="text-sm text-amber-800">
+            <p role="alert" className={detailNoticeClass}>
               {playError}
             </p>
           )}
@@ -314,7 +346,7 @@ export default function LibraryGameDetailPage() {
           {authMode === "library" && childrenList.length === 0 && (
             <Link
               href={ROUTES.LIBRARY_SETUP_CHILD}
-              className="block text-center text-sm text-stone-600 underline hover:text-stone-900"
+              className={cn(libLink, "block text-center text-sm")}
             >
               Set up a child profile
             </Link>
@@ -324,8 +356,8 @@ export default function LibraryGameDetailPage() {
 
       {related.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-stone-900">Related content</h2>
-          <ul className="grid gap-4 sm:grid-cols-3">
+          <h2 className="font-heading text-lib-ink text-2xl font-semibold">Related content</h2>
+          <ul className="grid gap-5 sm:grid-cols-3">
             {related.map((r) => (
               <li key={r.id}>
                 <LibraryContentCard item={r} />

@@ -98,6 +98,7 @@ export type SearchLessonHit = {
   name: string;
   description: string | null;
   thumbnailUrl: string | null;
+  fileId: string | null;
   tier: "FREE" | "PREMIUM";
   difficulty: string;
   playCount: number;
@@ -266,6 +267,7 @@ export type GameTitleCard = {
   name: string;
   description: string | null;
   thumbnailUrl: string | null;
+  youtubeUrl?: string | null;
   category: string;
   categoryLabel: string;
   ageRange: string;

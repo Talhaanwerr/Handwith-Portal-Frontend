@@ -4,10 +4,10 @@ import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
 import { Burst } from "@shared/components/game/Burst";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
+import { CrossMark } from "@shared/art/CrossMark";
 import { MouseFoot, MouseHead, MouseTail } from "@games/find-the-mouse/components/SceneArt";
 import { BURROWS } from "@games/find-the-mouse/constants/scene";
-import { shake } from "@games/find-the-mouse/utils/shake";
+import { shake } from "@shared/utils/shake";
 
 /** Where a mouse's head is: down inside the hole, just its ears and eyes over
  *  the rim (the "ears" clue), poking out of it (clipped by the round opening,

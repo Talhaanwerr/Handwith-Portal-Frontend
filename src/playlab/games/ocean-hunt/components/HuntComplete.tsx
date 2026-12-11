@@ -2,7 +2,7 @@
 
 import { AlphabetFinale } from "@shared/components/game/AlphabetFinale";
 import { HuntWorld } from "@games/ocean-hunt/components/HuntScreens";
-import { FriendlyShark } from "@games/feed-the-shark/components/SharkArt";
+import { FriendlyShark } from "@shared/art/SharkArt";
 import { useHuntStore } from "@games/ocean-hunt/store/huntStore";
 import { clipText } from "@shared/audio/voice";
 

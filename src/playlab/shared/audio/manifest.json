@@ -1030,6 +1030,12 @@
       "text": "top",
       "speak": "top!"
     },
+    "word-shirt": {
+      "file": "/audio/words/shirt.mp3",
+      "text": "shirt",
+      "speak": "shirt!",
+      "speakUntilRecorded": true
+    },
     "word-tub": {
       "file": "/audio/words/tub.mp3",
       "text": "tub",
@@ -9311,7 +9317,7 @@
     "sw-a": {
       "file": "/audio/sight-words/a.mp3",
       "text": "a",
-      "speak": "a",
+      "speak": "uh",
       "speakUntilRecorded": true
     },
     "sw-the": {
@@ -9596,10 +9602,76 @@
       "speak": "Which one belongs here?",
       "speakUntilRecorded": true
     },
-    "owd-odd": {
-      "file": "/audio/our-world/odd.mp3",
-      "text": "Which one does not belong?",
-      "speak": "Which one does not belong?",
+    "owd-odd-farm": {
+      "file": "/audio/our-world/odd-farm.mp3",
+      "text": "Which one is not a farm animal?",
+      "speak": "Which one is not a farm animal?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-jungle": {
+      "file": "/audio/our-world/odd-jungle.mp3",
+      "text": "Which one is not a jungle animal?",
+      "speak": "Which one is not a jungle animal?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-sea": {
+      "file": "/audio/our-world/odd-sea.mp3",
+      "text": "Which one does not live in the sea?",
+      "speak": "Which one does not live in the sea?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-sky": {
+      "file": "/audio/our-world/odd-sky.mp3",
+      "text": "Which one is not in the sky?",
+      "speak": "Which one is not in the sky?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-road": {
+      "file": "/audio/our-world/odd-road.mp3",
+      "text": "Which one does not go on the road?",
+      "speak": "Which one does not go on the road?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-home": {
+      "file": "/audio/our-world/odd-home.mp3",
+      "text": "Which one is not in the house?",
+      "speak": "Which one is not in the house?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-eat": {
+      "file": "/audio/our-world/odd-eat.mp3",
+      "text": "Which one can we not eat?",
+      "speak": "Which one can we not eat?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-no-eat": {
+      "file": "/audio/our-world/odd-no-eat.mp3",
+      "text": "Which one can we eat?",
+      "speak": "Which one can we eat?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-wear": {
+      "file": "/audio/our-world/odd-wear.mp3",
+      "text": "Which one do we not wear?",
+      "speak": "Which one do we not wear?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-toys": {
+      "file": "/audio/our-world/odd-toys.mp3",
+      "text": "Which one is not a toy?",
+      "speak": "Which one is not a toy?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-body": {
+      "file": "/audio/our-world/odd-body.mp3",
+      "text": "Which one is not a body part?",
+      "speak": "Which one is not a body part?",
+      "speakUntilRecorded": true
+    },
+    "owd-odd-kitchen": {
+      "file": "/audio/our-world/odd-kitchen.mp3",
+      "text": "Which one is not in the kitchen?",
+      "speak": "Which one is not in the kitchen?",
       "speakUntilRecorded": true
     },
     "owd-place-farm": {
@@ -9764,18 +9836,6 @@
       "speak": "Roll or stay? Let's find out!",
       "speakUntilRecorded": true
     },
-    "tri-mode-grow": {
-      "file": "/audio/try-it/mode-grow.mp3",
-      "text": "Does it grow? Let's find out!",
-      "speak": "Does it grow? Let's find out!",
-      "speakUntilRecorded": true
-    },
-    "tri-mode-wind": {
-      "file": "/audio/try-it/mode-wind.mp3",
-      "text": "Will the wind blow it away? Let's find out!",
-      "speak": "Will the wind blow it away? Let's find out!",
-      "speakUntilRecorded": true
-    },
     "tri-ask-float": {
       "file": "/audio/try-it/ask-float.mp3",
       "text": "Will it float or sink?",
@@ -9786,18 +9846,6 @@
       "file": "/audio/try-it/ask-roll.mp3",
       "text": "Will it roll or stay?",
       "speak": "Will it roll or stay?",
-      "speakUntilRecorded": true
-    },
-    "tri-ask-grow": {
-      "file": "/audio/try-it/ask-grow.mp3",
-      "text": "Will it grow?",
-      "speak": "Will it grow?",
-      "speakUntilRecorded": true
-    },
-    "tri-ask-wind": {
-      "file": "/audio/try-it/ask-wind.mp3",
-      "text": "Will it fly away or stay?",
-      "speak": "Will it fly away or stay?",
       "speakUntilRecorded": true
     },
     "tri-is-floats": {
@@ -9822,30 +9870,6 @@
       "file": "/audio/try-it/is-stays.mp3",
       "text": "It stays!",
       "speak": "It stays!",
-      "speakUntilRecorded": true
-    },
-    "tri-is-grows": {
-      "file": "/audio/try-it/is-grows.mp3",
-      "text": "It grows!",
-      "speak": "It grows!",
-      "speakUntilRecorded": true
-    },
-    "tri-is-same": {
-      "file": "/audio/try-it/is-same.mp3",
-      "text": "It does not grow!",
-      "speak": "It does not grow!",
-      "speakUntilRecorded": true
-    },
-    "tri-is-flies": {
-      "file": "/audio/try-it/is-flies.mp3",
-      "text": "It flies away!",
-      "speak": "It flies away!",
-      "speakUntilRecorded": true
-    },
-    "tri-is-put": {
-      "file": "/audio/try-it/is-put.mp3",
-      "text": "It stays put!",
-      "speak": "It stays put!",
       "speakUntilRecorded": true
     },
     "tri-watch": {

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useOceanStore, type OceanScreen } from "@games/ocean-abc/store/oceanStore";
@@ -20,10 +20,6 @@ import { OceanLevel } from "@games/ocean-abc/components/OceanLevel";
 import { OceanComplete } from "@games/ocean-abc/components/OceanComplete";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /**
  * The history step for a screen.
@@ -91,27 +87,31 @@ export function OceanAbcGame() {
     <GameStage>
       <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <OceanSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "mode" && (
-          <motion.div key="mode" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="mode" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <OceanModeSelect />
           </motion.div>
         )}
         {screen === "popMode" && (
-          <motion.div key="popMode" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="popMode" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <OceanPopModeSelect />
           </motion.div>
         )}
         {screen === "modules" && (
-          <motion.div key="modules" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="modules" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <OceanModules onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "grid" && (
-          <motion.div key={`grid-${letterCase}`} className="absolute inset-0" {...SCREEN}>
+          <motion.div
+            key={`grid-${letterCase}`}
+            className="absolute inset-0"
+            {...SCREEN_TRANSITION}
+          >
             <OceanGrid />
           </motion.div>
         )}
@@ -121,13 +121,13 @@ export function OceanAbcGame() {
           <motion.div
             key={`level-${currentLetter}-${letterCase}`}
             className="absolute inset-0"
-            {...SCREEN}
+            {...SCREEN_TRANSITION}
           >
             <OceanLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <OceanComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

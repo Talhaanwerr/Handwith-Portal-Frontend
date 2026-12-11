@@ -31,15 +31,17 @@ export function PlayerBar({ gameName, lessonNumber, lessonCount, mode, onMode, o
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center gap-3 bg-stone-900 text-white",
+        "bg-lib-ink flex shrink-0 items-center gap-3 border-b-2 border-white/10 text-white",
         roomy ? "px-5" : "px-3"
       )}
       style={{ height: playerBarHeight(short, smUp) }}
     >
-      <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
-        <p className={cn("truncate font-semibold", roomy ? "text-lg" : "text-base")}>{gameName}</p>
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <p className={cn("font-heading truncate font-semibold", roomy ? "text-lg" : "text-base")}>
+          {gameName}
+        </p>
         {lessonNumber !== null && (
-          <p className="shrink-0 text-sm text-white/60">
+          <p className="bg-lib-neon text-lib-ink shrink-0 rounded-full px-2.5 py-0.5 text-xs font-extrabold">
             {roomy ? "Lesson " : ""}
             {lessonNumber} of {lessonCount}
           </p>
@@ -73,7 +75,7 @@ export function PlayerBar({ gameName, lessonNumber, lessonCount, mode, onMode, o
         aria-label="Leave the game"
         title="Leave the game"
         className={cn(
-          "grid shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20",
+          "hover:bg-lib-orange hover:text-lib-ink grid shrink-0 place-items-center rounded-full bg-white/10 transition",
           roomy ? "h-11 w-11" : "h-9 w-9"
         )}
       >
@@ -105,7 +107,7 @@ function PillButton({
       className={cn(
         "flex items-center gap-2 rounded-full text-sm font-semibold transition",
         withLabel ? "h-9 px-3.5" : "h-8 px-2.5",
-        active ? "bg-white text-stone-900" : "text-white/80 hover:text-white"
+        active ? "text-lib-ink bg-white" : "text-white/75 hover:text-white"
       )}
     >
       {children}

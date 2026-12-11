@@ -6,9 +6,9 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip, clipText } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { DotFace, Frog, Pond } from "@games/pond-numbers/components/PondArt";
-import type { ModuleId } from "@games/pond-numbers/constants/rounds";
+import { Teacher } from "@shared/art/Teacher";
+import { DotFace, Frog, Pond } from "@shared/art/PondArt";
+import type { ModuleId } from "@shared/art/pond-numbers/rounds";
 
 const ENTER_LINES = ["pond-welcome", "mouse-pick-one"];
 

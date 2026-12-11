@@ -8,12 +8,12 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { useHandAt } from "@games/birthday-party/hooks/useHandAt";
+import { Picture } from "@shared/art/PictureArt";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { useHandAt } from "@shared/hooks/useHandBetween";
 import {
   Destination,
   FLIGHT_S,
@@ -22,7 +22,7 @@ import {
   SpaceWorld,
   Tower,
   type Flight,
-} from "@games/rocket-countdown/components/RocketParts";
+} from "@shared/worlds/RocketParts";
 import { COUNT_ROUNDS, startOf, tapOrder } from "@games/rocket-countdown/constants/rounds";
 
 const COUNT_FROM = "rkc-count-from";

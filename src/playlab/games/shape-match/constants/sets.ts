@@ -20,13 +20,7 @@
  */
 
 import { unit } from "@shared/utils/hash";
-import {
-  HUES,
-  SHAPE_PATHS,
-  type HueId,
-  type Piece,
-  type ShapeId,
-} from "@games/shape-match/constants/shapes";
+import { HUES, SHAPE_PATHS, type HueId, type Piece, type ShapeId } from "@shared/art/shapes/shapes";
 
 /** Every shape and every colour, in a fixed order, for building near-misses. */
 const SHAPES = Object.keys(SHAPE_PATHS) as readonly ShapeId[];

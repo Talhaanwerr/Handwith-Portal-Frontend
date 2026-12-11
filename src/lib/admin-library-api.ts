@@ -151,8 +151,15 @@ export const adminLibraryApi = {
   updateContent: (id: string, payload: Partial<CreateContentPayload>) =>
     apiClient.patch<ApiEnvelope<AdminContentItem>>(`/library/content/${id}`, payload),
 
+  /** Soft hide — restorable */
   deleteContent: (id: string) =>
     apiClient.delete<ApiEnvelope<AdminContentItem>>(`/library/content/${id}`),
+
+  reactivateContent: (id: string) =>
+    apiClient.patch<ApiEnvelope<AdminContentItem>>(`/library/content/${id}/reactivate`),
+
+  hardDeleteContent: (id: string) =>
+    apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/library/content/${id}/hard`),
 
   setTags: (id: string, tagIds: string[]) =>
     apiClient.post<ApiEnvelope<AdminContentItem>>(`/library/content/${id}/tags`, { tagIds }),

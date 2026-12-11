@@ -40,15 +40,7 @@ export const SHELF_TITLES: readonly ShelfTitle[] = [
   {
     title: "Sounds & Phonics",
     category: "literacy",
-    ids: [
-      "brick-first-sound",
-      "phonics-show",
-      "sound-show",
-      "odd-sound",
-      "magnet-match-lower",
-      // Candy ABC: a whole game that the restructure doc never placed
-      "letter-treats",
-    ],
+    ids: ["brick-first-sound", "phonics-show", "sound-show", "odd-sound", "magnet-match-lower"],
   },
   {
     title: "Under the Sea ABC",

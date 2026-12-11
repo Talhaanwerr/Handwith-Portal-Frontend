@@ -4,9 +4,10 @@ import { AGE_LABELS, CATEGORY_LABELS, DIFFICULTY_LABELS, labelOrRaw } from "./la
 /**
  * Helpers for the game (title) page and the lesson player.
  *
- * The backend gives a game one free-text Description. The page reads three
- * things out of it, so admins can fill the new layout without a schema change:
- *   - a YouTube link on its own line → the trailer;
+ * The backend gives a game one free-text Description. The page reads these
+ * out of it, so admins can fill the new layout without more fields:
+ *   - a YouTube link on its own line → the trailer, for games whose YouTube
+ *     field (GameTitle.youtubeUrl, which comes first) is still empty;
  *   - lines that start with "-", "*" or "•" → the short "what your child does" lines
  *     shown on the banner;
  *   - a short first line (one line, no full stop) → the About heading;

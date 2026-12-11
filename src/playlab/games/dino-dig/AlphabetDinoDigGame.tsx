@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -19,10 +19,6 @@ import { StonesLevel } from "@games/dino-dig/components/StonesLevel";
 import { DinoComplete } from "@games/dino-dig/components/DinoComplete";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history bucket: the mode-picking splash and River Crossing's start
  *  screen are both "menu" (browsing, not playing); the modes and the finale
@@ -88,7 +84,7 @@ export function AlphabetDinoDigGame() {
     <GameStage>
       <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <DinoSplash
               only={lesson}
               onPick={(m) => gate(() => startMode(m), m)}
@@ -97,17 +93,17 @@ export function AlphabetDinoDigGame() {
           </motion.div>
         )}
         {screen === "case-select" && (
-          <motion.div key="case-select" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="case-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <DinoCaseSelect />
           </motion.div>
         )}
         {screen === "stones-start" && (
-          <motion.div key="stones-start" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="stones-start" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <StonesStart />
           </motion.div>
         )}
         {screen === "play" && mode === "feed" && (
-          <motion.div key={`feed-${feedRun}`} className="absolute inset-0" {...SCREEN}>
+          <motion.div key={`feed-${feedRun}`} className="absolute inset-0" {...SCREEN_TRANSITION}>
             {/* remounts fresh from the picker or Play Again — a new shuffled
                 menu every session, no manual reset logic */}
             <FeedLevel letterCase={letterCase} run={feedRun} onComplete={completeFeed} />
@@ -117,7 +113,7 @@ export function AlphabetDinoDigGame() {
           <motion.div
             key={`stones-${letterCase}-${stonesRound}`}
             className="absolute inset-0"
-            {...SCREEN}
+            {...SCREEN_TRANSITION}
           >
             {/* keyed by crossing — each crossing remounts clean: fresh stones,
                 zero drag carry-over */}
@@ -129,7 +125,7 @@ export function AlphabetDinoDigGame() {
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <DinoComplete
               mode={mode}
               letterCase={letterCase}

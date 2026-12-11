@@ -14,7 +14,7 @@ import type { CountLevel, Level, SequenceLevel } from "@games/number-safari/cons
 import { SCATTER_MAX, numbersFor } from "@games/number-safari/constants/levels";
 import { NumberBubble } from "@games/number-safari/components/NumberBubble";
 import { Spark, Thing } from "@games/number-safari/components/SceneArt";
-import { Teacher } from "@games/door-count/components/Teacher";
+import { Teacher } from "@shared/art/Teacher";
 import { Burst } from "@shared/components/game/Burst";
 import { Confetti } from "@shared/components/game/Confetti";
 import { Ripple } from "@shared/components/game/Ripple";

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
@@ -16,10 +16,6 @@ import { SortBoard } from "@games/sort-it/components/SortBoard";
 import { AllDone, ModuleScreen, SplashScreen } from "@games/sort-it/components/SortScreens";
 
 /** Screens cross-fade (no `mode="wait"`); a leaving screen takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 function toBucket(screen: SortScreen): "menu" | "pick" | "play" {
   if (screen === "splash") return "menu";
@@ -86,7 +82,7 @@ export function SortItGame() {
       <div className="so-root">
         <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen
                 onStart={() => (lesson ? pick(lesson) : setScreen("pick"))}
                 onExitPortal={exitPortal}
@@ -95,13 +91,13 @@ export function SortItGame() {
           )}
 
           {screen === "pick" && (
-            <motion.div key="pick" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="pick" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ModuleScreen onPick={pick} onBack={() => setScreen("splash")} />
             </motion.div>
           )}
 
           {screen === "play" && index < activities.length && (
-            <motion.div key={activity.id} className="absolute inset-0" {...SCREEN}>
+            <motion.div key={activity.id} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* keyed by activity — every board mounts empty */}
               <SortBoard
                 activity={activity}
@@ -115,7 +111,7 @@ export function SortItGame() {
           )}
 
           {screen === "complete" && (
-            <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <AllDone
                 boards={activities.length}
                 onAgain={() => beginModule(lesson ?? rule)}

@@ -7,7 +7,7 @@ import { memo } from "react";
  * room from Color & Shape Friends, reused as it is — see NhWorlds):
  *
  *   • the workbench — Play Street Pals' wooden dining table (restated in
- *     number-groups.css as `.ng-table`), given a drawer apron so it reads as
+ *     ng.css (shared/kits/ng) as `.ng-table`), given a drawer apron so it reads as
  *     a bench; plain CSS layers, so it stretches to any screen;
  *   • the tool rack — a small pegboard on the wall with a hammer, a
  *     screwdriver, scissors and a reel of thread (a missing prop: nothing in

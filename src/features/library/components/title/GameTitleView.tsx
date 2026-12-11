@@ -9,12 +9,14 @@ import { libraryApi } from "../../api";
 import { CATEGORY_LABELS, labelOrRaw } from "../../labels";
 import { orderedLessons, readTitleCopy, titleTagGroups } from "../../title-content";
 import { useLessonLaunch } from "../../use-lesson-launch";
+import { parseYoutubeVideoId } from "../../youtube";
 import { useLibrary } from "@/providers/library-provider";
 import { TitleHero, type PremiumLink } from "./TitleHero";
 import { TrailerAbout } from "./TrailerAbout";
 import { TagStrip } from "./TagStrip";
 import { LessonPath } from "./LessonPath";
 import { MoreLikeThis } from "./MoreLikeThis";
+import { libButton } from "../../theme";
 
 export function useGameTitle(id: string | undefined) {
   return useQuery({
@@ -34,13 +36,11 @@ export function GameTitleView({ id }: { id: string }) {
   const title = titleQuery.data?.data;
   const { launch, canPlay, startingId, childPicker } = useLessonLaunch();
   const { authMode } = useLibrary();
-  // "See Premium": sign up when signed out; payments are not built yet for a
-  // signed-in Free account; hidden for an account that already has Premium.
+  // "See Premium": sign-up when signed out, the account's Plan page when signed in
+  // on Free; hidden for an account that already has Premium.
   const premium: PremiumLink = canPlay("PREMIUM")
     ? null
-    : authMode === "anonymous"
-      ? { href: ROUTES.LIBRARY_REGISTER }
-      : { soon: true };
+    : { href: authMode === "anonymous" ? ROUTES.LIBRARY_REGISTER : ROUTES.LIBRARY_PROFILE_PLAN };
 
   const view = useMemo(() => {
     if (!title) return null;
@@ -51,6 +51,11 @@ export function GameTitleView({ id }: { id: string }) {
       .map((t) => t.label);
     return {
       copy,
+      // the game's YouTube field; older games may still carry the link in their description
+      trailerId:
+        (title.youtubeUrl ? parseYoutubeVideoId(title.youtubeUrl) : null) ??
+        copy.trailer?.videoId ??
+        null,
       // with no "-" lines in the description, the banner lists the skills practised
       lines: copy.lines.length > 0 ? copy.lines : skillLines,
       groups: titleTagGroups(title),
@@ -60,8 +65,8 @@ export function GameTitleView({ id }: { id: string }) {
 
   if (titleQuery.isLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center gap-2 text-stone-500">
-        <Loader2 className="h-5 w-5 animate-spin" /> Loading...
+      <div className="text-lib-ink/60 flex min-h-[60vh] items-center justify-center gap-2 font-semibold">
+        <Loader2 className="text-lib-violet h-5 w-5 animate-spin" /> Loading...
       </div>
     );
   }
@@ -69,8 +74,8 @@ export function GameTitleView({ id }: { id: string }) {
   if (titleQuery.isError || !title || !view) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-        <p className="text-stone-500">Game not found.</p>
-        <Link href={ROUTES.LIBRARY_TITLE} className="text-sm text-indigo-600 hover:underline">
+        <p className="font-heading text-lib-ink text-xl font-semibold">Game not found.</p>
+        <Link href={ROUTES.LIBRARY_TITLE} className={libButton("secondary", "sm")}>
           Back to games
         </Link>
       </div>
@@ -79,14 +84,17 @@ export function GameTitleView({ id }: { id: string }) {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <nav className="flex items-center gap-2 text-sm text-stone-500">
-        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-stone-800">
+      <nav
+        aria-label="Breadcrumb"
+        className="text-lib-ink/55 flex flex-wrap items-center gap-2 text-sm font-semibold"
+      >
+        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-violet">
           Games
         </Link>
-        <span>/</span>
+        <span aria-hidden>/</span>
         <span>{title.categoryLabel || labelOrRaw(CATEGORY_LABELS, title.category)}</span>
-        <span>/</span>
-        <span className="text-stone-700">{title.name}</span>
+        <span aria-hidden>/</span>
+        <span className="text-lib-ink">{title.name}</span>
       </nav>
 
       <TitleHero
@@ -101,12 +109,14 @@ export function GameTitleView({ id }: { id: string }) {
         thumbnailUrl={title.thumbnailUrl}
         heading={view.copy.heading}
         about={view.copy.about}
-        trailer={view.copy.trailer}
+        videoId={view.trailerId}
       />
       <TagStrip groups={view.groups} />
 
       {view.lessons.length === 0 ? (
-        <p className="py-12 text-center text-stone-400">No lessons available yet.</p>
+        <p className="border-lib-ink/20 text-lib-ink/60 rounded-3xl border-2 border-dashed bg-white/60 py-12 text-center">
+          No lessons available yet.
+        </p>
       ) : (
         <LessonPath
           lessons={view.lessons}

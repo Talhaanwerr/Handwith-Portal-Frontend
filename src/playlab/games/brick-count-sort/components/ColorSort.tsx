@@ -2,13 +2,13 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import type { PlayApi } from "@games/brick-lab/engine/BrickShell";
-import { LooseBrick } from "@games/brick-lab/engine/BrickArt";
-import { RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
-import { snapBuzz } from "@games/brick-lab/engine/feel";
-import { COLORS, shade, type BrickColor } from "@games/brick-lab/engine/geometry";
-import { FACTORY_ROUNDS } from "@games/brick-lab/constants/models";
+import type { PlayApi } from "@shared/kits/bricks/BrickShell";
+import { LooseBrick } from "@shared/kits/bricks/BrickArt";
+import { RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
+import { snapBuzz } from "@shared/kits/bricks/feel";
+import { COLORS, shade, type BrickColor } from "@shared/kits/bricks/geometry";
+import { FACTORY_ROUNDS } from "@shared/kits/bricks/constants/models";
 import { useDragDrop } from "@shared/hooks/useDragDrop";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";

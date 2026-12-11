@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants";
 import { useLibrary } from "@/providers/library-provider";
@@ -11,6 +11,7 @@ import { ensureLibraryAccessToken } from "./ensure-access-token";
 import { canPlayContent } from "./tier-access";
 import { resolvePlayableFromLesson } from "./playable";
 import { ChildSelectModal } from "./components/ChildSelectModal";
+import { useActiveChildStore } from "./active-child";
 
 function readLibraryTierFromCookie(): "FREE" | "PREMIUM" | null {
   if (typeof document === "undefined") return null;
@@ -26,8 +27,9 @@ type LaunchOptions = {
 
 /**
  * Opens a lesson straight into the player, the way the lesson page's
- * "Play lesson" does: pick the child (asking when there is more than one),
- * start a tracked session, then go to /library/lesson/:id/play.
+ * "Play lesson" does: play for the child chosen in the header's "Who's playing?"
+ * (asking once when there is more than one and none is chosen yet), start a
+ * tracked session, then go to /library/lesson/:id/play.
  *
  * A lesson this account cannot play yet (Premium on a Free account) or one with
  * nothing to play goes to its lesson page instead, which explains why.
@@ -41,6 +43,10 @@ export function useLessonLaunch(): {
   const router = useRouter();
   const { authMode, hasLibrarySession } = useLibrary();
   const [startingId, setStartingId] = useState<string | null>(null);
+  // router.push resolves at once, but the player page can take seconds to load:
+  // the transition keeps the Play button busy until the new page is on screen
+  const [navPending, startNav] = useTransition();
+  const [navId, setNavId] = useState<string | null>(null);
   const [picker, setPicker] = useState<{
     lessonId: string;
     kids: ChildProfile[];
@@ -64,8 +70,11 @@ export function useLessonLaunch(): {
       if (sessionId) qs.set("sessionId", sessionId);
       const suffix = qs.toString() ? `?${qs.toString()}` : "";
       const href = `${ROUTES.LIBRARY_LESSON}/${lessonId}/play${suffix}`;
-      if (replace) router.replace(href);
-      else router.push(href);
+      setNavId(lessonId);
+      startNav(() => {
+        if (replace) router.replace(href);
+        else router.push(href);
+      });
     },
     [router]
   );
@@ -73,6 +82,8 @@ export function useLessonLaunch(): {
   const begin = useCallback(
     async (lessonId: string, childId: string, replace?: boolean) => {
       setStartingId(lessonId);
+      // the child picked here becomes "who's playing" everywhere
+      useActiveChildStore.getState().setChildId(childId);
       try {
         await ensureLibraryAccessToken();
         const res = await libraryApi.startSession({
@@ -99,40 +110,56 @@ export function useLessonLaunch(): {
         return;
       }
 
-      const token =
-        authMode === "library" || hasLibrarySession
-          ? await ensureLibraryAccessToken()
-          : libraryTokenManager.getAccessToken();
-      if (!token) {
-        goToPlay(lesson.id, undefined, undefined, options.replace);
-        return;
-      }
-
-      if (options.childId) {
-        await begin(lesson.id, options.childId, options.replace);
-        return;
-      }
-
-      let kids: ChildProfile[] = [];
+      // busy from the first tap: the token check and the children list below
+      // can take a moment before the session starts
+      setStartingId(lesson.id);
       try {
-        const res = await libraryApi.listChildren();
-        kids = (res.data ?? []).filter((c) => c.isActive);
-      } catch {
-        kids = [];
+        const token =
+          authMode === "library" || hasLibrarySession
+            ? await ensureLibraryAccessToken()
+            : libraryTokenManager.getAccessToken();
+        if (!token) {
+          goToPlay(lesson.id, undefined, undefined, options.replace);
+          return;
+        }
+
+        if (options.childId) {
+          await begin(lesson.id, options.childId, options.replace);
+          return;
+        }
+
+        let kids: ChildProfile[] = [];
+        try {
+          const res = await libraryApi.listChildren();
+          kids = (res.data ?? []).filter((c) => c.isActive);
+        } catch {
+          kids = [];
+        }
+        if (kids.length === 0) {
+          // the lesson page explains that a child profile is needed first
+          setNavId(lesson.id);
+          startNav(() => router.push(lessonPage));
+          return;
+        }
+        const chosen = kids.find((k) => k.id === useActiveChildStore.getState().childId);
+        if (chosen) {
+          await begin(lesson.id, chosen.id, options.replace);
+          return;
+        }
+        if (kids.length > 1) {
+          setPicker({ lessonId: lesson.id, kids, selected: kids[0]?.id ?? null });
+          return;
+        }
+        await begin(lesson.id, kids[0]!.id, options.replace);
+      } finally {
+        // from here the navigation transition (navPending) keeps it busy
+        setStartingId(null);
       }
-      if (kids.length === 0) {
-        // the lesson page explains that a child profile is needed first
-        router.push(lessonPage);
-        return;
-      }
-      if (kids.length > 1) {
-        setPicker({ lessonId: lesson.id, kids, selected: kids[0]?.id ?? null });
-        return;
-      }
-      await begin(lesson.id, kids[0]!.id, options.replace);
     },
     [authMode, begin, canPlay, goToPlay, hasLibrarySession, router]
   );
+
+  const busyId = startingId ?? (navPending ? navId : null);
 
   const childPicker = picker ? (
     <ChildSelectModal
@@ -143,9 +170,9 @@ export function useLessonLaunch(): {
       onConfirm={() => {
         if (picker.selected) void begin(picker.lessonId, picker.selected);
       }}
-      isStarting={startingId === picker.lessonId}
+      isStarting={busyId === picker.lessonId}
     />
   ) : null;
 
-  return { launch, canPlay, startingId, childPicker };
+  return { launch, canPlay, startingId: busyId, childPicker };
 }

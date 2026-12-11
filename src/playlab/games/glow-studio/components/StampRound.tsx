@@ -16,11 +16,11 @@ import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { unit } from "@shared/utils/hash";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { lineText } from "@games/paint-studio/components/psKit";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { NightWorld } from "@games/paint-studio/components/PsWorlds";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { lineText } from "@shared/kits/paint-studio/components/psKit";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { NightWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import {
   STAMP_ART,
   STAMP_KINDS,

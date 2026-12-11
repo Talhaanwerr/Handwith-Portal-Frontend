@@ -3,7 +3,7 @@
 import { memo, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
-import { F, PALETTE, Spec, Shade } from "@games/letter-treats/components/candy-world/CandyDefs";
+import { F, PALETTE, Spec, Shade } from "@shared/art/candy/CandyDefs";
 import {
   PARTS,
   type AnimalId,

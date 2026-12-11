@@ -1,9 +1,9 @@
 "use client";
 
-import { IconFrame } from "@games/paint-studio/components/IconFrame";
-import { PICTURES } from "@games/paint-studio/constants/pictures";
-import type { PaintId } from "@games/paint-studio/constants/paints";
-import { PaintPicture } from "@games/paint-studio/components/PaintPicture";
+import { IconFrame } from "@shared/kits/paint-studio/components/IconFrame";
+import { PICTURES } from "@shared/kits/paint-studio/constants/pictures";
+import type { PaintId } from "@shared/kits/paint-studio/constants/paints";
+import { PaintPicture } from "@shared/kits/paint-studio/components/PaintPicture";
 import type { MfModule } from "@games/magic-fill/constants/game";
 
 /** Each lesson's card: its first animal, half painted the lesson's way. */

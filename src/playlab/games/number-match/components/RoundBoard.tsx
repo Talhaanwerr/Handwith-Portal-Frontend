@@ -9,8 +9,8 @@ import {
   thingName,
   trayFor,
   type Round,
-} from "@games/number-match/constants/rounds";
-import { Card, Chip, Socket, ThingArt } from "@games/number-match/components/MatchArt";
+} from "@shared/art/numbers/matchRounds";
+import { Card, Chip, Socket, ThingArt } from "@shared/art/numbers/MatchArt";
 import { Burst } from "@shared/components/game/Burst";
 import { Confetti } from "@shared/components/game/Confetti";
 import { Ripple } from "@shared/components/game/Ripple";
@@ -20,6 +20,7 @@ import { findDropTarget, registerTarget, toRootPoint, type RootPoint } from "@sh
 import { cssVars } from "@shared/styles/cssVars";
 import { playCorrectSound, playPickUpSound, playSnapSound, playThudSound } from "@shared/audio/sfx";
 import { playClip, sayAfter } from "@shared/audio/voice";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
 
 /** Two lines the portal already has recorded, so this game needs no new
  *  audio made for it: one when the hand starts showing, one when a number
@@ -41,16 +42,18 @@ const MAX_TILT = 14;
 const MOVE_SLOP_PX = 8;
 /** How near a socket a dropped number counts as being over it. */
 const DROP_SLOP_PX = 44;
-/** The cards arrive, the things pop in, the question is asked, and THEN the
- *  hand shows how it is played — it must never talk over the reveal it is
- *  explaining, nor over the question. */
-const HAND_AFTER_MS = 2800;
 /** How long the question waits for the cards to slide in. */
 const ASK_AFTER_MS = 350;
+/** The hand's "watch carefully" is queued just after the question, so it
+ *  never talks over the question it is explaining. */
+const WATCH_AFTER_MS = ASK_AFTER_MS + 50;
+/** The cards and numbers have finished arriving: a hand shown sooner than
+ *  this is put on its number and socket again once they have. */
+const BOARD_SETTLED_MS = 900;
 
 interface BoardProps {
   round: Round;
-  /** 0-based: picks the paint, and the first round teaches itself. */
+  /** 0-based: picks the paint; the first round also says "watch carefully". */
   index: number;
   /** Input is ignored while a celebration plays over the top. */
   locked: boolean;
@@ -107,8 +110,15 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
   const [wrong, setWrong] = useState<number | null>(null);
   /** The socket that just refused a number. */
   const [bump, setBump] = useState<number | null>(null);
-  /** The ghost hand showing the very first round how it is played. */
-  const [hand, setHand] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
+  /** Where the ghost hand goes, measured when it shows (`key`: the board
+   *  state it was measured for). */
+  const [hand, setHand] = useState<{
+    fx: number;
+    fy: number;
+    tx: number;
+    ty: number;
+    key: string;
+  } | null>(null);
   const [touched, setTouched] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -148,26 +158,46 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
   }, [round]);
 
   /**
-   * THE FIRST ROUND TEACHES ITSELF.
+   * THE BOARD TEACHES ITSELF.
    *
-   * Nobody explains this game to a four-year-old, so on the very first round
-   * the portal's ghost hand does it once: it picks up the number that
-   * belongs to the first card and carries it down into the socket, and it
-   * keeps doing that until the child touches anything.
+   * Nobody explains this game to a four-year-old, so the portal's ghost hand
+   * does it: it picks up the number that belongs to the first empty card and
+   * carries it down into the socket, and it keeps doing that until the child
+   * touches anything. When it comes is the shared clock (useIdleHand): at
+   * once for the game's first hint, then after 10 s with no touch, every time
+   * the board waits for a move; every number placed starts the clock over.
    */
+  const nextCard = cards.findIndex((_, i) => placed[i] === undefined);
+  const handKey = `${index}#${Object.keys(placed).length}`;
+  const idle = useIdleHand(!done && !locked && !drag && !flight, handKey);
   useEffect(() => {
-    if (index !== 0 || touched) return;
-    const t = setTimeout(() => {
-      const from = chipRefs.current.get(answerFor(round, 0));
-      const to = socketRefs.current.get(0);
+    if (!idle || nextCard < 0) return;
+    const place = () => {
+      const from = chipRefs.current.get(answerFor(round, nextCard));
+      const to = socketRefs.current.get(nextCard);
       if (!from || !to) return;
       const a = centreOf(from);
       const b = centreOf(to);
-      setHand({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-      void sayAfter(WATCH_CLIP);
-    }, HAND_AFTER_MS);
-    return () => clearTimeout(t);
-  }, [index, touched, round, centreOf]);
+      setHand({ fx: a.x, fy: a.y, tx: b.x, ty: b.y, key: handKey });
+    };
+    const raf = requestAnimationFrame(place);
+    // a hand shown while the board is still arriving is put on its number
+    // and socket again once it has
+    const settle = setTimeout(place, BOARD_SETTLED_MS);
+    window.addEventListener("resize", place);
+    // the first round says what the hand is doing, until the child has
+    // touched something themselves
+    const say =
+      index === 0 && !touched
+        ? setTimeout(() => void sayAfter(WATCH_CLIP), WATCH_AFTER_MS)
+        : undefined;
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(settle);
+      clearTimeout(say);
+      window.removeEventListener("resize", place);
+    };
+  }, [idle, nextCard, handKey, index, touched, round, centreOf]);
 
   /** The whole round is won. */
   const finish = useCallback(() => {
@@ -224,7 +254,6 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
     (value: number, card: number, from: RootPoint) => {
       if (flight || locked || solvedRef.current) return;
       setTouched(true);
-      setHand(null);
       if (placed[card] !== undefined) return;
       if (answerFor(round, card) !== value) {
         shakeHead(value, card);
@@ -243,7 +272,6 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
     (value: number) => {
       if (drag || locked || flight) return;
       setTouched(true);
-      setHand(null);
       // no sound here: every tap begins with a pointerdown, and `startDrag`
       // has already played the lift for it
       setPicked((p) => (p === value ? null : value));
@@ -352,7 +380,7 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
   return (
     <div ref={rootRef} className="nm-board" data-n={cards.length}>
       {/* The question, and only the question — how it is answered is shown
-          by the hand on the first round, not re-read on every one. */}
+          by the hand, not re-read on every round. */}
       <p className="nm-ask font-rounded font-black">
         How many {thingName(round.thing, 2)} on each card?
       </p>
@@ -462,8 +490,11 @@ export function RoundBoard({ round, index, locked, onSolved }: BoardProps) {
         </motion.span>
       )}
 
-      {/* the first round shows how it is played */}
-      {hand && !done && <TeachingHand {...hand} />}
+      {/* the hand shows how it is played: at once the first time, then
+          whenever the child has not touched for 10 s */}
+      {idle && hand && hand.key === handKey && (
+        <TeachingHand key={hand.key} fx={hand.fx} fy={hand.fy} tx={hand.tx} ty={hand.ty} />
+      )}
 
       {done && <Confetti count={40} />}
     </div>

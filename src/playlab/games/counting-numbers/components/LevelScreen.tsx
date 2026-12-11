@@ -8,8 +8,8 @@ import type {
   Level,
   MatchLevel,
   SequenceLevel,
-} from "@games/counting-numbers/constants/levels";
-import { TOTAL_LEVELS } from "@games/counting-numbers/constants/levels";
+} from "@shared/art/counting-numbers/levels";
+import { TOTAL_LEVELS } from "@shared/art/counting-numbers/levels";
 import { NumberBubble } from "@games/counting-numbers/components/NumberBubble";
 import {
   ConfettiPuff,
@@ -17,15 +17,9 @@ import {
   ProgressStrip,
   StarBurst,
   type Flight,
-} from "@games/counting-numbers/components/Placement";
-import {
-  ANT_COLORS,
-  Door,
-  Plate,
-  TableAndChair,
-  Thing,
-} from "@games/counting-numbers/components/CountingArt";
-import { Character, type Pose } from "@games/counting-numbers/components/Characters";
+} from "@shared/art/counting/Placement";
+import { ANT_COLORS, Door, Plate, TableAndChair, Thing } from "@shared/art/counting/CountingArt";
+import { Character, type Pose } from "@shared/art/counting/Characters";
 import { Confetti } from "@shared/components/game/Confetti";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { cssVars } from "@shared/styles/cssVars";

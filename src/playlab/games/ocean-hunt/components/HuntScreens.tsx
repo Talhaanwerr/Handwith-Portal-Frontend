@@ -18,8 +18,8 @@ import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen"
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { continueLetter } from "@shared/utils/progression";
 import { playClickSound } from "@shared/audio/sfx";
-import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
-import { FriendlyShark } from "@games/feed-the-shark/components/SharkArt";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
+import { FriendlyShark } from "@shared/art/SharkArt";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
@@ -121,7 +121,7 @@ export function HuntCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: () 
     subtitle: "Find the missing letter in the row",
     backdrop: <HuntWorld />,
     tone: "ocean" as const,
-    backAriaLabel: "Back to Ocean Hunt home",
+    backAriaLabel: "Back to the game portal",
     onBack: onExitPortal,
     onPick: pick,
   };
@@ -129,10 +129,14 @@ export function HuntCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: () 
   return (
     <div className="oh-screen relative h-full w-full">
       {lesson ? (
-        <ChoiceScreen<LetterCase>
-          {...screen}
-          options={LESSON_CASES.filter((o) => o.value === lesson)}
-        />
+        <>
+          {/* the lesson's home: its pill leaves the game */}
+          <ChoiceScreen<LetterCase>
+            {...screen}
+            backLabel="Back to Games"
+            options={LESSON_CASES.filter((o) => o.value === lesson)}
+          />
+        </>
       ) : (
         <CaseSelectScreen {...screen} />
       )}

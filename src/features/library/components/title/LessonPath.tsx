@@ -12,7 +12,8 @@ import { ChevronLeft, ChevronRight, Loader2, Lock, Play } from "lucide-react";
 import type { GameTitleLesson } from "../../api";
 import { useMediaQuery } from "../../use-media-query";
 import { cn } from "@/lib/utils";
-import { SafeImage } from "./SafeImage";
+import { LessonThumb } from "../LessonThumb";
+import { libButton, libChip, libPlanChip } from "../../theme";
 
 type Props = {
   /** Lessons in play order. */
@@ -95,29 +96,24 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl text-stone-900 sm:text-3xl">Lessons</h2>
-          <p className="mt-1 text-sm text-stone-500">
+          <h2 className="font-heading text-lib-ink text-2xl font-semibold sm:text-3xl">Lessons</h2>
+          <p className="text-lib-ink/60 mt-1 text-sm">
             {lessons.length} stop{lessons.length === 1 ? "" : "s"} on one path · play them in order
           </p>
         </div>
-        <div className="flex gap-4 text-xs font-medium text-stone-500">
+        <div className="text-lib-ink/70 flex gap-4 text-xs font-bold">
           <span className="flex items-center gap-1.5">
-            <i className="h-3 w-3 rounded-full bg-emerald-500" /> Free
+            <i className="border-lib-ink bg-lib-neon h-3.5 w-3.5 rounded-full border-2" /> Free
           </span>
           <span className="flex items-center gap-1.5">
-            <i className="h-3 w-3 rounded-full bg-amber-400" /> Premium
+            <i className="border-lib-ink bg-lib-orange h-3.5 w-3.5 rounded-full border-2" /> Premium
           </span>
         </div>
       </div>
 
       <div ref={wrapRef} className="relative" style={{ height: width ? height : 320 }}>
-        {/* the map's ground */}
-        <div className="absolute inset-0 overflow-hidden rounded-3xl border border-stone-200 bg-white">
-          <span className="absolute -top-24 -left-20 h-72 w-72 rounded-full bg-emerald-50" />
-          <span className="absolute top-1/4 -right-16 h-64 w-64 rounded-full bg-amber-50" />
-          <span className="absolute bottom-10 left-1/4 h-56 w-56 rounded-full bg-indigo-50/70" />
-          <span className="absolute right-10 -bottom-20 h-48 w-48 rounded-full bg-stone-100" />
-        </div>
+        {/* the map's ground: white, with a faint dot grid */}
+        <div className="border-lib-ink absolute inset-0 rounded-[28px] border-2 bg-white bg-[radial-gradient(rgba(27,37,71,0.09)_1.5px,transparent_1.5px)] [background-size:22px_22px] shadow-[0_5px_0_#1b2547]" />
 
         {width > 0 && (
           <>
@@ -130,7 +126,7 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
               <path
                 d={pathD}
                 fill="none"
-                className="stroke-stone-300"
+                className="stroke-lib-violet/45"
                 strokeWidth={wide ? 9 : 7}
                 strokeLinecap="round"
                 strokeDasharray={wide ? "1 19" : "1 15"}
@@ -163,24 +159,22 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
                     >
                       <span
                         className={cn(
-                          "absolute inset-0 overflow-hidden rounded-full border-[5px] border-white bg-stone-100 shadow-[0_12px_24px_-10px_rgba(41,37,36,0.45)] transition",
-                          isStart && "border-emerald-400 ring-8 ring-emerald-200/60",
-                          active && !isStart && "ring-4 ring-stone-900",
-                          active && isStart && "ring-emerald-300"
+                          "border-lib-ink bg-lib-ink/5 absolute inset-0 overflow-hidden rounded-full border-4 shadow-[0_5px_0_#1b2547] transition",
+                          isStart && "ring-lib-neon ring-8",
+                          active && "-translate-y-1 shadow-[0_8px_0_#1b2547]",
+                          active && !isStart && "ring-lib-violet ring-4"
                         )}
                       >
-                        <SafeImage
-                          src={lesson.thumbnailUrl}
-                          className={cn("h-full w-full object-cover", locked && "grayscale-[0.5]")}
-                          fallback={
-                            <span className="grid h-full w-full place-items-center font-serif text-3xl text-stone-400">
-                              {i + 1}
-                            </span>
-                          }
+                        {/* picture → the PlayLab game's own icon → its glyph */}
+                        <LessonThumb
+                          thumbnailUrl={lesson.thumbnailUrl}
+                          fileId={lesson.fileId}
+                          className={cn("h-full w-full", locked && "grayscale-[0.5]")}
+                          fallbackClassName="text-3xl"
                         />
                         {(locked || startingId === lesson.id) && (
                           <span className="absolute inset-0 grid place-items-center bg-white/25">
-                            <span className="grid h-10 w-10 place-items-center rounded-full bg-stone-900/75 text-white">
+                            <span className="bg-lib-ink/80 grid h-10 w-10 place-items-center rounded-full text-white">
                               {startingId === lesson.id ? (
                                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
                               ) : (
@@ -192,23 +186,23 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
                       </span>
                       <span
                         className={cn(
-                          "absolute -top-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-[3px] border-white text-xs font-bold",
-                          isStart ? "bg-emerald-500 text-white" : "bg-white text-stone-500 shadow"
+                          "border-lib-ink text-lib-ink absolute -top-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-extrabold",
+                          isStart ? "bg-lib-neon" : "bg-white"
                         )}
                       >
                         {i + 1}
                       </span>
                     </button>
-                    <p className="mt-2 text-sm leading-tight font-semibold text-stone-800">
+                    <p className="text-lib-ink mt-2.5 text-[15px] leading-tight font-bold">
                       {lesson.name}
                     </p>
-                    <p className="mt-0.5 flex items-center justify-center gap-1 text-xs">
+                    <p className="mt-1 flex items-center justify-center">
                       {lesson.tier === "PREMIUM" ? (
-                        <span className="flex items-center gap-1 text-amber-700">
-                          <Lock className="h-3 w-3" aria-hidden /> Premium
+                        <span className={cn(libChip, libPlanChip.PREMIUM, "py-px text-[10px]")}>
+                          <Lock className="h-2.5 w-2.5" aria-hidden /> Premium
                         </span>
                       ) : (
-                        <span className="font-semibold text-emerald-700">
+                        <span className={cn(libChip, libPlanChip.FREE, "py-px text-[10px]")}>
                           Free{isStart ? " · start here" : ""}
                         </span>
                       )}
@@ -334,27 +328,27 @@ function StartBubble({
 }) {
   return (
     <div
-      className="absolute z-[4] flex items-center gap-3 rounded-2xl bg-stone-900 py-2 pr-2 pl-4 text-white shadow-xl"
+      className="bg-lib-ink absolute z-[4] flex items-center gap-3 rounded-2xl py-2 pr-2 pl-4 text-white shadow-[0_4px_0_rgba(27,37,71,0.35)]"
       style={style}
     >
       <span
         className={cn(
-          "absolute h-4 w-4 rotate-45 rounded-sm bg-stone-900",
+          "bg-lib-ink absolute h-4 w-4 rotate-45 rounded-sm",
           pointer === "down" ? "-bottom-1.5 left-7" : "top-1/2 -left-1.5 -mt-2"
         )}
         aria-hidden
       />
       <span className="relative">
-        <span className="block text-[10px] font-semibold tracking-widest text-white/60 uppercase">
+        <span className="text-lib-neon block text-[10px] font-extrabold tracking-widest uppercase">
           Free lesson
         </span>
-        <span className="block text-sm font-semibold">Start here</span>
+        <span className="font-heading block text-[15px] font-semibold">Start here</span>
       </span>
       <button
         type="button"
         onClick={onPlay}
         disabled={busy}
-        className="relative inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+        className="bg-lib-neon font-heading text-lib-ink relative inline-flex items-center gap-1.5 rounded-full border-2 border-white px-3.5 py-1 text-[13px] font-semibold transition hover:bg-white disabled:opacity-60"
       >
         {busy ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
@@ -381,20 +375,43 @@ function PeekText({
   const premium = lesson.tier === "PREMIUM";
   return (
     <>
-      <p
-        className={cn(
-          "flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase",
-          premium ? "text-amber-700" : "text-emerald-700"
-        )}
-      >
-        {locked && <Lock className="h-3 w-3" aria-hidden />}
-        Lesson {index + 1} · {premium ? "Premium" : "Free"}
+      <LessonTierLine index={index} premium={premium} locked={locked} />
+      <p className="font-heading text-lib-ink mt-1.5 text-lg leading-tight font-semibold">
+        {lesson.name}
       </p>
-      <p className="mt-1 font-semibold text-stone-900">{lesson.name}</p>
-      <p className={cn("mt-1.5 text-sm leading-relaxed text-stone-600", clamp && "line-clamp-4")}>
+      <p className={cn("text-lib-ink/70 mt-1.5 text-sm leading-relaxed", clamp && "line-clamp-4")}>
         {lesson.description?.trim() || "No description for this lesson yet."}
       </p>
     </>
+  );
+}
+
+/** "LESSON 3" and its plan chip (with a lock when this account cannot play it). */
+function LessonTierLine({
+  index,
+  premium,
+  locked,
+}: {
+  index: number;
+  premium: boolean;
+  locked: boolean;
+}) {
+  return (
+    <p className="flex items-center gap-2">
+      <span className="text-lib-ink/55 text-[11px] font-extrabold tracking-[0.16em] uppercase">
+        Lesson {index + 1}
+      </span>
+      <span
+        className={cn(
+          libChip,
+          premium ? libPlanChip.PREMIUM : libPlanChip.FREE,
+          "py-px text-[10px]"
+        )}
+      >
+        {locked && <Lock className="h-2.5 w-2.5" aria-hidden />}
+        {premium ? "Premium" : "Free"}
+      </span>
+    </p>
   );
 }
 
@@ -414,9 +431,11 @@ function PlayButton({
       type="button"
       onClick={onPlay}
       disabled={busy}
-      className={cn(
-        "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60",
-        className
+      // a locked lesson asks for Premium in the Premium colour
+      className={libButton(
+        "primary",
+        "md",
+        cn("w-full", locked && "bg-lib-orange text-lib-ink hover:bg-lib-orange/85", className)
       )}
     >
       {busy ? (
@@ -451,13 +470,13 @@ function HoverCard({
   return (
     <div
       role="tooltip"
-      className="pointer-events-none absolute z-[6] rounded-2xl border border-stone-200 bg-white p-4 shadow-xl"
+      className="border-lib-ink pointer-events-none absolute z-[6] rounded-2xl border-2 bg-white p-4 shadow-[0_5px_0_#1b2547]"
       style={{ left: Math.max(8, left), top: Math.max(8, point.y - 70), width: cardW }}
     >
       <span
         className={cn(
-          "absolute top-[62px] h-3.5 w-3.5 rotate-45 border-stone-200 bg-white",
-          onRight ? "-left-[7px] border-b border-l" : "-right-[7px] border-t border-r"
+          "border-lib-ink absolute top-[62px] h-3.5 w-3.5 rotate-45 bg-white",
+          onRight ? "-left-[9px] border-b-2 border-l-2" : "-right-[9px] border-t-2 border-r-2"
         )}
         aria-hidden
       />
@@ -494,11 +513,11 @@ function Popover({
       data-lesson-peek
       role="dialog"
       aria-label={lesson.name}
-      className="absolute z-[8] rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl"
+      className="border-lib-ink absolute z-[8] rounded-3xl border-2 bg-white p-5 shadow-[0_6px_0_#1b2547]"
       style={{ left, top, width: popW }}
     >
       <span
-        className="absolute -top-[7px] h-3.5 w-3.5 rotate-45 border-t border-l border-stone-200 bg-white"
+        className="border-lib-ink absolute -top-[9px] h-3.5 w-3.5 rotate-45 border-t-2 border-l-2 bg-white"
         style={{ left: point.x - left - 7 }}
         aria-hidden
       />
@@ -533,14 +552,14 @@ function Sheet({
       <button
         type="button"
         aria-label="Close"
-        className="absolute inset-0 bg-stone-900/40"
+        className="bg-lib-ink/50 absolute inset-0"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={lesson.name}
-        className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl"
+        className="border-lib-ink text-lib-ink absolute inset-x-0 bottom-0 rounded-t-[28px] border-t-2 bg-white px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         onTouchStart={(e) => (dragFrom.current = e.touches[0]?.clientY ?? null)}
         onTouchEnd={(e) => {
           const from = dragFrom.current;
@@ -549,34 +568,33 @@ function Sheet({
           if (from != null && to != null && to - from > 60) onClose();
         }}
       >
-        <span className="mx-auto mb-4 block h-1.5 w-10 rounded-full bg-stone-300" aria-hidden />
+        <span className="bg-lib-ink/20 mx-auto mb-4 block h-1.5 w-10 rounded-full" aria-hidden />
         <div className="flex items-center gap-3">
-          <span className="h-14 w-[5.5rem] shrink-0 overflow-hidden rounded-xl bg-stone-100">
-            <SafeImage src={lesson.thumbnailUrl} className="h-full w-full object-cover" />
+          <span className="border-lib-ink bg-lib-ink/5 h-14 w-[5.5rem] shrink-0 overflow-hidden rounded-xl border-2">
+            <LessonThumb
+              thumbnailUrl={lesson.thumbnailUrl}
+              fileId={lesson.fileId}
+              className="h-full w-full"
+              fallbackClassName="text-2xl"
+            />
           </span>
           <div className="min-w-0">
-            <p
-              className={cn(
-                "flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase",
-                lesson.tier === "PREMIUM" ? "text-amber-700" : "text-emerald-700"
-              )}
-            >
-              {locked && <Lock className="h-3 w-3" aria-hidden />}
-              Lesson {index + 1} · {lesson.tier === "PREMIUM" ? "Premium" : "Free"}
+            <LessonTierLine index={index} premium={lesson.tier === "PREMIUM"} locked={locked} />
+            <p className="font-heading text-lib-ink mt-0.5 truncate text-lg font-semibold">
+              {lesson.name}
             </p>
-            <p className="truncate text-lg font-semibold text-stone-900">{lesson.name}</p>
           </div>
         </div>
-        <p className="mt-3 text-[15px] leading-relaxed text-stone-600">
+        <p className="text-lib-ink/70 mt-3 text-[15px] leading-relaxed">
           {lesson.description?.trim() || "No description for this lesson yet."}
         </p>
-        <PlayButton locked={locked} busy={busy} onPlay={onPlay} className="mt-4 py-3.5 text-base" />
-        <div className="mt-3 flex justify-between text-sm font-semibold text-stone-500">
+        <PlayButton locked={locked} busy={busy} onPlay={onPlay} className="mt-4 h-12 text-base" />
+        <div className="text-lib-ink/60 mt-4 flex justify-between text-sm font-bold">
           {index > 0 ? (
             <button
               type="button"
               onClick={() => onMove(index - 1)}
-              className="flex items-center gap-0.5"
+              className="hover:text-lib-violet flex items-center gap-0.5"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden /> Lesson {index}
             </button>
@@ -587,7 +605,7 @@ function Sheet({
             <button
               type="button"
               onClick={() => onMove(index + 1)}
-              className="flex items-center gap-0.5"
+              className="hover:text-lib-violet flex items-center gap-0.5"
             >
               Lesson {index + 2} <ChevronRight className="h-4 w-4" aria-hidden />
             </button>

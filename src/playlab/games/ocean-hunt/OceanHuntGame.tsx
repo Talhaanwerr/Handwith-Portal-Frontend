@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHuntStore, type HuntScreen } from "@games/ocean-hunt/store/huntStore";
@@ -14,10 +14,6 @@ import { HuntLevel } from "@games/ocean-hunt/components/HuntLevel";
 import { HuntComplete } from "@games/ocean-hunt/components/HuntComplete";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history bucket: splash, case choice and the doorway are all
  *  browsing ("menu"); rounds and the finale are "play" — the same grain as
@@ -68,17 +64,21 @@ export function OceanHuntGame() {
     <GameStage>
       <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "case" && (
-          <motion.div key="case" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="case" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntCaseSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "start" && (
-          <motion.div key={`start-${letterCase}`} className="absolute inset-0" {...SCREEN}>
+          <motion.div
+            key={`start-${letterCase}`}
+            className="absolute inset-0"
+            {...SCREEN_TRANSITION}
+          >
             <HuntStart />
           </motion.div>
         )}
@@ -88,13 +88,13 @@ export function OceanHuntGame() {
           <motion.div
             key={`level-${currentLetter}-${letterCase}`}
             className="absolute inset-0"
-            {...SCREEN}
+            {...SCREEN_TRANSITION}
           >
             <HuntLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

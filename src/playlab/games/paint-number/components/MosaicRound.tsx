@@ -6,13 +6,13 @@ import { playClickSound, playFanfare, playIncorrectSound, playStarPop } from "@s
 import { clipText, playClip, playSequence, sayAfter } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { lineText } from "@games/paint-studio/components/psKit";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { OUTLINE_INK } from "@games/color-paint/constants/colors";
-import { PaintPots } from "@games/paint-studio/components/PaintPots";
-import { StudioWorld } from "@games/paint-studio/components/PsWorlds";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { lineText } from "@shared/kits/paint-studio/components/psKit";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { OUTLINE_INK } from "@shared/art/paintColors";
+import { PaintPots } from "@shared/kits/paint-studio/components/PaintPots";
+import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { MODULES, PICK_FIRST, PROMPT, TRY_AGAIN } from "@games/paint-number/constants/game";
 import {
   CELL,

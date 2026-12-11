@@ -6,8 +6,8 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Teacher } from "@shared/art/Teacher";
+import { Picture } from "@shared/art/PictureArt";
 import { Backdrop } from "@games/on-off/components/OoArt";
 import type { Dir } from "@games/on-off/constants/scenes";
 

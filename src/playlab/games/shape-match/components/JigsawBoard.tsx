@@ -10,7 +10,7 @@ import { playCorrectSound } from "@shared/audio/sfx";
 import { JIGSAW_PIECES, jigsawChoices, missingPiece } from "@games/shape-match/constants/modules";
 import { SCENES, type SceneId } from "@games/shape-match/constants/scenes";
 import { ScenePicture } from "@games/shape-match/components/SceneArt";
-import { Twinkle } from "@games/shape-match/components/ShapeArt";
+import { Twinkle } from "@shared/art/shapes/ShapeArt";
 import { Banner } from "@games/shape-match/components/Banner";
 import { FLIGHT_MS, SHAKE_MS, useCarry } from "@games/shape-match/hooks/useCarry";
 import { useDemoHand } from "@games/shape-match/hooks/useDemoHand";

@@ -1,9 +1,9 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import {
   MODULES,
   MODULE_IDS,
@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/rhyme-rocket/constants/rounds";
-import { RrkWorld } from "@games/rhyme-rocket/components/RrkWorld";
+import { RrkWorld } from "@shared/worlds/RrkWorld";
 import { ModuleMini } from "@games/rhyme-rocket/components/RrkMini";
 import { FlyRound } from "@games/rhyme-rocket/components/FlyRound";
 

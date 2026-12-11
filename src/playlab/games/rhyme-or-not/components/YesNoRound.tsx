@@ -8,15 +8,16 @@ import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { fluentSrc } from "@shared/constants/fluent3d";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { useQuietHand } from "@games/rhyme-rocket/components/useQuietHand";
-import { RynWorld } from "@games/rhyme-or-not/components/RynWorld";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import { clipFor, rhymes, type Word } from "@games/rhyme-or-not/constants/words";
-import { ASK, ROUNDS, SAY_NO, SAY_YES } from "@games/rhyme-or-not/constants/rounds";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { useQuietHand } from "@shared/hooks/useQuietHand";
+import { RynWorld } from "@shared/worlds/RynWorld";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import { clipFor, rhymes, type Word } from "@shared/art/rhyme/words";
+import { ASK, ROUNDS, SAY_NO, SAY_YES } from "@shared/art/rhyme/rounds";
+import { wait } from "@shared/utils/wait";
 
 const TRY = "instr-try-again";
 /** A breath between the first word and the second picture. */
@@ -27,8 +28,6 @@ const ARM_CAP_MS = 2000;
 /** a: the first picture is out and said · b: the second too · ask: "Do they
  *  rhyme?" and the thumbs wait · right: answered, the pair said again. */
 type Phase = "a" | "b" | "ask" | "right";
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * RHYME TIME — one round: four pairs. The first picture stands up on the

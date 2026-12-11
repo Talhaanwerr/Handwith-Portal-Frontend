@@ -1,6 +1,6 @@
 "use client";
 
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { Munch, MunchHands } from "@games/silly-sandwich/components/Munch";
 import { BreadBase } from "@games/silly-sandwich/components/BreadArt";
 import type { ModuleId } from "@games/silly-sandwich/constants/rounds";

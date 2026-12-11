@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useSpaceStore, type SpaceScreen } from "@games/space-letters/store/spaceStore";
@@ -18,10 +18,6 @@ import { SpaceLevel } from "@games/space-letters/components/SpaceLevel";
 import { SpaceComplete } from "@games/space-letters/components/SpaceComplete";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history bucket: gameplay (level -> complete) is one step;
  *  splash/mode/grid collapse into "menu" so browsing never spams history —
@@ -68,17 +64,21 @@ export function SpaceLettersGame() {
     <GameStage>
       <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SpaceSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "mode" && (
-          <motion.div key="mode" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="mode" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SpaceModeSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "grid" && (
-          <motion.div key={`grid-${letterCase}`} className="absolute inset-0" {...SCREEN}>
+          <motion.div
+            key={`grid-${letterCase}`}
+            className="absolute inset-0"
+            {...SCREEN_TRANSITION}
+          >
             <SpaceGrid />
           </motion.div>
         )}
@@ -88,13 +88,13 @@ export function SpaceLettersGame() {
           <motion.div
             key={`level-${currentLetter}-${letterCase}`}
             className="absolute inset-0"
-            {...SCREEN}
+            {...SCREEN_TRANSITION}
           >
             <SpaceLevel />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SpaceComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
           </motion.div>
         )}

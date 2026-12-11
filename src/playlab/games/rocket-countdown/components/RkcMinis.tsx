@@ -1,7 +1,7 @@
 "use client";
 
-import { VOCAB_ART } from "@games/letter-treats/components/candy-world/VocabArt";
-import { FuelCell, NumberStar } from "@games/rocket-countdown/components/RocketParts";
+import { VOCAB_ART } from "@shared/art/candy/VocabArt";
+import { FuelCell, NumberStar } from "@shared/worlds/RocketParts";
 import type { ModuleId } from "@games/rocket-countdown/constants/rounds";
 
 const RocketArt = VOCAB_ART.rocket;

@@ -1,4 +1,4 @@
-import type { PictureId } from "@games/blend-read/components/PictureArt";
+import type { PictureId } from "@shared/art/PictureArt";
 
 /**
  * Number Safari — every level, as data.

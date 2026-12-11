@@ -17,7 +17,7 @@ import { sayAfter } from "@shared/audio/voice";
 import { setOf, type Module } from "@games/shape-match/constants/modules";
 import { SCENES } from "@games/shape-match/constants/scenes";
 import { ScenePicture } from "@games/shape-match/components/SceneArt";
-import { ShapeGlyph, Twinkle } from "@games/shape-match/components/ShapeArt";
+import { ShapeGlyph, Twinkle } from "@shared/art/shapes/ShapeArt";
 import { Leo } from "@games/shape-match/components/Leo";
 
 /**

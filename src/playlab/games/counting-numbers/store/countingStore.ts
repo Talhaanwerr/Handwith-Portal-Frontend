@@ -3,8 +3,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { asRecord, wholeNumber } from "@shared/utils/persisted";
-import { TOTAL_LEVELS, levelsOf } from "@games/counting-numbers/constants/levels";
-import type { Level } from "@games/counting-numbers/constants/levels";
+import { TOTAL_LEVELS, levelsOf } from "@shared/art/counting-numbers/levels";
+import type { Level } from "@shared/art/counting-numbers/levels";
 
 export type CountingScreen = "title" | "play" | "final";
 

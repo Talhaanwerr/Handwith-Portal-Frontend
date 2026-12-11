@@ -1,6 +1,6 @@
 "use client";
 
-import { IconFrame } from "@games/paint-studio/components/IconFrame";
+import { IconFrame } from "@shared/kits/paint-studio/components/IconFrame";
 import { BOX, TRACE_SHAPES, type GsModule } from "@games/glow-studio/constants/game";
 import { StampArt } from "@games/glow-studio/components/StampRound";
 

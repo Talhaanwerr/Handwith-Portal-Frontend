@@ -1,6 +1,6 @@
 "use client";
 
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { Bird } from "@games/finish-song/components/Bird";
 import type { ModuleId } from "@games/finish-song/constants/rounds";
 

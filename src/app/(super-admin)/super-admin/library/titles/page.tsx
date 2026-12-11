@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Trash2, RotateCcw, ChartColumn } from "lucide-react";
+import { Plus, Pencil, Trash2, RotateCcw, ChartColumn, EyeOff } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -12,12 +12,16 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { ErrorState } from "@/components/ui/error-state";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { getSafeErrorMessage } from "@/lib/safe-error";
 import { adminGameTitlesApi } from "@/lib/admin-game-titles-api";
-import { AGE_LABELS, CATEGORY_LABELS, CATEGORY_ICONS } from "@/features/library/labels";
+import { AGE_LABELS, CATEGORY_LABELS } from "@/features/library/labels";
+import { TitleThumb } from "@/features/library/components/TitleThumb";
 import { cn } from "@/lib/utils";
+
+type ConfirmAction = { type: "hide" | "restore" | "hard"; id: string; name: string } | null;
 
 export default function GameTitlesPage() {
   const qc = useQueryClient();
@@ -26,8 +30,10 @@ export default function GameTitlesPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [ageRange, setAgeRange] = useState("");
-  const [includeInactive, setIncludeInactive] = useState(false);
+  // Same list: show hidden/inactive so Restore is available
+  const [includeInactive, setIncludeInactive] = useState(true);
   const [page, setPage] = useState(1);
+  const [confirm, setConfirm] = useState<ConfirmAction>(null);
 
   const titlesQuery = useQuery({
     queryKey: ["admin-game-titles", page, search, category, ageRange, includeInactive],
@@ -49,7 +55,8 @@ export default function GameTitlesPage() {
   const deactivate = useApiMutation((id: string) => adminGameTitlesApi.deactivateTitle(id), {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-game-titles"] });
-      toast({ title: "Title deactivated", variant: "success" });
+      toast({ title: "Title hidden", variant: "success" });
+      setConfirm(null);
     },
     onError: (err) =>
       toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
@@ -58,11 +65,31 @@ export default function GameTitlesPage() {
   const reactivate = useApiMutation((id: string) => adminGameTitlesApi.reactivateTitle(id), {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-game-titles"] });
-      toast({ title: "Title reactivated", variant: "success" });
+      toast({ title: "Title restored", variant: "success" });
+      setConfirm(null);
     },
     onError: (err) =>
       toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
   });
+
+  const hardDelete = useApiMutation((id: string) => adminGameTitlesApi.hardDeleteTitle(id), {
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-game-titles"] });
+      toast({ title: "Title permanently deleted", variant: "success" });
+      setConfirm(null);
+    },
+    onError: (err) =>
+      toast({ title: "Failed", description: getSafeErrorMessage(err), variant: "error" }),
+  });
+
+  const confirmBusy = deactivate.isPending || reactivate.isPending || hardDelete.isPending;
+
+  async function runConfirm() {
+    if (!confirm) return;
+    if (confirm.type === "hide") deactivate.mutate(confirm.id);
+    else if (confirm.type === "restore") reactivate.mutate(confirm.id);
+    else hardDelete.mutate(confirm.id);
+  }
 
   return (
     <div className="space-y-8">
@@ -132,7 +159,7 @@ export default function GameTitlesPage() {
             onChange={(e) => setIncludeInactive(e.target.checked)}
             className="h-4 w-4 rounded border-slate-300 text-indigo-600"
           />
-          Show inactive
+          Show hidden / inactive
         </label>
       </div>
 
@@ -183,18 +210,12 @@ export default function GameTitlesPage() {
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          {title.thumbnailUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={title.thumbnailUrl}
-                              alt=""
-                              className="h-10 w-14 shrink-0 rounded object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-10 w-14 shrink-0 items-center justify-center rounded bg-slate-200 text-xl">
-                              {CATEGORY_ICONS[title.category] ?? "🎮"}
-                            </div>
-                          )}
+                          <TitleThumb
+                            thumbnailUrl={title.thumbnailUrl}
+                            category={title.category}
+                            className="h-10 w-14 shrink-0 rounded text-xl"
+                            fallbackClassName="bg-slate-200"
+                          />
                           <div>
                             <p className="font-medium text-slate-900">{title.name}</p>
                             {title.isFeatured && (
@@ -228,21 +249,34 @@ export default function GameTitlesPage() {
                           </Link>
                           {title.isActive ? (
                             <button
-                              className="rounded p-1.5 text-red-500 hover:bg-red-50"
-                              onClick={() => deactivate.mutate(title.id)}
-                              title="Deactivate"
+                              className="rounded p-1.5 text-amber-600 hover:bg-amber-50"
+                              onClick={() =>
+                                setConfirm({ type: "hide", id: title.id, name: title.name })
+                              }
+                              title="Hide"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <EyeOff className="h-3.5 w-3.5" />
                             </button>
                           ) : (
                             <button
                               className="rounded p-1.5 text-green-600 hover:bg-green-50"
-                              onClick={() => reactivate.mutate(title.id)}
-                              title="Reactivate"
+                              onClick={() =>
+                                setConfirm({ type: "restore", id: title.id, name: title.name })
+                              }
+                              title="Restore"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                             </button>
                           )}
+                          <button
+                            className="rounded p-1.5 text-red-500 hover:bg-red-50"
+                            onClick={() =>
+                              setConfirm({ type: "hard", id: title.id, name: title.name })
+                            }
+                            title="Delete permanently"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -280,6 +314,35 @@ export default function GameTitlesPage() {
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirm)}
+        onClose={() => !confirmBusy && setConfirm(null)}
+        onConfirm={runConfirm}
+        isLoading={confirmBusy}
+        variant={confirm?.type === "hard" ? "destructive" : "default"}
+        title={
+          confirm?.type === "hide"
+            ? "Hide this title?"
+            : confirm?.type === "restore"
+              ? "Restore this title?"
+              : "Delete permanently?"
+        }
+        description={
+          confirm?.type === "hide"
+            ? `"${confirm.name}" will be hidden from parents. You can restore it later.`
+            : confirm?.type === "restore"
+              ? `"${confirm?.name}" will show again in the family library.`
+              : `"${confirm?.name}" and all of its lessons will be permanently deleted. This cannot be undone.`
+        }
+        confirmLabel={
+          confirm?.type === "hide"
+            ? "Hide"
+            : confirm?.type === "restore"
+              ? "Restore"
+              : "Delete forever"
+        }
+      />
     </div>
   );
 }

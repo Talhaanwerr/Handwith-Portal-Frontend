@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHuntStore, displayLetter } from "@games/ocean-hunt/store/huntStore";
 import { sequenceWindow, optionsFor } from "@games/ocean-hunt/constants/sequence";
-import { materialFor } from "@games/ocean-abc/constants/materials";
+import { materialFor } from "@shared/art/oceanMaterials";
 import { StarBurst } from "@games/ocean-hunt/components/StarBurst";
 import { HuntWorld } from "@games/ocean-hunt/components/HuntScreens";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
@@ -17,6 +17,7 @@ import { ANIMAL_ART } from "@shared/components/illustrations/AnimalArt";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
 import { cssVars } from "@shared/styles/cssVars";
 import { toRootPoint, registerTarget } from "@shared/utils/pointer";
@@ -39,11 +40,6 @@ const SNAP_MIN_PX = 44;
 /** How long the celebration stays on screen after the praise finishes —
  *  the child gets a full beat with their confetti before the next letter. */
 const ADVANCE_MS = 1500;
-
-/** The hand demonstration plays ONCE — the first round the child sees —
- *  and never again for the rest of the session. Module-scoped on purpose:
- *  it must survive the per-round remounts. */
-let handDemoDone = false;
 
 /**
  * Who swims in when the run is complete — the reef's regulars, from both
@@ -97,8 +93,8 @@ interface FlyState {
  * The portal's drag contract throughout: pointer-captured, root-relative
  * ghost, a wrong letter aimed at the bubble gets the soft note and settles
  * back (never a failure state), a drop in open water is silent. The ghost
- * hand demonstrates from the CORRECT option after a pause, and is dismissed
- * for good on the child's first real drag.
+ * hand demonstrates from the CORRECT option — at once the first time, then
+ * whenever the child has not touched for 10 s.
  */
 export function HuntLevel() {
   const { currentLetter, letterCase, markDone, advance, setScreen } = useHuntStore();
@@ -126,9 +122,13 @@ export function HuntLevel() {
   const [drag, setDrag] = useState<DragState | null>(null);
   const [flying, setFlying] = useState<FlyState | null>(null);
   const [snapReady, setSnapReady] = useState(false);
-  const [hint, setHint] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
-  const hintDismissedRef = useRef(false);
-  const hintShownRef = useRef(0);
+  const [hint, setHint] = useState<{
+    fx: number;
+    fy: number;
+    tx: number;
+    ty: number;
+    key: string;
+  } | null>(null);
   const advancedRef = useRef(false);
   /** False once this round unmounts (Back, or the remount for the next
    *  letter) — the win sequence's .then must do nothing for a dead round. */
@@ -174,30 +174,31 @@ export function HuntLevel() {
     return dist <= Math.max(SNAP_MIN_PX, r.width * SNAP_RATIO);
   }, []);
 
-  // Ghost hand from the correct letter to the empty bubble — ONLY on the
-  // first round of the whole session. After the first real drag the child
-  // has the mechanic, and re-demonstrating every round reads as nagging.
+  // Ghost hand from the correct letter to the empty bubble. The shared clock
+  // (useIdleHand) decides WHEN: at once for the game's first hint, then
+  // after 10 s with no touch, every round, as long as the bubble is still
+  // empty. Any touch hides it and restarts the clock. Measured in an
+  // animation frame when it shows, never during render.
+  const idle = useIdleHand(!placed && !drag && !flying, currentLetter);
   useEffect(() => {
-    if (handDemoDone || hintDismissedRef.current || placed) return;
-    const t = setTimeout(
-      () => {
-        if (hintDismissedRef.current) return;
-        const from = optionRefs.current.get(currentLetter);
-        const to = slotRef.current;
-        if (!from || !to) return;
-        const f = from.getBoundingClientRect();
-        const g = to.getBoundingClientRect();
-        const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
-        const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
-        setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-        hintShownRef.current += 1;
-      },
-      hintShownRef.current === 0 ? 2600 : 4200
-    );
-    return () => clearTimeout(t);
-    // hint itself is deliberately not a dependency: once shown, the hand
-    // loops on its own until the first real drag dismisses it.
-  }, [currentLetter, placed, toRoot]);
+    if (!idle) return;
+    const measure = () => {
+      const from = optionRefs.current.get(currentLetter);
+      const to = slotRef.current;
+      if (!from || !to) return;
+      const f = from.getBoundingClientRect();
+      const g = to.getBoundingClientRect();
+      const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
+      const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
+      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y, key: currentLetter });
+    };
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [idle, currentLetter, toRoot]);
 
   // The ghost follows the finger with no React render per move: the
   // position goes straight into its CSS variables. State changes only when
@@ -208,9 +209,6 @@ export function HuntLevel() {
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, letter: string) => {
       if (drag || flying || placed) return;
-      hintDismissedRef.current = true;
-      handDemoDone = true;
-      setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
@@ -457,8 +455,8 @@ export function HuntLevel() {
         )}
       </AnimatePresence>
 
-      {hint && !drag && !flying && !placed && (
-        <TeachingHand fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
+      {idle && hint && hint.key === currentLetter && (
+        <TeachingHand key={hint.key} fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
       )}
 
       {/* the seat: a short settle from the drop point into the bubble */}

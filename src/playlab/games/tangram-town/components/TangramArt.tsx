@@ -10,7 +10,7 @@ import {
   type Guide,
   type Slot,
 } from "@games/tangram-town/constants/tangram";
-import { svgUrl } from "@games/jigsaw-fun/utils/svgUrl";
+import { svgUrl } from "@shared/kits/puzzles/utils/svgUrl";
 
 const SILHOUETTE = "#56668A";
 

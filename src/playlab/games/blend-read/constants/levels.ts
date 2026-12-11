@@ -27,7 +27,7 @@
  * the shared distractor pool in PictureArt.tsx, same as before.
  */
 
-import type { PictureId } from "@games/blend-read/components/PictureArt";
+import type { PictureId } from "@shared/art/PictureArt";
 
 export interface Question {
   /** Stable id — also the root of its audio clips (`blend-word-<id>`,

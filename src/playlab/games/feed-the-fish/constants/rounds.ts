@@ -1,4 +1,4 @@
-import type { PaletteKey } from "@games/letter-treats/components/candy-world/CandyDefs";
+import type { PaletteKey } from "@shared/art/candy/CandyDefs";
 
 /**
  * FEED THE FISH — tap the water and a food flake drops in and sinks; the

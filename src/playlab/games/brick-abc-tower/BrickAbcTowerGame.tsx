@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BrickShell, type PlayApi, type ShellModule } from "@games/brick-lab/engine/BrickShell";
-import { BrickBoard, type SnapResult } from "@games/brick-lab/engine/BrickBoard";
-import { ChipRain, RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
-import type { Brick, BrickKind } from "@games/brick-lab/engine/geometry";
-import type { Landing } from "@games/brick-lab/engine/world";
-import { HERO_PLATE } from "@games/brick-lab/constants/models";
-import { ABC_RUN_SETS, inkColor, threeLetters } from "@games/brick-lab/constants/literacy";
+import { BrickShell, type PlayApi, type ShellModule } from "@shared/kits/bricks/BrickShell";
+import { BrickBoard, type SnapResult } from "@shared/kits/bricks/BrickBoard";
+import { ChipRain, RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
+import type { Brick, BrickKind } from "@shared/kits/bricks/geometry";
+import type { Landing } from "@shared/kits/bricks/world";
+import { HERO_PLATE } from "@shared/kits/bricks/constants/models";
+import { ABC_RUN_SETS, inkColor, threeLetters } from "@shared/kits/bricks/constants/literacy";
 import { playSequence } from "@shared/audio/voice";
 import { useAfterVoice, useIntro } from "@shared/hooks/useAfterVoice";
 import { playStarPop } from "@shared/audio/sfx";

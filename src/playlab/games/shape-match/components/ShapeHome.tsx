@@ -8,7 +8,7 @@ import { clipText, playClip } from "@shared/audio/voice";
 import { MODULES } from "@games/shape-match/constants/modules";
 import { SCENES } from "@games/shape-match/constants/scenes";
 import { ScenePicture } from "@games/shape-match/components/SceneArt";
-import { Tick } from "@games/shape-match/components/ShapeArt";
+import { Tick } from "@shared/art/shapes/ShapeArt";
 import { Leo } from "@games/shape-match/components/Leo";
 
 /**

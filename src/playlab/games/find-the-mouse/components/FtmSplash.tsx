@@ -6,8 +6,8 @@ import { playClickSound } from "@shared/audio/sfx";
 import { playClip, clipText } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Teacher } from "@shared/art/Teacher";
+import { Picture } from "@shared/art/PictureArt";
 import { Kitchen, MouseHead } from "@games/find-the-mouse/components/SceneArt";
 import type { FtmMode } from "@games/find-the-mouse/store/findTheMouseStore";
 

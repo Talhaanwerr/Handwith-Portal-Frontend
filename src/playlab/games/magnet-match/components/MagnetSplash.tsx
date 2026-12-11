@@ -11,7 +11,7 @@ import {
 } from "@games/magnet-match/constants/letters";
 import { useMagnetStore } from "@games/magnet-match/store/magnetStore";
 import { ChefArt, SoupPot, PuzzleMagnet } from "@games/magnet-match/components/MagnetArt";
-import { KitchenBackdrop } from "@games/magnet-match/components/KitchenBackdrop";
+import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 

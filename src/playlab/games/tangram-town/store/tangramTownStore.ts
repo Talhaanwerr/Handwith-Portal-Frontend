@@ -1,6 +1,6 @@
 "use client";
 
-import { createPuzzleStore } from "@games/jigsaw-fun/store/puzzleStore";
+import { createPuzzleStore } from "@shared/kits/puzzles/store/puzzleStore";
 import { MODULE_IDS, starsFor, type ModuleId } from "@games/tangram-town/constants/tangram";
 
 /** Saved under the same name as before levels: an old run built each figure

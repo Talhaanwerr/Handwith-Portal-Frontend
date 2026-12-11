@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Character, CHARACTER_NAMES } from "@games/counting-numbers/components/Characters";
-import { Thing, ANT_COLORS } from "@games/counting-numbers/components/CountingArt";
-import { StarBurst } from "@games/counting-numbers/components/Placement";
-import type { CharacterId } from "@games/counting-numbers/constants/levels";
+import { Character, CHARACTER_NAMES } from "@shared/art/counting/Characters";
+import { Thing, ANT_COLORS } from "@shared/art/counting/CountingArt";
+import { StarBurst } from "@shared/art/counting/Placement";
+import type { CharacterId } from "@shared/art/counting-numbers/levels";
 import { Confetti } from "@shared/components/game/Confetti";
 import { cssVars } from "@shared/styles/cssVars";
 

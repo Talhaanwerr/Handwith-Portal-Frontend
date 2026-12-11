@@ -1,0 +1,555 @@
+/**
+ * CANDY WORLD — the candy-land sky (`lt-wash`), its layered scene (`ltw-*`,
+ * shared/worlds/candy-world/CandyWorld.tsx), Bee, and the candy titles and
+ * buttons that Color Paint and Birthday Party are built from. Shared, so it
+ * lives here, not in any one game. (It began as Letter Treats' stylesheet;
+ * that game is gone, its own rules with it.)
+ *
+ * Every size is fluid (clamp / vmin) so one layout serves phone, tablet and
+ * desktop in both orientations.
+ */
+
+.lt-screen {
+  overflow: hidden;
+}
+
+/* ── Sky (the wash) ──
+   One luminous candy-daydream gradient: sky blue → cyan → lavender → pink →
+   strawberry → peach → cream, blended with soft radial light so there are no
+   hard bands. The bakery wash is the same sky, a touch warmer. */
+
+/* sky: cool blue high up, a warm sun glow upper-left, pastel candy horizon */
+.lt-wash {
+  background:
+    radial-gradient(60% 42% at 50% 100%, rgba(255, 242, 226, 0.9), transparent 70%),
+    radial-gradient(30% 26% at 14% 10%, rgba(255, 246, 200, 0.85), transparent 70%),
+    radial-gradient(45% 35% at 18% 30%, rgba(175, 236, 255, 0.55), transparent 70%),
+    radial-gradient(40% 30% at 82% 22%, rgba(222, 206, 255, 0.6), transparent 70%),
+    radial-gradient(55% 40% at 50% 0%, rgba(255, 255, 255, 0.35), transparent 70%),
+    linear-gradient(
+      178deg,
+      #9fd9ff 0%,
+      #a9e8fb 16%,
+      #cdd6ff 34%,
+      #f4c6ee 52%,
+      #ffb5d6 66%,
+      #ffc9b8 82%,
+      #fff1dc 100%
+    );
+}
+
+/* ── Candy World layers (see components/candy-world/CandyWorld.tsx) ── */
+
+.lt-candy-scene {
+  z-index: 0;
+}
+
+.ltw-world,
+.ltw-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ltw-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ltw-item,
+.ltw-cloud,
+.ltw-sparkle,
+.ltw-castle,
+.ltw-rainbow {
+  position: absolute;
+}
+
+/* ── atmosphere ── */
+
+.ltw-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(120vmin, 120%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -52%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 72%);
+}
+
+.ltw-rainbow {
+  left: 50%;
+  top: 4%;
+  width: clamp(220px, 58vmin, 620px);
+  transform: translateX(-50%);
+  opacity: 0.32;
+}
+
+.ltw-sparkle {
+  width: clamp(8px, 1.6vmin, 16px);
+  opacity: 0;
+  animation: ltw-twinkle 5.2s ease-in-out infinite;
+}
+
+/* ── clouds: distant ones higher, smaller, lighter ── */
+
+.ltw-cloud {
+  animation: ltw-drift 34s ease-in-out infinite;
+}
+.ltw-cloud-1 {
+  left: 4%;
+  top: 6%;
+  width: clamp(90px, 20vmin, 220px);
+  opacity: 0.95;
+}
+.ltw-cloud-2 {
+  left: 66%;
+  top: 4%;
+  width: clamp(110px, 24vmin, 260px);
+  opacity: 0.9;
+  animation-duration: 42s;
+  animation-delay: -12s;
+}
+.ltw-cloud-3 {
+  left: 30%;
+  top: 17%;
+  width: clamp(60px, 12vmin, 130px);
+  opacity: 0.6;
+  animation-duration: 48s;
+  animation-delay: -20s;
+}
+.ltw-cloud-4 {
+  left: 84%;
+  top: 20%;
+  width: clamp(70px, 14vmin, 150px);
+  opacity: 0.7;
+  animation-duration: 38s;
+  animation-delay: -6s;
+}
+.ltw-cloud-5 {
+  left: -3%;
+  top: 24%;
+  width: clamp(60px, 11vmin, 120px);
+  opacity: 0.55;
+  animation-duration: 52s;
+  animation-delay: -30s;
+}
+.ltw-cloud-6 {
+  left: 48%;
+  top: 2%;
+  width: clamp(50px, 9vmin, 100px);
+  opacity: 0.5;
+  animation-duration: 46s;
+  animation-delay: -16s;
+}
+
+/* ── far: the castle sits on the far-hill line, right of the path ── */
+
+.ltw-castle {
+  /* clear of the letter's right edge (63%) and below the upper-right object */
+  left: 64%;
+  bottom: 36%;
+  width: clamp(80px, 16vmin, 190px);
+}
+
+/* ── ground: hills + path, anchored to the bottom edge ── */
+
+.ltw-ground {
+  top: auto;
+  height: 46%;
+}
+.ltw-ground-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── midground ── */
+
+.ltw-mid .ltw-item {
+  opacity: 0.9;
+}
+.ltw-mid-tree-1 {
+  left: 9%;
+  bottom: 27%;
+  width: clamp(34px, 7vmin, 74px);
+}
+.ltw-mid-tree-2 {
+  left: 18%;
+  bottom: 25%;
+  width: clamp(30px, 6vmin, 64px);
+}
+.ltw-mid-lolli-1 {
+  left: 27%;
+  bottom: 24%;
+  width: clamp(18px, 3.6vmin, 40px);
+}
+.ltw-mid-tree-3 {
+  left: 74%;
+  bottom: 26%;
+  width: clamp(34px, 7vmin, 74px);
+}
+.ltw-mid-lolli-2 {
+  left: 83%;
+  bottom: 25%;
+  width: clamp(18px, 3.6vmin, 40px);
+}
+.ltw-mid-pepper {
+  left: 88%;
+  bottom: 22%;
+  width: clamp(16px, 3.2vmin, 34px);
+}
+.ltw-mid-cupcake {
+  left: 3%;
+  bottom: 22%;
+  width: clamp(16px, 3.2vmin, 34px);
+}
+
+/* ── foreground: big framing silhouettes in the corners ── */
+
+.ltw-near .ltw-item {
+  filter: drop-shadow(0 6px 10px rgba(170, 70, 120, 0.18));
+}
+.ltw-near-tree-l {
+  left: -2%;
+  bottom: 9%;
+  width: clamp(80px, 19vmin, 220px);
+}
+.ltw-near-lolli-l {
+  left: 12%;
+  bottom: 6%;
+  width: clamp(32px, 7vmin, 76px);
+}
+.ltw-near-tree-r {
+  right: -1%;
+  bottom: 10%;
+  width: clamp(76px, 17vmin, 200px);
+}
+.ltw-near-lolli-r {
+  right: 13%;
+  bottom: 5%;
+  width: clamp(30px, 6.5vmin, 70px);
+}
+.ltw-near-pepper-r {
+  right: 9%;
+  bottom: 3%;
+  width: clamp(30px, 6.4vmin, 68px);
+}
+
+.ltw-drop-1 {
+  left: 6%;
+  bottom: 2%;
+  width: clamp(22px, 4.6vmin, 50px);
+}
+.ltw-drop-2 {
+  left: 20%;
+  bottom: 1%;
+  width: clamp(18px, 3.8vmin, 40px);
+}
+.ltw-drop-3 {
+  right: 5%;
+  bottom: 1%;
+  width: clamp(22px, 4.6vmin, 50px);
+}
+.ltw-drop-4 {
+  right: 24%;
+  bottom: 3%;
+  width: clamp(16px, 3.4vmin, 36px);
+}
+
+.ltw-flower-1 {
+  left: 17%;
+  bottom: 3%;
+  width: clamp(20px, 4.4vmin, 48px);
+}
+.ltw-flower-2 {
+  right: 19%;
+  bottom: 2%;
+  width: clamp(18px, 4vmin, 44px);
+}
+.ltw-flower-3 {
+  left: 27%;
+  bottom: 4%;
+  width: clamp(16px, 3.6vmin, 40px);
+}
+.ltw-mushroom {
+  right: 30%;
+  bottom: 1%;
+  width: clamp(20px, 4.2vmin, 46px);
+}
+.ltw-cupcake {
+  left: 32%;
+  bottom: 1%;
+  width: clamp(18px, 4vmin, 44px);
+}
+
+/* ── motion: slow, few, soft ── */
+
+.ltw-sway,
+.ltw-sway-slow {
+  transform-origin: 50% 100%;
+  animation: ltw-sway 6s ease-in-out infinite;
+}
+.ltw-sway-slow {
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+
+/* ── responsive composition ──
+   Portrait phones/tablets: the screen is tall and narrow, so the horizon
+   rises, the castle moves to the centre-far, and the foreground trees tuck
+   into the bottom corners at a smaller size so the middle stays clear. */
+@media (orientation: portrait) {
+  .ltw-ground {
+    height: 40%;
+  }
+  .ltw-castle {
+    left: 54%;
+    transform: translateX(-50%);
+    bottom: 23.5%;
+    width: clamp(70px, 26vw, 140px);
+  }
+  .ltw-rainbow {
+    width: 80vw;
+    top: 6%;
+  }
+  .ltw-near-tree-l {
+    width: clamp(64px, 26vw, 150px);
+    bottom: 6%;
+  }
+  .ltw-near-tree-r {
+    width: clamp(60px, 24vw, 140px);
+    bottom: 7%;
+  }
+  .ltw-near-lolli-l {
+    left: 22%;
+    width: clamp(26px, 9vw, 56px);
+  }
+  .ltw-near-lolli-r {
+    right: 24%;
+    width: clamp(24px, 8vw, 52px);
+  }
+  .ltw-mid-tree-1 {
+    left: 4%;
+    width: clamp(28px, 9vw, 60px);
+  }
+  .ltw-mid-tree-2 {
+    left: 17%;
+  }
+  .ltw-mid-tree-3 {
+    left: 80%;
+    width: clamp(28px, 9vw, 60px);
+  }
+  .ltw-mid-lolli-1,
+  .ltw-mid-lolli-2 {
+    display: none;
+  }
+  .ltw-mushroom,
+  .ltw-drop-4 {
+    display: none;
+  }
+}
+
+/* Very short landscape (phone held sideways): shrink the frame so the
+   foreground can't reach the play area. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ltw-ground {
+    height: 50%;
+  }
+  .ltw-near-tree-l {
+    width: clamp(60px, 16vmin, 120px);
+    left: -1%;
+  }
+  .ltw-near-tree-r {
+    width: clamp(56px, 14vmin, 110px);
+  }
+  .ltw-near-lolli-l {
+    left: 9%;
+  }
+  .ltw-near-lolli-r {
+    right: 10%;
+  }
+  .ltw-rainbow {
+    opacity: 0.24;
+  }
+  .ltw-cloud-3,
+  .ltw-cloud-6 {
+    display: none;
+  }
+}
+
+/* ── Bee ── */
+
+.lt-bee {
+  width: 100%;
+  height: 100%;
+}
+.lt-bee-splash {
+  width: clamp(96px, 22vmin, 180px);
+  height: clamp(96px, 22vmin, 180px);
+}
+
+/* ── Type (shared by bakery + finale) ── */
+
+.lt-question {
+  font-size: clamp(17px, 3.4vmin, 28px);
+  color: #b8386e;
+}
+.lt-hint {
+  font-size: clamp(12px, 2.2vmin, 17px);
+  color: rgba(184, 56, 110, 0.75);
+}
+.lt-done-headline {
+  font-size: clamp(24px, 5.4vmin, 44px);
+  color: #c2417a;
+}
+
+/* ── Title ── */
+
+.lt-title {
+  font-size: clamp(38px, 9vmin, 80px);
+  line-height: 1.05;
+  margin-top: 0.2em;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+.lt-title--small {
+  font-size: clamp(28px, 6.5vmin, 56px);
+}
+
+/* ── Alphabet Set: 26 candy letters on the world ── */
+/* glass gloss across the top of every candy key / chip */
+
+/* ── Letter screen: stage, letter, five slots ──
+   The stage is centred on the viewport. Every slot is a percentage of it and
+   every size is viewport-relative, so the composition is the same shape at
+   any size; orientation only changes the slot table below. */
+
+/* `translate` (not `transform`): framer-motion owns the inline transform for
+   its scale animations and would overwrite a CSS transform. */
+/* The letter pair, rendered "A / a".
+   The row is the layout; each CASE is its own candy glyph, so the treatment
+   below applies per letter rather than to the whole string. That split is what
+   lets the separator stay a quiet divider instead of a third giant letter.
+   Sized so the widest pair (W / w) still fits a narrow phone: five glyph slots
+   where "Aa" needed two, hence the smaller per-letter size and the em-based
+   gap, which scales with the letters rather than against them. */
+
+/* The separator: same family and weight, deliberately smaller and softer so
+   the eye reads two letters with a divider, not three characters. */
+
+/* One case as a glossy candy: a thick cream rim + drop shadow (::before),
+   a lit strawberry gradient body, and a gloss band across the top (::after).
+   All three layers are the same text, so the shape - and legibility - is
+   exactly the font's. */
+
+/* object = plate (the tap target) + label under it */
+
+/* slot table - landscape / desktop: one top, two upper, two lower */
+
+/* portrait: taller stage, objects stack above and below the letter */
+
+/* ── Challenge: question up top, four choices on the meadow ── */
+
+/* ── Letter screen action row: Bee beside the Practise button, centred under
+   the content, never touching an edge ── */
+
+/* ── Hand demonstration: anchored in the first picture's slot ── */
+
+/* soft backdrop (alphabet set): only the two big framing trees stay */
+.ltw-near--soft .ltw-item:not(.ltw-near-tree-l):not(.ltw-near-tree-r) {
+  display: none;
+}
+
+/* calm backdrop: two soft pastel pools over the sky wash */
+.ltw-calm-pool {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.55;
+}
+.ltw-calm-pool--a {
+  left: -10%;
+  bottom: -20%;
+  width: 60%;
+  height: 55%;
+  background: #ffc3dc;
+}
+.ltw-calm-pool--b {
+  right: -12%;
+  top: 10%;
+  width: 45%;
+  height: 50%;
+  background: #cfe6ff;
+}
+
+/* ── GO: the one big action, impossible to miss ── */
+.lt-go {
+  min-height: clamp(64px, 13vmin, 104px);
+  padding: 0 clamp(28px, 6vmin, 56px);
+  border-radius: 999px;
+  font-size: clamp(26px, 6vmin, 48px);
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: linear-gradient(180deg, #ff8fc2 0%, #f2478b 55%, #d6296f 100%);
+  border: 5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 -10px 0 rgba(0, 0, 0, 0.14),
+    inset 0 4px 0 rgba(255, 255, 255, 0.5),
+    0 16px 30px rgba(194, 65, 122, 0.38);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+}
+.lt-go-icon {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+}
+.lt-go--splash {
+  margin-top: clamp(18px, 4vmin, 40px);
+}
+
+/* splash title: each letter its own sweet */
+.lt-title-letter {
+  display: inline-block;
+  text-shadow:
+    0 4px 0 #fff,
+    0 10px 18px rgba(194, 65, 122, 0.28);
+}
+.lt-title-gap {
+  display: inline-block;
+  width: 0.35em;
+}
+.lt-secondary {
+  font-size: clamp(14px, 2.5vmin, 20px);
+  color: #b8386e;
+  background: rgba(255, 255, 255, 0.9);
+  border: 3px solid #ffd3e4;
+  border-radius: 999px;
+  padding: 0.6rem 1.5rem;
+  min-height: 52px;
+}
+
+/* ── Primary action + celebration tint ── */
+
+.lt-primary {
+  font-size: clamp(15px, 2.8vmin, 22px);
+  color: #ffffff;
+  background: #e0417a;
+  border-radius: 999px;
+  padding: 0.7rem 1.8rem;
+  min-height: 52px;
+  box-shadow: 0 8px 18px rgba(224, 65, 122, 0.35);
+}
+.lt-celebrate-tint {
+  background: rgba(255, 236, 245, 0.9);
+}
+
+/* Short landscape: trim the vertical furniture so the activity still fits */
+@media (orientation: landscape) and (max-height: 560px) {
+  .lt-go {
+    min-height: 52px;
+    font-size: 24px;
+    padding: 0 28px;
+  }
+}

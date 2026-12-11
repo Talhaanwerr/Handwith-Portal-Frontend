@@ -2,12 +2,13 @@
 
 import { motion } from "framer-motion";
 import { HomeEnvironment } from "@shared/components/animations/HomeEnvironment";
-import type { Module } from "@games/letter-tracing/types";
+import type { Module } from "@shared/kits/tracing/types";
 import { cssVars } from "@shared/styles/cssVars";
+import { NavPillButton } from "@shared/components/ui/NavPillButton";
 
 interface MainMenuScreenProps {
   onSelectModule: (module: Module) => void;
-  /** Optional: shown as a small back pill returning to the game portal */
+  /** Optional: the pinned "Back to Games" pill returning to the game portal */
   onExitPortal?: () => void;
   /** Opened as ONE LESSON: only that module's card shows — it is the Play
    *  button — and nothing asks the child to choose. */
@@ -53,32 +54,24 @@ const MODULES = [
 export function MainMenuScreen({ onSelectModule, onExitPortal, only }: MainMenuScreenProps) {
   const cards = only ? MODULES.filter((m) => m.id === only) : MODULES;
   return (
-    <div className="bg-wash-meadow relative flex h-full w-full flex-col items-center gap-4 overflow-x-hidden overflow-y-auto px-5 py-6">
+    // Shell / scroller split: the garden, the dots and the pinned pill sit on
+    // the non-scrolling shell, so the pill stays in its corner however the
+    // content scrolls (it used to scroll away with it).
+    <div className="bg-wash-meadow pl-screen-shell">
       {/* Garden environment: birds & butterflies in the outer bands */}
       <HomeEnvironment />
 
-      {/* Back to the game portal */}
+      {/* Back to the game portal — the home screen's pill, in a lesson too */}
       {onExitPortal && (
-        <motion.button
+        <NavPillButton
+          label="Back to Games"
+          ariaLabel="Back to the game portal"
+          tone="plum"
+          surface="soft"
+          pinned
+          animated
           onClick={onExitPortal}
-          className="shadow-soft absolute top-4 left-4 z-20 flex min-h-[44px] items-center gap-1.5 rounded-full bg-white/75 px-3.5 py-2"
-          whileTap={{ scale: 0.93 }}
-          whileHover={{ scale: 1.05 }}
-          aria-label="Back to the game portal"
-          initial={{ x: -14, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M15 18l-6-6 6-6"
-              stroke="#7C5CBF"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="font-rounded text-plum/80 text-xs font-bold">Back to Games</span>
-        </motion.button>
+        />
       )}
 
       {/* Floating background dots */}
@@ -111,95 +104,97 @@ export function MainMenuScreen({ onSelectModule, onExitPortal, only }: MainMenuS
         ))}
       </div>
 
-      {/* Logo */}
-      <motion.div
-        className="relative z-10 mt-auto flex flex-col items-center gap-2"
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {/* Custom logo */}
-        <div className="flex items-end gap-2">
-          {["A", "B", "C"].map((letter, i) => (
-            <motion.div
-              key={letter}
-              className="pl-box pl-swatch flex items-center justify-center rounded-2xl shadow-lg"
-              style={cssVars({
-                "--pl-size": `${52 + i * 4}px`,
-                "--pl-bg": ["#DDD5F5", "#C8F0D8", "#FFD6BC"][i],
-                "--pl-border": ["#A882E8", "#66CC94", "#FFAA80"][i],
-                "--pl-bw": "3px",
-              })}
-              animate={{ y: [0, -5, 0] }}
-              transition={{ duration: 2.5, delay: i * 0.3, repeat: Infinity, ease: "easeInOut" }}
+      <div className="pl-screen-scroll pl-safe-center flex flex-col items-center gap-4 px-5 py-6 pt-16">
+        {/* Logo */}
+        <motion.div
+          className="relative z-10 flex flex-col items-center gap-2"
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {/* Custom logo */}
+          <div className="flex items-end gap-2">
+            {["A", "B", "C"].map((letter, i) => (
+              <motion.div
+                key={letter}
+                className="pl-box pl-swatch flex items-center justify-center rounded-2xl shadow-lg"
+                style={cssVars({
+                  "--pl-size": `${52 + i * 4}px`,
+                  "--pl-bg": ["#DDD5F5", "#C8F0D8", "#FFD6BC"][i],
+                  "--pl-border": ["#A882E8", "#66CC94", "#FFAA80"][i],
+                  "--pl-bw": "3px",
+                })}
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 2.5, delay: i * 0.3, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <span
+                  className="pl-glyph pl-tint font-rounded font-black"
+                  style={cssVars({
+                    "--pl-font-size": `${28 + i * 2}px`,
+                    "--pl-color": ["#7C5CBF", "#3DAA72", "#C06030"][i],
+                  })}
+                >
+                  {letter}
+                </span>
+              </motion.div>
+            ))}
+          </div>
+          <div className="text-center">
+            <h1 className="font-rounded text-plum text-2xl font-black tracking-tight">
+              Letter Tracing
+            </h1>
+            <p className="font-rounded text-plum/70 text-sm font-bold">
+              Trace letters and numbers with your finger
+            </p>
+            {!only && (
+              <p className="font-rounded text-plum/50 text-sm font-semibold">
+                Choose what to learn today
+              </p>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Module cards — four big visual tiles, no text-heavy labels */}
+        <div
+          className={`relative z-10 grid w-full gap-4 md:gap-5 ${
+            only ? "max-w-[14rem] grid-cols-1" : "max-w-md grid-cols-2 md:max-w-lg"
+          }`}
+        >
+          {cards.map((mod, i) => (
+            <motion.button
+              key={mod.id}
+              onClick={() => onSelectModule(mod.id)}
+              className="lt-module-card pl-swatch flex items-center justify-center rounded-4xl shadow-lg"
+              style={cssVars({ "--pl-bg": mod.bg, "--pl-border": mod.border, "--pl-bw": "3px" })}
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.15 + i * 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04 }}
+              aria-label={mod.aria}
             >
               <span
-                className="pl-glyph pl-tint font-rounded font-black"
-                style={cssVars({
-                  "--pl-font-size": `${28 + i * 2}px`,
-                  "--pl-color": ["#7C5CBF", "#3DAA72", "#C06030"][i],
-                })}
+                className={`pl-tint font-rounded leading-none font-black whitespace-nowrap ${
+                  mod.glyph.length > 4 ? "lt-module-glyph--long" : "lt-module-glyph"
+                }`}
+                style={cssVars({ "--pl-color": mod.text })}
               >
-                {letter}
+                {mod.glyph}
               </span>
-            </motion.div>
+            </motion.button>
           ))}
         </div>
-        <div className="text-center">
-          <h1 className="font-rounded text-plum text-2xl font-black tracking-tight">
-            Letter Tracing
-          </h1>
-          <p className="font-rounded text-plum/70 text-sm font-bold">
-            Trace letters and numbers with your finger
-          </p>
-          {!only && (
-            <p className="font-rounded text-plum/50 text-sm font-semibold">
-              Choose what to learn today
-            </p>
-          )}
-        </div>
-      </motion.div>
 
-      {/* Module cards — four big visual tiles, no text-heavy labels */}
-      <div
-        className={`relative z-10 grid w-full gap-4 md:gap-5 ${
-          only ? "max-w-[14rem] grid-cols-1" : "max-w-md grid-cols-2 md:max-w-lg"
-        }`}
-      >
-        {cards.map((mod, i) => (
-          <motion.button
-            key={mod.id}
-            onClick={() => onSelectModule(mod.id)}
-            className="lt-module-card pl-swatch flex items-center justify-center rounded-4xl shadow-lg"
-            style={cssVars({ "--pl-bg": mod.bg, "--pl-border": mod.border, "--pl-bw": "3px" })}
-            initial={{ scale: 0.85, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.15 + i * 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            whileTap={{ scale: 0.95 }}
-            whileHover={{ scale: 1.04 }}
-            aria-label={mod.aria}
-          >
-            <span
-              className={`pl-tint font-rounded leading-none font-black whitespace-nowrap ${
-                mod.glyph.length > 4 ? "lt-module-glyph--long" : "lt-module-glyph"
-              }`}
-              style={cssVars({ "--pl-color": mod.text })}
-            >
-              {mod.glyph}
-            </span>
-          </motion.button>
-        ))}
+        {/* Bottom hint */}
+        <motion.p
+          className="font-rounded text-plum/35 relative z-10 text-xs font-semibold"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.7 }}
+        >
+          {only ? "Tap to begin" : "Tap a mode to begin"}
+        </motion.p>
       </div>
-
-      {/* Bottom hint */}
-      <motion.p
-        className="font-rounded text-plum/35 relative z-10 mb-auto text-xs font-semibold"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.7 }}
-      >
-        {only ? "Tap to begin" : "Tap a mode to begin"}
-      </motion.p>
     </div>
   );
 }

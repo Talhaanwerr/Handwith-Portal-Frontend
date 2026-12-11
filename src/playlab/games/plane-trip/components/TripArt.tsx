@@ -2,7 +2,7 @@
 
 import { memo, useId, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Thing } from "@games/number-groups/components/SumParts";
+import { Thing } from "@shared/kits/ng/components/SumParts";
 import {
   BAG_PAINT,
   type Bag,

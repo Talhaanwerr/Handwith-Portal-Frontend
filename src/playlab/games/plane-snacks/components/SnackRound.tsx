@@ -7,11 +7,11 @@ import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { Thing } from "@games/number-groups/components/SumParts";
-import { CabinWorld } from "@games/plane-seats/components/CabinWorld";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { Thing } from "@shared/kits/ng/components/SumParts";
+import { CabinWorld } from "@shared/kits/plane/components/CabinWorld";
 import {
   SnackItem,
   SnackSeat,
@@ -19,6 +19,7 @@ import {
   Trolley,
 } from "@games/plane-snacks/components/SnackParts";
 import { ASK_SNACK, SNACK_ROUNDS, snackName, yumClip } from "@games/plane-snacks/constants/rounds";
+import { wait } from "@shared/utils/wait";
 
 /** The trolley rolling in (the CSS roll on `.psn-cart` is given this). */
 const ROLL_MS = 1300;
@@ -28,8 +29,6 @@ const SERVE_MS = 1500;
 const FLY = { type: "spring" as const, stiffness: 170, damping: 21 };
 
 type Phase = "roll" | "ask" | "serve";
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Where a snack given away came from: its place on the trolley, and which
  *  copy (each place is restocked after a snack leaves it). */

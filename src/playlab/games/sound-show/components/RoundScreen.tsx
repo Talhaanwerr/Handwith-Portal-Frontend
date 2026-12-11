@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { LitSign, ShowPicture, ShowStage } from "@games/phonics-show/components/ShowStage";
-import { ShowGuideBar, ShowHand, lineText } from "@games/phonics-show/components/ShowGuide";
+import { LitSign, ShowPicture, ShowStage } from "@shared/kits/show/components/ShowStage";
+import { ShowGuideBar, ShowHand, lineText } from "@shared/kits/show/components/ShowGuide";
 import { ROUNDS, TOTAL_ROUNDS, answerOf, askLines } from "@games/sound-show/constants/rounds";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
-import { FirstPlayHand, useIdleHand } from "@shared/hooks/useIdleHand";
+import { IDLE_HAND_MS, useIdleHand } from "@shared/hooks/useIdleHand";
 import { wordClip } from "@shared/audio/wordClips";
 import { cheerFor } from "@shared/audio/cheers";
 import { clipText, playClip, playSequence, stopVoice } from "@shared/audio/voice";
@@ -16,8 +16,6 @@ import { playClickSound, playCorrectSound, playIncorrectSound } from "@shared/au
 /** The quiet beat before a round's first sound, and between its two sounds. */
 const TEACH_DELAY_MS = 600;
 const TEACH_GAP_MS = 700;
-/** How long a toddler can sit without tapping before the hint and the ask again. */
-const HINT_MS = 8000;
 
 /** "teach": the letter alone, its sound said twice. "ask": the pictures are out. */
 type Phase = "teach" | "ask";
@@ -46,9 +44,10 @@ interface RoundScreenProps {
  * letter says its sound again at any time.
  *
  * The guide bar at the top shows the progress and the line being said. The
- * teaching hand taps the right picture whenever it glows for a wait — on the
- * run's first round after a moment (see FirstPlayHand); the ask itself is
- * said again only after the full wait, every round.
+ * teaching hand taps the right picture whenever it glows for a wait — at
+ * once the first time in the game, after 10 s without a touch every time
+ * after that; the ask itself is said again only after the full 10 s, every
+ * round.
  */
 export function RoundScreen({ index, onSolved, onBack, onExitPortal }: RoundScreenProps) {
   const round = ROUNDS[index];
@@ -91,7 +90,7 @@ export function RoundScreen({ index, onSolved, onBack, onExitPortal }: RoundScre
 
   // the right picture glows after a miss, or when a toddler sits still a while
   const handKey = `${index}-${wrong.length}`;
-  const idle = useIdleHand(ready && !chosen, handKey, HINT_MS);
+  const idle = useIdleHand(ready && !chosen, handKey);
   const hint = !chosen && (idle || wrong.length > 0);
 
   const pick = useCallback(
@@ -158,15 +157,13 @@ export function RoundScreen({ index, onSolved, onBack, onExitPortal }: RoundScre
       {/* the guide bar sits BETWEEN the two pinned pills, at the top centre */}
       <ShowGuideBar index={index} total={TOTAL_ROUNDS} solved={chosen !== null} text={barText} />
 
-      {/* the ask again after a long wait: its own clock, never the first play's quick one */}
-      <FirstPlayHand on={false}>
-        <AskAgain
-          armed={ready && !chosen}
-          resetKey={handKey}
-          lines={askLines(round)}
-          onAsk={() => setLine({ index, text: askText })}
-        />
-      </FirstPlayHand>
+      {/* the ask again after a long wait: its own clock, never the hand's instant first one */}
+      <AskAgain
+        armed={ready && !chosen}
+        resetKey={handKey}
+        lines={askLines(round)}
+        onAsk={() => setLine({ index, text: askText })}
+      />
 
       <div className="snd-board" key={index}>
         <motion.div
@@ -227,10 +224,10 @@ export function RoundScreen({ index, onSolved, onBack, onExitPortal }: RoundScre
 }
 
 /**
- * The ask said again once a toddler has sat still for the full wait — the
- * same clock as the glow, but kept outside the first play's quick one (its
- * parent sets `FirstPlayHand on={false}`), so the line is never repeated a
- * moment after it was heard, nor cuts off "Try again!".
+ * The ask said again once a toddler has sat still for the full 10 s — its
+ * own clock, not `useIdleHand`'s (whose first hint is instant), so the line
+ * is never repeated a moment after it was heard, nor cuts off "Try again!".
+ * Any touch, or a new `resetKey`, starts the wait over.
  */
 function AskAgain({
   armed,
@@ -243,16 +240,24 @@ function AskAgain({
   lines: string[];
   onAsk: () => void;
 }) {
-  const idle = useIdleHand(armed, resetKey, HINT_MS);
+  const [touches, setTouches] = useState(0);
   const said = lines.join("|");
   const onAskRef = useRef(onAsk);
   useEffect(() => {
     onAskRef.current = onAsk;
   });
   useEffect(() => {
-    if (!idle) return;
-    onAskRef.current();
-    void playSequence(said.split("|"), 200);
-  }, [idle, said]);
+    const onTouch = () => setTouches((n) => n + 1);
+    window.addEventListener("pointerdown", onTouch, true);
+    return () => window.removeEventListener("pointerdown", onTouch, true);
+  }, []);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => {
+      onAskRef.current();
+      void playSequence(said.split("|"), 200);
+    }, IDLE_HAND_MS);
+    return () => clearTimeout(t);
+  }, [armed, resetKey, touches, said]);
   return null;
 }

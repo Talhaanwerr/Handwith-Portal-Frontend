@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { PaintColor } from "@games/color-paint/constants/colors";
-import { OUTLINE_INK } from "@games/color-paint/constants/colors";
+import type { PaintColor } from "@shared/art/paintColors";
+import { OUTLINE_INK } from "@shared/art/paintColors";
 
 /** What a crayon is doing right now — drives its look and its motion. */
 export type CrayonState = "idle" | "active" | "wrong" | "dim" | "crossed";

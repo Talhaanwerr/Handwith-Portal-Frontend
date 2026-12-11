@@ -8,7 +8,7 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useScheduler } from "@shared/hooks/useScheduler";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
@@ -33,10 +33,6 @@ import { ModuleDone } from "@games/shape-match/components/ModuleDone";
 import { ShapeHome } from "@games/shape-match/components/ShapeHome";
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history bucket: the picker is "menu", everything else is "play" —
  *  the same grain every other game uses. */
@@ -330,7 +326,7 @@ export function ShapeMatchGame() {
 
             <AnimatePresence initial={false}>
               {screen === "home" && (
-                <motion.div key="home" className="sm-screen-wrap" {...SCREEN}>
+                <motion.div key="home" className="sm-screen-wrap" {...SCREEN_TRANSITION}>
                   <ShapeHome
                     finished={finished}
                     only={inLesson ? lessonIndex : undefined}
@@ -349,7 +345,7 @@ export function ShapeMatchGame() {
               )}
 
               {playing && current && (
-                <motion.div key="play" className="sm-screen-wrap" {...SCREEN}>
+                <motion.div key="play" className="sm-screen-wrap" {...SCREEN_TRANSITION}>
                   {/* the boards slide round to round; Leo stays where he is
                       while they do */}
                   <AnimatePresence mode="sync" initial={false}>
@@ -413,7 +409,7 @@ export function ShapeMatchGame() {
               )}
 
               {screen === "done" && MODULES[moduleIndex] && (
-                <motion.div key="done" className="sm-screen-wrap" {...SCREEN}>
+                <motion.div key="done" className="sm-screen-wrap" {...SCREEN_TRANSITION}>
                   <ModuleDone
                     outing={MODULES[moduleIndex]}
                     index={moduleIndex}

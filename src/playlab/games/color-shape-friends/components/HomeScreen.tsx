@@ -7,7 +7,7 @@ import { playClickSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { ShapeGlyph } from "@games/shape-match/components/ShapeArt";
+import { ShapeGlyph } from "@shared/art/shapes/ShapeArt";
 import {
   BLOCK_COLORS,
   MODULES,
@@ -17,7 +17,7 @@ import {
   type ModuleId,
 } from "@games/color-shape-friends/constants/rounds";
 import { BerryArt } from "@games/color-shape-friends/components/Friends";
-import { EaselArt } from "@games/color-shape-friends/components/SceneDecor";
+import { EaselArt } from "@shared/worlds/SceneDecor";
 
 interface HomeScreenProps {
   best: Partial<Record<ModuleId, number>>;

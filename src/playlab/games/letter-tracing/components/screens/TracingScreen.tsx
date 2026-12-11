@@ -2,10 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, useAnimate, AnimatePresence } from "framer-motion";
-import {
-  TracingCanvas,
-  type TracingPhase,
-} from "@games/letter-tracing/components/tracing/TracingCanvas";
+import { TracingCanvas, type TracingPhase } from "@shared/kits/tracing/components/TracingCanvas";
 import { CelebrationSparkles } from "@shared/components/animations/Sparkles";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { StarRow } from "@shared/components/ui/StarRow";
@@ -16,7 +13,7 @@ import {
   type AnchorMode,
 } from "@games/letter-tracing/components/ui/AnchorWordCard";
 import { useAudio } from "@games/letter-tracing/hooks/useAudio";
-import type { LetterDefinition, PracticeMode } from "@games/letter-tracing/types";
+import type { LetterDefinition, PracticeMode } from "@shared/kits/tracing/types";
 
 interface TracingScreenProps {
   letter: LetterDefinition;

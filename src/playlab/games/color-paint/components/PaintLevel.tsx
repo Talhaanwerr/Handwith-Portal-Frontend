@@ -13,9 +13,9 @@ import {
 } from "@shared/audio/sfx";
 import { playClip, playSequence, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { CandyScene } from "@games/letter-treats/components/CandyScene";
+import { CandyScene } from "@shared/worlds/CandyScene";
 import type { PaintActivity } from "@games/color-paint/constants/activities";
-import { PAINT_COLORS, type PaintColorId } from "@games/color-paint/constants/colors";
+import { PAINT_COLORS, type PaintColorId } from "@shared/art/paintColors";
 import { Crayon, type CrayonState } from "@games/color-paint/components/Crayon";
 import { PaintCanvas, type PaintCanvasHandle } from "@games/color-paint/components/PaintCanvas";
 

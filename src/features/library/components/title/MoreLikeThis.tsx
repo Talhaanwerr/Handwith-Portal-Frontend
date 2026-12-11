@@ -8,9 +8,11 @@ import {
   type GameTitleCard as GameTitleCardData,
   type GameTitleDetail,
 } from "../../api";
-import { AGE_LABELS, CATEGORY_ICONS, CATEGORY_LABELS, labelOrRaw } from "../../labels";
+import { AGE_LABELS, CATEGORY_LABELS, labelOrRaw } from "../../labels";
 import { titleTagIds } from "../../title-content";
-import { SafeImage } from "./SafeImage";
+import { TitleThumb } from "../TitleThumb";
+import { libCard, libLink } from "../../theme";
+import { cn } from "@/lib/utils";
 
 const SHOW = 4;
 
@@ -77,17 +79,14 @@ export function MoreLikeThis({ title }: { title: GameTitleDetail }) {
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl text-stone-900 sm:text-3xl">
+          <h2 className="font-heading text-lib-ink text-2xl font-semibold sm:text-3xl">
             More games like {title.name}
           </h2>
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="text-lib-ink/60 mt-1 text-sm">
             Picked by the tags they share with this game
           </p>
         </div>
-        <Link
-          href={ROUTES.LIBRARY_TITLE}
-          className="text-sm font-semibold text-stone-900 underline underline-offset-2 hover:text-indigo-700"
-        >
+        <Link href={ROUTES.LIBRARY_TITLE} className={cn(libLink, "text-sm")}>
           See all
         </Link>
       </div>
@@ -96,28 +95,28 @@ export function MoreLikeThis({ title }: { title: GameTitleDetail }) {
           <Link
             key={game.id}
             href={`${ROUTES.LIBRARY_TITLE}/${game.id}`}
-            className="block w-52 shrink-0 snap-start rounded-2xl border border-stone-200 bg-white p-2 pb-3.5 transition hover:border-stone-300 hover:shadow-sm sm:w-auto"
+            className={cn(
+              libCard,
+              "group hover:border-lib-ink block w-52 shrink-0 snap-start p-2 pb-3.5 transition hover:-translate-y-1 hover:shadow-[0_6px_0_#1b2547] sm:w-auto"
+            )}
           >
-            <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-stone-100">
-              <SafeImage
-                src={game.thumbnailUrl}
-                className="h-full w-full object-cover"
-                fallback={
-                  <span className="grid h-full w-full place-items-center text-4xl" aria-hidden>
-                    {CATEGORY_ICONS[game.category] ?? "🎮"}
-                  </span>
-                }
+            <div className="bg-lib-ink/5 relative aspect-[16/10] overflow-hidden rounded-2xl">
+              <TitleThumb
+                thumbnailUrl={game.thumbnailUrl}
+                category={game.category}
+                className="h-full w-full"
+                fallbackClassName="bg-lib-ink/5 text-4xl"
               />
             </div>
-            <p className="mt-2.5 truncate px-1 text-[15px] font-semibold text-stone-900">
+            <p className="font-display text-lib-ink group-hover:text-lib-violet mt-2.5 truncate px-1 text-base font-semibold transition-colors">
               {game.name}
             </p>
-            <p className="px-1 text-xs text-stone-500">
+            <p className="text-lib-ink/60 px-1 text-xs">
               {game.categoryLabel || labelOrRaw(CATEGORY_LABELS, game.category)} ·{" "}
               {AGE_LABELS[game.ageRange] ?? game.ageRange}
             </p>
             {sharedTag && (
-              <span className="mt-2 ml-1 inline-block rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-medium text-stone-700">
+              <span className="bg-lib-violet-soft text-lib-violet mt-2 ml-1 inline-block rounded-full px-2.5 py-1 text-[11px] font-bold">
                 Also {sharedTag}
               </span>
             )}

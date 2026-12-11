@@ -9,8 +9,8 @@ import { cssVars } from "@shared/styles/cssVars";
 import { playCorrectSound, playSnapSound } from "@shared/audio/sfx";
 import { registerTarget } from "@shared/utils/pointer";
 import { CARD_COUNT, answerCards, type PieceSet } from "@games/shape-match/constants/sets";
-import type { Piece } from "@games/shape-match/constants/shapes";
-import { ShapeGlyph, Twinkle } from "@games/shape-match/components/ShapeArt";
+import type { Piece } from "@shared/art/shapes/shapes";
+import { ShapeGlyph, Twinkle } from "@shared/art/shapes/ShapeArt";
 import { Banner } from "@games/shape-match/components/Banner";
 import { SHAKE_MS, useCarry, type CarryPoint } from "@games/shape-match/hooks/useCarry";
 import { useDemoHand } from "@games/shape-match/hooks/useDemoHand";
@@ -44,9 +44,6 @@ const TRAVEL_MS = 480;
 /** One slot on this board, and it is slot zero. */
 const SLOT = 0;
 
-/* after the banner has been read out, never over it */
-/* this board's banner is a question, so its hand waits a beat longer */
-const HAND_AFTER_MS = 3200;
 const SPARK_REACH = [8, 24] as const;
 const SPARK_ARC = [-170, -10] as const;
 
@@ -186,7 +183,7 @@ export function CombineBoard({ set, seed, locked, teach, onWrong, onSolved }: Co
     [right, centreOfPiece, centreOfHole]
   );
 
-  const hand = useDemoHand({ teach, touches, touchCount, route, afterMs: HAND_AFTER_MS });
+  const hand = useDemoHand({ teach, touches, touchCount, route });
 
   const sparks = useMemo(() => [<Twinkle key="a" />, <Twinkle key="b" fill="#FF7EB6" />], []);
   const carried = drag?.id ?? null;

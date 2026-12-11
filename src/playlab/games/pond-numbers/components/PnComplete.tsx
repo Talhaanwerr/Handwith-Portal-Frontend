@@ -7,9 +7,9 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playCelebrationSound, playClickSound } from "@shared/audio/sfx";
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Frog, Pond } from "@games/pond-numbers/components/PondArt";
-import { ROUND_COUNT, starsFor, type ModuleId } from "@games/pond-numbers/constants/rounds";
+import { Teacher } from "@shared/art/Teacher";
+import { Frog, Pond } from "@shared/art/PondArt";
+import { ROUND_COUNT, starsFor, type ModuleId } from "@shared/art/pond-numbers/rounds";
 
 /**
  * THE FINISH — the portal's star card: confetti, the result, stars from how

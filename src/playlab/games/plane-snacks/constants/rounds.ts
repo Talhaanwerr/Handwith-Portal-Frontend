@@ -25,8 +25,8 @@ import {
   roundChecker,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
-import type { Passenger } from "@games/plane-seats/constants/rounds";
+} from "@shared/kits/ng/constants/kit";
+import type { Passenger } from "@shared/kits/plane/constants/rounds";
 
 export type ModuleId = "snacks" | "window";
 export const MODULE_IDS: readonly ModuleId[] = ["snacks", "window"];

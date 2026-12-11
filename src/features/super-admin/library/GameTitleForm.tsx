@@ -16,7 +16,11 @@ import {
   type CreateGameTitlePayload,
 } from "@/lib/admin-game-titles-api";
 import { adminLibraryApi } from "@/lib/admin-library-api";
-import { AGE_LABELS, CATEGORY_LABELS } from "@/features/library/labels";
+import { AGE_LABELS, CATEGORY_LABELS, CATEGORY_ICONS } from "@/features/library/labels";
+import { LibraryImageField } from "@/features/library/components/LibraryImageField";
+import { YoutubeUrlField } from "@/features/library/components/YoutubeUrlField";
+import { imageUrlErrorMessage } from "@/features/library/image-url";
+import { youtubeUrlErrorMessage } from "@/features/library/youtube";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -32,6 +36,7 @@ export function GameTitleForm({ mode, initial }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [thumbnailUrl, setThumbnailUrl] = useState(initial?.thumbnailUrl ?? "");
+  const [youtubeUrl, setYoutubeUrl] = useState(initial?.youtubeUrl ?? "");
   const [category, setCategory] = useState(initial?.category ?? "LITERACY");
   const [ageRange, setAgeRange] = useState(initial?.ageRange ?? "AGE_5_7");
   const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? false);
@@ -55,12 +60,26 @@ export function GameTitleForm({ mode, initial }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const thumbErr = imageUrlErrorMessage(thumbnailUrl);
+    if (thumbErr) {
+      setError(thumbErr);
+      return;
+    }
+    const ytErr = youtubeUrlErrorMessage(youtubeUrl);
+    if (ytErr) {
+      setError(ytErr);
+      return;
+    }
+
     setSaving(true);
     try {
       const payload: CreateGameTitlePayload = {
         name: name.trim(),
         description: description.trim() || undefined,
         thumbnailUrl: thumbnailUrl.trim() || undefined,
+        // Empty string clears the field on update
+        youtubeUrl: youtubeUrl.trim(),
         category,
         ageRange,
         isFeatured,
@@ -137,31 +156,31 @@ export function GameTitleForm({ mode, initial }: Props) {
         </FormField>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField label="Sort order">
-          <Input
-            type="number"
-            min={0}
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-          />
-        </FormField>
+      <FormField label="Sort order">
+        <Input
+          type="number"
+          min={0}
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+          className="max-w-xs"
+        />
+      </FormField>
 
-        <FormField label="Thumbnail URL">
-          <Input
-            value={thumbnailUrl}
-            onChange={(e) => setThumbnailUrl(e.target.value)}
-            placeholder="https://cdn.example.com/thumb.png"
-          />
-        </FormField>
-      </div>
+      <LibraryImageField
+        label="Banner / thumbnail"
+        value={thumbnailUrl}
+        onChange={setThumbnailUrl}
+        fallback={
+          <span className="flex flex-col items-center gap-1 px-2 text-center" aria-hidden>
+            <span className="text-3xl">{CATEGORY_ICONS[category] ?? "🎮"}</span>
+            <span className="text-[10px] leading-tight text-slate-400">
+              Category icon until a banner is set
+            </span>
+          </span>
+        }
+      />
 
-      {thumbnailUrl && (
-        <div className="h-24 w-32 overflow-hidden rounded-lg border border-slate-200">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumbnailUrl} alt="Thumbnail preview" className="h-full w-full object-cover" />
-        </div>
-      )}
+      <YoutubeUrlField value={youtubeUrl} onChange={setYoutubeUrl} />
 
       <div className="flex gap-6">
         <label className="flex cursor-pointer items-center gap-2">
@@ -185,7 +204,6 @@ export function GameTitleForm({ mode, initial }: Props) {
         </label>
       </div>
 
-      {/* Tags */}
       {allTags.length > 0 && (
         <FormField label="Tags">
           <div className="mt-1 flex flex-wrap gap-2">

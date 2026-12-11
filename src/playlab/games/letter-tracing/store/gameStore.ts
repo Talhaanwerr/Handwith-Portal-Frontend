@@ -8,7 +8,7 @@ import type {
   StickerTheme,
   Module,
   PracticeMode,
-} from "@games/letter-tracing/types";
+} from "@shared/kits/tracing/types";
 import {
   symbolsFor,
   LETTER_SYMBOLS,

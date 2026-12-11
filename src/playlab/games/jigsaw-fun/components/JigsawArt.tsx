@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, type Ref } from "react";
-import type { Level } from "@games/jigsaw-fun/constants/levels";
+import type { Level } from "@shared/kits/puzzles/constants/levels";
 import {
   CELL,
   PIECE_PAD,
@@ -11,7 +11,7 @@ import {
   pictureSrc,
   sceneOf,
   type ModuleId,
-} from "@games/jigsaw-fun/constants/jigsaw";
+} from "@shared/kits/puzzles/constants/jigsaw";
 
 /**
  * The picture a jigsaw is cut from, w × h picture units. Flat colours only:

@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Door, DustMotes, ExitDoor, Key } from "@games/door-count/components/DoorArt";
+import { Door, DustMotes, ExitDoor, Key } from "@shared/art/DoorArt";
 import { WordArt } from "@games/door-count/components/WordArt";
-import { Teacher } from "@games/door-count/components/Teacher";
+import { Teacher } from "@shared/art/Teacher";
 import {
   LEVELS_PER_CORRIDOR,
   MODULES,
@@ -13,7 +13,7 @@ import {
   levelCount,
   modulePaint,
   type ModuleId,
-} from "@games/door-count/constants/levels";
+} from "@shared/art/door-count/levels";
 import { Confetti } from "@shared/components/game/Confetti";
 import { Button } from "@shared/components/ui/Button";
 import { playClickSound } from "@shared/audio/sfx";

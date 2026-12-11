@@ -9,11 +9,11 @@ import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { Thing } from "@games/number-groups/components/SumParts";
-import { DubaiWorld } from "@shared/components/dubai/DubaiWorld";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { Thing } from "@shared/kits/ng/components/SumParts";
+import { DubaiWorld } from "@shared/worlds/dubai/DubaiWorld";
 import { Tower } from "@games/burj-towers/components/Tower";
 import { BACK_MS, SNAP_MS, useFlights } from "@games/burj-towers/components/useFlights";
 import {

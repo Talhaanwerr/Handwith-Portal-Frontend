@@ -6,11 +6,11 @@ import { playClickSound, playFanfare, playChime } from "@shared/audio/sfx";
 import { clipText, playClip, playSequence, sayAfter } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { NightWorld } from "@games/paint-studio/components/PsWorlds";
-import { lineText, svgPointIn } from "@games/paint-studio/components/psKit";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { NightWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { lineText, svgPointIn } from "@shared/kits/paint-studio/components/psKit";
 import {
   BOX,
   MIRRORS,

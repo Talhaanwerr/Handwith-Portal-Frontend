@@ -1,9 +1,9 @@
 "use client";
 
-import { IconFrame } from "@games/paint-studio/components/IconFrame";
-import { PAINT_COLORS } from "@games/color-paint/constants/colors";
-import { PICTURES } from "@games/paint-studio/constants/pictures";
-import { PaintPicture, type PartLabel } from "@games/paint-studio/components/PaintPicture";
+import { IconFrame } from "@shared/kits/paint-studio/components/IconFrame";
+import { PAINT_COLORS } from "@shared/art/paintColors";
+import { PICTURES } from "@shared/kits/paint-studio/constants/pictures";
+import { PaintPicture, type PartLabel } from "@shared/kits/paint-studio/components/PaintPicture";
 import {
   DOT_ROUNDS,
   NUMBER_ROUNDS,

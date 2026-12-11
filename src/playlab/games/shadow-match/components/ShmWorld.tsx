@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { ClassroomScene } from "@games/blend-read/components/ClassroomScene";
+import { ClassroomScene } from "@shared/worlds/ClassroomScene";
 
 /** Blend & Seek's classroom, calm — the walls cleared. Nothing moves. */
 export const ClassroomWorld = memo(function ClassroomWorld() {

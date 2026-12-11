@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cssVars } from "@shared/styles/cssVars";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { DECOR_LAND, DECOR_PORT, type DecorHole } from "@games/find-the-mouse/constants/scene";
 
 /** One orientation's decorative holes; CSS shows the list that fits. */

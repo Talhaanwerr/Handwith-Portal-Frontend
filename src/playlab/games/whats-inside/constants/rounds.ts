@@ -17,7 +17,7 @@
  * it), never stored twice, and `checkRounds()` proves every round fair.
  */
 
-import type { PictureId } from "@games/blend-read/components/PictureArt";
+import type { PictureId } from "@shared/art/PictureArt";
 import {
   ROUND_COUNT,
   distinct,
@@ -25,7 +25,7 @@ import {
   shuffled,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
+} from "@shared/kits/ng/constants/kit";
 
 export type ModuleId = "peek" | "where";
 export const MODULE_IDS: readonly ModuleId[] = ["peek", "where"];

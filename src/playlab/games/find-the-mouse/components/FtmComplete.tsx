@@ -7,7 +7,7 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playCelebrationSound, playClickSound } from "@shared/audio/sfx";
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { Teacher } from "@games/door-count/components/Teacher";
+import { Teacher } from "@shared/art/Teacher";
 import { Kitchen, MouseHead } from "@games/find-the-mouse/components/SceneArt";
 import { ROUND_COUNT, starsFor } from "@games/find-the-mouse/constants/scene";
 import type { FtmMode } from "@games/find-the-mouse/store/findTheMouseStore";

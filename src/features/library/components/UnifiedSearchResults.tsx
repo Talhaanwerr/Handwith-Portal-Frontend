@@ -2,7 +2,10 @@ import Link from "next/link";
 import { ROUTES } from "@/constants";
 import type { SearchTitleHit, SearchLessonHit } from "@/features/library/api";
 import { CATEGORY_LABELS, CATEGORY_ICONS, AGE_LABELS } from "@/features/library/labels";
+import { LessonThumb } from "@/features/library/components/LessonThumb";
+import { TitleThumb } from "@/features/library/components/TitleThumb";
 import { cn } from "@/lib/utils";
+import { libChip, libEyebrow, libPlanChip } from "@/features/library/theme";
 
 type Props = {
   titles: SearchTitleHit[];
@@ -15,7 +18,7 @@ export function UnifiedSearchResults({ titles, lessons, q }: Props) {
 
   if (!hasResults) {
     return (
-      <div className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-stone-500">
+      <div className="border-lib-ink/20 text-lib-ink/65 rounded-3xl border-2 border-dashed bg-white/60 p-8 text-center">
         <p>
           No results found for <strong>&ldquo;{q}&rdquo;</strong>
         </p>
@@ -29,36 +32,28 @@ export function UnifiedSearchResults({ titles, lessons, q }: Props) {
       {/* Title hits */}
       {titles.length > 0 && (
         <section className="space-y-3">
-          <h3 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">
-            Game Titles ({titles.length})
-          </h3>
+          <h3 className={libEyebrow}>Game Titles ({titles.length})</h3>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {titles.map((t) => (
               <li key={t.id}>
                 <Link
                   href={`${ROUTES.LIBRARY_TITLE}/${t.id}`}
-                  className="flex gap-3 rounded-xl border border-stone-200 bg-white p-3 transition-colors hover:border-stone-400"
+                  className="border-lib-ink/10 hover:border-lib-ink flex gap-3 rounded-2xl border-2 bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-[0_4px_0_#1b2547]"
                 >
-                  {t.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={t.thumbnailUrl}
-                      alt=""
-                      className="h-14 w-20 shrink-0 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-2xl">
-                      {CATEGORY_ICONS[t.category] ?? "🎮"}
-                    </div>
-                  )}
+                  <TitleThumb
+                    thumbnailUrl={t.thumbnailUrl}
+                    category={t.category}
+                    className="h-14 w-20 shrink-0 rounded-lg text-2xl"
+                    fallbackClassName="bg-lib-ink/5"
+                  />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-stone-900">{t.name}</p>
-                    <p className="text-xs text-stone-500">
+                    <p className="font-display text-lib-ink truncate font-semibold">{t.name}</p>
+                    <p className="text-lib-ink/60 text-xs">
                       {CATEGORY_LABELS[t.category] ?? t.category}
                       {" · "}
                       {AGE_LABELS[t.ageRange] ?? t.ageRange}
                     </p>
-                    <p className="text-xs text-stone-400">{t.lessonCount} lessons</p>
+                    <p className="text-lib-ink/50 text-xs">{t.lessonCount} lessons</p>
                   </div>
                 </Link>
               </li>
@@ -70,39 +65,30 @@ export function UnifiedSearchResults({ titles, lessons, q }: Props) {
       {/* Lesson hits */}
       {lessons.length > 0 && (
         <section className="space-y-3">
-          <h3 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">
-            Lessons ({lessons.length})
-          </h3>
+          <h3 className={libEyebrow}>Lessons ({lessons.length})</h3>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {lessons.map((l) => (
               <li key={l.id}>
                 <Link
                   href={`${ROUTES.LIBRARY_LESSON}/${l.id}`}
-                  className="flex gap-3 rounded-xl border border-stone-200 bg-white p-3 transition-colors hover:border-stone-400"
+                  className="border-lib-ink/10 hover:border-lib-ink flex gap-3 rounded-2xl border-2 bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-[0_4px_0_#1b2547]"
                 >
-                  {l.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={l.thumbnailUrl}
-                      alt=""
-                      className="h-14 w-20 shrink-0 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-xs text-stone-400">
-                      Lesson
-                    </div>
-                  )}
+                  <LessonThumb
+                    thumbnailUrl={l.thumbnailUrl}
+                    fileId={l.fileId}
+                    className="h-14 w-20 shrink-0 rounded-lg"
+                    fallbackClassName="bg-lib-ink/5 text-lib-ink/40"
+                  />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-stone-900">{l.name}</p>
-                    <p className="truncate text-xs text-stone-400">
+                    <p className="font-display text-lib-ink truncate font-semibold">{l.name}</p>
+                    <p className="text-lib-ink/50 truncate text-xs">
                       {CATEGORY_ICONS[l.parentTitle.category]} {l.parentTitle.name}
                     </p>
                     <span
                       className={cn(
-                        "mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase",
-                        l.tier === "PREMIUM"
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-emerald-100 text-emerald-700"
+                        libChip,
+                        "mt-1",
+                        libPlanChip[l.tier === "PREMIUM" ? "PREMIUM" : "FREE"]
                       )}
                     >
                       {l.tier}

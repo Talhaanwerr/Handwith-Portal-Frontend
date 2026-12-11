@@ -1,6 +1,6 @@
 "use client";
 
-import { HUES, SHAPE_PATHS, type HueId, type ShapeId } from "@games/shape-match/constants/shapes";
+import { HUES, SHAPE_PATHS, type HueId, type ShapeId } from "@shared/art/shapes/shapes";
 
 type HeldCardProps = { kind: "color"; hue: HueId } | { kind: "shape"; shape: ShapeId };
 

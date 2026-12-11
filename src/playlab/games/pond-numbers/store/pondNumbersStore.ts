@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { ROUND_COUNT, type ModuleId } from "@games/pond-numbers/constants/rounds";
+import { ROUND_COUNT, type ModuleId } from "@shared/art/pond-numbers/rounds";
 
 /** home (title + the two module cards) → play → complete. */
 export type PnScreen = "home" | "play" | "complete";

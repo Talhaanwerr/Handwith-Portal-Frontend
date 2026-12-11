@@ -2,17 +2,17 @@
 
 import { useCallback, useState } from "react";
 import { motion } from "framer-motion";
-import type { PlayApi } from "@games/brick-lab/engine/BrickShell";
-import { BrickBoard, type SnapResult } from "@games/brick-lab/engine/BrickBoard";
-import type { Brick, BrickKind } from "@games/brick-lab/engine/geometry";
+import type { PlayApi } from "@shared/kits/bricks/BrickShell";
+import { BrickBoard, type SnapResult } from "@shared/kits/bricks/BrickBoard";
+import type { Brick, BrickKind } from "@shared/kits/bricks/geometry";
 import {
   TOWER_PLATE,
   TOWER_RAINBOW,
   TOWER_SPOT,
   TOWER_TARGETS,
-} from "@games/brick-lab/constants/models";
-import { RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
+} from "@shared/kits/bricks/constants/models";
+import { RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
 import { playClip, playSequence } from "@shared/audio/voice";
 import { playClickSound, playStarPop } from "@shared/audio/sfx";
 import { cheerFor } from "@shared/audio/cheers";

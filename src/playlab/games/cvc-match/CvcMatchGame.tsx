@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useCvcStore, type CvcScreen } from "@games/cvc-match/store/cvcStore";
-import { boardsFor, moduleById, starsFor } from "@games/cvc-match/constants/words";
+import { boardsFor, moduleById, starsFor } from "@shared/art/cvc-match/words";
 import { BoardScreen } from "@games/cvc-match/components/BoardScreen";
 import {
   AllDone,
@@ -21,10 +21,6 @@ import {
 } from "@games/cvc-match/components/CvcScreens";
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history buckets, so the browser Back button walks the game the way
  *  a child walked in: title → which sound → playing. */
@@ -125,7 +121,7 @@ export function CvcMatchGame() {
       <div className="cv-root">
         <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen
                 onStart={() => (lesson ? gate(() => pick(lesson), lesson) : setScreen("pick"))}
                 onExitPortal={exitPortal}
@@ -134,7 +130,7 @@ export function CvcMatchGame() {
           )}
 
           {screen === "pick" && (
-            <motion.div key="pick" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="pick" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ModuleScreen
                 onPick={(id) => gate(() => pick(id), id)}
                 onBack={() => setScreen("splash")}
@@ -143,7 +139,7 @@ export function CvcMatchGame() {
           )}
 
           {screen === "play" && boardIndex < boards.length && (
-            <motion.div key={board.id} className="absolute inset-0" {...SCREEN}>
+            <motion.div key={board.id} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* keyed by board — every board mounts clean, the way the
                   reference swaps its content without redrawing the board */}
               <BoardScreen
@@ -159,7 +155,7 @@ export function CvcMatchGame() {
           )}
 
           {screen === "complete" && (
-            <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <AllDone
                 totalStars={totalStars}
                 onAgain={() => (lesson ? pick(lesson) : setScreen("pick"))}

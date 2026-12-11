@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight, House, Loader2, Lock, RotateCcw, Star } from "lucide-react";
 import { formatClock, starsFor } from "../../title-content";
 import { cn } from "@/lib/utils";
+import { libEyebrow } from "../../theme";
 
 type Props = {
   /** 1-based; null when the lesson's place in its game is not known yet */
@@ -69,30 +70,30 @@ export function LessonBoard({
         role="dialog"
         aria-label="Lesson finished"
         className={cn(
-          "relative w-full rounded-[2rem] bg-stone-200 p-3 shadow-[0_34px_70px_-22px_rgba(0,0,0,0.6)] transition duration-500 ease-out",
+          "border-lib-ink bg-lib-violet relative w-full rounded-[2rem] border-2 p-3 shadow-[0_8px_0_#1b2547] transition duration-500 ease-out",
           compact ? "max-w-xl" : "max-w-md",
           up ? "translate-y-0 opacity-100" : "translate-y-[60vh] opacity-0"
         )}
       >
         <span
-          className="absolute -top-4 left-1/2 h-10 w-32 -translate-x-1/2 rounded-xl bg-stone-500 shadow-[inset_0_-6px_0_rgba(0,0,0,0.18)]"
+          className="border-lib-ink bg-lib-orange absolute -top-4 left-1/2 h-10 w-32 -translate-x-1/2 rounded-xl border-2 shadow-[inset_0_-6px_0_rgba(0,0,0,0.15)]"
           aria-hidden
         />
         <div
           className={cn(
-            "rounded-3xl bg-white text-center",
+            "border-lib-ink text-lib-ink rounded-3xl border-2 bg-white text-center",
             compact
               ? "grid grid-cols-[11rem_1fr] items-center gap-5 px-5 pt-7 pb-5"
               : "px-7 pt-11 pb-7"
           )}
         >
           <div>
-            <p className="text-[11px] font-bold tracking-[0.18em] text-stone-400 uppercase">
+            <p className={libEyebrow}>
               {lessonNumber ? `Lesson ${lessonNumber} of ${lessonCount}` : "Lesson finished"}
             </p>
             <p
               className={cn(
-                "mt-1 font-serif leading-tight text-stone-900",
+                "font-heading text-lib-ink mt-1 leading-tight font-semibold",
                 compact ? "text-xl" : "text-3xl"
               )}
             >
@@ -104,7 +105,7 @@ export function LessonBoard({
                   key={n}
                   className={cn(
                     compact ? "h-7 w-7" : "h-12 w-12",
-                    n <= stars ? "fill-amber-400 text-amber-500" : "fill-stone-100 text-stone-200"
+                    n <= stars ? "fill-lib-neon text-lib-ink" : "fill-lib-ink/5 text-lib-ink/15"
                   )}
                   aria-hidden
                 />
@@ -116,7 +117,7 @@ export function LessonBoard({
           <div>
             <dl
               className={cn(
-                "grid grid-cols-3 divide-x divide-stone-200 border-y border-stone-200",
+                "divide-lib-ink/10 border-lib-ink/10 grid grid-cols-3 divide-x-2 border-y-2",
                 compact ? "mb-3" : "mt-5 mb-6"
               )}
             >
@@ -125,8 +126,13 @@ export function LessonBoard({
                   key={f.label}
                   className={cn("flex flex-col-reverse", compact ? "py-2" : "py-3.5")}
                 >
-                  <dt className="text-xs font-medium text-stone-500">{f.label}</dt>
-                  <dd className={cn("font-bold text-stone-900", compact ? "text-lg" : "text-2xl")}>
+                  <dt className="text-lib-ink/55 text-xs font-bold">{f.label}</dt>
+                  <dd
+                    className={cn(
+                      "font-heading text-lib-ink font-semibold",
+                      compact ? "text-lg" : "text-2xl"
+                    )}
+                  >
                     {f.value}
                   </dd>
                 </div>
@@ -154,7 +160,7 @@ export function LessonBoard({
                   disabled={busy}
                   badge={
                     nextLocked ? (
-                      <span className="absolute -top-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-white text-stone-700 shadow ring-2 ring-stone-200">
+                      <span className="border-lib-ink bg-lib-orange text-lib-ink absolute -top-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2">
                         <Lock className="h-3.5 w-3.5" aria-hidden />
                       </span>
                     ) : null
@@ -198,21 +204,21 @@ function RoundButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex flex-col items-center gap-2 disabled:opacity-60"
+      className="group flex flex-col items-center gap-2 disabled:opacity-60"
     >
       <span
         className={cn(
-          "relative grid place-items-center rounded-full transition",
+          "border-lib-ink relative grid place-items-center rounded-full border-2 shadow-[0_4px_0_#1b2547] transition group-active:translate-y-1 group-active:shadow-none",
           dims,
           primary
-            ? "bg-indigo-600 text-white hover:bg-indigo-700"
-            : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+            ? "bg-lib-violet group-hover:bg-lib-violet-deep text-white"
+            : "text-lib-ink group-hover:bg-lib-cream bg-white"
         )}
       >
         {children}
         {badge}
       </span>
-      <span className="text-sm font-semibold text-stone-700">{label}</span>
+      <span className="text-lib-ink text-sm font-bold">{label}</span>
     </button>
   );
 }

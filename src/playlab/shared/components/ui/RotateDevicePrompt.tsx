@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
  * A small, friendly, NON-BLOCKING suggestion to try landscape.
  *
  * Portrait play is fully allowed — this is just a gentle floating pill at the
- * top of the screen. Visibility is pure CSS (globals.css → .rotate-prompt):
+ * bottom of the screen (clear of the Back pill at the top). Visibility is pure CSS (globals.css → .rotate-prompt):
  * it only appears on portrait phone-sized viewports and disappears the moment
  * the device rotates. Tablets and desktops never see it. It never blocks
  * touches (pointer-events: none) and never covers the play area meaningfully.
@@ -24,7 +24,7 @@ export function RotateDevicePrompt() {
 
   return (
     <div
-      className="rotate-prompt pointer-events-none absolute inset-x-0 top-2 z-40 justify-center"
+      className="rotate-prompt pointer-events-none absolute inset-x-0 bottom-3 z-40 justify-center"
       role="status"
       aria-label="Tip: turning your phone sideways gives a bigger play area"
     >

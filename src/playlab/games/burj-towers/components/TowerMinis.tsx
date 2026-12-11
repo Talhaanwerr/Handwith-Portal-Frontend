@@ -1,6 +1,6 @@
 "use client";
 
-import { BurjTowerArt } from "@shared/components/dubai/BurjTower";
+import { BurjTowerArt } from "@shared/worlds/dubai/BurjTower";
 import type { ModuleId } from "@games/burj-towers/constants/rounds";
 import { starPoints } from "@games/burj-towers/components/starPoints";
 

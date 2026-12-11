@@ -20,8 +20,8 @@ import { useScheduler } from "@shared/hooks/useScheduler";
 import { continueLetter } from "@shared/utils/progression";
 import { playClip } from "@shared/audio/voice";
 import { playClickSound } from "@shared/audio/sfx";
-import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
-import { FriendlyShark } from "@games/feed-the-shark/components/SharkArt";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
+import { FriendlyShark } from "@shared/art/SharkArt";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
@@ -281,9 +281,11 @@ export function OceanModules({ onExitPortal = () => {} }: { onExitPortal?: () =>
     <div className="oab-screen pl-screen-shell">
       <OceanWorld />
 
+      {/* In a lesson this list is the lesson's home, so its pill is the
+          "Back to Games" every home screen has; it leaves the same way. */}
       <NavPillButton
-        label="Back"
-        ariaLabel="Back to all games"
+        label={inLesson ? "Back to Games" : "Back"}
+        ariaLabel={inLesson ? "Back to the game portal" : "Back to all games"}
         tone="ocean"
         surface="strong"
         pinned

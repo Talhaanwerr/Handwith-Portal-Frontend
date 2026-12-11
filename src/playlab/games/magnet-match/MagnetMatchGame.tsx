@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useMagnetStore, type MagnetScreen } from "@games/magnet-match/store/magnetStore";
@@ -16,10 +16,6 @@ import { MagnetLevel } from "@games/magnet-match/components/MagnetLevel";
 import { MagnetComplete } from "@games/magnet-match/components/MagnetComplete";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** Coarse history bucket: splash is "menu"; the 9 auto-advancing groups and
  *  completion collapse into "play" (same grain as the other games). */
@@ -80,7 +76,7 @@ export function MagnetMatchGame() {
     <GameStage>
       <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <MagnetSplash
               groupIndex={groupIndex}
               onStart={() => gate(handleStart)}
@@ -90,14 +86,18 @@ export function MagnetMatchGame() {
           </motion.div>
         )}
         {screen === "play" && groupIndex < TOTAL_GROUPS && (
-          <motion.div key={`play-${groupIndex}`} className="absolute inset-0" {...SCREEN}>
+          <motion.div
+            key={`play-${groupIndex}`}
+            className="absolute inset-0"
+            {...SCREEN_TRANSITION}
+          >
             {/* keyed by group — each trio remounts fresh: clean local state,
                 fresh shuffle, zero carry-over */}
             <MagnetLevel groupIndex={groupIndex} onGroupComplete={nextGroup} />
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <MagnetComplete
               onPlayAgain={handleStartFromA}
               onExitPortal={() => router.push(PORTAL_ROUTE)}

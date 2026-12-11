@@ -6,15 +6,16 @@ import { playIncorrectSound, playStarPop } from "@shared/audio/sfx";
 import { clipText, playClip, playSequenceChecked, sayAfter, stopVoice } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import { clipFor, type Word } from "@games/rhyme-or-not/constants/words";
-import { useQuietHand } from "@games/rhyme-detective/components/useQuietHand";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import { clipFor, type Word } from "@shared/art/rhyme/words";
+import { useQuietHand } from "@shared/hooks/useQuietHandPair";
 import { ASK, ROUNDS } from "@games/finish-song/constants/rounds";
 import { FmsWorld } from "@games/finish-song/components/FmsWorld";
 import { Bird } from "@games/finish-song/components/Bird";
+import { wait } from "@shared/utils/wait";
 
 const TRY = "instr-try-again";
 
@@ -24,10 +25,6 @@ const TRY = "instr-try-again";
  *  the whole line. */
 type Phase = "sing" | "hatch" | "pick" | "right";
 
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-/** Round one's hand comes this soon once the eggs are open (the first-play
- *  shell caps every idle wait at 1.8 s; this is shorter still). */
-const FIRST_HAND_MS = 300;
 /** With nothing tapped for this long, the bird sings her song again. */
 const RESING_MS = 7000;
 
@@ -227,12 +224,12 @@ export function SongRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   }, [hearSong, phase, pokes, singing, solved, wrong, hatched]);
 
   const right = eggs.indexOf(answer);
-  // Round one: the hand shows the move as soon as the eggs are open, while
-  // they are still being named. Later rounds: the usual idle hand.
+  // Round one: the hand is armed as soon as the eggs are open, while they are
+  // still being named (the game's first hint shows at once). Every later
+  // hint waits 10 s without a touch.
   const idle = useIdleHand(
     (phase === "pick" || (first && phase === "hatch" && hatched >= eggs.length)) && !solved,
-    wrong,
-    first ? FIRST_HAND_MS : undefined
+    wrong
   );
   const handTo = useCallback(() => eggRefs.current[right], [right]);
   const hand = useQuietHand(idle, stageRef, handTo);
