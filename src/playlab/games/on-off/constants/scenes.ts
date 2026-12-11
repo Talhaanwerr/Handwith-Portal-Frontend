@@ -37,7 +37,7 @@
  * or the top chrome, and so on. The harness runs it; it must return [].
  */
 
-import type { PictureId } from "@games/blend-read/components/PictureArt";
+import type { PictureId } from "@shared/art/PictureArt";
 
 /** Which way a round goes: put the thing ON, or take it OFF. */
 export type Dir = "on" | "off";

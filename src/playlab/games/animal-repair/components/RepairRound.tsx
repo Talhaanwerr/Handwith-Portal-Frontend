@@ -15,12 +15,12 @@ import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import type { RootPoint } from "@shared/utils/pointer";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import { ROUND_COUNT } from "@games/number-groups/constants/kit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { CrossMark } from "@shared/art/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { PlainWorld } from "@games/animal-repair/components/PlainWorld";
 import {
   PartCard,

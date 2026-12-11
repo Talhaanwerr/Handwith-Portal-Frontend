@@ -7,7 +7,7 @@ import { playClickSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { ShapeGlyph } from "@games/shape-match/components/ShapeArt";
+import { ShapeGlyph } from "@shared/art/shapes/ShapeArt";
 import {
   BLOCK_COLORS,
   MODULES,
@@ -17,10 +17,12 @@ import {
   type ModuleId,
 } from "@games/color-shape-friends/constants/rounds";
 import { BerryArt } from "@games/color-shape-friends/components/Friends";
-import { EaselArt } from "@games/color-shape-friends/components/SceneDecor";
+import { EaselArt } from "@shared/worlds/SceneDecor";
 
 interface HomeScreenProps {
   best: Partial<Record<ModuleId, number>>;
+  /** Opened as ONE LESSON: only that module's card — the lesson's Play. */
+  only?: ModuleId;
   onPick: (module: ModuleId) => void;
 }
 
@@ -86,7 +88,7 @@ function Miniature({ module }: { module: ModuleId }) {
  * cards — each a picture of its activity, a name and one line. Tapping a
  * card starts that module from its first round.
  */
-export function HomeScreen({ best, onPick }: HomeScreenProps) {
+export function HomeScreen({ best, only, onPick }: HomeScreenProps) {
   useSayOnEnter([WELCOME_CLIP, PICK_CLIP]);
   const { gate } = useHowToPlay();
 
@@ -97,7 +99,7 @@ export function HomeScreen({ best, onPick }: HomeScreenProps) {
       </div>
 
       <div className="csf-cards">
-        {MODULES.map((m, i) => (
+        {MODULES.filter((m) => !only || m.id === only).map((m, i) => (
           <motion.button
             key={m.id}
             type="button"

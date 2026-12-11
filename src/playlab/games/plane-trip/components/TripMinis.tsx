@@ -1,6 +1,6 @@
 "use client";
 
-import { Thing } from "@games/number-groups/components/SumParts";
+import { Thing } from "@shared/kits/ng/components/SumParts";
 import { ItemPicture, LuggageTag, Snowflake, Suitcase } from "@games/plane-trip/components/TripArt";
 import type { ModuleId } from "@games/plane-trip/constants/rounds";
 

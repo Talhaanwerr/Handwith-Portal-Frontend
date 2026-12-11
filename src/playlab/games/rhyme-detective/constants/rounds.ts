@@ -14,8 +14,8 @@ import {
   roundChecker,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
-import { checkWords, rhymes, type Word } from "@games/rhyme-or-not/constants/words";
+} from "@shared/kits/ng/constants/kit";
+import { checkWords, rhymes, type Word } from "@shared/art/rhyme/words";
 
 export type ModuleId = "find";
 export const MODULE_IDS: readonly ModuleId[] = ["find"];
@@ -45,31 +45,8 @@ export const DETECTIVE_ROUNDS = 6;
 
 export type Scene = "bedroom" | "kitchen";
 
-/**
- * Where a thing can sit in a room, as a fraction of the room box (its
- * centre): the window sill, two on the wall shelf, the left surface (bedside
- * table / counter), the right surface (bed / table), the middle of the floor
- * and the floor at the left. The room's furniture is drawn around the same
- * seven places in both rooms, landscape and upright.
- */
-export const SPOTS_WIDE: readonly (readonly [number, number])[] = [
-  [800 / 1600, 270 / 900],
-  [1250 / 1600, 160 / 900],
-  [1460 / 1600, 160 / 900],
-  [560 / 1600, 470 / 900],
-  [1190 / 1600, 560 / 900],
-  [860 / 1600, 780 / 900],
-  [560 / 1600, 800 / 900],
-];
-export const SPOTS_TALL: readonly (readonly [number, number])[] = [
-  [640 / 900, 300 / 1400],
-  [140 / 900, 470 / 1400],
-  [350 / 900, 470 / 1400],
-  [750 / 900, 690 / 1400],
-  [620 / 900, 1020 / 1400],
-  [440 / 900, 1290 / 1400],
-  [790 / 900, 1290 / 1400],
-];
+/** The most things a room holds (the grid below lays out up to seven). */
+const MAX_THINGS = 7;
 
 /**
  * Where the things stand in the simplified room: a tidy grid of picture
@@ -144,18 +121,17 @@ export const ROUNDS: readonly Case[] = [
   },
 ];
 
-/** Self-check: six rounds, each room 6–7 things in its seven spots, every
+/** Self-check: six rounds, each room 6–7 things in its grid, every
  *  answer in the room and rhyming, nothing else rhyming with the target or
  *  with an answer, and the rooms taking turns. */
 export function checkRounds(): string[] {
   const { problems, need } = roundChecker();
   problems.push(...checkWords());
   need(ROUNDS.length === DETECTIVE_ROUNDS, `${ROUNDS.length} rounds`);
-  need(SPOTS_WIDE.length === SPOTS_TALL.length, "the two spot lists differ");
   const answerAt: number[] = [];
   ROUNDS.forEach((r, i) => {
     const n = r.things.length;
-    need(n >= 6 && n <= SPOTS_WIDE.length, `round ${i}: ${n} things`);
+    need(n >= 6 && n <= MAX_THINGS, `round ${i}: ${n} things`);
     need(distinct(r.things), `round ${i}: a thing twice`);
     need(!r.things.includes(r.target), `round ${i}: the target is in the room`);
     need(r.answers.length === (i >= 4 ? 2 : 1), `round ${i}: ${r.answers.length} answers`);

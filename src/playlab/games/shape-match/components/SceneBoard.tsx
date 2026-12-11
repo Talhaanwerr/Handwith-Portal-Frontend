@@ -12,7 +12,7 @@ import { SCENES, spotsOf } from "@games/shape-match/constants/scenes";
 import { THING_NAMES } from "@games/shape-match/constants/things";
 import { ScenePicture, Thing } from "@games/shape-match/components/SceneArt";
 import { Banner } from "@games/shape-match/components/Banner";
-import { Tick, Twinkle } from "@games/shape-match/components/ShapeArt";
+import { Tick, Twinkle } from "@shared/art/shapes/ShapeArt";
 import { FLIGHT_MS, SHAKE_MS, useCarry } from "@games/shape-match/hooks/useCarry";
 import { useDemoHand } from "@games/shape-match/hooks/useDemoHand";
 
@@ -87,6 +87,8 @@ export function SceneBoard({
     registerHole,
     picked,
     drag,
+    ghostRef,
+    tilt,
     flight,
     near,
     wrong,
@@ -232,9 +234,11 @@ export function SceneBoard({
         <motion.span
           className="sm-ghost"
           data-thing="yes"
-          style={cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" })}
-          animate={{ rotate: drag.tilt }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          ref={ghostRef}
+          style={{
+            ...cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" }),
+            rotate: tilt,
+          }}
           aria-hidden="true"
         >
           <Thing art={scene.pieces[drag.id]} />

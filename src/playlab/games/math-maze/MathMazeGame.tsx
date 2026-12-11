@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
-import { SiteScene } from "@games/cvc-match/components/SiteScene";
-import { playClickSound } from "@shared/audio/sfx";
+import { useGameLesson } from "@shared/lesson/GameLesson";
+import { SiteScene } from "@shared/worlds/SiteScene";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useMazeStore, type MazeScreen } from "@games/math-maze/store/mazeStore";
-import { mazeFor, starsFor, type LevelId } from "@games/math-maze/constants/mazes";
+import { LEVEL_ORDER, mazeFor, starsFor, type LevelId } from "@games/math-maze/constants/mazes";
 import { MazeBoard } from "@games/math-maze/components/MazeBoard";
 import { DoneScreen, PickScreen, SplashScreen } from "@games/math-maze/components/MazeScreens";
 
@@ -30,10 +30,6 @@ function toBucket(screen: MazeScreen): "menu" | "pick" | "play" {
  * strand that card on show while the game had moved on underneath it
  * (reproduced in the test harness).
  */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /**
  * MATH MAZE — find the way to the prize by tapping the numbers in order.
@@ -57,14 +53,21 @@ export function MathMazeGame() {
   const begin = useMazeStore((s) => s.begin);
   const addMiss = useMazeStore((s) => s.addMiss);
   const finish = useMazeStore((s) => s.finish);
+  /** Opened as ONE LESSON (one maze level): the title's Play opens the "How
+   *  to Play" card and then that level — no maze picker. Back comes home to
+   *  the title. */
+  const lessonKey = useGameLesson();
+  const lesson = LEVEL_ORDER.find((l) => l === lessonKey);
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "menu") setScreen("splash");
+      // a lesson has no maze picker: its menu is the title
+      if (bucket === "menu" || (lesson && bucket === "pick")) setScreen("splash");
       else if (bucket === "pick") setScreen("pick");
+      else if (lesson && level !== lesson) begin(lesson);
       else setScreen("play");
     },
-    [setScreen]
+    [setScreen, lesson, level, begin]
   );
 
   useGameSession({
@@ -75,12 +78,16 @@ export function MathMazeGame() {
     silentScreen: "splash",
   });
 
-  const exitPortal = useCallback(() => {
-    playClickSound();
-    router.push(PORTAL_ROUTE);
-  }, [router]);
+  // no click here: every button that leaves already plays its own, and a
+  // second one made Back to Games click twice
+  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
 
-  const toPick = useCallback(() => setScreen("pick"), [setScreen]);
+  const toPick = useCallback(() => setScreen(lesson ? "splash" : "pick"), [lesson, setScreen]);
+  /** The title's Play: the maze picker, or a lesson's card then its level. */
+  const start = useCallback(
+    () => (lesson ? gate(() => begin(lesson), lesson) : setScreen("pick")),
+    [lesson, gate, begin, setScreen]
+  );
   const pick = useCallback((l: LevelId) => gate(() => begin(l), l), [gate, begin]);
 
   const maze = mazeFor(level, round);
@@ -94,19 +101,19 @@ export function MathMazeGame() {
         <SiteScene />
         <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...SCREEN}>
-              <SplashScreen onStart={toPick} onExitPortal={exitPortal} />
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <SplashScreen onStart={start} onExitPortal={exitPortal} />
             </motion.div>
           )}
 
           {screen === "pick" && (
-            <motion.div key="pick" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="pick" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <PickScreen onPick={pick} onBack={() => setScreen("splash")} />
             </motion.div>
           )}
 
           {screen === "play" && (
-            <motion.div key={`play-${maze.id}`} className="absolute inset-0" {...SCREEN}>
+            <motion.div key={`play-${maze.id}`} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* keyed by maze — every walk starts clean */}
               <MazeBoard
                 maze={maze}
@@ -119,14 +126,12 @@ export function MathMazeGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <DoneScreen
                 maze={maze}
                 stars={starsFor(misses)}
-                next={level}
                 onNext={() => begin(level)}
-                onAgain={() => begin(level)}
-                onChoose={toPick}
+                onChoose={lesson ? undefined : toPick}
                 onExitPortal={exitPortal}
               />
             </motion.div>

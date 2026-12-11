@@ -1,8 +1,8 @@
 "use client";
 
 import { memo } from "react";
-import { Playroom as BerryPlayroom } from "@games/color-shape-friends/components/Playroom";
-import { ClassroomScene } from "@games/blend-read/components/ClassroomScene";
+import { Playroom as BerryPlayroom } from "@shared/worlds/Playroom";
+import { ClassroomScene } from "@shared/worlds/ClassroomScene";
 
 /**
  * NUMBER HUNT'S WORLDS — backdrops the portal already has, reused as they

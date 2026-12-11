@@ -1,11 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { TOTAL_ACTIVITIES, activitiesFor, type Rule } from "@games/sort-it/constants/activities";
-import { asRecord, numberMap } from "@shared/utils/persisted";
-
-const RULES: readonly Rule[] = ["size", "home"];
+import { activitiesFor, type Rule } from "@games/sort-it/constants/activities";
 
 export type SortScreen = "splash" | "pick" | "play" | "complete";
 
@@ -15,45 +11,33 @@ interface SortState {
   rule: Rule;
   /** 0-based board inside that module. */
   index: number;
-  /** Boards ever finished, per module — the only progress worth keeping. */
-  finished: Partial<Record<Rule, number>>;
 
   setScreen: (s: SortScreen) => void;
   beginModule: (rule: Rule) => void;
   next: () => void;
 }
 
-export const useSortStore = create<SortState>()(
-  persist(
-    (set) => ({
-      screen: "splash",
-      rule: "size",
-      index: 0,
-      finished: {},
+/**
+ * Session-only state — no `persist`. Nothing about a sorting run is worth
+ * carrying between visits (the old per-module "boards finished" count was
+ * saved but never read), so there is no saved value to validate.
+ */
+export const useSortStore = create<SortState>()((set) => ({
+  screen: "splash",
+  rule: "size",
+  index: 0,
 
-      setScreen: (screen) => set({ screen }),
-      beginModule: (rule) => set({ rule, index: 0, screen: "play" }),
+  setScreen: (screen) => set({ screen }),
+  beginModule: (rule) => set({ rule, index: 0, screen: "play" }),
 
-      next: () =>
-        set((s) => {
-          const count = activitiesFor(s.rule).length;
-          const next = s.index + 1;
-          const finished = {
-            ...s.finished,
-            [s.rule]: Math.max(s.finished[s.rule] ?? 0, next),
-          };
-          return next >= count
-            ? { index: next, finished, screen: "complete" }
-            : { index: next, finished };
-        }),
+  // only a board being played can move on: a leaving board's late timer
+  // (after Back, or browser Back) must not push the picker onwards
+  next: () =>
+    set((s) => {
+      if (s.screen !== "play") return {};
+      const next = s.index + 1;
+      return next >= activitiesFor(s.rule).length
+        ? { index: next, screen: "complete" as const }
+        : { index: next };
     }),
-    {
-      name: "sort-it-progress",
-      partialize: (s) => ({ finished: s.finished }),
-      merge: (persisted, current) => ({
-        ...current,
-        finished: numberMap(asRecord(persisted)?.finished, RULES, 0, TOTAL_ACTIVITIES),
-      }),
-    }
-  )
-);
+}));

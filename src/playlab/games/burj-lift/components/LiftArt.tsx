@@ -3,7 +3,7 @@
 import { memo, type ReactNode, type Ref } from "react";
 import { motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
-import { Thing } from "@games/number-groups/components/SumParts";
+import { Thing } from "@shared/kits/ng/components/SumParts";
 import { KidArt } from "@games/burj-lift/components/KidArt";
 import { COLOUR_PAINT, type Colour, type Kid } from "@games/burj-lift/constants/rounds";
 

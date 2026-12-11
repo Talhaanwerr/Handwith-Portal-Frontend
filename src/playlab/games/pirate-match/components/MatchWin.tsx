@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { TreasureChest, GoldCoin } from "@shared/components/pirate/PirateTreasure";
-import { TreasureGem } from "@shared/components/pirate/PirateNautical";
-import { PirateParrot } from "@shared/components/pirate/PirateMapAndParrot";
+import { TreasureChest, GoldCoin } from "@shared/worlds/pirate/PirateTreasure";
+import { TreasureGem } from "@shared/worlds/pirate/PirateNautical";
+import { PirateParrot } from "@shared/worlds/pirate/PirateMapAndParrot";
 import { Burst } from "@shared/components/game/Burst";
 import { Ripple } from "@shared/components/game/Ripple";
 import { useScheduler } from "@shared/hooks/useScheduler";

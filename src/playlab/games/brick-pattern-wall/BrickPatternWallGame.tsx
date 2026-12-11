@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { BrickShell, type PlayApi } from "@games/brick-lab/engine/BrickShell";
-import { BrickBoard, type SnapResult } from "@games/brick-lab/engine/BrickBoard";
-import { RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
-import { COLORS, type Brick, type BrickKind } from "@games/brick-lab/engine/geometry";
-import type { Landing } from "@games/brick-lab/engine/world";
+import { BrickShell, type PlayApi } from "@shared/kits/bricks/BrickShell";
+import { BrickBoard, type SnapResult } from "@shared/kits/bricks/BrickBoard";
+import { RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
+import { COLORS, type Brick, type BrickKind } from "@shared/kits/bricks/geometry";
+import type { Landing } from "@shared/kits/bricks/world";
 import {
   B,
   HERO_PATTERN,
@@ -15,7 +15,7 @@ import {
   patternChoices,
   patternColor,
   patternPlate,
-} from "@games/brick-lab/constants/models";
+} from "@shared/kits/bricks/constants/models";
 import { playClip } from "@shared/audio/voice";
 import { useAfterVoice, useIntro } from "@shared/hooks/useAfterVoice";
 import { playStarPop } from "@shared/audio/sfx";
@@ -51,6 +51,9 @@ function givenBricks(li: number): Brick[] {
     B(`g${li}-${i}`, i * PATTERN_W, ROW_Z, 0, PATTERN_W, 2, patternColor(p, i))
   );
 }
+
+/** No refused tray bricks yet. */
+const NONE: readonly string[] = [];
 
 function Wall({ api }: { api: PlayApi }) {
   const [li, setLi] = useState(0);
@@ -123,6 +126,22 @@ function Wall({ api }: { api: PlayApi }) {
 
   // The hand shows the RIGHT brick, never a wrong one.
   const answer = tray.findIndex((k) => k.color === patternColor(level, n));
+  // Colours already refused at THIS step stay crossed out in the tray and
+  // cannot be tried again; a new step (or round) starts clean.
+  const [missed, setMissed] = useState<{ key: string; ids: readonly string[] }>({
+    key: "",
+    ids: [],
+  });
+  const crossed = missed.key === `${li}-${n}` ? missed.ids : NONE;
+  const trayOff = useCallback((k: BrickKind) => crossed.includes(k.color), [crossed]);
+  const cross = useCallback(
+    (id: string) => {
+      if (crossed.includes(id)) return false;
+      setMissed({ key: `${li}-${n}`, ids: [...crossed, id] });
+      return true;
+    },
+    [crossed, li, n]
+  );
 
   return (
     <BrickBoard
@@ -136,7 +155,10 @@ function Wall({ api }: { api: PlayApi }) {
       snap={snap}
       accept={accept}
       onPlaced={onPlaced}
-      onRejected={() => void playClip("brick-pattern-look")}
+      onRejected={(b) => {
+        if (cross(b.color)) void playClip("brick-pattern-look");
+      }}
+      trayOff={trayOff}
       marks={won ? undefined : [slot]}
       locked={busy}
       handFrom={busy || answer < 0 ? undefined : answer}

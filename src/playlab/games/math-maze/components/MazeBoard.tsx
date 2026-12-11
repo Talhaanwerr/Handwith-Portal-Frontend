@@ -13,14 +13,15 @@ import {
 } from "@games/math-maze/constants/mazes";
 import { MazeTitle } from "@games/math-maze/components/MazeTitle";
 import { MazeWorker, type WorkerMood } from "@games/math-maze/components/MazeWorker";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { ConfettiPuff } from "@games/counting-numbers/components/Placement";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { CrossMark } from "@shared/art/CrossMark";
+import { ConfettiPuff } from "@shared/art/counting/Placement";
+import { Picture } from "@shared/art/PictureArt";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { FigureBreak } from "@shared/components/game/FigureBreak";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { handDelay, markHandShown } from "@shared/hooks/useIdleHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { toRootPoint } from "@shared/utils/pointer";
 import { cheerFor } from "@shared/audio/cheers";
@@ -33,10 +34,9 @@ import {
   playPlaceSound,
 } from "@shared/audio/sfx";
 
-/** Nothing tapped for this long and the hand shows the next number. */
-const IDLE_HINT_MS = 6000;
-/** Two wrong taps in a row and the hand shows it straight away. */
-const WRONGS_BEFORE_HINT = 2;
+/** The tiles have popped in by now: a hand shown sooner is put on its
+ *  number again then. */
+const HAND_SETTLED_MS = 700;
 /** How long the big celebration holds the board (FigureBreak is 2.3s). */
 const BREAK_MS = 2400;
 /** The builder's thumbs-up after every right number. */
@@ -157,9 +157,9 @@ interface MazeBoardProps {
  * A picked number never disappears: the lit trail IS the route so far, so a
  * child can always see where they have been and where they must go next.
  *
- * THE HAND guides without being asked: it taps the first number until the
- * child starts, and comes back to tap the next one after a pause or two
- * wrong taps in a row. It never shows a number the child has not reached.
+ * THE HAND guides without being asked: the game's first hint taps the first
+ * number at once, and every later one comes after 10 s without a tap. It
+ * never shows a number the child has not reached.
  */
 export function MazeBoard({ maze, onMiss, onWon, onBack, onExitPortal }: MazeBoardProps) {
   const path = pathFor(maze);
@@ -171,7 +171,8 @@ export function MazeBoard({ maze, onMiss, onWon, onBack, onExitPortal }: MazeBoa
 
   /** How many steps are walked. */
   const [done, setDone] = useState(0);
-  const [wrongRun, setWrongRun] = useState(0);
+  /** Wrong taps so far: each one starts the hand's wait over. */
+  const [misses, setMisses] = useState(0);
   /** Decoys already tried. */
   const [crossed, setCrossed] = useState<ReadonlySet<string>>(new Set());
   /** The cell that just lit — it throws the confetti. */
@@ -200,30 +201,42 @@ export function MazeBoard({ maze, onMiss, onWon, onBack, onExitPortal }: MazeBoa
   const locked = breakOn || won;
 
   /** Show the hand on the next number (measured now, so it is always where
-   *  the cell really is on this screen). */
+   *  the cell really is on this screen). True when it was put up. */
   const pointAtNext = useCallback(() => {
-    if (!next) return;
+    if (!next) return false;
     const el = cellRefs.current.get(key(next));
-    if (!el) return;
+    if (!el) return false;
     const r = el.getBoundingClientRect();
     setHand(toRootPoint(rootRef.current, r.left + r.width / 2, r.top + r.height / 2));
+    return true;
   }, [next]);
 
-  // the hand comes on its own: at once on the very first number, after a
-  // quiet spell otherwise. The timer is re-armed by every step (done) and
-  // stands down while the board is celebrating.
+  // the hand comes on its own: at once for the game's first hint, after 10 s
+  // without a tap otherwise. The timer is re-armed by every tap (done,
+  // misses) and stands down while the board is celebrating.
   useEffect(() => {
     if (locked || !next) return;
-    const t = setTimeout(
+    const wait = handDelay();
+    let shown = false;
+    const t = setTimeout(() => {
+      shown = pointAtNext();
+      if (!shown) return;
+      markHandShown();
+      // a maze's first number only: the hand comes with the portal's own line
+      if (done === 0) void playClip("instr-watch-carefully");
+    }, wait);
+    // measured again once the tiles have popped in
+    const settle = setTimeout(
       () => {
-        pointAtNext();
-        // the first time only, the hand comes with the portal's own recorded line
-        if (done === 0) void playClip("instr-watch-carefully");
+        if (shown) pointAtNext();
       },
-      done === 0 ? 700 : IDLE_HINT_MS
+      Math.max(wait, HAND_SETTLED_MS)
     );
-    return () => clearTimeout(t);
-  }, [done, locked, next, pointAtNext]);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(settle);
+    };
+  }, [done, misses, locked, next, pointAtNext]);
 
   // a rotated or resized screen moves the cells; the hand follows them
   useEffect(() => {
@@ -252,15 +265,12 @@ export function MazeBoard({ maze, onMiss, onWon, onBack, onExitPortal }: MazeBoa
         }
         setOops(true);
         schedule(() => setOops(false), OOPS_MS);
-        const run = wrongRun + 1;
-        setWrongRun(run);
-        if (run >= WRONGS_BEFORE_HINT) pointAtNext();
+        setMisses((n) => n + 1);
         return;
       }
 
       const step = done + 1;
       setDone(step);
-      setWrongRun(0);
       setHand(null);
       setPopAt(k);
       setOops(false);
@@ -302,14 +312,12 @@ export function MazeBoard({ maze, onMiss, onWon, onBack, onExitPortal }: MazeBoa
       onPath,
       last,
       done,
-      wrongRun,
       path.length,
       half,
       maze.id,
       onMiss,
       onWon,
       schedule,
-      pointAtNext,
     ]
   );
 

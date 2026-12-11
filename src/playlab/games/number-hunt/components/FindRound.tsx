@@ -5,12 +5,12 @@ import { motion } from "framer-motion";
 import { playIncorrectSound, playStarPop } from "@shared/audio/sfx";
 import { clipText, playClip, sayAfter } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Picture, type PictureId } from "@games/blend-read/components/PictureArt";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { Picture, type PictureId } from "@shared/art/PictureArt";
+import { CrossMark } from "@shared/art/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { RoomWorld } from "@games/number-hunt/components/NhWorlds";
 import { FIND_ROUNDS, findTargets } from "@games/number-hunt/constants/rounds";
 

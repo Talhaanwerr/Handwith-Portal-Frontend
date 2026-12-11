@@ -144,19 +144,16 @@ export function PickScreen({
 export function DoneScreen({
   maze,
   stars,
-  next,
   onNext,
-  onAgain,
   onChoose,
   onExitPortal,
 }: {
   maze: Maze;
   stars: number;
-  /** The next maze up, or null after the last one. */
-  next: LevelId | null;
+  /** The next maze of the same run (its mazes are dealt in turn). */
   onNext: () => void;
-  onAgain: () => void;
-  onChoose: () => void;
+  /** Back to the maze picker (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }) {
   return (
@@ -179,22 +176,23 @@ export function DoneScreen({
             className="mz-done-btn mz-done-btn--go font-rounded font-black"
             onClick={() => {
               playClickSound();
-              if (next) onNext();
-              else onAgain();
+              onNext();
             }}
           >
-            {next ? "Next maze" : "Play again"}
+            Next maze
           </button>
-          <button
-            type="button"
-            className="mz-done-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onChoose();
-            }}
-          >
-            Choose a maze
-          </button>
+          {onChoose && (
+            <button
+              type="button"
+              className="mz-done-btn font-rounded font-black"
+              onClick={() => {
+                playClickSound();
+                onChoose();
+              }}
+            >
+              Choose a maze
+            </button>
+          )}
           <button
             type="button"
             className="mz-done-btn font-rounded font-black"

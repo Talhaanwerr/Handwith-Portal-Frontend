@@ -14,12 +14,12 @@ import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
 import type { RootPoint } from "@shared/utils/pointer";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import { ROUND_COUNT } from "@games/number-groups/constants/kit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { Picture } from "@shared/art/PictureArt";
+import { CrossMark } from "@shared/art/CrossMark";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { Chest, RIM, Sparkles } from "@games/whats-inside/components/Chest";
 import { CoveWorld } from "@games/whats-inside/components/WsiWorld";
 import {
@@ -34,6 +34,7 @@ import {
   nameClip,
   whereClip,
 } from "@games/whats-inside/constants/rounds";
+import { wait } from "@shared/utils/wait";
 
 const WATCH = "instr-watch-carefully";
 const EMPTY = "wsi-empty";
@@ -95,7 +96,6 @@ export function WhereRound({ round, title, onDone, onMiss, onHome, onExitPortal 
   // the first round's music stall can never eat the hop
   useEffect(() => {
     let cancelled = false;
-    const wait = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
     const said = wait(450).then(() => (cancelled ? undefined : sayAfter(WATCH)));
     void wait(READY_MS).then(() => {
       if (cancelled) return;

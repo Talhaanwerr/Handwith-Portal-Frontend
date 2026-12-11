@@ -2,19 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { BrickShell, type PlayApi } from "@games/brick-lab/engine/BrickShell";
-import { BrickBoard, type SnapResult } from "@games/brick-lab/engine/BrickBoard";
-import { RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
-import type { Brick, BrickKind } from "@games/brick-lab/engine/geometry";
-import { HERO_PLATE } from "@games/brick-lab/constants/models";
+import { BrickShell, type PlayApi } from "@shared/kits/bricks/BrickShell";
+import { BrickBoard, type SnapResult } from "@shared/kits/bricks/BrickBoard";
+import { RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
+import type { Brick, BrickKind } from "@shared/kits/bricks/geometry";
+import { HERO_PLATE } from "@shared/kits/bricks/constants/models";
 import {
   ADD_COLOR,
   FIRST_COLOR,
   MATH_PLATE,
   MATH_SPOT,
   PLUS_ROUNDS,
-} from "@games/brick-lab/constants/maths";
+} from "@shared/kits/bricks/constants/maths";
 import { playClip } from "@shared/audio/voice";
 import { useAfterVoice, useIntro } from "@shared/hooks/useAfterVoice";
 import { playStarPop } from "@shared/audio/sfx";

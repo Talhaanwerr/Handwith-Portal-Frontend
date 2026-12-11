@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { SiteWorker, type WorkerPose } from "@shared/components/construction/SiteCrew";
+import { SiteWorker, type WorkerPose } from "@shared/worlds/construction/SiteCrew";
 
 /** What the builder is doing right now. */
 export type WorkerMood = "plan" | "cheer" | "oops" | "wave";

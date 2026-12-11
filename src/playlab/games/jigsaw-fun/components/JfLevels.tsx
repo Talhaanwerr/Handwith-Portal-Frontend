@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
-import type { PuzzleLevelsProps } from "@games/jigsaw-fun/components/PuzzleShell";
+import type { PuzzleLevelsProps } from "@shared/kits/puzzles/components/PuzzleShell";
 import { cssVars } from "@shared/styles/cssVars";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
@@ -13,8 +13,8 @@ import {
   bestKey,
   starsText,
   type Level,
-} from "@games/jigsaw-fun/constants/levels";
-import { LeavePill, Playroom } from "@games/jigsaw-fun/components/JfStage";
+} from "@shared/kits/puzzles/constants/levels";
+import { LeavePill, Playroom } from "@shared/kits/puzzles/components/JfStage";
 import {
   CELL,
   cutPaths,
@@ -22,8 +22,8 @@ import {
   pictureSrc,
   sceneOf,
   type ModuleId,
-} from "@games/jigsaw-fun/constants/jigsaw";
-import { svgUrl } from "@games/jigsaw-fun/utils/svgUrl";
+} from "@shared/kits/puzzles/constants/jigsaw";
+import { svgUrl } from "@shared/kits/puzzles/utils/svgUrl";
 
 /** A level's real cut lines (knobs and all) as a CSS image. */
 function cutLines(module: ModuleId, level: Level): string {
@@ -50,6 +50,7 @@ export function JfLevels({
   onPick,
   onBack,
   onExitPortal,
+  gated,
 }: PuzzleLevelsProps<ModuleId>) {
   const scene = sceneOf(module);
   useSayOnEnter(["jigsaw-how-many"]);
@@ -57,12 +58,15 @@ export function JfLevels({
   // the level's name and size, said as it is picked ("Easy! Four pieces.")
   const pick = useCallback(
     (level: Level) => {
-      gate(() => {
+      const go = () => {
         void playClip(`jigsaw-level-${level}`);
         onPick(level);
-      });
+      };
+      // a lesson already showed the card on its home
+      if (gated) go();
+      else gate(go);
     },
-    [onPick, gate]
+    [onPick, gate, gated]
   );
   const paint = useMemo(
     () =>

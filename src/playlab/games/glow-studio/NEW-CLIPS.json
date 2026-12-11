@@ -1,0 +1,67 @@
+[
+  {
+    "id": "gs-welcome",
+    "file": "/audio/glow-studio/welcome.mp3",
+    "text": "Welcome to Glow Studio!"
+  },
+  {
+    "id": "gs-done",
+    "file": "/audio/glow-studio/done.mp3",
+    "text": "Your glowing pictures are amazing!"
+  },
+  {
+    "id": "gs-mode-trace",
+    "file": "/audio/glow-studio/mode-trace.mp3",
+    "text": "Trace and glow! Follow the dots with your finger."
+  },
+  {
+    "id": "gs-mode-mirror",
+    "file": "/audio/glow-studio/mode-mirror.mp3",
+    "text": "Mirror magic! Draw, and watch the magic."
+  },
+  {
+    "id": "gs-mode-stamp",
+    "file": "/audio/glow-studio/mode-stamp.mp3",
+    "text": "Stamp the night! Fill the sky with glowing stamps."
+  },
+  {
+    "id": "gs-tap-trace",
+    "file": "/audio/glow-studio/tap-trace.mp3",
+    "text": "Trace the dots with your finger!"
+  },
+  {
+    "id": "gs-tap-mirror",
+    "file": "/audio/glow-studio/tap-mirror.mp3",
+    "text": "Draw anywhere, and watch it mirror!"
+  },
+  {
+    "id": "gs-tap-done",
+    "file": "/audio/glow-studio/tap-done.mp3",
+    "text": "Tap the tick when you are done!"
+  },
+  {
+    "id": "gs-name-snowflake",
+    "file": "/audio/glow-studio/name-snowflake.mp3",
+    "text": "Snowflake!"
+  },
+  {
+    "id": "gs-stamp-star-3",
+    "file": "/audio/glow-studio/stamp-star-3.mp3",
+    "text": "Stamp three stars in the sky!"
+  },
+  {
+    "id": "gs-stamp-moon-4",
+    "file": "/audio/glow-studio/stamp-moon-4.mp3",
+    "text": "Stamp four moons in the sky!"
+  },
+  {
+    "id": "gs-stamp-firefly-5",
+    "file": "/audio/glow-studio/stamp-firefly-5.mp3",
+    "text": "Stamp five fireflies in the sky!"
+  },
+  {
+    "id": "gs-stamp-planet-6",
+    "file": "/audio/glow-studio/stamp-planet-6.mp3",
+    "text": "Stamp six planets in the sky!"
+  }
+]

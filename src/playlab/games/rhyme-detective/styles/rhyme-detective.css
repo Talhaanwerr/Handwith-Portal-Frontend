@@ -62,6 +62,12 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* a wrong thing stays crossed out and cannot be tapped again */
+.rdt-thing.is-wrong {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: default;
+}
 .rdt-thing-shadow {
   display: none;
   position: absolute;

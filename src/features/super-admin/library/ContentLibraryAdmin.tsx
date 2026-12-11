@@ -21,6 +21,7 @@ import { adminLibraryApi, type AdminContentItem } from "@/lib/admin-library-api"
 import { TYPE_LABELS, AGE_LABELS, DIFFICULTY_LABELS } from "@/features/library/labels";
 import { GameCard } from "@/features/super-admin/library/GameCard";
 import { GAMES } from "@/constants/games";
+import { SHELF_TITLES, type ShelfTitle } from "@/constants/shelfTitles";
 import { GAME_SCENE_ICONS } from "@shared/components/icons/GameSceneIcons";
 import { LIBRARY_CONTENT_QUERY_KEY } from "@/constants/query-keys";
 import { cn } from "@/lib/utils";
@@ -154,14 +155,31 @@ export function ContentLibraryAdmin() {
 
   const selectedCount = selected.size;
   const shelf = useMemo(() => GAMES.filter((g) => !g.hidden), []);
-  const series = useMemo(
-    () =>
-      GAME_SERIES.map((group) => ({
+  const series = useMemo(() => {
+    const cards = GAMES.filter((g) => !g.hidden);
+    return [...GAME_SERIES, ...LESSON_SERIES]
+      .map((group) => ({
         ...group,
-        games: group.ids.flatMap((id) => shelf.filter((g) => g.id === id)),
-      })).filter((group) => group.games.length > 0),
-    [shelf]
+        games: group.ids.flatMap((id) => cards.filter((g) => g.id === id)),
+      }))
+      .filter((group) => group.games.length > 0);
+  }, []);
+
+  /* The shelf filters: a Library category, one section, a name. */
+  const [shelfCategory, setShelfCategory] = useState<ShelfCategory | "all">("all");
+  const [shelfSection, setShelfSection] = useState("all");
+  const [shelfQuery, setShelfQuery] = useState("");
+  const sectionsInCategory = series.filter(
+    (g) => shelfCategory === "all" || g.category === shelfCategory
   );
+  const shownSeries = sectionsInCategory
+    .filter((g) => shelfSection === "all" || g.title === shelfSection)
+    .map((g) => {
+      const q = shelfQuery.trim().toLowerCase();
+      return q ? { ...g, games: g.games.filter((x) => x.title.toLowerCase().includes(q)) } : g;
+    })
+    .filter((g) => g.games.length > 0);
+  const shownCount = shownSeries.reduce((n, g) => n + g.games.length, 0);
 
   async function applyBulk() {
     if (selectedCount === 0) return;
@@ -423,7 +441,62 @@ export function ContentLibraryAdmin() {
         )}
       </div>
 
-      {series.map((group) => (
+      {/* the shelf filters — the same five categories as the Library site */}
+      <div className="sticky top-0 z-10 -mx-1 space-y-3 border-t border-slate-200 bg-white/95 px-1 pt-6 pb-3 backdrop-blur">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Library category">
+          {SHELF_CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={shelfCategory === c.id}
+              onClick={() => {
+                setShelfCategory(c.id);
+                setShelfSection("all");
+              }}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                shelfCategory === c.id
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+              )}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            value={shelfSection}
+            onChange={(e) => setShelfSection(e.target.value)}
+            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            aria-label="Section"
+          >
+            <option value="all">All sections ({sectionsInCategory.length})</option>
+            {sectionsInCategory.map((g) => (
+              <option key={g.title} value={g.title}>
+                {g.title} ({g.games.length})
+              </option>
+            ))}
+          </select>
+          <input
+            type="search"
+            value={shelfQuery}
+            onChange={(e) => setShelfQuery(e.target.value)}
+            placeholder="Find a game…"
+            className="h-9 w-56 rounded-md border border-slate-200 bg-white px-3 text-sm"
+            aria-label="Find a game by name"
+          />
+          <span className="text-sm text-slate-500">
+            {shownCount} game{shownCount === 1 ? "" : "s"}
+          </span>
+        </div>
+      </div>
+      {shownSeries.length === 0 && (
+        <p className="text-sm text-slate-500">No games match these filters.</p>
+      )}
+
+      {shownSeries.map((group) => (
         <section key={group.title} className="border-t border-slate-200 pt-6">
           <h2 className="text-lg font-semibold text-slate-900">
             {group.title}{" "}
@@ -469,11 +542,24 @@ export function ContentLibraryAdmin() {
   );
 }
 
+type ShelfCategory = ShelfTitle["category"];
+
+/** The shelf's filter tabs: the Library site's five learning categories. */
+const SHELF_CATEGORIES: readonly { id: ShelfCategory | "all"; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "literacy", label: "Literacy" },
+  { id: "numbers", label: "Numbers" },
+  { id: "thinking", label: "Thinking Skills" },
+  { id: "creativity", label: "Creativity" },
+  { id: "world", label: "The World Around Me" },
+];
+
 /** Games that were made as one series, shown together under a heading
  *  below the full shelf. */
-const GAME_SERIES: readonly { title: string; ids: readonly string[] }[] = [
+const GAME_SERIES: readonly { title: string; category: ShelfCategory; ids: readonly string[] }[] = [
   {
     title: "Rhyme Games",
+    category: "literacy",
     ids: [
       "rhyme-or-not",
       "rhyme-match",
@@ -488,6 +574,7 @@ const GAME_SERIES: readonly { title: string; ids: readonly string[] }[] = [
   },
   {
     title: "Paint My Ride",
+    category: "creativity",
     ids: [
       "colours-road",
       "colours-sea",
@@ -499,14 +586,17 @@ const GAME_SERIES: readonly { title: string; ids: readonly string[] }[] = [
   },
   {
     title: "First Words",
+    category: "literacy",
     ids: ["words-animals", "words-food", "words-home", "words-out", "words-body"],
   },
   {
     title: "Word Builder",
+    category: "literacy",
     ids: ["word-builder-a", "word-builder-e", "word-builder-i", "word-builder-o", "word-builder-u"],
   },
   {
     title: "Rainbow Words",
+    category: "literacy",
     ids: [
       "rainbow-words-red",
       "rainbow-words-orange",
@@ -519,6 +609,7 @@ const GAME_SERIES: readonly { title: string; ids: readonly string[] }[] = [
   },
   {
     title: "Our World",
+    category: "world",
     ids: [
       "our-world-animals",
       "our-world-sea",
@@ -530,6 +621,7 @@ const GAME_SERIES: readonly { title: string; ids: readonly string[] }[] = [
   },
   {
     title: "Sticker Studio",
+    category: "creativity",
     ids: [
       "sticker-studio-garden",
       "sticker-studio-space",
@@ -540,7 +632,38 @@ const GAME_SERIES: readonly { title: string; ids: readonly string[] }[] = [
     ],
   },
   {
+    title: "Try It!",
+    category: "world",
+    ids: ["try-it-float", "try-it-roll"],
+  },
+  {
+    title: "Feed Me",
+    category: "world",
+    ids: ["feed-me-farm", "feed-me-jungle", "feed-me-wild"],
+  },
+  {
+    title: "Goes Together",
+    category: "thinking",
+    ids: ["goes-together-weather", "goes-together-homes", "goes-together-things"],
+  },
+  {
+    title: "Big and Small",
+    category: "thinking",
+    ids: ["big-small-animals", "big-small-food", "big-small-toys"],
+  },
+  {
+    title: "Peek-a-Boo",
+    category: "thinking",
+    ids: ["peek-a-boo-garden", "peek-a-boo-home", "peek-a-boo-farm"],
+  },
+  {
+    title: "Make It",
+    category: "creativity",
+    ids: ["make-it-garden", "make-it-sky", "make-it-party"],
+  },
+  {
     title: "Shapes",
+    category: "creativity",
     ids: ["shape-circle", "shape-square", "shape-triangle", "shape-rectangle", "shape-star"],
   },
 ];
@@ -649,3 +772,11 @@ function ContentRow({
     </tr>
   );
 }
+
+/** The Game Structure Plan's shelf titles (constants/shelfTitles.ts), one
+ *  section each: split games show their lessons as cards of their own. */
+const LESSON_SERIES: readonly { title: string; category: ShelfCategory; ids: readonly string[] }[] =
+  SHELF_TITLES.filter(
+    // these are already sections above, made as series from the start
+    (t) => !["Rhyme Time", "Paint My Ride", "First Words", "My Shapes"].includes(t.title)
+  );

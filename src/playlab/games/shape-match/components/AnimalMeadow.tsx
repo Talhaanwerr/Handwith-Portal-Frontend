@@ -13,7 +13,7 @@ import {
   type Visitor,
 } from "@games/shape-match/constants/visitors";
 import { Thing } from "@games/shape-match/components/SceneArt";
-import { Twinkle } from "@games/shape-match/components/ShapeArt";
+import { Twinkle } from "@shared/art/shapes/ShapeArt";
 import { Banner } from "@games/shape-match/components/Banner";
 
 /**

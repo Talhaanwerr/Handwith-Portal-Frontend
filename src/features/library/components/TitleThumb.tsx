@@ -33,7 +33,7 @@ export function TitleThumb({ thumbnailUrl, category, className, fallbackClassNam
       className={cn(
         "flex items-center justify-center",
         className,
-        fallbackClassName ?? "bg-stone-100 text-stone-400"
+        fallbackClassName ?? "bg-lib-ink/5 text-lib-ink/40"
       )}
       aria-hidden
     >

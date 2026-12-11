@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BrickShell, type PlayApi, type ShellModule } from "@games/brick-lab/engine/BrickShell";
-import { BrickBoard, type SnapResult } from "@games/brick-lab/engine/BrickBoard";
-import { ChipRain, RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
-import type { Brick, BrickKind } from "@games/brick-lab/engine/geometry";
-import type { Landing } from "@games/brick-lab/engine/world";
-import { HERO_PLATE } from "@games/brick-lab/constants/models";
-import { ABC_RUN_SETS, inkColor, threeLetters } from "@games/brick-lab/constants/literacy";
+import { BrickShell, type PlayApi, type ShellModule } from "@shared/kits/bricks/BrickShell";
+import { BrickBoard, type SnapResult } from "@shared/kits/bricks/BrickBoard";
+import { ChipRain, RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
+import type { Brick, BrickKind } from "@shared/kits/bricks/geometry";
+import type { Landing } from "@shared/kits/bricks/world";
+import { HERO_PLATE } from "@shared/kits/bricks/constants/models";
+import { ABC_RUN_SETS, inkColor, threeLetters } from "@shared/kits/bricks/constants/literacy";
 import { playSequence } from "@shared/audio/voice";
 import { useAfterVoice, useIntro } from "@shared/hooks/useAfterVoice";
 import { playStarPop } from "@shared/audio/sfx";
@@ -86,6 +86,9 @@ function startOf(runs: readonly string[], ri: number): Brick[] {
   const l = runs[ri][0];
   return [{ id: `a${ri}-0`, ...AT, y: 0, color: inkColor(l, ri), tag: up(l) }];
 }
+
+/** No refused tray bricks yet. */
+const NONE: readonly string[] = [];
 
 function AbcTower({ api, runs }: { api: PlayApi; runs: readonly string[] }) {
   const [ri, setRi] = useState(0);
@@ -177,6 +180,22 @@ function AbcTower({ api, runs }: { api: PlayApi; runs: readonly string[] }) {
   );
 
   const answer = tray.findIndex((k) => k.tag === up(next ?? ""));
+  // Letters already refused at THIS step stay crossed out in the tray and
+  // cannot be tried again; a new step (or round) starts clean.
+  const [missed, setMissed] = useState<{ key: string; ids: readonly string[] }>({
+    key: "",
+    ids: [],
+  });
+  const crossed = missed.key === `${ri}-${n}` ? missed.ids : NONE;
+  const trayOff = useCallback((k: BrickKind) => crossed.includes(k.tag ?? ""), [crossed]);
+  const cross = useCallback(
+    (id: string) => {
+      if (crossed.includes(id)) return false;
+      setMissed({ key: `${ri}-${n}`, ids: [...crossed, id] });
+      return true;
+    },
+    [crossed, ri, n]
+  );
 
   return (
     <BrickBoard
@@ -190,9 +209,11 @@ function AbcTower({ api, runs }: { api: PlayApi; runs: readonly string[] }) {
       snap={snap}
       accept={accept}
       onPlaced={onPlaced}
-      onRejected={() => {
+      onRejected={(b) => {
+        if (!cross(b.tag ?? "")) return;
         if (next) void playSequence(["instr-try-again", `letter-${run[n - 1]}`], 200);
       }}
+      trayOff={trayOff}
       locked={busy}
       handFrom={busy || answer < 0 ? undefined : answer}
       plateColor="#C9B6F2"

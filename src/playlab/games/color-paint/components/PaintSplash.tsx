@@ -2,14 +2,16 @@
 
 import { motion } from "framer-motion";
 import { playClickSound } from "@shared/audio/sfx";
-import { CandyScene, Bee } from "@games/letter-treats/components/CandyScene";
-import { Sparkle, CANDY } from "@games/letter-treats/components/candy-world/CandyArt";
+import { NavPillButton } from "@shared/components/ui/NavPillButton";
+import { CandyScene, Bee } from "@shared/worlds/CandyScene";
+import { Sparkle, CANDY } from "@shared/art/candy/CandyArt";
 
 const TITLE = ["C", "o", "l", "o", "r"];
 const TITLE_B = ["P", "a", "i", "n", "t"];
 
 interface PaintSplashProps {
   onPlay: () => void;
+  onExitPortal: () => void;
 }
 
 /**
@@ -19,10 +21,22 @@ interface PaintSplashProps {
  * Candy ABC, because the child is walking into the same world. The tap is
  * the browser gesture that unlocks music and voice for the session.
  */
-export function PaintSplash({ onPlay }: PaintSplashProps) {
+export function PaintSplash({ onPlay, onExitPortal }: PaintSplashProps) {
   return (
     <div className="lt-screen lt-wash relative flex h-full w-full flex-col items-center justify-center">
       <CandyScene />
+
+      <NavPillButton
+        label="Back to Games"
+        ariaLabel="Back to the game portal"
+        tone="plum"
+        surface="soft"
+        pinned
+        onClick={() => {
+          playClickSound();
+          onExitPortal();
+        }}
+      />
 
       <motion.div
         className="lt-bee-splash relative z-10"

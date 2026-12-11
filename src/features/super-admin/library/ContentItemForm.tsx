@@ -24,7 +24,7 @@ import {
   DURATION_LABELS,
 } from "@/features/library/labels";
 import { LIBRARY_CONTENT_QUERY_KEY } from "@/constants/query-keys";
-import { GAMES } from "@/constants/games";
+import { GAMES, gameOptionLabel } from "@/constants/games";
 import { cn } from "@/lib/utils";
 
 type ConfirmAction = "hide" | "restore" | "hard" | null;
@@ -225,7 +225,7 @@ export function ContentItemForm({ mode, initial }: Props) {
               <option value="">Custom / external (use fields below)</option>
               {GAMES.filter((g) => !g.hidden).map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.title} ({g.id})
+                  {gameOptionLabel(g)} ({g.id})
                 </option>
               ))}
             </Select>

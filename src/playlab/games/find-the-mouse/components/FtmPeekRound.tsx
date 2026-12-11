@@ -6,6 +6,7 @@ import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { Burrow, type HeadState } from "@games/find-the-mouse/components/Burrow";
 import { FtmStage } from "@games/find-the-mouse/components/FtmStage";
 import { BURROWS, peekBurrow, peekClue, peekMs } from "@games/find-the-mouse/constants/scene";
+import { wait } from "@shared/utils/wait";
 
 /** Beats of a round, in ms. READY lets the screen finish arriving before the
  *  mouse shows (the first build peeked during the cross-fade and the child
@@ -16,8 +17,6 @@ const SOLVED_MS = 1500;
 const SAY_MS = 450;
 /** A child who has not tapped a hole for this long hears the nudge, once. */
 const IDLE_MS = 7000;
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 type Phase = "ready" | "peek" | "ask" | "solved";
 

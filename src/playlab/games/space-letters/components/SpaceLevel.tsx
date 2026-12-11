@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSpaceStore, displayLetter } from "@games/space-letters/store/spaceStore";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
@@ -11,6 +10,7 @@ import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { registerTarget, toRootPoint } from "@shared/utils/pointer";
 import { SpaceBackdrop } from "@games/space-letters/components/SpaceScreens";
@@ -22,7 +22,7 @@ import {
   type PieceKey,
 } from "@shared/components/game/LetterPuzzle";
 import { pieceGeometry, layoutForGlyph, type JigsawLayout } from "@shared/utils/letterJigsaw";
-import { vocabClipId } from "@games/space-letters/constants/vocab";
+import { vocabClipId } from "@shared/art/spaceVocab";
 import { VocabObject } from "@games/space-letters/components/VocabObject";
 import { SpaceWin } from "@games/space-letters/components/SpaceWin";
 import {
@@ -83,7 +83,13 @@ interface DragState {
   x: number;
   y: number;
 }
+/** How long the seat takes (s); landing also runs on a timer this long plus
+ *  a margin, in case the animation never reports done. */
+const FLIGHT_S = 0.16;
+
 interface FlyState {
+  /** Which flight this is — a piece lands exactly once per flight. */
+  id: number;
   piece: PieceKey;
   fx: number;
   fy: number;
@@ -104,7 +110,6 @@ interface FlyState {
  * play is obvious: these go up there.
  */
 export function SpaceLevel() {
-  const router = useRouter();
   const store = useSpaceStore();
   const { currentLetter, letterCase, markBuilt, setScreen, advance } = store;
   const run = store.run;
@@ -176,9 +181,13 @@ export function SpaceLevel() {
    *  previewed as the piece itself, faint, in its real place. */
   const [snapReady, setSnapReady] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
-  const [hint, setHint] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
-  const hintDismissedRef = useRef(false);
-  const hintCycleRef = useRef(0);
+  const [hint, setHint] = useState<{
+    fx: number;
+    fy: number;
+    tx: number;
+    ty: number;
+    key: string;
+  } | null>(null);
 
   const [rootRef, dims] = useElementSize();
   const assemblyRef = useRef<HTMLDivElement>(null);
@@ -201,10 +210,9 @@ export function SpaceLevel() {
     const t = setTimeout(() => {
       void playSequence([`letter-${letterKey}`, vocabClipId(currentLetter)], 300);
     }, 350);
-    return () => {
-      clearTimeout(t);
-      stopVoice();
-    };
+    // stopping on leave is useStopVoiceOnLeave's job: rounds cross-fade, so a
+    // plain stopVoice() here cut off the next round's first line
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLetter]);
 
@@ -224,42 +232,48 @@ export function SpaceLevel() {
     return dist <= Math.max(SNAP_MIN_PX, board.width * SNAP_RATIO);
   }, []);
 
-  // Ghost-hand demo: cycles through the still-unplaced pieces, dismissed for
-  // good the moment the child drags anything for real (same contract as
-  // magnet-match's hint).
+  // Ghost-hand demo on the next piece still to place. The shared clock
+  // (useIdleHand) decides WHEN: at once for the game's first hint, then
+  // after 10 s with no touch, every time the board waits for a move. Any
+  // touch hides it and restarts the clock, and so does every seated piece
+  // (the reset key counts them). Measured in an animation frame when it
+  // shows, never during render.
+  const handKey = `${currentLetter}#${placed.length}`;
+  const idle = useIdleHand(!celebrating && !drag && !flying, handKey);
+  const nextPiece = pieces.find((p) => !placed.includes(p));
   useEffect(() => {
-    if (hintDismissedRef.current || celebrating) return;
-    const remaining = pieces.filter((p) => !placed.includes(p));
-    // Nothing to hint once every piece is placed. Deliberately NO setHint(null)
-    // here: the hint's render is already gated on completion, and clearing
-    // state synchronously in an effect body is what react-hooks/set-state-in-
-    // effect rejects (it forces an immediate re-render).
-    if (remaining.length === 0) return;
-    const piece = remaining[hintCycleRef.current % remaining.length];
-    const delay = hintCycleRef.current === 0 ? 1900 : 3200;
-    const t = setTimeout(() => {
-      if (hintDismissedRef.current) return;
-      const from = looseRefs.current.get(piece);
-      const to = targetRefs.current.get(piece);
+    if (!idle || !nextPiece) return;
+    const measure = () => {
+      const from = looseRefs.current.get(nextPiece);
+      const to = targetRefs.current.get(nextPiece);
       if (!from || !to) return;
       const f = from.getBoundingClientRect();
       const g = to.getBoundingClientRect();
       const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
       const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
-      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-      hintCycleRef.current += 1;
-    }, delay);
-    return () => clearTimeout(t);
-  }, [placed, pieces, celebrating, toRoot]);
+      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y, key: handKey });
+    };
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [idle, nextPiece, handKey, toRoot]);
+
+  // The ghost follows the finger with no React render per move: the
+  // position goes straight into its CSS variables. State changes only when
+  // the snap preview turns on or off, and when the drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
 
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, piece: PieceKey) => {
       if (celebrating || drag || flying || placed.includes(piece)) return;
-      hintDismissedRef.current = true;
-      setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
+      movedRef.current = false;
       setDrag({ piece, x: p.x, y: p.y });
     },
     [celebrating, drag, flying, placed, toRoot]
@@ -269,7 +283,9 @@ export function SpaceLevel() {
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag((d) => (d ? { ...d, x: p.x, y: p.y } : d));
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 6) movedRef.current = true;
+      ghostRef.current?.style.setProperty("--pl-x", `${p.x}px`);
+      ghostRef.current?.style.setProperty("--pl-y", `${p.y}px`);
       setSnapReady(isNearOwnPlace(drag.piece, e.clientX, e.clientY));
     },
     [drag, toRoot, isNearOwnPlace]
@@ -294,12 +310,29 @@ export function SpaceLevel() {
     [placed, pieces, currentLetter, markBuilt, schedule]
   );
 
+  /** Land a flight exactly once — by its animation finishing or by the
+   *  timer, whichever comes first. */
+  const flightRef = useRef(0);
+  const landedRef = useRef(0);
+  const landFlight = useCallback(
+    (id: number, piece: PieceKey) => {
+      if (landedRef.current >= id) return;
+      landedRef.current = id;
+      land(piece);
+    },
+    [land]
+  );
+
   const endDrag = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const piece = drag.piece;
       setDrag(null);
       setSnapReady(false);
+      // a tap (no real movement) is not a drop
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved) return;
 
       // Does the piece belong where it was set down? Nothing else is asked —
       // no comparison against the other slots, so a piece is never pulled
@@ -310,7 +343,10 @@ export function SpaceLevel() {
         if (el && rootRect) {
           const r = el.getBoundingClientRect();
           const p = toRoot(e.clientX, e.clientY);
+          const id = ++flightRef.current;
+          schedule(() => landFlight(id, piece), FLIGHT_S * 1000 + 150);
           setFlying({
+            id,
             piece,
             fx: p.x,
             fy: p.y,
@@ -336,7 +372,7 @@ export function SpaceLevel() {
         e.clientY <= board.bottom + SNAP_MIN_PX;
       if (aimedAtBoard) playIncorrectSound();
     },
-    [drag, land, rootRef, toRoot, isNearOwnPlace]
+    [drag, land, landFlight, schedule, rootRef, toRoot, isNearOwnPlace]
   );
 
   const goNext = useCallback(() => {
@@ -349,8 +385,6 @@ export function SpaceLevel() {
     void playClip("instr-again");
     setPlaced([]);
     setCelebrating(false);
-    hintDismissedRef.current = false;
-    hintCycleRef.current = 0;
   }, []);
 
   return (
@@ -373,7 +407,9 @@ export function SpaceLevel() {
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to the letter map (router.back() did nothing in a
+            // fresh tab); a lesson opens on that map too
+            setScreen("grid");
           }}
         />
         <div className="spl-pill flex items-center gap-2 rounded-full px-4 py-2" role="status">
@@ -475,8 +511,8 @@ export function SpaceLevel() {
 
       {/* Ghost hand — visual instruction first, so a child who cannot read
           can still start unaided. */}
-      {hint && !drag && !flying && !celebrating && (
-        <TeachingHand fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
+      {idle && hint && hint.key === handKey && (
+        <TeachingHand key={hint.key} fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
       )}
 
       {/* The seat: the piece settles the short distance from where it was let
@@ -485,11 +521,11 @@ export function SpaceLevel() {
           across the board under its own power. */}
       {flying && (
         <motion.div
-          className="pointer-events-none absolute z-40"
-          initial={{ left: flying.fx, top: flying.fy }}
-          animate={{ left: flying.tx, top: flying.ty }}
-          transition={{ duration: 0.16, ease: [0.3, 0.7, 0.2, 1] }}
-          onAnimationComplete={() => land(flying.piece)}
+          className="pointer-events-none absolute top-0 left-0 z-40"
+          initial={{ x: flying.fx, y: flying.fy }}
+          animate={{ x: flying.tx, y: flying.ty }}
+          transition={{ duration: FLIGHT_S, ease: [0.3, 0.7, 0.2, 1] }}
+          onAnimationComplete={() => landFlight(flying.id, flying.piece)}
           aria-hidden="true"
         >
           <div
@@ -514,6 +550,7 @@ export function SpaceLevel() {
       {/* Drag ghost — root-relative absolute, never position:fixed. */}
       {drag && (
         <div
+          ref={ghostRef}
           className="pl-lp-loose pl-at pl-center-self pointer-events-none absolute z-40"
           style={cssVars({
             "--pl-x": `${drag.x}px`,

@@ -7,16 +7,17 @@ import { clipText, playClip, playSequenceChecked, sayAfter, stopVoice } from "@s
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import { clipFor, type Word } from "@games/rhyme-or-not/constants/words";
-import { SAY_YES } from "@games/rhyme-or-not/constants/rounds";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import { clipFor, type Word } from "@shared/art/rhyme/words";
+import { SAY_YES } from "@shared/art/rhyme/rounds";
 import { FIND, FIND_TWO, MORE, ROUNDS, gridSpot } from "@games/rhyme-detective/constants/rounds";
 import { RdtWorld } from "@games/rhyme-detective/components/RdtWorld";
 import { Detective } from "@games/rhyme-detective/components/Detective";
-import { useQuietHand } from "@games/rhyme-detective/components/useQuietHand";
+import { useQuietHand } from "@shared/hooks/useQuietHandPair";
+import { wait } from "@shared/utils/wait";
 
 const TRY = "instr-try-again";
 
@@ -26,11 +27,6 @@ const TRY = "instr-try-again";
 type Phase = "intro" | "tour" | "play" | "busy" | "done";
 /** What the lens is doing over a thing. */
 type LensKind = "look" | "right" | "wrong";
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-/** Round one's hand comes this soon once the case has been said (the
- *  first-play shell caps every idle wait at 1.8 s; this is shorter still). */
-const FIRST_HAND_MS = 300;
 
 /**
  * RHYME DETECTIVE — one round: one case. The case file pins the target's
@@ -49,6 +45,8 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   const [lens, setLens] = useState<{ at: number; kind: LensKind } | null>(null);
   const [found, setFound] = useState<readonly Word[]>([]);
   const [wrong, setWrong] = useState(false);
+  /** Things already tapped wrongly: crossed out, they cannot be missed twice. */
+  const [missed, setMissed] = useState<readonly Word[]>([]);
   /** The line in the guide bar while it is said. */
   const [line, setLine] = useState("");
 
@@ -147,7 +145,7 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   const tap = useCallback(
     (i: number) => {
       const w = things[i];
-      if ((phase !== "play" && phase !== "tour") || isSolved()) return;
+      if ((phase !== "play" && phase !== "tour") || isSolved() || missed.includes(w)) return;
       if (phase === "tour") {
         // a tap while the glass is still naming things is a real move: the
         // naming stops and the tap counts
@@ -167,6 +165,7 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
         hmm(thingRefs.current[i]);
         hmm(detRef.current);
         setWrong(true);
+        setMissed((m) => [...m, w]);
         setLine(clipText(TRY));
         onMiss();
         void playSequenceChecked([clipFor(w), TRY], 150);
@@ -203,6 +202,7 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
       found,
       hmm,
       isSolved,
+      missed,
       onMiss,
       phase,
       schedule,
@@ -218,13 +218,13 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
 
   const next = answers.find((a) => !found.includes(a));
   const nextAt = next ? things.indexOf(next) : -1;
-  // Round one: the hand shows the move soon after the case is said, while the
-  // glass is still naming things. Later rounds: the usual idle hand.
+  // Round one: the hand is armed once the case is said, while the glass is
+  // still naming things (the game's first hint shows at once). Every later
+  // hint waits 10 s without a touch.
   const first = round === 0;
   const idle = useIdleHand(
     (phase === "play" || (first && phase === "tour")) && !solved,
-    `${found.length}-${wrong}`,
-    first ? FIRST_HAND_MS : undefined
+    `${found.length}-${wrong}`
   );
   const handTo = useCallback(() => (nextAt >= 0 ? thingRefs.current[nextAt] : null), [nextAt]);
   const hand = useQuietHand(idle, stageRef, handTo);
@@ -268,9 +268,10 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
               type="button"
               className={`rdt-thing ${found.includes(w) ? "is-found" : ""} ${
                 wrong && w === next ? "is-hint" : ""
-              }`}
+              } ${missed.includes(w) ? "is-wrong" : ""}`}
               onClick={() => tap(i)}
               aria-label={w}
+              aria-disabled={missed.includes(w) || undefined}
             >
               <span className="rdt-thing-shadow" aria-hidden="true" />
               <span className="rdt-thing-pic">

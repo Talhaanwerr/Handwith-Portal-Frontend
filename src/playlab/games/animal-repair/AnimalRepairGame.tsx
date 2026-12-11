@@ -1,9 +1,9 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { PlainWorld } from "@games/animal-repair/components/PlainWorld";
 import { useAnimalRepairStore } from "@games/animal-repair/store/animalRepairStore";
 import { MODULES, VOICE, type ModuleId } from "@games/animal-repair/constants/rounds";
@@ -21,7 +21,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * workbench and a tool rack): What's Missing? (drag the lost part back on)
  * and Silly Mix-up (tap the other toy's part off, then drag the right one
  * on). Shell, stage, celebrations and store are Count & Match's, from
- * `@games/number-groups`; the toys are drawn in Candy ABC's style, so its
+ * `@shared/kits/ng`; the toys are drawn in Candy ABC's style, so its
  * gradients are mounted once here.
  */
 export function AnimalRepairGame() {

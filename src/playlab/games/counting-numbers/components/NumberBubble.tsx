@@ -2,7 +2,7 @@
 
 import { forwardRef } from "react";
 import { motion } from "framer-motion";
-import type { Tone } from "@games/counting-numbers/constants/levels";
+import type { Tone } from "@shared/art/counting-numbers/levels";
 
 interface NumberBubbleProps {
   value: number;

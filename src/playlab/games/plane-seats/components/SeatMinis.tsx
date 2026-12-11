@@ -1,7 +1,7 @@
 "use client";
 
-import { PaxFigure, SeatBack, SeatFront, Ticket } from "@games/plane-seats/components/SeatParts";
-import type { ModuleId, Passenger } from "@games/plane-seats/constants/rounds";
+import { PaxFigure, SeatBack, SeatFront, Ticket } from "@shared/kits/plane/components/SeatParts";
+import type { ModuleId, Passenger } from "@shared/kits/plane/constants/rounds";
 
 /** A seat drawn still (no button: the home card is the button). */
 function MiniSeat({ n, who }: { n: number; who: Passenger }) {

@@ -1,5 +1,5 @@
-import { buildPath } from "@games/letter-tracing/utils/pathUtils";
-import type { LetterDefinition } from "@games/letter-tracing/types";
+import { buildPath } from "@shared/art/letter-tracing/pathUtils";
+import type { LetterDefinition } from "@shared/kits/tracing/types";
 
 /**
  * Numbers 1–10 in the same 200×200 stroke format as the alphabet, following

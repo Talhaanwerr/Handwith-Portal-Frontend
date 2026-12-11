@@ -3,8 +3,8 @@
 import { memo } from "react";
 import { motion } from "framer-motion";
 import { Burst } from "@shared/components/game/Burst";
-import { ShapeGlyph, Tick, Twinkle } from "@games/shape-match/components/ShapeArt";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
+import { ShapeGlyph, Tick, Twinkle } from "@shared/art/shapes/ShapeArt";
+import { CrossMark } from "@shared/art/CrossMark";
 import type { TapOption } from "@games/color-shape-friends/constants/rounds";
 
 export type TapState = "idle" | "wrong" | "found";

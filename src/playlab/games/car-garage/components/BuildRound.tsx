@@ -7,9 +7,9 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import {
   ALL_SPOTS,
   CarArt,
@@ -24,7 +24,7 @@ import { GarageWorld } from "@games/car-garage/components/GarageWorld";
 import { CarBay, SpotBox, playHonk, useDriveOff } from "@games/car-garage/components/CarBay";
 import { PieceArt, StepStrip } from "@games/car-garage/components/StepStrip";
 import { useCarDrag, type Verdict } from "@games/car-garage/hooks/useCarDrag";
-import { useSaidLine } from "@games/car-garage/hooks/useSaidLine";
+import { useSaidLine } from "@shared/hooks/useSaidLine";
 import {
   AXLES,
   BUILD_ROUNDS,

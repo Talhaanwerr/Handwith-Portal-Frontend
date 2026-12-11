@@ -8,15 +8,15 @@ import { useDragDrop } from "@shared/hooks/useDragDrop";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import { clipFor, type Word } from "@games/rhyme-or-not/constants/words";
-import { slideBack } from "@games/rhyme-match/utils/slideBack";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import { clipFor, type Word } from "@shared/art/rhyme/words";
+import { slideBack } from "@shared/utils/slideBack";
 import { MhtWorld } from "@games/magic-hat/components/MhtWorld";
 import { HatArt } from "@games/magic-hat/components/HatArt";
-import { useHandPath } from "@games/magic-hat/components/useHandPath";
+import { useHandPath } from "@shared/hooks/useHandPath";
 import {
   ALL_RHYME,
   MAKE,
@@ -51,6 +51,9 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   /** Every swap made: the card shows the whole family. */
   const [family, setFamily] = useState(false);
   const [hint, setHint] = useState(false);
+  /** This swap's wrong blocks: crossed out after their first wrong drop, so
+   *  they cannot be dropped (or missed) again. Cleared with each new swap. */
+  const [spent, setSpent] = useState<readonly number[]>([]);
   /** Bumped by every wrong block: the hat shakes once more. */
   const [shake, setShake] = useState(0);
   /** The step whose right block went into the hat (hidden until the next
@@ -105,7 +108,8 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     const first = ROUNDS[round];
     const t = setTimeout(() => {
       // the first round's hand shows the move WHILE the word is said (silent,
-      // FirstPlayHand's 1.8 s) — a child must not wait out the whole opening
+      // and at once: the game's first hint) — a child must not wait out the
+      // whole opening
       if (round === 0) setReady(0);
       void sayAfter(clipFor(first.start));
       void sayAfter(MAKE);
@@ -130,6 +134,7 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     burst(hatRef.current);
     schedule(() => {
       setStep(next);
+      setSpent([]);
       burst(cardRef.current);
       void playSequenceChecked([clipFor(made)], 0).then(() => {
         if (!alive.current) return;
@@ -157,7 +162,7 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     slopPx: 30,
     onDrop: (i, target, info) => {
       if (!info.moved) return; // the pick-up already said its sound
-      if (target === null || isSolved() || !live) {
+      if (target === null || isSolved() || !live || spent.includes(i)) {
         slideBack(stageRef.current, tileRefs.current[i], info);
         return;
       }
@@ -170,20 +175,21 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
       slideBack(stageRef.current, tileRefs.current[i], info);
       setHint(true);
       setShake((n) => n + 1);
+      setSpent((s) => [...s, i]);
       onMiss();
     },
   });
 
   const pick = useCallback(
     (e: React.PointerEvent<HTMLElement>, i: number) => {
-      if (solved || !live) return;
+      if (solved || !live || spent.includes(i)) return;
       if (start(e, i)) {
         stopVoice(); // a move during the opening is a real move: the opening stops
         playPickUpSound();
         void playClip(soundOf(swap.tiles[i]));
       }
     },
-    [live, solved, start, swap.tiles]
+    [live, solved, spent, start, swap.tiles]
   );
 
   const register = useCallback((i: number, el: HTMLDivElement | null) => {
@@ -317,6 +323,7 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
               letter={l}
               away={dragging === i || (dropped === step && i === answer)}
               hint={hint && i === answer}
+              spent={spent.includes(i)}
               onPick={pick}
               register={register}
             />
@@ -359,6 +366,7 @@ const Tile = memo(function Tile({
   letter,
   away,
   hint,
+  spent,
   onPick,
   register,
 }: {
@@ -366,15 +374,20 @@ const Tile = memo(function Tile({
   letter: string;
   away: boolean;
   hint: boolean;
+  /** Dropped wrongly already: crossed out. */
+  spent: boolean;
   onPick: (e: React.PointerEvent<HTMLElement>, i: number) => void;
   register: (i: number, el: HTMLDivElement | null) => void;
 }) {
   return (
     <div
       ref={(el) => register(index, el)}
-      className={`mht-tile touch-none ${away ? "is-away" : ""} ${hint ? "is-hint" : ""}`}
+      className={`mht-tile touch-none ${away ? "is-away" : ""} ${hint ? "is-hint" : ""} ${
+        spent ? "is-wrong" : ""
+      }`}
       onPointerDown={(e) => onPick(e, index)}
       role="button"
+      aria-disabled={spent || undefined}
       aria-label={`The letter ${letter} — drag it into the hat`}
     >
       <motion.span

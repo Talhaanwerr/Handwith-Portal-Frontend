@@ -1,4 +1,4 @@
-import type { StickerDefinition, StickerTheme } from "@games/letter-tracing/types";
+import type { StickerDefinition, StickerTheme } from "@shared/kits/tracing/types";
 
 /** One sticker unlocked per completed letter, A–Z */
 export const STICKERS: StickerDefinition[] = [

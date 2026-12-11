@@ -1,0 +1,742 @@
+/* Landing page — Playbox Pop. Everything is scoped under .lp. */
+.lp {
+  --lp-cream: #f6f6ee;
+  --lp-glacier: #95cac8;
+  --lp-glacier-deep: #5e9c9a;
+  --lp-teal: #4ba998;
+  --lp-blush: #eca9c2;
+  --lp-navy: #ff7017;
+  --lp-neon: #c6ff1a;
+  --lp-red: #573aff;
+  --lp-ink: #1b2547;
+  /* height of the shaped edge between scenes, and the safe zone above it */
+  --lp-edge: clamp(64px, 10vw, 150px);
+  background: var(--lp-cream);
+  color: var(--lp-ink);
+  font-family: var(--lp-body), system-ui, sans-serif;
+  overflow-x: clip;
+}
+.lp-display {
+  font-family: var(--lp-display), system-ui, sans-serif;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+}
+.lp-eyebrow {
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* chunky buttons with a solid drop shadow that squashes on press */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding: 1rem 1.8rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  will-change: transform;
+}
+.lp-btn:active {
+  transform: translateY(5px);
+}
+.lp-btn--primary {
+  background: var(--lp-glacier);
+  color: var(--lp-ink);
+  box-shadow: 0 6px 0 var(--lp-ink);
+}
+.lp-btn--primary:active {
+  box-shadow: 0 1px 0 var(--lp-ink);
+}
+.lp-btn--ink {
+  background: var(--lp-navy);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--lp-ink);
+}
+.lp-btn--ink:active {
+  box-shadow: 0 1px 0 var(--lp-ink);
+}
+.lp-btn--white {
+  background: #fff;
+  color: var(--lp-ink);
+  box-shadow: 0 6px 0 var(--lp-ink);
+}
+.lp-btn--white:active {
+  box-shadow: 0 1px 0 var(--lp-ink);
+}
+.lp-btn:focus-visible,
+.lp a:focus-visible,
+.lp button:focus-visible {
+  outline: 3px solid var(--lp-navy);
+  outline-offset: 4px;
+}
+
+/* a game card: the game's own illustrated scene on a white, rounded tile */
+.lp-card {
+  overflow: hidden;
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow:
+    0 2px 0 rgba(22, 11, 46, 0.06),
+    0 24px 48px -24px rgba(22, 11, 46, 0.45);
+}
+.lp-card:not(.absolute) {
+  position: relative;
+}
+.lp-card-art {
+  position: absolute;
+  inset: 0;
+}
+.lp-card-art > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes lp-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-14px) rotate(calc(var(--r, 0deg) * -1));
+  }
+}
+.lp-float {
+  animation: lp-float var(--d, 6s) ease-in-out infinite;
+}
+@keyframes lp-turn {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@keyframes lp-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+.lp-bob {
+  animation: lp-bob 1.6s ease-in-out infinite;
+}
+@keyframes lp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp *::before,
+  .lp *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ─── Game covers (Nex-style tall cards with the game's name) ───────────── */
+.lp-cover-wrap {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lp-cover-wrap:hover {
+  transform: translateY(-14px) scale(1.04);
+  z-index: 5;
+}
+.lp-cover {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  background: var(--lp-cream);
+  border: 4px solid #fff;
+  box-shadow:
+    0 2px 0 rgba(22, 11, 46, 0.08),
+    0 26px 44px -22px rgba(22, 11, 46, 0.6);
+}
+.lp-cover-art {
+  position: absolute;
+  inset: 0 0 22% 0;
+  overflow: hidden;
+}
+.lp-cover-art > .lp-card-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 112%;
+  width: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.lp-cover-band {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.6rem;
+  color: var(--lp-ink);
+  text-align: center;
+}
+.lp-cover-band span {
+  font-size: clamp(0.85rem, 1.25vw, 1.25rem);
+  line-height: 0.95;
+}
+@keyframes lp-wiggle {
+  0%,
+  100% {
+    transform: rotate(-1.6deg) translateY(0);
+  }
+  25% {
+    transform: rotate(1.4deg) translateY(-5px);
+  }
+  50% {
+    transform: rotate(-0.8deg) translateY(2px);
+  }
+  75% {
+    transform: rotate(1.8deg) translateY(-3px);
+  }
+}
+.lp-wiggle {
+  animation: lp-wiggle var(--w-d, 3.6s) ease-in-out infinite;
+  animation-delay: var(--w-delay, 0s);
+}
+@keyframes lp-river {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ─── Neon lime in the plain cream sections (skills, how it works, questions) ─── */
+:is(#scene-skills, #scene-steps, .lp-cream-neon) .lp-eyebrow {
+  display: table; /* its own line, above the headline */
+  margin: 0 auto 0.9rem;
+  padding: 0.45em 1em;
+  border-radius: 999px;
+  background: var(--lp-neon);
+  color: var(--lp-ink) !important;
+  box-shadow: 0 3px 0 var(--lp-ink);
+}
+/* a neon marker stroke behind the big headline */
+:is(#scene-skills, #scene-steps, .lp-cream-neon) h2.lp-display {
+  background: linear-gradient(
+    transparent 62%,
+    var(--lp-neon) 62%,
+    var(--lp-neon) 92%,
+    transparent 92%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  display: inline;
+}
+/* cards lift on neon instead of ink */
+:is(#scene-skills, #scene-steps) [class*="shadow-[0_8px_0_var(--lp-ink)]"],
+:is(#scene-skills, #scene-steps) [class*="shadow-[0_10px_0_var(--lp-ink)]"] {
+  box-shadow:
+    0 10px 0 var(--lp-neon),
+    0 10px 0 3px var(--lp-ink) !important;
+}
+.lp-cream-neon details[open] summary {
+  color: var(--lp-ink);
+}
+.lp-cream-neon details[open] {
+  background: color-mix(in srgb, var(--lp-neon) 35%, transparent);
+  border-radius: 1rem;
+  padding-inline: 1rem;
+}
+
+@keyframes lp-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(6deg);
+  }
+}
+.lp-float {
+  animation: lp-float 5.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-float {
+    animation: none;
+  }
+}
+
+.lp-fxw {
+  display: inline-block;
+  will-change: transform;
+}
+.lp-spark {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  transform: scale(0);
+}
+
+/* sign up / log in form, in the landing's look */
+.lp-auth form label {
+  font-weight: 800;
+  color: var(--lp-ink);
+}
+.lp-auth form input {
+  height: 52px;
+  border-radius: 16px;
+  border: 2px solid rgba(27, 37, 71, 0.18);
+  background: var(--lp-cream);
+  padding: 0 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.lp-auth form input:focus {
+  outline: none;
+  border-color: var(--lp-red);
+  box-shadow: 0 0 0 4px rgba(87, 58, 255, 0.18);
+  background: #fff;
+}
+.lp-auth form button[type="submit"] {
+  height: 54px;
+  border-radius: 999px;
+  background: var(--lp-ink);
+  color: #fff;
+  font-family: var(--lp-font-display, inherit);
+  font-size: 1.1rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 var(--lp-red);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.lp-auth form button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--lp-red);
+}
+.lp-auth form button[type="submit"]:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--lp-red);
+}
+.lp-auth a {
+  font-weight: 800;
+}
+
+@keyframes lp-pop {
+  0% {
+    transform: translateX(-50%) scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+  70% {
+    transform: translateX(-50%) scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(1) rotate(0);
+  }
+}
+.lp-pop {
+  animation: lp-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  transform-origin: bottom center;
+}
+
+/* ── Games carousel: the centre card comes alive on hover (like Nex's clip) ── */
+.lp-play-card .lp-play-art {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lp-play-card.is-live {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 24px 50px rgba(0, 0, 0, 0.35);
+}
+.lp-play-card.is-live .lp-play-art {
+  animation: lp-live-pan 6s ease-in-out infinite;
+}
+.lp-play-card.is-live .lp-play-art svg > * {
+  animation: lp-live-bob 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lp-play-card.is-live .lp-play-art svg > *:nth-child(2n) {
+  animation-delay: -0.4s;
+  animation-duration: 1.9s;
+}
+.lp-play-card.is-live .lp-play-art svg > *:nth-child(3n) {
+  animation-delay: -0.9s;
+  animation-duration: 1.4s;
+}
+.lp-play-card.is-live .lp-play-art img {
+  animation: lp-live-pan 6s ease-in-out infinite;
+}
+@keyframes lp-live-pan {
+  0%,
+  100% {
+    transform: scale(1.04) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.14) translate(-3%, -2%);
+  }
+}
+@keyframes lp-live-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-4%) rotate(-2deg);
+  }
+}
+.lp-live-sweep {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    110deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 60%
+  );
+  animation: lp-live-sweep 2.4s ease-in-out infinite;
+}
+@keyframes lp-live-sweep {
+  0% {
+    transform: translateX(-70%);
+  }
+  60%,
+  100% {
+    transform: translateX(70%);
+  }
+}
+.lp-live-finger {
+  position: absolute;
+  left: 58%;
+  top: 52%;
+  width: 22%;
+  aspect-ratio: 1;
+  animation: lp-live-tap 1.8s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.3));
+}
+@keyframes lp-live-tap {
+  0% {
+    transform: translate(30%, 40%) rotate(-12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(0, 0) rotate(-12deg) scale(1);
+  }
+  52% {
+    transform: translate(0, 0) rotate(-12deg) scale(0.86);
+  }
+  62% {
+    transform: translate(0, 0) rotate(-12deg) scale(1);
+  }
+  100% {
+    transform: translate(30%, 40%) rotate(-12deg);
+    opacity: 0;
+  }
+}
+.lp-live-ripple {
+  position: absolute;
+  left: 58%;
+  top: 52%;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  transform: translate(-50%, -50%) scale(0);
+  animation: lp-live-ripple 1.8s ease-out infinite;
+}
+@keyframes lp-live-ripple {
+  0%,
+  50% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+.lp-live-spark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #c6ff1a;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: lp-live-spark 1.8s ease-out infinite;
+}
+.lp-live-spark--0 {
+  left: 20%;
+  top: 22%;
+}
+.lp-live-spark--1 {
+  left: 78%;
+  top: 18%;
+  animation-delay: 0.3s;
+  background: #fff;
+}
+.lp-live-spark--2 {
+  left: 14%;
+  top: 64%;
+  animation-delay: 0.6s;
+}
+.lp-live-spark--3 {
+  left: 84%;
+  top: 60%;
+  animation-delay: 0.9s;
+  background: #fff;
+}
+.lp-live-spark--4 {
+  left: 46%;
+  top: 12%;
+  animation-delay: 1.2s;
+  background: #573aff;
+}
+.lp-live-spark--5 {
+  left: 70%;
+  top: 80%;
+  animation-delay: 1.5s;
+  background: #573aff;
+}
+@keyframes lp-live-spark {
+  0% {
+    transform: scale(0) rotate(0);
+  }
+  40% {
+    transform: scale(2.2) rotate(90deg);
+  }
+  100% {
+    transform: scale(0) rotate(180deg);
+  }
+}
+.lp-live-play {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #1b2547;
+  color: #fff;
+  font-weight: 900;
+  font-size: 14px;
+  padding: 7px 16px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+  animation: lp-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-live *,
+  .lp-play-card.is-live * {
+    animation: none !important;
+  }
+}
+
+/* a finished poster fills its card edge to edge (no square crop, no band) */
+.lp-cover-art > .lp-card-art.lp-poster {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+}
+
+/* hover video on the centre carousel card fades in over the poster */
+.lp-clip {
+  animation: lp-clip-in 0.35s ease-out both;
+}
+@keyframes lp-clip-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ─── Sign in / sign up form: chunky landing inputs ─────────────────────── */
+.lp-auth-form label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--lp-ink);
+}
+.lp-auth-form input {
+  height: 3.4rem;
+  border-radius: 999px;
+  border: 2.5px solid var(--lp-ink);
+  background: #fff;
+  padding-inline: 1.3rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--lp-ink);
+  box-shadow: 0 4px 0 var(--lp-ink);
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s,
+    border-color 0.15s;
+}
+.lp-auth-form input::placeholder {
+  color: rgb(27 37 71 / 0.4);
+}
+.lp-auth-form input:focus,
+.lp-auth-form input:focus-visible {
+  outline: none;
+  border-color: var(--lp-red);
+  box-shadow:
+    0 4px 0 var(--lp-red),
+    0 0 0 5px rgb(87 58 255 / 0.18);
+}
+.lp-auth-form button[type="submit"] {
+  height: 3.6rem;
+  border-radius: 999px;
+  border: 2.5px solid var(--lp-ink);
+  background: var(--lp-red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 0 var(--lp-ink);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.2s;
+}
+.lp-auth-form button[type="submit"]:hover {
+  background: var(--lp-ink);
+}
+.lp-auth-form button[type="submit"]:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--lp-ink);
+}
+.lp-auth-form a {
+  color: var(--lp-ink);
+  font-weight: 700;
+}
+.lp-auth-form a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* auth intro (CSS, so it never sticks half-way) */
+@keyframes lp-a-up {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lp-a-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-a-scan {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.lp-auth [data-scan] {
+  animation: lp-a-scan 0.9s cubic-bezier(0.87, 0, 0.13, 1) 0.1s both;
+}
+.lp-auth [data-w] {
+  animation: lp-a-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lp-auth h1 > span:nth-child(1) [data-w] {
+  animation-delay: 0.35s;
+}
+.lp-auth h1 > span:nth-child(2) [data-w] {
+  animation-delay: 0.42s;
+}
+.lp-auth h1 > span:nth-child(3) [data-w] {
+  animation-delay: 0.49s;
+}
+.lp-auth [data-sub] {
+  animation: lp-a-fade 0.5s ease-out 0.8s both;
+}
+.lp-auth [data-hud] {
+  animation: lp-a-fade 0.4s ease-out 0.95s both;
+}
+.lp-auth [data-card] {
+  animation: lp-a-fade 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-auth [data-scan],
+  .lp-auth [data-w],
+  .lp-auth [data-sub],
+  .lp-auth [data-hud],
+  .lp-auth [data-card] {
+    animation: none;
+  }
+}
+/* form on the orange side: card-white inputs, ink links */
+.lp-auth-form p {
+  color: var(--lp-ink);
+}
+.lp-auth-form [role="alert"] {
+  background: #fff;
+}
+.lp-auth-form input {
+  background: #fff !important;
+}
+
+/* log in <-> sign up swap: each half slides to the other side, then the next page opens in place */
+.lp-auth [data-field],
+.lp-auth [data-form] {
+  transition:
+    transform 0.45s cubic-bezier(0.65, 0, 0.25, 1),
+    border-radius 0.45s;
+}
+.lp-auth--to-left [data-field] {
+  transform: translateX(100%);
+}
+.lp-auth--to-left [data-form] {
+  transform: translateX(-100%);
+  border-radius: 0 40px 40px 0;
+}
+.lp-auth--to-right [data-field] {
+  transform: translateX(-100%);
+}
+.lp-auth--to-right [data-form] {
+  transform: translateX(100%);
+  border-radius: 40px 0 0 40px;
+}
+.lp-auth--to-left :is([data-card], [data-field] > div),
+.lp-auth--to-right :is([data-card], [data-field] > div) {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+/* arriving from a swap: no intro, the page is already in place; the new form fades in */
+.lp-auth--still [data-scan],
+.lp-auth--still [data-w],
+.lp-auth--still [data-sub],
+.lp-auth--still [data-hud] {
+  animation: none;
+}
+.lp-auth--still :is([data-card], [data-field] > div) {
+  animation: lp-a-fade 0.2s ease-out both;
+}

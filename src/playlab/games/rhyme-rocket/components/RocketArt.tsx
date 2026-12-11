@@ -1,8 +1,8 @@
 "use client";
 
 import { memo } from "react";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import type { Word } from "@games/rhyme-or-not/constants/words";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import type { Word } from "@shared/art/rhyme/words";
 
 /**
  * THE RHYME ROCKET — a chubby white rocket with a red nose and fins, and one

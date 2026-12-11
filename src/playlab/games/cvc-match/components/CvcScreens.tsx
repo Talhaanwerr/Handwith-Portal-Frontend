@@ -4,11 +4,11 @@ import { motion } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { Confetti } from "@shared/components/game/Confetti";
-import { SiteScene } from "@games/cvc-match/components/SiteScene";
+import { SiteScene } from "@shared/worlds/SiteScene";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
-import { MODULES } from "@games/cvc-match/constants/words";
+import { MODULES } from "@shared/art/cvc-match/words";
 
 /* ── The way in ──────────────────────────────────────────────────────────── */
 

@@ -6,14 +6,15 @@ import { useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 import { useGameStore } from "@games/letter-tracing/store/gameStore";
-import type { GameScreen } from "@games/letter-tracing/types";
-import { LETTER_DATA } from "@games/letter-tracing/constants/letterData";
-import { LOWERCASE_LETTER_DATA } from "@games/letter-tracing/constants/lowercaseLetterData";
+import type { GameScreen, Module } from "@shared/kits/tracing/types";
+import { LETTER_DATA } from "@shared/kits/tracing/constants/letterData";
+import { LOWERCASE_LETTER_DATA } from "@shared/kits/tracing/constants/lowercaseLetterData";
 import { NUMBER_DATA } from "@games/letter-tracing/constants/numberData";
 
 import { SplashScreen } from "@games/letter-tracing/components/screens/SplashScreen";
@@ -40,6 +41,11 @@ function toBucket(screen: GameScreen): "entry" | "menu" | "play" {
   if (screen === "main-menu" || screen === "home" || screen === "mode-select") return "menu";
   return "play"; // tracing, celebration, sequencing, completion
 }
+
+/** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+
+/** The parts that can be opened as lessons of their own. */
+const LESSON_MODULES: readonly Module[] = ["uppercase", "lowercase", "numbers", "sequencing"];
 
 export function LetterTracingGame() {
   const router = useRouter();
@@ -70,6 +76,15 @@ export function LetterTracingGame() {
         : LETTER_DATA;
   const currentLetter = letterData[currentProgress.currentLetterIndex];
 
+  /** Opened as ONE LESSON (Big Letters, Small Letters, Numbers or Letter
+   *  Order): it opens on the title like the whole game, the menu shows only
+   *  that module's card (its Play), and Back comes home to that menu. */
+  const lessonKey = useGameLesson();
+  const lesson = (LESSON_MODULES as readonly string[]).includes(lessonKey ?? "")
+    ? (lessonKey as Module)
+    : undefined;
+  const openTitle = useCallback(() => setScreen("splash"), [setScreen]);
+
   // Handle splash → main-menu transition
   // Back button: step backward through entry → menu → mode → play instead
   // of exiting straight to the portal. Popping to "menu" always resolves to
@@ -87,12 +102,19 @@ export function LetterTracingGame() {
       // stuck showing a screen the URL disagrees with.
       else if (bucket === "play") {
         const st = useGameStore.getState();
-        setScreen(st.run ? "tracing" : "main-menu");
+        // a lesson's run must be its own module's (Letter Order has none)
+        const ours = !lesson || (st.module === lesson && lesson !== "sequencing");
+        setScreen(st.run && ours ? "tracing" : "main-menu");
       }
     },
-    [setScreen]
+    [setScreen, lesson]
   );
-  useGameSession({ screen, step: toBucket(screen), onHistoryPop: handlePop });
+  useGameSession({
+    screen,
+    step: toBucket(screen),
+    onHistoryPop: handlePop,
+    onEnter: lesson ? openTitle : undefined,
+  });
 
   const handleSplashComplete = useCallback(() => {
     setScreen("main-menu");
@@ -100,7 +122,9 @@ export function LetterTracingGame() {
 
   // Main menu → module home
   const handleSelectModule = useCallback(
-    (selectedModule: typeof module) => {
+    (picked: typeof module) => {
+      // a lesson's menu holds only its own card
+      const selectedModule = lesson ?? picked;
       gate(() => {
         setModule(selectedModule);
         if (selectedModule === "sequencing") {
@@ -110,7 +134,7 @@ export function LetterTracingGame() {
         }
       }, selectedModule);
     },
-    [setModule, setScreen, gate]
+    [setModule, setScreen, gate, lesson]
   );
 
   // A practice mode must be chosen once per session before the first letter
@@ -170,7 +194,8 @@ export function LetterTracingGame() {
     setScreen("celebration");
   }, [setScreen, completeCurrentLetter]);
 
-  // Home button during gameplay → main menu
+  // Home button during gameplay → main menu (in a lesson too: its menu is
+  // that lesson's own one-card home)
   const handleGoHome = useCallback(() => {
     setScreen("main-menu");
   }, [setScreen]);
@@ -188,10 +213,10 @@ export function LetterTracingGame() {
     else setScreen("completion");
   }, [advance, setScreen]);
 
-  // Completion → main menu
+  // Completion → main menu (in a lesson: its letter shelf)
   const handlePlayAgain = useCallback(() => {
-    setScreen("main-menu");
-  }, [setScreen]);
+    setScreen(lesson ? "home" : "main-menu");
+  }, [setScreen, lesson]);
 
   // Safety guard — ensure currentLetter exists for screens that need it
   const needsLetter =
@@ -216,24 +241,25 @@ export function LetterTracingGame() {
     // The orientation hint mounts inside the tracing/sequencing screens (where
     // the extra width matters), not at the stage level like the other games.
     <GameStage withRotatePrompt={false}>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SplashScreen onComplete={handleSplashComplete} />
           </motion.div>
         )}
 
         {screen === "main-menu" && (
-          <motion.div key="main-menu" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="main-menu" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <MainMenuScreen
               onExitPortal={() => router.push(PORTAL_ROUTE)}
               onSelectModule={handleSelectModule}
+              only={lesson}
             />
           </motion.div>
         )}
 
         {screen === "home" && (
-          <motion.div key="home" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HomeScreen
               onContinue={handleContinue}
               onStartFromA={handleStartFromA}
@@ -244,7 +270,7 @@ export function LetterTracingGame() {
         )}
 
         {screen === "mode-select" && (
-          <motion.div key="mode-select" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="mode-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <ModeSelectScreen onSelect={handleModeSelected} />
           </motion.div>
         )}
@@ -253,7 +279,7 @@ export function LetterTracingGame() {
           <motion.div
             key={`tracing-${currentLetter.letter}`}
             className="absolute inset-0"
-            {...PAGE_TRANSITION}
+            {...SCREEN_TRANSITION}
           >
             <TracingScreen
               letter={currentLetter}
@@ -268,7 +294,7 @@ export function LetterTracingGame() {
           <motion.div
             key={`celebration-${currentLetter.letter}`}
             className="absolute inset-0"
-            {...PAGE_TRANSITION}
+            {...SCREEN_TRANSITION}
           >
             <CelebrationScreen
               letter={currentLetter.letter}
@@ -279,13 +305,13 @@ export function LetterTracingGame() {
         )}
 
         {screen === "completion" && (
-          <motion.div key="completion" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="completion" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <CompletionScreen onPlayAgain={handlePlayAgain} />
           </motion.div>
         )}
 
         {screen === "sequencing" && (
-          <motion.div key="sequencing" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="sequencing" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <LetterSequencingScreen onHome={handleGoHome} />
           </motion.div>
         )}

@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import {
   useFindTheMouseStore,
   type FtmScreen,
@@ -21,10 +22,6 @@ import { FtmComplete } from "@games/find-the-mouse/components/FtmComplete";
  * GAME_DEV's "Be wary of": never `<AnimatePresence mode="wait">` on the screen
  * router. Screens cross-fade and the leaving one takes no taps.
  */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** The title screen is "menu"; rounds and the finish are "play". */
 function toBucket(screen: FtmScreen): "menu" | "play" {
@@ -52,20 +49,28 @@ export function FindTheMouseGame() {
   } = useFindTheMouseStore();
 
   const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  /** Opened as ONE LESSON (Peek-a-Mouse or Count the Mice): the title shows
+   *  only its card, which (after the How to Play card) starts it; every way
+   *  back comes home to that title. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "peek" || lessonKey === "count" ? lessonKey : undefined;
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "play" && mode) setScreen(round >= ROUND_COUNT ? "complete" : "play");
+      // a lesson's play is always its own mode
+      if (bucket === "play" && lesson && mode !== lesson) startMode(lesson);
+      else if (bucket === "play" && mode) setScreen(round >= ROUND_COUNT ? "complete" : "play");
       else setScreen("picker");
     },
-    [setScreen, mode, round]
+    [setScreen, startMode, mode, round, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => toPicker(),
+    // a lesson opens on the title too
+    onEnter: toPicker,
     silentScreen: "picker",
   });
 
@@ -74,13 +79,13 @@ export function FindTheMouseGame() {
       <div className="ftm-root">
         <AnimatePresence>
           {screen === "picker" && (
-            <motion.div key="picker" className="ftm-layer" {...SCREEN}>
-              <FtmSplash onPick={startMode} onExitPortal={exitPortal} />
+            <motion.div key="picker" className="ftm-layer" {...SCREEN_TRANSITION}>
+              <FtmSplash only={lesson} onPick={startMode} onExitPortal={exitPortal} />
             </motion.div>
           )}
 
           {screen === "play" && mode === "peek" && (
-            <motion.div key={`peek-${round}`} className="ftm-layer" {...SCREEN}>
+            <motion.div key={`peek-${round}`} className="ftm-layer" {...SCREEN_TRANSITION}>
               <FtmPeekRound
                 round={round}
                 onFound={advance}
@@ -92,7 +97,7 @@ export function FindTheMouseGame() {
           )}
 
           {screen === "play" && mode === "count" && (
-            <motion.div key={`count-${round}`} className="ftm-layer" {...SCREEN}>
+            <motion.div key={`count-${round}`} className="ftm-layer" {...SCREEN_TRANSITION}>
               <FtmCountRound
                 round={round}
                 onFound={advance}
@@ -104,12 +109,14 @@ export function FindTheMouseGame() {
           )}
 
           {screen === "complete" && mode && (
-            <motion.div key="complete" className="ftm-layer" {...SCREEN}>
+            <motion.div key="complete" className="ftm-layer" {...SCREEN_TRANSITION}>
               <FtmComplete
                 mode={mode}
                 misses={misses}
                 onPlayAgain={restartMode}
-                onChooseMode={() => startMode(mode === "peek" ? "count" : "peek")}
+                onChooseMode={
+                  lesson ? undefined : () => startMode(mode === "peek" ? "count" : "peek")
+                }
                 onExitPortal={exitPortal}
               />
             </motion.div>

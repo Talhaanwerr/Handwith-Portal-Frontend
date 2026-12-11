@@ -8,14 +8,14 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { playClickSound, playFanfare } from "@shared/audio/sfx";
 import { clipText, sayAfter, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
 import { useMatchStore, type MatchScreen } from "@games/number-match/store/matchStore";
-import { ROUNDS, TOTAL_ROUNDS, completesPage, pageOf } from "@games/number-match/constants/rounds";
-import { Drift } from "@games/number-match/components/MatchArt";
+import { ROUNDS, TOTAL_ROUNDS, completesPage, pageOf } from "@shared/art/numbers/matchRounds";
+import { Drift } from "@shared/art/numbers/MatchArt";
 import { RoundBoard } from "@games/number-match/components/RoundBoard";
 import { MatchFinal, MatchHome } from "@games/number-match/components/MatchScreens";
 import { PageTurn, StickerReward } from "@games/number-match/components/StickerBook";
@@ -26,6 +26,8 @@ import { Pal } from "@games/number-match/components/Pal";
 function toBucket(screen: MatchScreen): "menu" | "play" {
   return screen === "home" ? "menu" : "play";
 }
+
+/** Screens cross-fade (no `mode="wait"`); a leaving screen takes no taps. */
 
 /** One round slides away to the left as the next arrives from the right. */
 const SLIDE = {
@@ -96,7 +98,9 @@ export function NumberMatchGame() {
   const handlePop = useCallback(
     (bucket: string) => {
       interrupt();
-      setScreen(bucket === "menu" ? "home" : "play");
+      // a finished book comes back to its end screen, never to a blank one
+      if (bucket === "menu") setScreen("home");
+      else setScreen(useMatchStore.getState().done >= TOTAL_ROUNDS ? "final" : "play");
     },
     [interrupt, setScreen]
   );
@@ -177,9 +181,9 @@ export function NumberMatchGame() {
                 one screen replaces another */}
             <Drift />
 
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence initial={false}>
               {screen === "home" && (
-                <motion.div key="home" className="nm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="home" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
                   <MatchHome
                     done={done}
                     onStart={() => gate(open)}
@@ -194,7 +198,7 @@ export function NumberMatchGame() {
               )}
 
               {playing && (
-                <motion.div key="play" className="nm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="play" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
                   {/* the cards slide round to round inside the screen; the two
                       friends below stay where they are while they do */}
                   <AnimatePresence mode="sync" initial={false}>
@@ -211,7 +215,7 @@ export function NumberMatchGame() {
               )}
 
               {screen === "final" && (
-                <motion.div key="final" className="nm-screen-wrap" {...PAGE_TRANSITION}>
+                <motion.div key="final" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
                   <MatchFinal
                     onAgain={() => {
                       interrupt();

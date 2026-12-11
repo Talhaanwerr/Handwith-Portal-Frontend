@@ -1,4 +1,5 @@
 import type { GameMeta } from "@/types/games";
+import { GAME_LESSONS } from "@/constants/gameLessons";
 
 /**
  * Central game registry for the Library feature.
@@ -6,7 +7,7 @@ import type { GameMeta } from "@/types/games";
  *
  * Each entry maps to a PlayLab route: ${NEXT_PUBLIC_PLAYLAB_URL}${route}
  */
-export const GAMES: readonly GameMeta[] = [
+const WHOLE_GAMES: readonly GameMeta[] = [
   {
     id: "letter-tracing",
     category: "literacy",
@@ -51,15 +52,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🦕",
     route: "/play/dino-dig",
     colors: { bg: "#CFF1F4", border: "#00C4CC", text: "#0A1A3A" },
-  },
-  {
-    id: "letter-treats",
-    category: "literacy",
-    title: "Letter Treats",
-    description: "Phonics in Candy World",
-    glyph: "🧁",
-    route: "/play/letter-treats",
-    colors: { bg: "#FFD3E4", border: "#FF9EC4", text: "#C2417A" },
   },
   {
     id: "feed-the-shark",
@@ -706,7 +698,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🔴",
     route: "/play/rainbow-words-red",
     colors: { bg: "#FDE8E6", border: "#B43A34", text: "#5E1A16" },
-    hidden: true,
   },
   {
     id: "rainbow-words-orange",
@@ -716,7 +707,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🟠",
     route: "/play/rainbow-words-orange",
     colors: { bg: "#FFEEDB", border: "#BE6A0C", text: "#5E3202" },
-    hidden: true,
   },
   {
     id: "rainbow-words-yellow",
@@ -726,7 +716,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🟡",
     route: "/play/rainbow-words-yellow",
     colors: { bg: "#FFF7D6", border: "#A97F04", text: "#574000" },
-    hidden: true,
   },
   {
     id: "rainbow-words-green",
@@ -736,7 +725,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🟢",
     route: "/play/rainbow-words-green",
     colors: { bg: "#E6F5EA", border: "#267A41", text: "#0F3F1F" },
-    hidden: true,
   },
   {
     id: "rainbow-words-blue",
@@ -746,7 +734,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🔵",
     route: "/play/rainbow-words-blue",
     colors: { bg: "#E3EFFB", border: "#1F5C9C", text: "#0E2F55" },
-    hidden: true,
   },
   {
     id: "rainbow-words-indigo",
@@ -756,7 +743,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🌀",
     route: "/play/rainbow-words-indigo",
     colors: { bg: "#E8EAFB", border: "#333C99", text: "#191F5C" },
-    hidden: true,
   },
   {
     id: "rainbow-words-violet",
@@ -766,7 +752,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🟣",
     route: "/play/rainbow-words-violet",
     colors: { bg: "#F1E8FB", border: "#6233A3", text: "#33155F" },
-    hidden: true,
   },
   {
     id: "our-world-animals",
@@ -776,7 +761,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🐄",
     route: "/play/our-world-animals",
     colors: { bg: "#E6F5EA", border: "#2E7D46", text: "#0F3F1F" },
-    hidden: true,
   },
   {
     id: "our-world-sea",
@@ -786,7 +770,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🐟",
     route: "/play/our-world-sea",
     colors: { bg: "#E3EFFB", border: "#1F5C9C", text: "#0E2F55" },
-    hidden: true,
   },
   {
     id: "our-world-road",
@@ -796,7 +779,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🚗",
     route: "/play/our-world-road",
     colors: { bg: "#FDE8E6", border: "#B43A34", text: "#5E1A16" },
-    hidden: true,
   },
   {
     id: "our-world-food",
@@ -806,7 +788,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🍎",
     route: "/play/our-world-food",
     colors: { bg: "#FFF1D9", border: "#BE7A0C", text: "#5E3A02" },
-    hidden: true,
   },
   {
     id: "our-world-play",
@@ -816,7 +797,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🧢",
     route: "/play/our-world-play",
     colors: { bg: "#EFE8FB", border: "#5E3BA6", text: "#2A1560" },
-    hidden: true,
   },
   {
     id: "our-world-body",
@@ -826,7 +806,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "👃",
     route: "/play/our-world-body",
     colors: { bg: "#DFF4F3", border: "#1C7573", text: "#0B3D3C" },
-    hidden: true,
   },
   {
     id: "sticker-studio-garden",
@@ -836,7 +815,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🌼",
     route: "/play/sticker-studio-garden",
     colors: { bg: "#E6F5EA", border: "#2E7D46", text: "#0F3F1F" },
-    hidden: true,
   },
   {
     id: "sticker-studio-space",
@@ -846,7 +824,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🚀",
     route: "/play/sticker-studio-space",
     colors: { bg: "#E9E7FB", border: "#4A42A8", text: "#221C63" },
-    hidden: true,
   },
   {
     id: "sticker-studio-farm",
@@ -856,7 +833,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🐔",
     route: "/play/sticker-studio-farm",
     colors: { bg: "#FDE8E6", border: "#B43A34", text: "#5E1A16" },
-    hidden: true,
   },
   {
     id: "sticker-studio-park",
@@ -866,7 +842,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🪁",
     route: "/play/sticker-studio-park",
     colors: { bg: "#DFF4F3", border: "#1C7573", text: "#0B3D3C" },
-    hidden: true,
   },
   {
     id: "sticker-studio-street",
@@ -876,7 +851,6 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🚌",
     route: "/play/sticker-studio-street",
     colors: { bg: "#E3EFFB", border: "#1F5C9C", text: "#0E2F55" },
-    hidden: true,
   },
   {
     id: "sticker-studio-party",
@@ -886,7 +860,159 @@ export const GAMES: readonly GameMeta[] = [
     glyph: "🎂",
     route: "/play/sticker-studio-party",
     colors: { bg: "#FCE7F2", border: "#B0437E", text: "#5E1C40" },
-    hidden: true,
+  },
+  {
+    id: "try-it-float",
+    category: "cognitive",
+    title: "Try It! Float or Sink",
+    description: "Drop it in the water and see",
+    glyph: "🛁",
+    route: "/play/try-it-float",
+    colors: { bg: "#E3EFFB", border: "#1F5C9C", text: "#0E2F55" },
+  },
+  {
+    id: "try-it-roll",
+    category: "cognitive",
+    title: "Try It! Roll or Stay",
+    description: "Put it on the hill and see",
+    glyph: "⚽",
+    route: "/play/try-it-roll",
+    colors: { bg: "#FDE8E6", border: "#B43A34", text: "#5E1A16" },
+  },
+  {
+    id: "feed-me-farm",
+    category: "cognitive",
+    title: "Feed Me: Farm Friends",
+    description: "What do the farm animals eat?",
+    glyph: "🐱",
+    route: "/play/feed-me-farm",
+    colors: { bg: "#FFEEDB", border: "#BE6A0C", text: "#5E3202" },
+  },
+  {
+    id: "feed-me-jungle",
+    category: "cognitive",
+    title: "Feed Me: Jungle Friends",
+    description: "What do the jungle animals eat?",
+    glyph: "🐵",
+    route: "/play/feed-me-jungle",
+    colors: { bg: "#E6F5EA", border: "#267A41", text: "#0F3F1F" },
+  },
+  {
+    id: "feed-me-wild",
+    category: "cognitive",
+    title: "Feed Me: Wild Friends",
+    description: "What do these animals eat?",
+    glyph: "🐸",
+    route: "/play/feed-me-wild",
+    colors: { bg: "#E3EFFB", border: "#1F5C9C", text: "#0E2F55" },
+  },
+  {
+    id: "goes-together-weather",
+    category: "cognitive",
+    title: "Goes Together: Weather",
+    description: "Rain and umbrella, sun and cap",
+    glyph: "☔",
+    route: "/play/goes-together-weather",
+    colors: { bg: "#E3EFFB", border: "#1F5C9C", text: "#0E2F55" },
+  },
+  {
+    id: "goes-together-homes",
+    category: "cognitive",
+    title: "Goes Together: Homes",
+    description: "Who lives where?",
+    glyph: "🏠",
+    route: "/play/goes-together-homes",
+    colors: { bg: "#E6F5EA", border: "#267A41", text: "#0F3F1F" },
+  },
+  {
+    id: "goes-together-things",
+    category: "cognitive",
+    title: "Goes Together: My Things",
+    description: "Key and door, spoon and soup",
+    glyph: "🔑",
+    route: "/play/goes-together-things",
+    colors: { bg: "#F1E8FB", border: "#6233A3", text: "#33155F" },
+  },
+  {
+    id: "big-small-animals",
+    category: "cognitive",
+    title: "Big and Small: Animals",
+    description: "Big animals and small animals",
+    glyph: "🐘",
+    route: "/play/big-small-animals",
+    colors: { bg: "#FFEEDB", border: "#BE6A0C", text: "#5E3202" },
+  },
+  {
+    id: "big-small-food",
+    category: "cognitive",
+    title: "Big and Small: Food",
+    description: "Big food and small food",
+    glyph: "🍎",
+    route: "/play/big-small-food",
+    colors: { bg: "#FDE8E6", border: "#B43A34", text: "#5E1A16" },
+  },
+  {
+    id: "big-small-toys",
+    category: "cognitive",
+    title: "Big and Small: Toys",
+    description: "Big toys and small toys",
+    glyph: "⚽",
+    route: "/play/big-small-toys",
+    colors: { bg: "#F1E8FB", border: "#6233A3", text: "#33155F" },
+  },
+  {
+    id: "peek-a-boo-garden",
+    category: "cognitive",
+    title: "Peek-a-Boo: Garden",
+    description: "Who is hiding in the garden?",
+    glyph: "🌳",
+    route: "/play/peek-a-boo-garden",
+    colors: { bg: "#E6F5EA", border: "#267A41", text: "#0F3F1F" },
+  },
+  {
+    id: "peek-a-boo-home",
+    category: "cognitive",
+    title: "Peek-a-Boo: Home",
+    description: "Who is hiding at home?",
+    glyph: "📦",
+    route: "/play/peek-a-boo-home",
+    colors: { bg: "#F1E8FB", border: "#6233A3", text: "#33155F" },
+  },
+  {
+    id: "peek-a-boo-farm",
+    category: "cognitive",
+    title: "Peek-a-Boo: Farm",
+    description: "Who is hiding on the farm?",
+    glyph: "🐮",
+    route: "/play/peek-a-boo-farm",
+    colors: { bg: "#FFEEDB", border: "#BE6A0C", text: "#5E3202" },
+  },
+  {
+    id: "make-it-garden",
+    category: "cognitive",
+    title: "Make It: My Garden",
+    description: "Make your own garden",
+    glyph: "🌸",
+    route: "/play/make-it-garden",
+    colors: { bg: "#E6F5EA", border: "#267A41", text: "#0F3F1F" },
+  },
+  {
+    id: "make-it-sky",
+    category: "cognitive",
+    title: "Make It: Night Sky",
+    description: "Make your own night sky",
+    glyph: "⭐",
+    route: "/play/make-it-sky",
+    colors: { bg: "#E8EAFB", border: "#333C99", text: "#191F5C" },
+  },
+  {
+    id: "make-it-party",
+    category: "cognitive",
+    title: "Make It: My Party",
+    description: "Make your own party",
+    glyph: "🎂",
+    route: "/play/make-it-party",
+    colors: { bg: "#FCE7F2", border: "#B0437E", text: "#5E1C40" },
   },
   {
     id: "colours-road",
@@ -1041,4 +1167,67 @@ export const GAMES: readonly GameMeta[] = [
     route: "/play/car-garage",
     colors: { bg: "#FFF4DE", border: "#E09A1E", text: "#7A4F00" },
   },
+  // ── Painting: three games, three lessons each (see gameLessons.ts) ──────
+  {
+    id: "magic-fill",
+    category: "cognitive",
+    title: "Magic Fill",
+    description: "Pick a paint and tap the picture to fill it",
+    glyph: "🎨",
+    route: "/play/magic-fill",
+    colors: { bg: "#FFF1EC", border: "#E8574F", text: "#7A2520" },
+  },
+  {
+    id: "paint-number",
+    category: "cognitive",
+    title: "Paint by Number",
+    description: "Match the colours and numbers to paint",
+    glyph: "🖌️",
+    route: "/play/paint-number",
+    colors: { bg: "#EAF5FF", border: "#2F8FCB", text: "#0F4C75" },
+  },
+  {
+    id: "glow-studio",
+    category: "cognitive",
+    title: "Glow Studio",
+    description: "Trace, draw and stamp with glowing paint",
+    glyph: "✨",
+    route: "/play/glow-studio",
+    colors: { bg: "#EEEBFF", border: "#7B6CF2", text: "#2E2580" },
+  },
 ] as const;
+
+/**
+ * Every game, then every LESSON of a split game (see gameLessons.ts). A lesson
+ * borrows its game's card look and is marked `lessonOf`; each is a game card of
+ * its own on the shelf, like the rhyme games.
+ */
+export const GAMES: readonly GameMeta[] = [
+  // a game that has been split is now its lessons: the all-in-one card leaves
+  // the shelf (its code stays, so links to it still play)
+  ...WHOLE_GAMES.map((g) =>
+    GAME_LESSONS.some((l) => l.game === g.id) ? { ...g, hidden: true } : g
+  ),
+  ...GAME_LESSONS.flatMap((l) => {
+    const game = WHOLE_GAMES.find((g) => g.id === l.game);
+    if (!game) return [];
+    return [
+      {
+        ...game,
+        id: l.id,
+        title: l.title,
+        route: `/play/${l.id}`,
+        lessonOf: l.game,
+        // a lesson of a game that was kept off the shelf stays off it too
+        hidden: game.hidden,
+      } satisfies GameMeta,
+    ];
+  }),
+];
+
+/** A game's name for a picker: a lesson also names its game ("Word Site › a words"). */
+export function gameOptionLabel(g: GameMeta): string {
+  if (!g.lessonOf) return g.title;
+  const parent = WHOLE_GAMES.find((p) => p.id === g.lessonOf);
+  return parent ? `${parent.title} › ${g.title}` : g.title;
+}

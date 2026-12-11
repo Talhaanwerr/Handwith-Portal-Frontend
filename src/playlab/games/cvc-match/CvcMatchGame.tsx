@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useCvcStore, type CvcScreen } from "@games/cvc-match/store/cvcStore";
-import { boardsFor, moduleById, starsFor } from "@games/cvc-match/constants/words";
+import { boardsFor, moduleById, starsFor } from "@shared/art/cvc-match/words";
 import { BoardScreen } from "@games/cvc-match/components/BoardScreen";
 import {
   AllDone,
@@ -18,6 +19,8 @@ import {
   RoundDone,
   SplashScreen,
 } from "@games/cvc-match/components/CvcScreens";
+
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
 /** Coarse history buckets, so the browser Back button walks the game the way
  *  a child walked in: title → which sound → playing. */
@@ -56,6 +59,11 @@ export function CvcMatchGame() {
   } = useCvcStore();
   /** The board is solved and the panel is up. */
   const [solved, setSolved] = useState(false);
+  /** Opened as ONE LESSON (one vowel): the title's Play opens the "How to
+   *  Play" card and then that vowel's boards — no sound picker. Back comes
+   *  home to the title. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey && moduleById(lessonKey)?.id === lessonKey ? lessonKey : undefined;
 
   const activeModule = moduleById(moduleId);
   const boards = useMemo(() => boardsFor(activeModule), [activeModule]);
@@ -63,11 +71,13 @@ export function CvcMatchGame() {
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "menu") setScreen("splash");
+      // a lesson has no sound picker: its menu is the title
+      if (bucket === "menu" || (lesson && bucket === "pick")) setScreen("splash");
       else if (bucket === "pick") setScreen("pick");
+      else if (lesson && moduleId !== lesson) beginModule(lesson);
       else setScreen(boardIndex >= boards.length ? "complete" : "play");
     },
-    [setScreen, boardIndex, boards.length]
+    [setScreen, boardIndex, boards.length, lesson, moduleId, beginModule]
   );
 
   useGameSession({
@@ -101,20 +111,26 @@ export function CvcMatchGame() {
     nextBoard(boards.length);
   }, [nextBoard, boards.length]);
 
-  const totalStars = Object.values(best).reduce((a, b) => a + b, 0);
+  // a lesson counts its own boards only
+  const totalStars = lesson
+    ? boards.reduce((a, b) => a + (best[b.id] ?? 0), 0)
+    : Object.values(best).reduce((a, b) => a + b, 0);
 
   return (
     <GameStage>
       <div className="cv-root">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
-              <SplashScreen onStart={() => setScreen("pick")} onExitPortal={exitPortal} />
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <SplashScreen
+                onStart={() => (lesson ? gate(() => pick(lesson), lesson) : setScreen("pick"))}
+                onExitPortal={exitPortal}
+              />
             </motion.div>
           )}
 
           {screen === "pick" && (
-            <motion.div key="pick" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="pick" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ModuleScreen
                 onPick={(id) => gate(() => pick(id), id)}
                 onBack={() => setScreen("splash")}
@@ -123,7 +139,7 @@ export function CvcMatchGame() {
           )}
 
           {screen === "play" && boardIndex < boards.length && (
-            <motion.div key={board.id} className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key={board.id} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* keyed by board — every board mounts clean, the way the
                   reference swaps its content without redrawing the board */}
               <BoardScreen
@@ -132,17 +148,17 @@ export function CvcMatchGame() {
                 total={boards.length}
                 onMiss={addMiss}
                 onSolved={solve}
-                onBack={() => setScreen("pick")}
+                onBack={() => setScreen(lesson ? "splash" : "pick")}
                 onExitPortal={exitPortal}
               />
             </motion.div>
           )}
 
           {screen === "complete" && (
-            <motion.div key="complete" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <AllDone
                 totalStars={totalStars}
-                onAgain={() => setScreen("pick")}
+                onAgain={() => (lesson ? pick(lesson) : setScreen("pick"))}
                 onExitPortal={exitPortal}
               />
             </motion.div>

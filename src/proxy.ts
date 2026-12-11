@@ -44,10 +44,18 @@ const LIBRARY_PROTECTED_PREFIXES = [
   "/library/children",
   "/library/setup-child",
   "/library/report",
+  // Account and Plan tabs (also /library/profile/plan)
+  "/library/profile",
 ];
 
 /** Always reachable (auth status handled per-route below). */
-const ALWAYS_ALLOWED = ["/403", "/account-suspended", "/account-pending"];
+const ALWAYS_ALLOWED = [
+  "/403",
+  "/account-suspended",
+  "/account-pending",
+  "/robots.txt",
+  "/sitemap.xml",
+];
 
 function tenantGatePath(status: string | undefined): string | null {
   if (status === "SUSPENDED") return "/account-suspended";
@@ -106,6 +114,13 @@ function isProtectedRoute(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
+/** Public pages that should appear in search results. */
+function isIndexable(pathname: string): boolean {
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return true;
+  if (pathname === "/library" || pathname === "/library/browse") return true;
+  return /^\/library\/titles\/[^/]+$/.test(pathname);
+}
+
 function withLibraryHeaders(
   request: NextRequest,
   isStandalone: boolean,
@@ -113,14 +128,21 @@ function withLibraryHeaders(
 ): NextResponse {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LIBRARY_STANDALONE_HEADER, isStandalone ? "1" : "0");
+  // the root layout reads this to know a page is part of the public library (server-rendered for search)
+  requestHeaders.set("x-resolved-path", rewritePathname ?? request.nextUrl.pathname);
 
+  const path = rewritePathname ?? request.nextUrl.pathname;
+  let res: NextResponse;
   if (rewritePathname && rewritePathname !== request.nextUrl.pathname) {
     const url = request.nextUrl.clone();
     url.pathname = rewritePathname;
-    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  } else {
+    res = NextResponse.next({ request: { headers: requestHeaders } });
   }
-
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  // search engines: only the landing, browse and game pages belong in results
+  if (!isIndexable(path)) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return res;
 }
 
 // ─── Proxy (Next.js 16) ───────────────────────────────────────────────────────
@@ -166,7 +188,8 @@ export function proxy(request: NextRequest) {
       if (librarySession && librarySession.emailVerified === false) {
         return NextResponse.redirect(new URL("/library/verify-email?pending=1", request.url));
       }
-      const loginPath = isStandalone ? "/library/login" : "/login";
+      // library pages always send a signed-out visitor to the library's own log-in page
+      const loginPath = "/library/login";
       const loginUrl = new URL(loginPath, request.url);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
@@ -219,6 +242,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp3|wav|ogg|m4a|mp4|webm|glb|gltf|json|woff2?|ttf)$).*)",
   ],
 };

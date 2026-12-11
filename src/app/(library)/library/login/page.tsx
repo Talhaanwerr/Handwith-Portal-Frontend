@@ -9,6 +9,7 @@ import { loginSchema, type LoginInput } from "@/schemas/auth";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
 import { ApiError } from "@/lib/api-error";
 import { ROUTES } from "@/constants";
+import { AuthShell } from "@/features/landing/AuthShell";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
@@ -42,63 +43,69 @@ function LibraryLoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 rounded-2xl border border-stone-200 bg-white p-8">
-      <div className="space-y-2 text-center">
-        <h1 className="font-serif text-2xl text-stone-900">Library log in</h1>
-        <p className="text-sm text-stone-600">Sign in to manage children and track play history.</p>
-      </div>
+    <AuthShell
+      title="Welcome back"
+      words={["Welcome", "back,", "friend!"]}
+      sub="Your child's games and progress are right where you left them."
+      tone="#573AFF"
+    >
+      <div className="space-y-6">
+        <p className="font-semibold opacity-70">
+          Log in to see your children and what they played.
+        </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        {errors.root && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
-          >
-            {errors.root.message}
-          </div>
-        )}
-
-        <FormField label="Email" error={errors.email?.message} required>
-          <Input
-            type="email"
-            placeholder="you@example.com"
-            autoComplete="email"
-            aria-invalid={!!errors.email}
-            {...register("email")}
-          />
-        </FormField>
-
-        <FormField label="Password" error={errors.password?.message} required>
-          <Input
-            type="password"
-            placeholder="••••••••"
-            autoComplete="current-password"
-            aria-invalid={!!errors.password}
-            {...register("password")}
-          />
-        </FormField>
-
-        <Button type="submit" className="w-full" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Signing in…
-            </>
-          ) : (
-            "Sign in"
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+          {errors.root && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+            >
+              {errors.root.message}
+            </div>
           )}
-        </Button>
-      </form>
 
-      <div className="flex flex-col gap-2 text-center text-sm">
-        <Link href={ROUTES.LIBRARY_REGISTER} className="text-stone-600 hover:text-stone-900">
-          Need an account? Sign up
-        </Link>
-        <Link href={ROUTES.LIBRARY} className="text-stone-500 hover:text-stone-800">
-          ← Back to library
-        </Link>
+          <FormField label="Email" error={errors.email?.message} required>
+            <Input
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
+              {...register("email")}
+            />
+          </FormField>
+
+          <FormField label="Password" error={errors.password?.message} required>
+            <Input
+              type="password"
+              placeholder="••••••••"
+              autoComplete="current-password"
+              aria-invalid={!!errors.password}
+              {...register("password")}
+            />
+          </FormField>
+
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Signing in…
+              </>
+            ) : (
+              "Sign in"
+            )}
+          </Button>
+        </form>
+
+        <div className="flex flex-col gap-2 text-center text-sm">
+          <Link href={ROUTES.LIBRARY_REGISTER} className="text-stone-600 hover:text-stone-900">
+            Need an account? Sign up
+          </Link>
+          <Link href={ROUTES.LIBRARY} className="text-stone-500 hover:text-stone-800">
+            ← Back to library
+          </Link>
+        </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 

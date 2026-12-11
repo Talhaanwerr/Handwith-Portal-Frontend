@@ -92,18 +92,37 @@ function playSpoken(def: ClipDef): Promise<void> {
       setTimeout(resolve, 200);
       return;
     }
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (settleCurrent === finish) settleCurrent = null;
+      duckMusic(false);
+      resolve();
+    };
+    // a stop from anywhere (Back, the next line) ends a spoken line as it
+    // ends a recording: settled at once, the browser voice cancelled
+    settleCurrent = finish;
     duckMusic(true);
-    speak(
-      text,
-      0.92,
-      1.18,
-      () => {
-        duckMusic(false);
-        resolve();
-      },
-      true
-    );
+    speak(text, 0.92, 1.18, finish, true);
   });
+}
+
+/** Clips kept decoded at once. A session across many games touches well over
+ *  a thousand lines; the least recently played beyond this are unloaded (they
+ *  load again if they are ever needed). */
+const CACHE_MAX = 120;
+
+function remember(id: ClipId, h: Howl): void {
+  cache.delete(id);
+  cache.set(id, h);
+  if (cache.size <= CACHE_MAX) return;
+  for (const [old, oh] of cache) {
+    if (cache.size <= CACHE_MAX) break;
+    if (oh === current || oh.playing()) continue;
+    cache.delete(old);
+    oh.unload();
+  }
 }
 
 function getClip(id: ClipId): Howl | null {
@@ -121,8 +140,8 @@ function getClip(id: ClipId): Howl | null {
         missing(id, "failed to load (file missing?)");
       },
     });
-    cache.set(id, h);
   }
+  remember(id, h);
   return h;
 }
 
@@ -163,7 +182,12 @@ export function stopVoice(): void {
   settleCurrent = null;
   playing?.stop();
   current = null;
-  if (speechFallback && typeof window !== "undefined") window.speechSynthesis?.cancel();
+  // browser speech too (the debug fallback, and every `speakUntilRecorded`
+  // line): a line nobody is waiting for must not talk over the next screen
+  if (typeof window !== "undefined") {
+    const synth = window.speechSynthesis;
+    if (synth && (synth.speaking || synth.pending)) synth.cancel();
+  }
   duckMusic(false);
 }
 
@@ -240,6 +264,9 @@ function startClip(id: ClipId): Promise<void> {
       if (current === h) current = null;
       duckMusic(false);
       h.off("end", onEnd);
+      h.off("loaderror", onError);
+      h.off("playerror", onError);
+      h.off("load", onLoad);
       if (useSpeech) {
         if (blacklist) {
           failedIds.add(id);
@@ -251,23 +278,32 @@ function startClip(id: ClipId): Promise<void> {
       resolve();
     };
     const onEnd = () => finish(false);
+    const onError = () => finish(true);
+    const onLoad = () => {
+      if (!settled) h.play();
+    };
     // a stop from anywhere ends this line quietly: settled, no speech fallback
     settleCurrent = () => finish(false);
 
     h.once("end", onEnd);
-    h.once("loaderror", () => finish(true));
-    h.once("playerror", () => finish(true));
+    h.once("loaderror", onError);
+    h.once("playerror", onError);
 
     if (h.state() === "loaded") {
       h.play();
-      setTimeout(() => {
-        if (!settled) finish(false);
-      }, 6000);
+      // fail-safe for an "end" that never comes: a little past the clip's own
+      // length, and the clip is stopped so it cannot talk over the next line
+      setTimeout(
+        () => {
+          if (settled) return;
+          h.stop();
+          finish(false);
+        },
+        Math.max(6000, h.duration() * 1000 + 1500)
+      );
     } else {
       // Play the INSTANT the fetch already in flight completes.
-      h.once("load", () => {
-        if (!settled) h.play();
-      });
+      h.once("load", onLoad);
       // getClip() creates every Howl with preload:true, so a clip in the
       // "loading" state is already fetching. Calling load() again there
       // restarts that fetch from zero — which is exactly what made the first

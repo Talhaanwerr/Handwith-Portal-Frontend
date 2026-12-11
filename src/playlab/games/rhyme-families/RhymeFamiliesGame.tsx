@@ -1,9 +1,9 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import {
   HOUSE_ROUNDS,
   MODULES,
@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/rhyme-families/constants/rounds";
-import { RyhWorld } from "@games/rhyme-families/components/RyhWorld";
+import { RyhWorld } from "@shared/worlds/RyhWorld";
 import { ModuleMini } from "@games/rhyme-families/components/RyhMini";
 import { HousesRound } from "@games/rhyme-families/components/HousesRound";
 
@@ -34,7 +34,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function RhymeFamiliesGame() {
   const store = useRhymeFamiliesStore();
   return (
-    <div className="apa-game">
+    <div className="apa-game ryh-game">
       <NgShell
         title="Rhyme Houses"
         guided

@@ -18,7 +18,7 @@
 @import "./games/magnet-match/styles/magnet-match.css";
 @import "./games/feed-the-shark/styles/feed-the-shark.css";
 @import "./games/dino-dig/styles/dino-dig.css";
-@import "./games/letter-treats/styles/letter-treats.css";
+@import "./shared/styles/candy.css";
 @import "./games/space-letters/styles/space-letters.css";
 @import "./games/ocean-abc/styles/ocean-abc.css";
 @import "./games/ocean-hunt/styles/ocean-hunt.css";
@@ -45,18 +45,21 @@
 @import "./games/sort-it/styles/sort-it.css";
 /* Picture Words */
 @import "./games/word-quiz/styles/word-quiz.css";
-@import "./games/phonics-show/styles/phonics-show.css";
+@import "./shared/kits/show/styles/show.css";
 @import "./games/sound-show/styles/sound-show.css";
 @import "./games/odd-sound/styles/odd-sound.css";
-@import "./games/number-groups/styles/sum-parts.css";
+@import "./shared/kits/ng/styles/sum-parts.css";
 @import "./games/drum-beats/styles/drum-beats.css";
 @import "./games/burj-lift/styles/burj-lift.css";
 @import "./games/burj-towers/styles/burj-towers.css";
 @import "./games/plane-seats/styles/plane-seats.css";
 @import "./games/plane-trip/styles/plane-trip.css";
 @import "./games/plane-snacks/styles/plane-snacks.css";
-@import "./games/magic-colours/styles/magic-colours.css";
-@import "./games/fruit-puzzles/styles/fruit-puzzles.css";
+@import "./shared/kits/magic-colours/styles/magic-colours.css";
+@import "./shared/kits/paint-studio/styles/paint-studio.css";
+@import "./games/paint-number/styles/paint-number.css";
+@import "./games/glow-studio/styles/glow-studio.css";
+@import "./shared/kits/fruit-puzzles/styles/fruit-puzzles.css";
 @import "./games/rhyme-or-not/styles/rhyme-or-not.css";
 @import "./games/rhyme-match/styles/rhyme-match.css";
 @import "./games/rhyme-families/styles/rhyme-families.css";
@@ -66,12 +69,14 @@
 @import "./games/finish-song/styles/finish-song.css";
 @import "./games/magic-hat/styles/magic-hat.css";
 @import "./games/rhyme-train/styles/rhyme-train.css";
-@import "./games/shape-lesson/styles/shape-lesson.css";
-@import "./games/word-lesson/styles/word-lesson.css";
-@import "./games/word-builder/styles/word-builder.css";
-@import "./games/rainbow-words/styles/rainbow-words.css";
-@import "./games/our-world/styles/our-world.css";
-@import "./games/sticker-studio/styles/sticker-studio.css";
+@import "./shared/kits/shape-lesson/styles/shape-lesson.css";
+@import "./shared/kits/word-lesson/styles/word-lesson.css";
+@import "./shared/kits/word-builder/styles/word-builder.css";
+@import "./shared/kits/rainbow-words/styles/rainbow-words.css";
+@import "./shared/kits/our-world/styles/our-world.css";
+@import "./shared/kits/sticker-studio/styles/sticker-studio.css";
+@import "./shared/kits/try-it/styles/try-it.css";
+@import "./shared/kits/tot-kit/styles/tot.css";
 /* Math Maze */
 @import "./games/math-maze/styles/math-maze.css";
 /* Sorting Food */
@@ -85,14 +90,14 @@
 /* Pond Numbers */
 @import "./games/pond-numbers/styles/pond-numbers.css";
 /* Jigsaw Fun (its celebration classes are shared with Tangram Town) */
-@import "./games/jigsaw-fun/styles/jigsaw-fun.css";
+@import "./shared/kits/puzzles/styles/puzzles.css";
 /* Tangram Town */
 @import "./games/tangram-town/styles/tangram-town.css";
 @import "./games/on-off/styles/on-off.css";
 @import "./games/sort-two-ways/styles/sort-two-ways.css";
-@import "./games/number-groups/styles/number-groups.css";
+@import "./shared/kits/ng/styles/ng.css";
 @import "./games/number-hunt/styles/number-hunt.css";
-@import "./games/brick-lab/styles/brick-lab.css";
+@import "./shared/kits/bricks/styles/bricks.css";
 @import "./games/sock-case/styles/sock-case.css";
 @import "./games/whats-inside/styles/whats-inside.css";
 @import "./games/animal-repair/styles/animal-repair.css";

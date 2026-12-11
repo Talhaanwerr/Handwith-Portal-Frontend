@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import type { Board, CvcWord } from "@games/cvc-match/constants/words";
-import { WordPicture } from "@games/cvc-match/components/WordPicture";
-import { SiteScene } from "@games/cvc-match/components/SiteScene";
+import type { Board, CvcWord } from "@shared/art/cvc-match/words";
+import { WordPicture } from "@shared/art/words/WordPicture";
+import { SiteScene } from "@shared/worlds/SiteScene";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
 import { Burst } from "@shared/components/game/Burst";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
+import { handDelay, markHandShown } from "@shared/hooks/useIdleHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { cheerFor } from "@shared/audio/cheers";
 import { playClip, sayAfter } from "@shared/audio/voice";
@@ -26,6 +27,8 @@ import {
 
 /** Generous, because a four-year-old's finger lands near a card, not on it. */
 const DROP_SLOP_PX = 44;
+/** A board not laid out yet is measured for the demo hand again this often. */
+const LAYOUT_RETRY_MS = 100;
 
 /** The confetti every correct drop throws — squares in six colours. */
 const CONFETTI_COLORS = ["#E0413F", "#3F6FBF", "#F6C544", "#5FAF3A", "#F28AB2", "#F28A2E"] as const;
@@ -40,6 +43,8 @@ interface BoardScreenProps {
   onSolved: () => void;
   onBack: () => void;
   onExitPortal: () => void;
+  /** Opened as one lesson: Back leaves the game, so only that one exit shows. */
+  inLesson?: boolean;
 }
 
 /** Where the ghost hand demonstrates a drag, as root-relative points. */
@@ -67,7 +72,8 @@ interface HandPath {
  *
  * On the very first board a ghost hand shows the drag once, on a loop, until
  * the child touches anything — the portal's standing answer to "a three-year-
- * old cannot read the instructions".
+ * old cannot read the instructions". It comes at once if it is the game's
+ * first hint, otherwise after 10 s.
  */
 export function BoardScreen({
   board,
@@ -77,13 +83,15 @@ export function BoardScreen({
   onSolved,
   onBack,
   onExitPortal,
+  inLesson = false,
 }: BoardScreenProps) {
   /** picture id → the word sitting in it. */
   const [placed, setPlaced] = useState<Record<CvcWord, CvcWord>>({});
   /** The worker throws a thumbs-up for a beat after every match. */
   const [cheer, setCheer] = useState(false);
-  /** The demo loop, measured once the board has a size and dropped on first
-   *  touch — a hand that keeps waving while a child plays is just clutter. */
+  /** The demo loop, measured once its wait is over and the board has a size,
+   *  and dropped on first touch — a hand that keeps waving while a child
+   *  plays is just clutter. */
   const [hand, setHand] = useState<HandPath | null>(null);
   const [touched, setTouched] = useState(false);
 
@@ -107,21 +115,31 @@ export function BoardScreen({
     []
   );
 
-  /** Measure the demo drag: from the first word tile to the card it belongs
-   *  in. Runs from a ref callback, so it happens once both ends exist. */
-  const measureHand = useCallback(() => {
-    if (index !== 0 || touched || hand) return;
-    const from = tileRefs.current.get(first);
-    const to = targetRefs.current.get(first);
-    if (!from || !to) return;
-    const centre = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      return toRoot(r.left + r.width / 2, r.top + r.height / 2);
+  /** The demo drag: from the first word tile to the card it belongs in. The
+   *  game's first hint shows at once, any later one after 10 s; a board not
+   *  laid out yet is measured again a moment later. */
+  useEffect(() => {
+    if (index !== 0 || touched) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const show = () => {
+      const from = tileRefs.current.get(first);
+      const to = targetRefs.current.get(first);
+      if (!from || !to) {
+        timer = setTimeout(show, LAYOUT_RETRY_MS);
+        return;
+      }
+      const centre = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        return toRoot(r.left + r.width / 2, r.top + r.height / 2);
+      };
+      const a = centre(from);
+      const b = centre(to);
+      markHandShown();
+      setHand({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
     };
-    const a = centre(from);
-    const b = centre(to);
-    setHand({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-  }, [index, touched, hand, first, toRoot]);
+    timer = setTimeout(show, handDelay());
+    return () => clearTimeout(timer);
+  }, [index, touched, first, toRoot]);
 
   /** A word let go: on its own picture it lands, on another it is a slip,
    *  and on open ground it is simply home again — not a wrong answer. */
@@ -178,29 +196,45 @@ export function BoardScreen({
     <div ref={rootRef} className="cv-board">
       <SiteScene cheer={cheer} calm />
 
-      <NavPillButton
-        label="Back"
-        ariaLabel="Back to the Word Site home"
-        tone="builder"
-        surface="strong"
-        pinned
-        onClick={() => {
-          playClickSound();
-          onBack();
-        }}
-      />
+      {inLesson ? (
+        <NavPillButton
+          label="Back to Games"
+          ariaLabel="Back to the game portal"
+          tone="builder"
+          surface="strong"
+          pinned
+          onClick={() => {
+            playClickSound();
+            onExitPortal();
+          }}
+        />
+      ) : (
+        <>
+          <NavPillButton
+            label="Back"
+            ariaLabel="Back to the sounds"
+            tone="builder"
+            surface="strong"
+            pinned
+            onClick={() => {
+              playClickSound();
+              onBack();
+            }}
+          />
 
-      <button
-        type="button"
-        className="cv-exit pl-exit-pill font-rounded font-black"
-        onClick={() => {
-          playClickSound();
-          onExitPortal();
-        }}
-        aria-label="Back to the game portal"
-      >
-        Back to Games
-      </button>
+          <button
+            type="button"
+            className="cv-exit pl-exit-pill font-rounded font-black"
+            onClick={() => {
+              playClickSound();
+              onExitPortal();
+            }}
+            aria-label="Back to the game portal"
+          >
+            Back to Games
+          </button>
+        </>
+      )}
 
       <div className="cv-topbar">
         <span className="cv-round font-rounded font-black">
@@ -224,7 +258,6 @@ export function BoardScreen({
               key={word}
               ref={(el) => {
                 registerTarget(targetRefs.current, word, el);
-                measureHand();
               }}
               className={`cv-card ${done ? "cv-card--done" : ""}`}
             >
@@ -275,7 +308,6 @@ export function BoardScreen({
                 type="button"
                 ref={(el) => {
                   registerTarget(tileRefs.current, word, el);
-                  measureHand();
                 }}
                 className={`cv-word font-rounded font-black ${used ? "cv-word--used" : ""} ${
                   dragging === word ? "cv-word--dragging" : ""

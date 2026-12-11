@@ -17,10 +17,14 @@
  * straight through both on a phone.
  */
 
+/* The root is the size container: every size below is in cq units of the
+   game's own stage, and the phone/portrait layouts are container queries,
+   so the game fits a boxed play area (Library, therapy) and not the window. */
 .wq-root {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  container: wq / size;
 }
 
 /* ── The ice ─────────────────────────────────────────────────────────────── */
@@ -48,7 +52,7 @@
 }
 .wq-ice-cloud {
   position: absolute;
-  width: clamp(70px, 18vw, 230px);
+  width: clamp(70px, 18cqw, 230px);
 }
 .wq-ice-cloud--a {
   left: 6%;
@@ -63,7 +67,7 @@
   position: absolute;
   left: 0;
   bottom: 26%;
-  width: clamp(120px, 30vw, 420px);
+  width: clamp(120px, 30cqw, 420px);
   opacity: 0.9;
 }
 .wq-ice-berg {
@@ -72,11 +76,11 @@
 }
 .wq-ice-berg--a {
   right: 4%;
-  width: clamp(80px, 20vw, 280px);
+  width: clamp(80px, 20cqw, 280px);
 }
 .wq-ice-berg--b {
   right: 26%;
-  width: clamp(56px, 13vw, 180px);
+  width: clamp(56px, 13cqw, 180px);
   opacity: 0.85;
 }
 .wq-ice-ground {
@@ -91,25 +95,25 @@
   position: absolute;
   left: 4%;
   bottom: 4%;
-  width: clamp(90px, 21vw, 300px);
+  width: clamp(90px, 21cqw, 300px);
 }
 .wq-ice-pine {
   position: absolute;
   right: 20%;
   bottom: 20%;
-  width: clamp(40px, 9vw, 120px);
+  width: clamp(40px, 9cqw, 120px);
 }
 .wq-ice-penguin {
   position: absolute;
   left: 27%;
   bottom: 3%;
-  width: clamp(44px, 10vw, 140px);
+  width: clamp(44px, 10cqw, 140px);
 }
 .wq-ice-bear {
   position: absolute;
   right: 3%;
   bottom: 3%;
-  width: clamp(80px, 19vw, 260px);
+  width: clamp(80px, 19cqw, 260px);
 }
 
 /* ── The room every screen sits in ───────────────────────────────────────── */
@@ -123,24 +127,24 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.8vmin, 22px);
+  gap: clamp(8px, 1.8cqmin, 22px);
   overflow: hidden;
   /* the top padding clears the two pinned pills at EVERY size */
-  padding: clamp(64px, 9vmin, 96px) clamp(10px, 2.4vw, 34px) clamp(12px, 2.6vmin, 30px);
+  padding: clamp(64px, 9cqmin, 96px) clamp(10px, 2.4cqw, 34px) clamp(12px, 2.6cqmin, 30px);
 }
 
 /** The way out, top-right — the twin of the pinned Back pill. Placed and
  *  sized by the shared `.pl-exit-pill`; this is only its paint. */
 .wq-leave {
   padding: 0.5em 1.2em;
-  border: clamp(2px, 0.4vmin, 4px) solid #2f6f96;
+  border: clamp(2px, 0.4cqmin, 4px) solid #2f6f96;
   border-radius: 999px;
   background: #ffffff;
-  font-size: clamp(11px, 1.7vmin, 16px);
+  font-size: clamp(11px, 1.7cqmin, 16px);
   line-height: 1;
   color: #17465f;
   cursor: pointer;
-  box-shadow: 0 clamp(2px, 0.5vmin, 5px) 0 rgba(20, 70, 100, 0.3);
+  box-shadow: 0 clamp(2px, 0.5cqmin, 5px) 0 rgba(20, 70, 100, 0.3);
 }
 
 /* ── The bar, on its own row under the pills ─────────────────────────────── */
@@ -149,19 +153,19 @@
   position: relative;
   z-index: 2;
   display: flex;
-  width: min(92vw, 1000px);
+  width: min(92cqw, 1000px);
   align-items: center;
-  gap: clamp(8px, 1.6vw, 18px);
+  gap: clamp(8px, 1.6cqw, 18px);
 }
 .wq-progress {
   display: flex;
   flex: 1;
-  gap: clamp(2px, 0.5vw, 6px);
+  gap: clamp(2px, 0.5cqw, 6px);
 }
 .wq-progress-seg {
   flex: 1;
-  height: clamp(10px, 2vmin, 22px);
-  border: clamp(2px, 0.35vmin, 4px) solid #7fa8c4;
+  height: clamp(10px, 2cqmin, 22px);
+  border: clamp(2px, 0.35cqmin, 4px) solid #7fa8c4;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.85);
   transition:
@@ -171,14 +175,14 @@
 .wq-progress-seg--done {
   border-color: #1c7a45;
   background: linear-gradient(#7fe0a0, #34a95a);
-  box-shadow: inset 0 clamp(-5px, -0.7vmin, -3px) 0 rgba(0, 0, 0, 0.14);
+  box-shadow: inset 0 clamp(-5px, -0.7cqmin, -3px) 0 rgba(0, 0, 0, 0.14);
 }
 .wq-count {
   flex: none;
   padding: 0.25em 0.8em;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
-  font-size: clamp(11px, 1.8vmin, 17px);
+  font-size: clamp(11px, 1.8cqmin, 17px);
   color: #17465f;
 }
 
@@ -191,29 +195,29 @@
   min-height: 0;
   flex-direction: column;
   align-items: center;
-  gap: clamp(10px, 2.2vmin, 26px);
-  width: min(92vw, 1000px);
-  padding: clamp(18px, 3.6vmin, 42px) clamp(14px, 3vmin, 40px) clamp(14px, 3vmin, 34px);
-  border: clamp(4px, 0.8vmin, 8px) solid #2f6f96;
-  border-radius: clamp(22px, 4vmin, 46px);
+  gap: clamp(10px, 2.2cqmin, 26px);
+  width: min(92cqw, 1000px);
+  padding: clamp(18px, 3.6cqmin, 42px) clamp(14px, 3cqmin, 40px) clamp(14px, 3cqmin, 34px);
+  border: clamp(4px, 0.8cqmin, 8px) solid #2f6f96;
+  border-radius: clamp(22px, 4cqmin, 46px);
   background: rgba(255, 255, 255, 0.96);
   box-shadow:
-    inset 0 clamp(-18px, -2.2vmin, -9px) 0 rgba(30, 90, 130, 0.08),
-    0 clamp(7px, 1.3vmin, 13px) 0 rgba(20, 70, 100, 0.34);
+    inset 0 clamp(-18px, -2.2cqmin, -9px) 0 rgba(30, 90, 130, 0.08),
+    0 clamp(7px, 1.3cqmin, 13px) 0 rgba(20, 70, 100, 0.34);
 }
 
 /** The instruction rides a ribbon that overlaps the card's rim. */
 .wq-instruction {
-  margin-top: clamp(-32px, -5.4vmin, -16px);
-  padding: clamp(6px, 1.3vmin, 14px) clamp(14px, 3vw, 40px);
-  border: clamp(3px, 0.6vmin, 6px) solid #2f6f96;
+  margin-top: clamp(-32px, -5.4cqmin, -16px);
+  padding: clamp(6px, 1.3cqmin, 14px) clamp(14px, 3cqw, 40px);
+  border: clamp(3px, 0.6cqmin, 6px) solid #2f6f96;
   border-radius: 999px;
   background: linear-gradient(#bfe8fb, #7fc9ec);
-  font-size: clamp(13px, 2.5vmin, 27px);
+  font-size: clamp(13px, 2.5cqmin, 27px);
   line-height: 1.2;
   text-align: center;
   color: #10405a;
-  box-shadow: 0 clamp(3px, 0.6vmin, 6px) 0 rgba(20, 70, 100, 0.3);
+  box-shadow: 0 clamp(3px, 0.6cqmin, 6px) 0 rgba(20, 70, 100, 0.3);
 }
 
 /** Picture first, then the words — the child looks before reading. */
@@ -223,7 +227,7 @@
   min-height: 0;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
-  gap: clamp(12px, 3vw, 44px);
+  gap: clamp(12px, 3cqw, 44px);
 }
 
 /** The picture on its own plate. */
@@ -232,12 +236,12 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
-  max-height: 46vh;
-  padding: clamp(8px, 2vmin, 22px);
-  border: clamp(3px, 0.65vmin, 7px) solid #7fc9ec;
-  border-radius: clamp(18px, 3.2vmin, 34px);
+  max-height: 46cqh;
+  padding: clamp(8px, 2cqmin, 22px);
+  border: clamp(3px, 0.65cqmin, 7px) solid #7fc9ec;
+  border-radius: clamp(18px, 3.2cqmin, 34px);
   background: radial-gradient(70% 70% at 50% 40%, #ffffff 0 62%, #e8f6fd 100%);
-  box-shadow: 0 clamp(4px, 0.8vmin, 8px) 0 rgba(60, 130, 170, 0.28);
+  box-shadow: 0 clamp(4px, 0.8cqmin, 8px) 0 rgba(60, 130, 170, 0.28);
 }
 /** Every drawing is inline SVG — there is not a bitmap in this game. */
 .wq-picture svg,
@@ -251,7 +255,7 @@
 .wq-options {
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.8vmin, 20px);
+  gap: clamp(8px, 1.8cqmin, 20px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -269,19 +273,19 @@
   width: 100%;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(12px, 2.6vmin, 28px) clamp(14px, 2.6vmin, 30px);
-  border: clamp(3px, 0.65vmin, 7px) solid var(--wq-rim, #2b6d9e);
-  border-radius: clamp(16px, 2.8vmin, 30px);
+  padding: clamp(12px, 2.6cqmin, 28px) clamp(14px, 2.6cqmin, 30px);
+  border: clamp(3px, 0.65cqmin, 7px) solid var(--wq-rim, #2b6d9e);
+  border-radius: clamp(16px, 2.8cqmin, 30px);
   background: var(--wq-tile, #8fd0f5);
-  font-size: clamp(19px, 4vmin, 42px);
+  font-size: clamp(19px, 4cqmin, 42px);
   line-height: 1;
   color: #1f3550;
   text-align: left;
   cursor: pointer;
   box-shadow:
-    inset 0 clamp(-12px, -1.5vmin, -6px) 0 rgba(0, 0, 0, 0.14),
-    inset 0 clamp(4px, 0.7vmin, 7px) 0 rgba(255, 255, 255, 0.5),
-    0 clamp(4px, 0.8vmin, 8px) 0 rgba(30, 50, 80, 0.3);
+    inset 0 clamp(-12px, -1.5cqmin, -6px) 0 rgba(0, 0, 0, 0.14),
+    inset 0 clamp(4px, 0.7cqmin, 7px) 0 rgba(255, 255, 255, 0.5),
+    0 clamp(4px, 0.8cqmin, 8px) 0 rgba(30, 50, 80, 0.3);
   transition:
     translate 0.12s ease,
     box-shadow 0.12s ease,
@@ -304,17 +308,17 @@
 }
 /** Pressed down onto its own lip. */
 .wq-option:active:not(:disabled) {
-  translate: 0 clamp(3px, 0.6vmin, 6px);
-  box-shadow: inset 0 clamp(-12px, -1.5vmin, -6px) 0 rgba(0, 0, 0, 0.14);
+  translate: 0 clamp(3px, 0.6cqmin, 6px);
+  box-shadow: inset 0 clamp(-12px, -1.5cqmin, -6px) 0 rgba(0, 0, 0, 0.14);
 }
 /** The one just tapped, lit while the question turns over. */
 .wq-option--chosen {
-  translate: 0 clamp(-3px, -0.6vmin, -2px);
+  translate: 0 clamp(-3px, -0.6cqmin, -2px);
   box-shadow:
-    inset 0 clamp(-12px, -1.5vmin, -6px) 0 rgba(0, 0, 0, 0.14),
-    inset 0 clamp(4px, 0.7vmin, 7px) 0 rgba(255, 255, 255, 0.5),
-    0 0 0 clamp(4px, 0.8vmin, 8px) #ffc93c,
-    0 clamp(6px, 1.1vmin, 11px) 0 rgba(30, 50, 80, 0.34);
+    inset 0 clamp(-12px, -1.5cqmin, -6px) 0 rgba(0, 0, 0, 0.14),
+    inset 0 clamp(4px, 0.7cqmin, 7px) 0 rgba(255, 255, 255, 0.5),
+    0 0 0 clamp(4px, 0.8cqmin, 8px) #ffc93c,
+    0 clamp(6px, 1.1cqmin, 11px) 0 rgba(30, 50, 80, 0.34);
 }
 /** The other two, while the chosen one is still lit. */
 .wq-option:disabled {
@@ -326,9 +330,9 @@
 
 .wq-option-tick {
   flex: none;
-  width: clamp(20px, 3.4vmin, 36px);
-  height: clamp(20px, 3.4vmin, 36px);
-  border: clamp(3px, 0.5vmin, 5px) solid rgba(255, 255, 255, 0.8);
+  width: clamp(20px, 3.4cqmin, 36px);
+  height: clamp(20px, 3.4cqmin, 36px);
+  border: clamp(3px, 0.5cqmin, 5px) solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.45);
 }
@@ -349,8 +353,8 @@
   top: 44%;
   width: 26%;
   height: 48%;
-  border-right: clamp(2px, 0.34vmin, 4px) solid #ffffff;
-  border-bottom: clamp(2px, 0.34vmin, 4px) solid #ffffff;
+  border-right: clamp(2px, 0.34cqmin, 4px) solid #ffffff;
+  border-bottom: clamp(2px, 0.34cqmin, 4px) solid #ffffff;
   translate: -50% -50%;
   rotate: 45deg;
 }
@@ -363,49 +367,49 @@
   text-align: center;
 }
 .wq-title {
-  font-size: clamp(30px, 8vmin, 84px);
+  font-size: clamp(30px, 8cqmin, 84px);
   line-height: 1;
   color: #ffffff;
   text-shadow:
-    0 clamp(3px, 0.6vmin, 6px) 0 #2f6f96,
-    0 clamp(8px, 1.8vmin, 20px) clamp(8px, 1.8vmin, 20px) rgba(15, 60, 85, 0.4);
+    0 clamp(3px, 0.6cqmin, 6px) 0 #2f6f96,
+    0 clamp(8px, 1.8cqmin, 20px) clamp(8px, 1.8cqmin, 20px) rgba(15, 60, 85, 0.4);
 }
 .wq-subtitle {
   display: inline-block;
   margin-top: 0.4em;
   padding: 0.35em 1.2em;
-  border: clamp(2px, 0.4vmin, 4px) solid #2f6f96;
+  border: clamp(2px, 0.4cqmin, 4px) solid #2f6f96;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.95);
-  font-size: clamp(12px, 2.1vmin, 21px);
+  font-size: clamp(12px, 2.1cqmin, 21px);
   color: #17465f;
-  box-shadow: 0 clamp(2px, 0.5vmin, 5px) 0 rgba(20, 70, 100, 0.28);
+  box-shadow: 0 clamp(2px, 0.5cqmin, 5px) 0 rgba(20, 70, 100, 0.28);
 }
 .wq-splash-row {
   position: relative;
   z-index: 2;
   display: flex;
-  gap: clamp(10px, 2.4vw, 32px);
+  gap: clamp(10px, 2.4cqw, 32px);
 }
 /** Snow tiles: a picture with its word under it, the game in miniature. */
 .wq-splash-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(6px, 1.2vmin, 14px);
-  width: clamp(76px, 17vmin, 190px);
-  padding: clamp(10px, 2vmin, 22px);
-  border: clamp(3px, 0.6vmin, 6px) solid #2f6f96;
-  border-radius: clamp(14px, 2.6vmin, 30px);
+  gap: clamp(6px, 1.2cqmin, 14px);
+  width: clamp(76px, 17cqmin, 190px);
+  padding: clamp(10px, 2cqmin, 22px);
+  border: clamp(3px, 0.6cqmin, 6px) solid #2f6f96;
+  border-radius: clamp(14px, 2.6cqmin, 30px);
   background: linear-gradient(#ffffff, #e8f6fd);
-  box-shadow: 0 clamp(4px, 0.9vmin, 9px) 0 rgba(20, 70, 100, 0.32);
+  box-shadow: 0 clamp(4px, 0.9cqmin, 9px) 0 rgba(20, 70, 100, 0.32);
 }
 .wq-splash-pic {
   width: 74%;
   aspect-ratio: 1;
 }
 .wq-splash-word {
-  font-size: clamp(13px, 2.4vmin, 26px);
+  font-size: clamp(13px, 2.4cqmin, 26px);
   color: #1f3550;
 }
 .wq-best {
@@ -414,7 +418,7 @@
   padding: 0.3em 1.1em;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
-  font-size: clamp(11px, 1.8vmin, 17px);
+  font-size: clamp(11px, 1.8cqmin, 17px);
   color: #2f6f96;
 }
 .wq-play {
@@ -423,17 +427,17 @@
   display: flex;
   align-items: center;
   gap: 0.5em;
-  padding: clamp(11px, 2.2vmin, 22px) clamp(28px, 6vmin, 70px);
-  border: clamp(3px, 0.6vmin, 7px) solid #1c7a45;
+  padding: clamp(11px, 2.2cqmin, 22px) clamp(28px, 6cqmin, 70px);
+  border: clamp(3px, 0.6cqmin, 7px) solid #1c7a45;
   border-radius: 999px;
   background: linear-gradient(#5fd083, #34a95a);
-  font-size: clamp(17px, 3.6vmin, 38px);
+  font-size: clamp(17px, 3.6cqmin, 38px);
   line-height: 1;
   color: #ffffff;
   cursor: pointer;
   box-shadow:
-    inset 0 clamp(-12px, -1.6vmin, -6px) 0 rgba(0, 0, 0, 0.18),
-    0 clamp(5px, 1vmin, 10px) 0 rgba(15, 80, 45, 0.5);
+    inset 0 clamp(-12px, -1.6cqmin, -6px) 0 rgba(0, 0, 0, 0.18),
+    0 clamp(5px, 1cqmin, 10px) 0 rgba(15, 80, 45, 0.5);
 }
 .wq-play-glyph {
   font-size: 0.72em;
@@ -451,25 +455,25 @@
   display: grid;
   min-height: 0;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) clamp(140px, 24vmin, 280px);
-  gap: clamp(10px, 2vw, 26px);
-  width: min(96vw, 1100px);
+  grid-template-columns: minmax(0, 1fr) clamp(140px, 24cqmin, 280px);
+  gap: clamp(10px, 2cqw, 26px);
+  width: min(96cqw, 1100px);
 }
 
 .wq-answers {
   display: flex;
   min-height: 0;
   flex-direction: column;
-  padding: clamp(10px, 2vmin, 22px);
-  border: clamp(3px, 0.6vmin, 7px) solid #2f6f96;
-  border-radius: clamp(16px, 3vmin, 34px);
+  padding: clamp(10px, 2cqmin, 22px);
+  border: clamp(3px, 0.6cqmin, 7px) solid #2f6f96;
+  border-radius: clamp(16px, 3cqmin, 34px);
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 clamp(5px, 1vmin, 10px) 0 rgba(20, 70, 100, 0.3);
+  box-shadow: 0 clamp(5px, 1cqmin, 10px) 0 rgba(20, 70, 100, 0.3);
 }
 .wq-answers-title {
   flex: none;
-  margin-bottom: clamp(6px, 1.4vmin, 16px);
-  font-size: clamp(15px, 2.8vmin, 28px);
+  margin-bottom: clamp(6px, 1.4cqmin, 16px);
+  font-size: clamp(15px, 2.8cqmin, 28px);
   color: #17465f;
 }
 .wq-answer-list {
@@ -477,9 +481,9 @@
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  gap: clamp(6px, 1.2vmin, 14px);
+  gap: clamp(6px, 1.2cqmin, 14px);
   margin: 0;
-  padding: 0 clamp(4px, 1vmin, 10px) 0 0;
+  padding: 0 clamp(4px, 1cqmin, 10px) 0 0;
   overflow-y: auto;
   list-style: none;
 }
@@ -487,11 +491,11 @@
 .wq-answer {
   display: grid;
   align-items: center;
-  grid-template-columns: auto clamp(28px, 5.4vmin, 58px) minmax(0, 1fr) auto;
-  gap: clamp(8px, 1.6vw, 20px);
-  padding: clamp(6px, 1.2vmin, 14px) clamp(8px, 1.6vmin, 18px);
-  border: clamp(2px, 0.4vmin, 4px) solid #dbe4ec;
-  border-radius: clamp(10px, 2vmin, 22px);
+  grid-template-columns: auto clamp(28px, 5.4cqmin, 58px) minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.6cqw, 20px);
+  padding: clamp(6px, 1.2cqmin, 14px) clamp(8px, 1.6cqmin, 18px);
+  border: clamp(2px, 0.4cqmin, 4px) solid #dbe4ec;
+  border-radius: clamp(10px, 2cqmin, 22px);
   background: #fbfcfe;
 }
 .wq-answer--right {
@@ -503,7 +507,7 @@
   background: #fff7f1;
 }
 .wq-answer-num {
-  font-size: clamp(11px, 1.8vmin, 18px);
+  font-size: clamp(11px, 1.8cqmin, 18px);
   color: #7a8d9e;
 }
 .wq-answer-pic {
@@ -518,10 +522,10 @@
   display: flex;
   min-width: 0;
   align-items: baseline;
-  gap: clamp(6px, 1.2vw, 14px);
+  gap: clamp(6px, 1.2cqw, 14px);
 }
 .wq-answer-chosen {
-  font-size: clamp(14px, 2.6vmin, 26px);
+  font-size: clamp(14px, 2.6cqmin, 26px);
   color: #1f3550;
 }
 /** On a wrong answer the right word sits BESIDE the chosen one: the pair is
@@ -531,12 +535,12 @@
   text-decoration: line-through;
 }
 .wq-answer-right {
-  font-size: clamp(12px, 2.2vmin, 22px);
+  font-size: clamp(12px, 2.2cqmin, 22px);
   color: #2f8f4f;
 }
 .wq-answer-mark {
-  width: clamp(16px, 3vmin, 30px);
-  height: clamp(16px, 3vmin, 30px);
+  width: clamp(16px, 3cqmin, 30px);
+  height: clamp(16px, 3cqmin, 30px);
   border-radius: 50%;
 }
 .wq-answer--right .wq-answer-mark {
@@ -550,8 +554,8 @@
   top: 44%;
   width: 26%;
   height: 48%;
-  border-right: clamp(2px, 0.3vmin, 3px) solid #ffffff;
-  border-bottom: clamp(2px, 0.3vmin, 3px) solid #ffffff;
+  border-right: clamp(2px, 0.3cqmin, 3px) solid #ffffff;
+  border-bottom: clamp(2px, 0.3cqmin, 3px) solid #ffffff;
   translate: -50% -50%;
   rotate: 45deg;
 }
@@ -569,20 +573,20 @@
   flex-direction: column;
   align-items: center;
   align-self: start;
-  gap: clamp(8px, 1.8vmin, 20px);
-  padding: clamp(12px, 2.4vmin, 28px) clamp(10px, 2vmin, 22px);
-  border: clamp(3px, 0.6vmin, 7px) solid #2f6f96;
-  border-radius: clamp(16px, 3vmin, 34px);
+  gap: clamp(8px, 1.8cqmin, 20px);
+  padding: clamp(12px, 2.4cqmin, 28px) clamp(10px, 2cqmin, 22px);
+  border: clamp(3px, 0.6cqmin, 7px) solid #2f6f96;
+  border-radius: clamp(16px, 3cqmin, 34px);
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 clamp(5px, 1vmin, 10px) 0 rgba(20, 70, 100, 0.3);
+  box-shadow: 0 clamp(5px, 1cqmin, 10px) 0 rgba(20, 70, 100, 0.3);
 }
 .wq-score-title {
-  font-size: clamp(13px, 2.4vmin, 24px);
+  font-size: clamp(13px, 2.4cqmin, 24px);
   color: #17465f;
 }
 .wq-donut {
   display: block;
-  width: clamp(88px, 17vmin, 190px);
+  width: clamp(88px, 17cqmin, 190px);
   height: auto;
 }
 .wq-donut-track {
@@ -609,17 +613,17 @@
   min-height: 44px;
   align-items: center;
   gap: 0.5em;
-  padding: clamp(8px, 1.6vmin, 16px) clamp(14px, 2.8vmin, 30px);
-  border: clamp(2px, 0.5vmin, 5px) solid #1c7a45;
+  padding: clamp(8px, 1.6cqmin, 16px) clamp(14px, 2.8cqmin, 30px);
+  border: clamp(2px, 0.5cqmin, 5px) solid #1c7a45;
   border-radius: 999px;
   background: linear-gradient(#5fd083, #34a95a);
-  font-size: clamp(12px, 2.1vmin, 21px);
+  font-size: clamp(12px, 2.1cqmin, 21px);
   line-height: 1;
   color: #ffffff;
   cursor: pointer;
   box-shadow:
-    inset 0 clamp(-8px, -1.1vmin, -4px) 0 rgba(0, 0, 0, 0.18),
-    0 clamp(3px, 0.7vmin, 7px) 0 rgba(15, 80, 45, 0.45);
+    inset 0 clamp(-8px, -1.1cqmin, -4px) 0 rgba(0, 0, 0, 0.18),
+    0 clamp(3px, 0.7cqmin, 7px) 0 rgba(15, 80, 45, 0.45);
 }
 
 /* ── Phones held sideways ────────────────────────────────────────────────
@@ -629,13 +633,13 @@
    answer tile off the bottom of a 667x375 phone. What has to give here is
    height: the progress bar moves up into the gap between the two pinned
    pills, and every vertical padding is sized off the screen's HEIGHT. */
-@media (orientation: landscape) and (max-height: 500px) {
+@container wq (orientation: landscape) and (max-height: 500px) {
   .wq-screen,
   .wq-splash,
   .wq-review {
-    gap: clamp(6px, 2vh, 12px);
+    gap: clamp(6px, 2cqh, 12px);
     padding-top: 66px;
-    padding-bottom: clamp(8px, 2.4vh, 14px);
+    padding-bottom: clamp(8px, 2.4cqh, 14px);
   }
   /* between the pills, level with them, instead of a row of its own */
   .wq-topbar {
@@ -647,44 +651,44 @@
     translate: -50% 0;
   }
   .wq-card {
-    gap: clamp(6px, 2vh, 12px);
-    padding: clamp(14px, 4.4vh, 22px) clamp(12px, 2.4vw, 26px) clamp(10px, 3vh, 16px);
+    gap: clamp(6px, 2cqh, 12px);
+    padding: clamp(14px, 4.4cqh, 22px) clamp(12px, 2.4cqw, 26px) clamp(10px, 3cqh, 16px);
   }
   .wq-instruction {
-    font-size: clamp(13px, 4.2vh, 18px);
+    font-size: clamp(13px, 4.2cqh, 18px);
   }
   .wq-picture {
-    max-height: 52vh;
-    padding: clamp(6px, 2vh, 12px);
+    max-height: 52cqh;
+    padding: clamp(6px, 2cqh, 12px);
   }
   .wq-options {
-    gap: clamp(6px, 2.2vh, 12px);
+    gap: clamp(6px, 2.2cqh, 12px);
   }
   .wq-option {
-    padding: clamp(8px, 2.8vh, 14px) clamp(12px, 2.4vw, 22px);
-    font-size: clamp(18px, 7vh, 30px);
+    padding: clamp(8px, 2.8cqh, 14px) clamp(12px, 2.4cqw, 22px);
+    font-size: clamp(18px, 7cqh, 30px);
   }
   .wq-option-tick {
-    width: clamp(20px, 7vh, 30px);
-    height: clamp(20px, 7vh, 30px);
+    width: clamp(20px, 7cqh, 30px);
+    height: clamp(20px, 7cqh, 30px);
   }
   .wq-title {
-    font-size: clamp(28px, 11vh, 52px);
+    font-size: clamp(28px, 11cqh, 52px);
   }
   .wq-subtitle {
     margin-top: 0.3em;
   }
   .wq-splash-card {
-    width: clamp(64px, 24vh, 120px);
-    padding: clamp(6px, 2vh, 12px);
+    width: clamp(64px, 24cqh, 120px);
+    padding: clamp(6px, 2cqh, 12px);
     gap: 4px;
   }
   .wq-play {
-    padding: clamp(10px, 3vh, 16px) clamp(26px, 8vh, 44px);
-    font-size: clamp(17px, 6vh, 26px);
+    padding: clamp(10px, 3cqh, 16px) clamp(26px, 8cqh, 44px);
+    font-size: clamp(17px, 6cqh, 26px);
   }
   .wq-answer {
-    padding-block: clamp(4px, 1.4vh, 8px);
+    padding-block: clamp(4px, 1.4cqh, 8px);
   }
 }
 
@@ -692,18 +696,18 @@
    The picture goes ON TOP of the words rather than beside them, the ice keeps
    only its sky and ground so nothing crowds the card, and the review becomes
    one column with the score above the list. */
-@media (orientation: portrait) {
+@container wq (orientation: portrait) {
   .wq-body {
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(8px, 2vmin, 16px);
+    gap: clamp(8px, 2cqmin, 16px);
   }
   .wq-picture {
-    max-height: 26vh;
+    max-height: 26cqh;
     aspect-ratio: 16 / 10;
   }
   .wq-option {
-    padding: clamp(10px, 2vmin, 18px) clamp(12px, 2.2vmin, 20px);
-    font-size: clamp(17px, 5vw, 30px);
+    padding: clamp(10px, 2cqmin, 18px) clamp(12px, 2.2cqmin, 20px);
+    font-size: clamp(17px, 5cqw, 30px);
   }
   .wq-ice-cliff,
   .wq-ice-berg,
@@ -716,10 +720,10 @@
   .wq-ice-penguin {
     left: auto;
     right: 4%;
-    width: clamp(40px, 13vw, 90px);
+    width: clamp(40px, 13cqw, 90px);
   }
   .wq-splash-card {
-    width: clamp(64px, 24vw, 120px);
+    width: clamp(64px, 24cqw, 120px);
   }
   .wq-review-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -729,7 +733,7 @@
     justify-content: space-between;
   }
   .wq-donut {
-    width: clamp(64px, 20vw, 110px);
+    width: clamp(64px, 20cqw, 110px);
   }
 }
 
@@ -774,5 +778,5 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: clamp(12px, 2.4vmin, 26px);
+  border-radius: clamp(12px, 2.4cqmin, 26px);
 }

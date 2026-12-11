@@ -1,6 +1,6 @@
 "use client";
 
-import { BurjTowerArt } from "@shared/components/dubai/BurjTower";
+import { BurjTowerArt } from "@shared/worlds/dubai/BurjTower";
 import { fluentSrc } from "@shared/constants/fluent3d";
 import { KidArt } from "@games/burj-lift/components/KidArt";
 import {

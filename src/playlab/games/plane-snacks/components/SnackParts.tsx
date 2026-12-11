@@ -2,9 +2,9 @@
 
 import { memo, useEffect, type ReactNode, type Ref } from "react";
 import { motion, useAnimationControls } from "framer-motion";
-import { Thing } from "@games/number-groups/components/SumParts";
-import { PaxFigure, SeatBack, SeatFront } from "@games/plane-seats/components/SeatParts";
-import type { Passenger } from "@games/plane-seats/constants/rounds";
+import { Thing } from "@shared/kits/ng/components/SumParts";
+import { PaxFigure, SeatBack, SeatFront } from "@shared/kits/plane/components/SeatParts";
+import type { Passenger } from "@shared/kits/plane/constants/rounds";
 
 /**
  * The pieces of Snack Trolley: a seat with its passenger (Plane Seats' own

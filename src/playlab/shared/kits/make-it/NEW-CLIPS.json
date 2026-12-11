@@ -1,0 +1,42 @@
+[
+  {
+    "id": "mki-welcome",
+    "file": "/audio/make-it/welcome.mp3",
+    "text": "Make It!"
+  },
+  {
+    "id": "mki-done",
+    "file": "/audio/make-it/done.mp3",
+    "text": "What a lovely picture!"
+  },
+  {
+    "id": "mki-mode-garden",
+    "file": "/audio/make-it/mode-garden.mp3",
+    "text": "Let's make a garden!"
+  },
+  {
+    "id": "mki-mode-sky",
+    "file": "/audio/make-it/mode-sky.mp3",
+    "text": "Let's make a night sky!"
+  },
+  {
+    "id": "mki-mode-party",
+    "file": "/audio/make-it/mode-party.mp3",
+    "text": "Let's make a party!"
+  },
+  {
+    "id": "mki-tap",
+    "file": "/audio/make-it/tap.mp3",
+    "text": "Tap the picture!"
+  },
+  {
+    "id": "mki-pick",
+    "file": "/audio/make-it/pick.mp3",
+    "text": "Pick one and tap!"
+  },
+  {
+    "id": "mki-free",
+    "file": "/audio/make-it/free.mp3",
+    "text": "Make your own! Tap Done when you finish."
+  }
+]

@@ -7,16 +7,17 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playCelebrationSound, playClickSound } from "@shared/audio/sfx";
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { Teacher } from "@games/door-count/components/Teacher";
+import { Teacher } from "@shared/art/Teacher";
 import { Kitchen, MouseHead } from "@games/find-the-mouse/components/SceneArt";
-import { starsFor } from "@games/find-the-mouse/constants/scene";
+import { ROUND_COUNT, starsFor } from "@games/find-the-mouse/constants/scene";
 import type { FtmMode } from "@games/find-the-mouse/store/findTheMouseStore";
 
 interface FtmCompleteProps {
   mode: FtmMode;
   misses: number;
   onPlayAgain: () => void;
-  onChooseMode: () => void;
+  /** Play the other mouse game (left out when the game is one lesson). */
+  onChooseMode?: () => void;
   onExitPortal: () => void;
 }
 
@@ -93,7 +94,7 @@ export function FtmComplete({
 
           <h2 className="ftm-done-title font-rounded font-black">{clipText(doneId)}</h2>
           <p className="ftm-done-sub font-rounded font-bold">
-            {mode === "peek" ? "Peek-a-Mouse" : "Count the Mice"} · 6 rounds
+            {mode === "peek" ? "Peek-a-Mouse" : "Count the Mice"} · {ROUND_COUNT} rounds
           </p>
           <StarRow earned={stars} total={3} size={44} />
 
@@ -105,13 +106,15 @@ export function FtmComplete({
             >
               Play again
             </button>
-            <button
-              type="button"
-              className="ftm-done-btn font-rounded font-black"
-              onClick={go(onChooseMode)}
-            >
-              {mode === "peek" ? "Count the Mice" : "Peek-a-Mouse"}
-            </button>
+            {onChooseMode && (
+              <button
+                type="button"
+                className="ftm-done-btn font-rounded font-black"
+                onClick={go(onChooseMode)}
+              >
+                {mode === "peek" ? "Count the Mice" : "Peek-a-Mouse"}
+              </button>
+            )}
             <button
               type="button"
               className="ftm-done-btn font-rounded font-black"

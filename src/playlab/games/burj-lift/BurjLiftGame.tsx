@@ -1,10 +1,10 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { DubaiWorld } from "@shared/components/dubai/DubaiWorld";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { DubaiWorld } from "@shared/worlds/dubai/DubaiWorld";
 import { MODULES, MODULE_IDS, VOICE, type ModuleId } from "@games/burj-lift/constants/rounds";
 import { ModuleMini } from "@games/burj-lift/components/LiftMinis";
 import { MatchRound, UpDownRound } from "@games/burj-lift/components/LiftRound";

@@ -7,9 +7,9 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playCelebrationSound, playClickSound } from "@shared/audio/sfx";
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Frog, Pond } from "@games/pond-numbers/components/PondArt";
-import { ROUND_COUNT, starsFor, type ModuleId } from "@games/pond-numbers/constants/rounds";
+import { Teacher } from "@shared/art/Teacher";
+import { Frog, Pond } from "@shared/art/PondArt";
+import { ROUND_COUNT, starsFor, type ModuleId } from "@shared/art/pond-numbers/rounds";
 
 /**
  * THE FINISH — the portal's star card: confetti, the result, stars from how
@@ -25,7 +25,8 @@ export function PnComplete({
   module: ModuleId;
   misses: number;
   onPlayAgain: () => void;
-  onOther: () => void;
+  /** Play the pond's other game (left out when the game is one lesson). */
+  onOther?: () => void;
   onExitPortal: () => void;
 }) {
   const cheerId = useMemo(() => cheerFor(`pond-numbers-${module}-${misses}`), [module, misses]);
@@ -97,13 +98,15 @@ export function PnComplete({
             >
               Play again
             </button>
-            <button
-              type="button"
-              className="pn-done-btn font-rounded font-black"
-              onClick={go(onOther)}
-            >
-              {module === "quick" ? "One More" : "Quick Look"}
-            </button>
+            {onOther && (
+              <button
+                type="button"
+                className="pn-done-btn font-rounded font-black"
+                onClick={go(onOther)}
+              >
+                {module === "quick" ? "One More" : "Quick Look"}
+              </button>
+            )}
             <button
               type="button"
               className="pn-done-btn font-rounded font-black"

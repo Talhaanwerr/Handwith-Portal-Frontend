@@ -1,9 +1,9 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { PlayroomWorld } from "@games/number-groups/components/NgWorlds";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { PlayroomWorld } from "@shared/worlds/NgWorlds";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useSockCaseStore } from "@games/sock-case/store/sockCaseStore";
 import { MODULES, VOICE, type ModuleId } from "@games/sock-case/constants/rounds";
 import { ModuleMini } from "@games/sock-case/components/SkcMinis";
@@ -21,7 +21,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * a washing line and a laundry basket: Find the Pair (drag the matching sock
  * onto the empty peg) and The Odd Sock (tap the sock with no partner; the
  * magnifying glass solves the case and the pairs are counted). Shell, chrome,
- * celebrations and store are Count & Match's (`@games/number-groups`); only
+ * celebrations and store are Count & Match's (`@shared/kits/ng`); only
  * the socks, the peg, the basket and the glass are drawn here. Guided layout:
  * every screen centred, the line being said in the thin bar at the top, the
  * teaching hand showing the move by itself on the first round.

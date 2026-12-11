@@ -60,3 +60,28 @@ Copy this file into new projects so the same mistakes are not repeated.
 23. Create Tenant form must collect owner name + email. After create, owner gets invite email; until SA Activates the tenant, owner login must land on `/account-pending` (session cookie `tenantStatus=PENDING`). Tenant detail needs Delete (soft-delete) plus Activate.
 
 24. Super Admin Users table shows Tenants & Roles (not just SUPER ADMIN / Tenant User) and supports soft-delete. Audit Logs / Activity Logs use mapped actorName + eye detail dialog; SA audit is platform-scoped only.
+
+25. Do not run `next build` while `next dev` is writing types: tsconfig includes `.next/dev/types`, and a half-rewritten `validator.ts` fails the build with errors that are not in `src`. Stop the dev server (or let it finish compiling) before building.
+
+26. Never cast `Object.fromEntries(...)` to `Record<Union, T>` — strict TS rejects it as a mistaken conversion. Build the record with each key written out (or a typed reducer).
+
+27. A game's "Back to Games" must return to the page that opened it. Pass `exitTo` to `GamePlayer` on every play page (Library lesson/game, therapy homework); it sets `PORTAL_ROUTE` for the game. Without it, parents are sent to `/super-admin/library` and bounced to login.
+
+28. A CSS variable set inside `@container ng (...)` only applies to elements INSIDE the container. Setting it on a game wrapper that sits outside `.ng-root` (e.g. `.apa-game`, `.ps-game`) silently does nothing, so phone sizes never applied. Set such variables on the play screen class (`.ps-play`, `.gs-play`, `.mgc-play`).
+
+29. Leaving a game must stop the voice as well as the music (`useGameSession` now does both), and `stopVoice()` must cancel browser speech too: lines flagged `speakUntilRecorded` otherwise kept talking over the next screen or the Library page.
+
+30. A hint hand that is "dismissed for good" on the first touch (a `touches > 0` early return, a `hintDismissedRef`) breaks the PlayLab rule: after the first instant hint, the hand must come back after 10 s with no touch. Restart the `handDelay()` wait on every touch instead of turning the hand off (shape-match `useDemoHand`, magnet-match `MagnetLevel`).
+
+31. After a merge or branch switch, if `next dev` returns 404 for every `/library/*` sub-page while `/library` itself loads, the Turbopack dev cache in `.next/dev` is stale (Next 16 keeps it across restarts). Stop the dev server, move or delete `.next/dev` (not the whole `.next`), and start it again.
+
+32. `LibraryProvider` must re-read the `library-session` cookie when the library auth store's user changes. Login soft-navigates (`router.replace`), the layout's provider does not re-render, and the header stayed signed-out until a reload. It now reads the cookie in a `useMemo` keyed on that user.
+
+33. A `position: fixed` overlay rendered inside an element with `backdrop-filter` (the sticky library header's `backdrop-blur`) is positioned and clipped against that element, not the viewport. Portal such overlays to `document.body` (the header's phone side panel does).
+
+34. Every signed-in library page must be listed in `LIBRARY_PROTECTED_PREFIXES` in `src/proxy.ts`. `/library/profile` (Account, Plan) was missing, so it fell through to the portal check and a library-only parent was sent to the portal `/login`. A new library route that needs a parent goes in that list.
+
+- Game audio (`/audio/*.mp3`) went through the auth proxy and was redirected to /login for signed-out players, so every narrator clip failed silently. The proxy matcher must skip media/static files (mp3, wav, mp4, json, glb, fonts). Game music is a blob: WAV, so CSP needs `media-src blob:` and `connect-src blob:`.
+
+- A Play button that calls `router.push` must stay busy until the new page is on screen: `router.push` returns at once, so clearing the spinner right after it (and only setting it after the first awaits) left the lesson Play button looking dead for 10+ seconds. Set busy on the first tap and wrap the push in `useTransition` (see `use-lesson-launch.tsx`).
+- Every way out of the lesson player must complete the session. The player bar's ✕ (`onLeave`) only navigated, so leaving that way never saved the play (endedAt/durationSecs stayed NULL, dashboard showed 0 s). Call `finishPlay()` before leaving.

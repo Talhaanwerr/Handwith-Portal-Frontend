@@ -1,20 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMatchStore, displayLetter } from "@games/pirate-match/store/matchStore";
 import { ALPHA, buildRound, pairsIn } from "@games/pirate-match/constants/rounds";
-import { ANCHOR_ART, getLetterWord, objectPhotoPath } from "@games/space-letters/constants/vocab";
+import { ANCHOR_ART, getLetterWord, objectPhotoPath } from "@shared/art/spaceVocab";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
 import { useElementSize } from "@shared/hooks/useElementSize";
-import { PirateWorld } from "@games/pirate-match/components/MatchScreens";
+import { PirateWorld } from "@shared/worlds/pirate/PirateWorld";
 import { MatchWin } from "@games/pirate-match/components/MatchWin";
-import { GoldCoin } from "@shared/components/pirate/PirateTreasure";
+import { GoldCoin } from "@shared/worlds/pirate/PirateTreasure";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
+import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
 import { cssVars } from "@shared/styles/cssVars";
 import { toRootPoint, registerTarget } from "@shared/utils/pointer";
 import {
@@ -23,13 +24,8 @@ import {
   playClickSound,
   playStarPop,
 } from "@shared/audio/sfx";
-import { playSequence, preloadClips, stopVoice } from "@shared/audio/voice";
+import { playSequence, preloadClips, stopVoice, clipText } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-
-/** The hand demonstration plays ONCE — the first round the child sees —
- *  and never again for the rest of the session. Module-scoped on purpose:
- *  it must survive the per-round remounts. */
-let handDemoDone = false;
 
 /** How close to a picture card counts as "on it". */
 const SNAP_MIN_PX = 44;
@@ -38,6 +34,21 @@ const SNAP_RATIO = 0.55;
  *  long enough for the chest to open and the treasure to fountain (see
  *  MatchWin) before the next round. */
 const ADVANCE_MS = 2200;
+
+/** How long the seat takes (s); landing also runs on a timer this long plus
+ *  a margin, in case the animation never reports done. */
+const FLIGHT_S = 0.16;
+
+/**
+ * The spoken word for a letter's picture. Object words come from the names
+ * recordings (`name-*`); the alphabet `word-*` files are the fallback only
+ * for the pictures that have no names clip yet (goat, igloo, kite, octopus,
+ * rabbit, tiger, umbrella, yo-yo, zebra).
+ */
+function wordClip(letter: string): string {
+  const name = `name-${getLetterWord(letter).toLowerCase().replace(/\s+/g, "-")}`;
+  return clipText(name) ? name : `word-${letter.toLowerCase()}`;
+}
 
 interface DragState {
   letter: string;
@@ -67,11 +78,10 @@ interface FlyState {
  * seats the letter with a coin pop and says "C — Cat!".
  *
  * The ghost hand PREVIEWS a real match — the target letter to its own
- * picture — after a pause, and cycles the unmatched pairs until the child's
- * first real drag dismisses it for good.
+ * picture — at once the first time, then whenever the child has not touched
+ * for 10 s, always on the first unmatched pair.
  */
 export function MatchLevel() {
-  const router = useRouter();
   const { currentLetter, letterCase, difficulty, markDone, advance, setScreen } = useMatchStore();
   const store = useMatchStore();
 
@@ -101,11 +111,13 @@ export function MatchLevel() {
   const [drag, setDrag] = useState<DragState | null>(null);
   const [flying, setFlying] = useState<FlyState | null>(null);
   const [readyCard, setReadyCard] = useState<string | null>(null);
-  const [hint, setHint] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
-  /** True only while a drag is in progress — the hand returns after every
-   *  match and every idle pause, always demonstrating the FIRST unmatched
-   *  pair, so the child is never left without the preview. */
-  const hintSuppressedRef = useRef(false);
+  const [hint, setHint] = useState<{
+    fx: number;
+    fy: number;
+    tx: number;
+    ty: number;
+    key: string;
+  } | null>(null);
   const advancedRef = useRef(false);
   const aliveRef = useRef(true);
 
@@ -113,6 +125,7 @@ export function MatchLevel() {
   const cardRefs = useRef<Map<string, HTMLElement>>(new Map());
   const tileRefs = useRef<Map<string, HTMLElement>>(new Map());
   const schedule = useScheduler();
+  useStopVoiceOnLeave();
 
   useEffect(() => {
     aliveRef.current = true;
@@ -134,13 +147,12 @@ export function MatchLevel() {
   // touched the moment it arrives, and the line now says so. "Watch carefully"
   // is kept for letter tracing, where a stroke really is demonstrated first.
   useEffect(() => {
-    const ids = letters.flatMap((l) => [`letter-${l.toLowerCase()}`, `word-${l.toLowerCase()}`]);
+    const ids = letters.flatMap((l) => [`letter-${l.toLowerCase()}`, wordClip(l)]);
     preloadClips([...ids, cheerId, "instr-your-turn"]);
     const t = setTimeout(() => void playSequence(["instr-your-turn"], 0), 400);
-    return () => {
-      clearTimeout(t);
-      stopVoice();
-    };
+    // stopping on leave is useStopVoiceOnLeave's job: rounds cross-fade, so a
+    // plain stopVoice() here cut off the next round's first line
+    return () => clearTimeout(t);
   }, [letters, cheerId]);
 
   /** Which card (if any) this client point is over, by snap distance. */
@@ -153,36 +165,48 @@ export function MatchLevel() {
     return null;
   }, []);
 
-  // The ghost hand — ONE demonstration, ever: the first pair of the first
-  // round. It loops gently until the child's first drag, and after that the
-  // game trusts them for the rest of the session.
+  // The ghost hand previews the first unmatched pair. The shared clock
+  // (useIdleHand) decides WHEN: at once for the game's first hint, then
+  // after 10 s with no touch, every time the board waits for a move. Any
+  // touch hides it and restarts the clock, and so does every match (the
+  // reset key counts them). Measured in an animation frame when it shows,
+  // never during render.
+  const handKey = `${currentLetter}#${matched.length}`;
+  const nextLetter = letters.find((l) => !matched.includes(l));
+  const idle = useIdleHand(!!nextLetter && !drag && !flying, handKey);
   useEffect(() => {
-    if (handDemoDone) return;
-    const letter = letters.find((l) => !matched.includes(l));
-    if (!letter) return;
-    const t = setTimeout(() => {
-      if (handDemoDone || hintSuppressedRef.current) return;
-      const from = tileRefs.current.get(letter);
-      const to = cardRefs.current.get(letter);
+    if (!idle || !nextLetter) return;
+    const measure = () => {
+      const from = tileRefs.current.get(nextLetter);
+      const to = cardRefs.current.get(nextLetter);
       if (!from || !to) return;
       const f = from.getBoundingClientRect();
       const g = to.getBoundingClientRect();
       const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
       const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
-      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-    }, 1400);
-    return () => clearTimeout(t);
-  }, [letters, matched, toRoot]);
+      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y, key: handKey });
+    };
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [idle, nextLetter, handKey, toRoot]);
+
+  // The ghost follows the finger with no React render per move: the
+  // position goes straight into its CSS variables. State changes only when
+  // the card under the letter changes, and when the drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
 
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, letter: string) => {
       if (drag || flying || matched.includes(letter)) return;
-      hintSuppressedRef.current = true;
-      handDemoDone = true; // the one demonstration is over
-      setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
+      movedRef.current = false;
       setDrag({ letter, x: p.x, y: p.y });
     },
     [drag, flying, matched, toRoot]
@@ -192,16 +216,22 @@ export function MatchLevel() {
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag((d) => (d ? { ...d, x: p.x, y: p.y } : d));
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 6) movedRef.current = true;
+      ghostRef.current?.style.setProperty("--pl-x", `${p.x}px`);
+      ghostRef.current?.style.setProperty("--pl-y", `${p.y}px`);
       const over = cardAt(e.clientX, e.clientY);
       setReadyCard(over === drag.letter ? over : null);
     },
     [drag, toRoot, cardAt]
   );
 
-  /** The letter has settled onto its picture. */
+  /** The letter has settled onto its picture — once per letter, however
+   *  many times the flight's animation and its back-up timer report it. */
+  const landedRef = useRef<Set<string>>(new Set());
   const land = useCallback(
     (letter: string) => {
+      if (landedRef.current.has(letter)) return;
+      landedRef.current.add(letter);
       setFlying(null);
       stopVoice();
       playCorrectSound();
@@ -212,23 +242,22 @@ export function MatchLevel() {
 
       if (!complete) {
         // name what was just matched: "C — Cat!"
-        void playSequence([`letter-${letter.toLowerCase()}`, `word-${letter.toLowerCase()}`], 200);
+        void playSequence([`letter-${letter.toLowerCase()}`, wordClip(letter)], 200);
         return;
       }
 
       // the round is done: last pair's name, the praise, then on — advance
       // chained on the AUDIO's real end (never a timer racing the clips)
       markDone(currentLetter);
-      void playSequence(
-        [`letter-${letter.toLowerCase()}`, `word-${letter.toLowerCase()}`, cheerId],
-        220
-      ).then(() => {
-        if (!aliveRef.current || advancedRef.current) return;
-        advancedRef.current = true;
-        schedule(() => {
-          if (!advance()) setScreen("complete");
-        }, ADVANCE_MS);
-      });
+      void playSequence([`letter-${letter.toLowerCase()}`, wordClip(letter), cheerId], 220).then(
+        () => {
+          if (!aliveRef.current || advancedRef.current) return;
+          advancedRef.current = true;
+          schedule(() => {
+            if (!advance()) setScreen("complete");
+          }, ADVANCE_MS);
+        }
+      );
     },
     [matched, letters, currentLetter, cheerId, markDone, advance, setScreen, schedule]
   );
@@ -239,7 +268,10 @@ export function MatchLevel() {
       const letter = drag.letter;
       setDrag(null);
       setReadyCard(null);
-      hintSuppressedRef.current = false;
+      // a tap (no real movement) is not a drop
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved) return;
 
       const over = cardAt(e.clientX, e.clientY);
       if (!over) return; // open water — silent, the letter is home again
@@ -255,6 +287,7 @@ export function MatchLevel() {
       if (card && rootRect) {
         const r = card.getBoundingClientRect();
         const p = toRoot(e.clientX, e.clientY);
+        schedule(() => land(letter), FLIGHT_S * 1000 + 150);
         setFlying({
           letter,
           fx: p.x,
@@ -266,7 +299,7 @@ export function MatchLevel() {
         land(letter);
       }
     },
-    [drag, cardAt, toRoot, land, rootRef]
+    [drag, cardAt, toRoot, land, rootRef, schedule]
   );
 
   const complete = matched.length >= letters.length;
@@ -291,7 +324,9 @@ export function MatchLevel() {
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to the doorway (router.back() did nothing in a fresh
+            // tab); a lesson opens on that doorway too
+            setScreen("start");
           }}
         />
         <div className="pm-hud flex items-center gap-2">
@@ -426,20 +461,20 @@ export function MatchLevel() {
         )}
       </AnimatePresence>
 
-      {hint && !drag && !flying && !complete && (
-        <>
+      {idle && hint && hint.key === handKey && (
+        <Fragment key={hint.key}>
           <TraceTrail fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
           <TeachingHand fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
-        </>
+        </Fragment>
       )}
 
       {/* the seat: a short settle from the drop point onto the card */}
       {flying && (
         <motion.div
-          className="pointer-events-none absolute z-40"
-          initial={{ left: flying.fx, top: flying.fy }}
-          animate={{ left: flying.tx, top: flying.ty }}
-          transition={{ duration: 0.16, ease: [0.3, 0.7, 0.2, 1] }}
+          className="pointer-events-none absolute top-0 left-0 z-40"
+          initial={{ x: flying.fx, y: flying.fy }}
+          animate={{ x: flying.tx, y: flying.ty }}
+          transition={{ duration: FLIGHT_S, ease: [0.3, 0.7, 0.2, 1] }}
           onAnimationComplete={() => land(flying.letter)}
           aria-hidden="true"
         >
@@ -452,6 +487,7 @@ export function MatchLevel() {
       {/* drag ghost — root-relative absolute, margin-centred, never a transform */}
       {drag && (
         <div
+          ref={ghostRef}
           className="pm-ghost pl-at pointer-events-none absolute z-40"
           style={cssVars({ "--pl-x": `${drag.x}px`, "--pl-y": `${drag.y}px` })}
           aria-hidden="true"

@@ -1,9 +1,9 @@
 "use client";
 
-import { PlateArt } from "@games/sesame-activities/components/SesameArt";
-import { VOCAB_ART } from "@games/letter-treats/components/candy-world/VocabArt";
-import { Chip, ThingArt } from "@games/number-match/components/MatchArt";
-import { GroupFace } from "@games/number-groups/components/GroupFace";
+import { PlateArt } from "@shared/art/SesameArt";
+import { VOCAB_ART } from "@shared/art/candy/VocabArt";
+import { Chip, ThingArt } from "@shared/art/numbers/MatchArt";
+import { GroupFace } from "@shared/kits/ng/components/GroupFace";
 import type { ModuleId } from "@games/number-groups/constants/rounds";
 
 const Apple = VOCAB_ART.apple;

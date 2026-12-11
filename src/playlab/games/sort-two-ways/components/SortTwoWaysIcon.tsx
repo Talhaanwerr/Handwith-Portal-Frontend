@@ -1,4 +1,4 @@
-import { HUES, SHAPE_PATHS, type HueId, type ShapeId } from "@games/shape-match/constants/shapes";
+import { HUES, SHAPE_PATHS, type HueId, type ShapeId } from "@shared/art/shapes/shapes";
 
 /**
  * The Library card's scene for Sort Two Ways — the game's own board in

@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useOnOffStore, type OoScreen } from "@games/on-off/store/onOffStore";
 import { ROUND_COUNT, SCENES } from "@games/on-off/constants/scenes";
@@ -15,10 +15,6 @@ import { OoRound } from "@games/on-off/components/OoRound";
 import { OoComplete } from "@games/on-off/components/OoComplete";
 
 /** GAME_DEV: no `mode="wait"` on the screen router; the leaving screen takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /** The pictures drawn as inline SVG; every other scene picture is a file. */
 const DRAWN = new Set<string>(["tree", "table", "rug"]);
@@ -75,12 +71,12 @@ export function OnOffGame() {
       <div className="oo-root">
         <AnimatePresence>
           {screen === "home" && (
-            <motion.div key="home" className="oo-layer" {...SCREEN}>
+            <motion.div key="home" className="oo-layer" {...SCREEN_TRANSITION}>
               <OoHome best={best} onPlay={() => gate(start)} onExitPortal={exitPortal} />
             </motion.div>
           )}
           {screen === "play" && round < ROUND_COUNT && (
-            <motion.div key={`round-${round}`} className="oo-layer" {...SCREEN}>
+            <motion.div key={`round-${round}`} className="oo-layer" {...SCREEN_TRANSITION}>
               <OoRound
                 round={round}
                 onDone={advance}
@@ -91,7 +87,7 @@ export function OnOffGame() {
             </motion.div>
           )}
           {screen === "complete" && (
-            <motion.div key="complete" className="oo-layer" {...SCREEN}>
+            <motion.div key="complete" className="oo-layer" {...SCREEN_TRANSITION}>
               <OoComplete
                 misses={misses}
                 onPlayAgain={start}

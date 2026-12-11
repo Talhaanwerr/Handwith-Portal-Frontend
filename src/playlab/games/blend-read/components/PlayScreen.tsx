@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ClassroomScene } from "@games/blend-read/components/ClassroomScene";
+import { ClassroomScene } from "@shared/worlds/ClassroomScene";
 import { PhonicsQuestion } from "@games/blend-read/components/PhonicsQuestion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { Teacher } from "@games/door-count/components/Teacher";
+import { Teacher } from "@shared/art/Teacher";
 import { playClickSound } from "@shared/audio/sfx";
 import type { Question } from "@games/blend-read/constants/levels";
 

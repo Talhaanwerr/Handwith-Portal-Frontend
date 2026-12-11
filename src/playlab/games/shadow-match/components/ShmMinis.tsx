@@ -1,6 +1,6 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { Shadow } from "@games/shadow-match/components/Shadow";
 import type { ModuleId } from "@games/shadow-match/constants/rounds";
 

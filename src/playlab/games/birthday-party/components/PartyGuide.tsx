@@ -2,7 +2,7 @@
 
 import { createContext, memo, useContext, type Ref } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import type { GuideProps } from "@games/number-groups/components/NgGuide";
+import type { GuideProps } from "@shared/kits/ng/components/NgGuide";
 import { AgeBadge, BirthdayFriend } from "@games/birthday-party/components/PartyArt";
 import type { FriendId } from "@games/birthday-party/constants/rounds";
 

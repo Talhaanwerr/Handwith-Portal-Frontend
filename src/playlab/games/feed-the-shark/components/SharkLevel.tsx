@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
@@ -16,11 +15,11 @@ import { useScheduler } from "@shared/hooks/useScheduler";
 import { cssVars } from "@shared/styles/cssVars";
 import { playCorrectSound, playIncorrectSound, playClickSound } from "@shared/audio/sfx";
 import { playClip, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
-import { shuffle } from "@shared/utils/random";
+import { unit } from "@shared/utils/hash";
 import { ROUNDS, TOTAL_ROUNDS, type LetterPair } from "@games/feed-the-shark/constants/letters";
 import { useSharkStore } from "@games/feed-the-shark/store/sharkStore";
-import { FriendlyShark, LetterFish } from "@games/feed-the-shark/components/SharkArt";
-import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
+import { FriendlyShark, LetterFish } from "@shared/art/SharkArt";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
 
 interface SharkLevelProps {
   roundIndex: number;
@@ -63,12 +62,16 @@ interface DragState {
 }
 
 export function SharkLevel({ roundIndex, onRoundComplete }: SharkLevelProps) {
-  const router = useRouter();
   const pair = ROUNDS[roundIndex];
 
-  // Shark left/right positions are shuffled per round so the child must
+  // Shark left/right positions are mixed per round so the child must
   // actually read the letters — the answer is never "always the left shark".
-  const sharks = useMemo(() => shuffle([...pair]), [pair]);
+  // A fixed hash of the round, not Math.random at render.
+  const sharks = useMemo(
+    () => (unit(roundIndex * 53 + 7) < 0.5 ? [pair[1], pair[0]] : [...pair]),
+    [pair, roundIndex]
+  );
+  const setScreen = useSharkStore((s) => s.setScreen);
 
   const mode = useSharkStore((s) => s.mode);
   /** Lowercase letters fed so far this round (2 = round done) */
@@ -127,11 +130,18 @@ export function SharkLevel({ roundIndex, onRoundComplete }: SharkLevelProps) {
     [rootRef]
   );
 
+  // The ghost follows the finger with no React render per move: the
+  // position goes straight into its CSS variables. State changes only when
+  // a drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
+
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, f: LetterPair) => {
       if (celebrating || drag) return; // one drag at a time, even in "both"
       e.currentTarget.setPointerCapture(e.pointerId);
       const p = toRoot(e.clientX, e.clientY);
+      movedRef.current = false;
       setDrag({ lower: f.lower, x: p.x, y: p.y });
     },
     [celebrating, drag, toRoot]
@@ -141,7 +151,9 @@ export function SharkLevel({ roundIndex, onRoundComplete }: SharkLevelProps) {
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag({ ...drag, x: p.x, y: p.y });
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 6) movedRef.current = true;
+      ghostRef.current?.style.setProperty("--pl-x", `${p.x}px`);
+      ghostRef.current?.style.setProperty("--pl-y", `${p.y}px`);
     },
     [drag, toRoot]
   );
@@ -151,7 +163,11 @@ export function SharkLevel({ roundIndex, onRoundComplete }: SharkLevelProps) {
       if (!drag) return;
       const fish = pair.find((p) => p.lower === drag.lower);
       setDrag(null);
-      if (!fish || fedLowers.includes(fish.lower)) return;
+      // a tap (no real movement) is not a drop — the fish was picked up and
+      // put straight back, which must never count as a feed or a miss
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved || !fish || fedLowers.includes(fish.lower)) return;
 
       // Which shark was the fish dropped on? Hit boxes are the sharks'
       // visible rects inflated by DROP_SLOP_PX — forgiving on purpose. When
@@ -229,7 +245,9 @@ export function SharkLevel({ roundIndex, onRoundComplete }: SharkLevelProps) {
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to the splash (router.back() did nothing in a fresh
+            // tab) — a lesson's home too
+            setScreen("splash");
           }}
         />
 
@@ -323,6 +341,7 @@ export function SharkLevel({ roundIndex, onRoundComplete }: SharkLevelProps) {
       {/* Drag ghost — root-relative absolute, never position:fixed */}
       {drag && (
         <div
+          ref={ghostRef}
           className="fs-ghost pl-at pointer-events-none absolute z-40"
           style={cssVars({ "--pl-x": `${drag.x}px`, "--pl-y": `${drag.y}px` })}
           aria-hidden="true"

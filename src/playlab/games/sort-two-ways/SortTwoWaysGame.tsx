@@ -5,20 +5,17 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
-import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
+import { useGameLesson } from "@shared/lesson/GameLesson";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
 import { useSortTwoWaysStore, type StwScreen } from "@games/sort-two-ways/store/sortTwoWaysStore";
-import { BOARDS } from "@games/sort-two-ways/constants/boards";
+import { BOARDS, MODULE_IDS } from "@games/sort-two-ways/constants/boards";
 import { StwHome } from "@games/sort-two-ways/components/StwHome";
 import { SortRound } from "@games/sort-two-ways/components/SortRound";
 import { StwComplete } from "@games/sort-two-ways/components/StwComplete";
 
 /** GAME_DEV: no `mode="wait"` on the screen router; the leaving screen takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 function toBucket(screen: StwScreen): "menu" | "play" {
   return screen === "home" ? "menu" : "play";
@@ -48,20 +45,27 @@ export function SortTwoWaysGame() {
   } = useSortTwoWaysStore();
 
   const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  /** Opened as ONE LESSON (one pair of sorts): the title shows only its
+   *  card, which (after the card) starts it; Back comes home to that title. */
+  const lessonKey = useGameLesson();
+  const lesson = MODULE_IDS.find((m) => m === lessonKey);
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "play" && module) setScreen(board >= BOARDS ? "complete" : "play");
+      // a lesson's play is always its own module
+      if (bucket === "play" && lesson && module !== lesson) start(lesson);
+      else if (bucket === "play" && module) setScreen(board >= BOARDS ? "complete" : "play");
       else setScreen("home");
     },
-    [setScreen, module, board]
+    [setScreen, start, module, board, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => toHome(),
+    // a lesson opens on the title too
+    onEnter: toHome,
     silentScreen: "home",
   });
 
@@ -72,8 +76,8 @@ export function SortTwoWaysGame() {
         <CandyDefs />
         <AnimatePresence>
           {screen === "home" && (
-            <motion.div key="home" className="stw-layer" {...SCREEN}>
-              <StwHome best={best} onPick={start} onExitPortal={exitPortal} />
+            <motion.div key="home" className="stw-layer" {...SCREEN_TRANSITION}>
+              <StwHome best={best} only={lesson} onPick={start} onExitPortal={exitPortal} />
             </motion.div>
           )}
           {screen === "play" && module && board < BOARDS && (
@@ -82,7 +86,7 @@ export function SortTwoWaysGame() {
             <motion.div
               key={`${module}-${Math.floor(board / 2)}`}
               className="stw-layer"
-              {...SCREEN}
+              {...SCREEN_TRANSITION}
             >
               <SortRound
                 module={module}
@@ -95,12 +99,12 @@ export function SortTwoWaysGame() {
             </motion.div>
           )}
           {screen === "complete" && module && (
-            <motion.div key="complete" className="stw-layer" {...SCREEN}>
+            <motion.div key="complete" className="stw-layer" {...SCREEN_TRANSITION}>
               <StwComplete
                 module={module}
                 misses={misses}
                 onPlayAgain={restart}
-                onChoose={toHome}
+                onChoose={lesson ? undefined : toHome}
                 onExitPortal={exitPortal}
                 onRecord={record}
               />

@@ -9,8 +9,8 @@ import { cssVars } from "@shared/styles/cssVars";
 import { playCorrectSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
 import { unit } from "@shared/utils/hash";
-import type { Piece } from "@games/shape-match/constants/shapes";
-import { ShapeGlyph, ShapeHole, Tick, Twinkle } from "@games/shape-match/components/ShapeArt";
+import type { Piece } from "@shared/art/shapes/shapes";
+import { ShapeGlyph, ShapeHole, Tick, Twinkle } from "@shared/art/shapes/ShapeArt";
 import { Banner } from "@games/shape-match/components/Banner";
 import { FLIGHT_MS, SHAKE_MS, useCarry } from "@games/shape-match/hooks/useCarry";
 import { useDemoHand } from "@games/shape-match/hooks/useDemoHand";
@@ -104,6 +104,8 @@ export function MatchBoard({
     registerHole,
     picked,
     drag,
+    ghostRef,
+    tilt,
     flight,
     near,
     wrong,
@@ -232,9 +234,11 @@ export function MatchBoard({
         <motion.span
           className="sm-ghost"
           data-thing="yes"
-          style={cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" })}
-          animate={{ rotate: drag.tilt }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          ref={ghostRef}
+          style={{
+            ...cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" }),
+            rotate: tilt,
+          }}
           aria-hidden="true"
         >
           <ShapeGlyph piece={pieces[drag.id]} />

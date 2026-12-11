@@ -53,7 +53,9 @@ export function LessonThumb({
         )}
         style={gameMeta ? { backgroundColor: gameMeta.colors.bg } : undefined}
       >
-        <div className="h-full w-full scale-90">
+        {/* the scene icon is square: fit it to the height and centre it, so a wide box
+            shows the whole picture instead of its top edge */}
+        <div className="aspect-square h-full max-h-full scale-90">
           <SceneIcon />
         </div>
       </div>
@@ -65,7 +67,7 @@ export function LessonThumb({
       className={cn(
         "flex items-center justify-center text-xl",
         className,
-        fallbackClassName ?? "bg-stone-100 text-stone-400"
+        fallbackClassName ?? "bg-lib-ink/5 text-lib-ink/40"
       )}
       style={
         gameMeta ? { backgroundColor: gameMeta.colors.bg, color: gameMeta.colors.text } : undefined

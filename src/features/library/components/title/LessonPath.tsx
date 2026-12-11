@@ -1,0 +1,617 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { ChevronLeft, ChevronRight, Loader2, Lock, Play } from "lucide-react";
+import type { GameTitleLesson } from "../../api";
+import { useMediaQuery } from "../../use-media-query";
+import { cn } from "@/lib/utils";
+import { LessonThumb } from "../LessonThumb";
+import { libButton, libChip, libPlanChip } from "../../theme";
+
+type Props = {
+  /** Lessons in play order. */
+  lessons: GameTitleLesson[];
+  launch: (lesson: GameTitleLesson) => void;
+  canPlay: (tier: GameTitleLesson["tier"]) => boolean;
+  startingId: string | null;
+};
+
+type Point = { x: number; y: number };
+
+/** A mouse or trackpad; touch screens have no hover. */
+const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+
+/**
+ * Every lesson as a stop on one winding path (the Lesson Map). Wide screens
+ * snake three stops a row; phones wind down the screen two across.
+ *
+ * A lesson's short description: with a mouse, hovering a stop shows it in a
+ * card and a click plays the lesson. Touch screens have no hover, so a tap
+ * shows it first — in a popover under the stop on a tablet, in a sheet from
+ * the bottom on a phone — with the Play button.
+ */
+export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const canHover = useMediaQuery(HOVER_QUERY);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const wide = width >= 640;
+  const disc = wide ? 104 : 84;
+  const stopWidth = wide ? 170 : 140;
+  const { points, height, pathD } = layoutPath(lessons.length, width, wide);
+
+  // where a child should begin: the first lesson this account can play
+  const startIndex = lessons.findIndex((l) => canPlay(l.tier));
+  const start = startIndex >= 0 ? points[startIndex] : undefined;
+
+  const closePeek = useCallback(() => setSelected(null), []);
+
+  useEffect(() => {
+    if (selected === null) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closePeek();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, closePeek]);
+
+  // a tablet popover closes on any tap outside it
+  useEffect(() => {
+    if (selected === null || !wide) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("[data-lesson-peek],[data-lesson-stop]")) return;
+      closePeek();
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [selected, wide, closePeek]);
+
+  function press(index: number) {
+    const lesson = lessons[index]!;
+    if (canHover) launch(lesson);
+    else setSelected(index === selected ? null : index);
+  }
+
+  const cardIndex = canHover ? hovered : null;
+
+  return (
+    <section>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-lib-ink text-2xl font-semibold sm:text-3xl">Lessons</h2>
+          <p className="text-lib-ink/60 mt-1 text-sm">
+            {lessons.length} stop{lessons.length === 1 ? "" : "s"} on one path · play them in order
+          </p>
+        </div>
+        <div className="text-lib-ink/70 flex gap-4 text-xs font-bold">
+          <span className="flex items-center gap-1.5">
+            <i className="border-lib-ink bg-lib-neon h-3.5 w-3.5 rounded-full border-2" /> Free
+          </span>
+          <span className="flex items-center gap-1.5">
+            <i className="border-lib-ink bg-lib-orange h-3.5 w-3.5 rounded-full border-2" /> Premium
+          </span>
+        </div>
+      </div>
+
+      <div ref={wrapRef} className="relative" style={{ height: width ? height : 320 }}>
+        {/* the map's ground: white, with a faint dot grid */}
+        <div className="border-lib-ink absolute inset-0 rounded-[28px] border-2 bg-white bg-[radial-gradient(rgba(27,37,71,0.09)_1.5px,transparent_1.5px)] [background-size:22px_22px] shadow-[0_5px_0_#1b2547]" />
+
+        {width > 0 && (
+          <>
+            <svg
+              className="pointer-events-none absolute inset-0"
+              width={width}
+              height={height}
+              aria-hidden
+            >
+              <path
+                d={pathD}
+                fill="none"
+                className="stroke-lib-violet/45"
+                strokeWidth={wide ? 9 : 7}
+                strokeLinecap="round"
+                strokeDasharray={wide ? "1 19" : "1 15"}
+              />
+            </svg>
+
+            <ol className="absolute inset-0">
+              {lessons.map((lesson, i) => {
+                const p = points[i]!;
+                const locked = !canPlay(lesson.tier);
+                const isStart = i === startIndex;
+                const active = i === cardIndex || i === selected;
+                return (
+                  <li
+                    key={lesson.id}
+                    className="absolute z-[2] text-center"
+                    style={{ left: p.x - stopWidth / 2, top: p.y - disc / 2, width: stopWidth }}
+                  >
+                    <button
+                      type="button"
+                      data-lesson-stop
+                      onClick={() => press(i)}
+                      onMouseEnter={() => setHovered(i)}
+                      onMouseLeave={() => setHovered((h) => (h === i ? null : h))}
+                      onFocus={() => setHovered(i)}
+                      onBlur={() => setHovered((h) => (h === i ? null : h))}
+                      aria-label={`Lesson ${i + 1}: ${lesson.name}${locked ? " (Premium)" : ""}`}
+                      className="relative mx-auto block rounded-full focus-visible:outline-none"
+                      style={{ width: disc, height: disc }}
+                    >
+                      <span
+                        className={cn(
+                          "border-lib-ink bg-lib-ink/5 absolute inset-0 overflow-hidden rounded-full border-4 shadow-[0_5px_0_#1b2547] transition",
+                          isStart && "ring-lib-neon ring-8",
+                          active && "-translate-y-1 shadow-[0_8px_0_#1b2547]",
+                          active && !isStart && "ring-lib-violet ring-4"
+                        )}
+                      >
+                        {/* picture → the PlayLab game's own icon → its glyph */}
+                        <LessonThumb
+                          thumbnailUrl={lesson.thumbnailUrl}
+                          fileId={lesson.fileId}
+                          className={cn("h-full w-full", locked && "grayscale-[0.5]")}
+                          fallbackClassName="text-3xl"
+                        />
+                        {(locked || startingId === lesson.id) && (
+                          <span className="absolute inset-0 grid place-items-center bg-white/25">
+                            <span className="bg-lib-ink/80 grid h-10 w-10 place-items-center rounded-full text-white">
+                              {startingId === lesson.id ? (
+                                <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                              ) : (
+                                <Lock className="h-4 w-4" aria-hidden />
+                              )}
+                            </span>
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className={cn(
+                          "border-lib-ink text-lib-ink absolute -top-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-extrabold",
+                          isStart ? "bg-lib-neon" : "bg-white"
+                        )}
+                      >
+                        {i + 1}
+                      </span>
+                    </button>
+                    <p className="text-lib-ink mt-2.5 text-[15px] leading-tight font-bold">
+                      {lesson.name}
+                    </p>
+                    <p className="mt-1 flex items-center justify-center">
+                      {lesson.tier === "PREMIUM" ? (
+                        <span className={cn(libChip, libPlanChip.PREMIUM, "py-px text-[10px]")}>
+                          <Lock className="h-2.5 w-2.5" aria-hidden /> Premium
+                        </span>
+                      ) : (
+                        <span className={cn(libChip, libPlanChip.FREE, "py-px text-[10px]")}>
+                          Free{isStart ? " · start here" : ""}
+                        </span>
+                      )}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {start && startIndex >= 0 && (
+              // desktop and phone: to the right of lesson 1; iPad (three across, narrow): above it
+              <StartBubble
+                style={
+                  !wide
+                    ? { left: start.x + disc / 2 + 12, top: start.y - 26 }
+                    : width >= 900
+                      ? { left: start.x + disc / 2 + 18, top: start.y - disc / 2 - 30 }
+                      : { left: start.x - 34, top: start.y - disc / 2 - 70 }
+                }
+                pointer={wide && width < 900 ? "down" : "left"}
+                onPlay={() => launch(lessons[startIndex]!)}
+                busy={startingId === lessons[startIndex]!.id}
+              />
+            )}
+
+            {cardIndex !== null && (
+              <HoverCard
+                lesson={lessons[cardIndex]!}
+                index={cardIndex}
+                point={points[cardIndex]!}
+                disc={disc}
+                width={width}
+                locked={!canPlay(lessons[cardIndex]!.tier)}
+              />
+            )}
+
+            {selected !== null && wide && (
+              <Popover
+                lesson={lessons[selected]!}
+                index={selected}
+                point={points[selected]!}
+                disc={disc}
+                width={width}
+                locked={!canPlay(lessons[selected]!.tier)}
+                busy={startingId === lessons[selected]!.id}
+                onPlay={() => launch(lessons[selected]!)}
+              />
+            )}
+          </>
+        )}
+      </div>
+
+      {selected !== null && !wide && (
+        <Sheet
+          lessons={lessons}
+          index={selected}
+          locked={!canPlay(lessons[selected]!.tier)}
+          busy={startingId === lessons[selected]!.id}
+          onPlay={() => launch(lessons[selected]!)}
+          onMove={setSelected}
+          onClose={closePeek}
+        />
+      )}
+    </section>
+  );
+}
+
+/** Stop positions and the dotted path between them, for a container `width` wide. */
+function layoutPath(count: number, width: number, wide: boolean) {
+  const points: Point[] = [];
+  if (width <= 0 || count === 0) return { points, height: 320, pathD: "" };
+
+  if (wide) {
+    const cols = 3;
+    const xs = [width / 6, width / 2, (width * 5) / 6];
+    const top = 150;
+    const rowH = 236;
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / cols);
+      const col = row % 2 === 0 ? i % cols : cols - 1 - (i % cols);
+      points.push({ x: xs[col]!, y: top + row * rowH });
+    }
+    const rows = Math.ceil(count / cols);
+    const height = top + (rows - 1) * rowH + 140;
+    let d = `M${points[0]!.x} ${points[0]!.y}`;
+    for (let i = 1; i < count; i++) {
+      const p = points[i - 1]!;
+      const q = points[i]!;
+      if (p.y === q.y) d += ` L${q.x} ${q.y}`;
+      else {
+        // turn at the end of a row, bulging out towards the edge
+        const bulge = (p.x > width / 2 ? 1 : -1) * Math.min(130, width * 0.13);
+        d += ` C${p.x + bulge} ${p.y}, ${q.x + bulge} ${q.y}, ${q.x} ${q.y}`;
+      }
+    }
+    return { points, height, pathD: d };
+  }
+
+  const xs = [width * 0.28, width * 0.72];
+  const top = 104;
+  const step = 128;
+  for (let i = 0; i < count; i++) points.push({ x: xs[i % 2]!, y: top + i * step });
+  const height = top + (count - 1) * step + 118;
+  let d = `M${points[0]!.x} ${points[0]!.y}`;
+  for (let i = 1; i < count; i++) {
+    const p = points[i - 1]!;
+    const q = points[i]!;
+    d += ` C${p.x} ${p.y + 66}, ${q.x} ${q.y - 66}, ${q.x} ${q.y}`;
+  }
+  return { points, height, pathD: d };
+}
+
+function StartBubble({
+  style,
+  pointer,
+  onPlay,
+  busy,
+}: {
+  style: CSSProperties;
+  pointer: "down" | "left";
+  onPlay: () => void;
+  busy: boolean;
+}) {
+  return (
+    <div
+      className="bg-lib-ink absolute z-[4] flex items-center gap-3 rounded-2xl py-2 pr-2 pl-4 text-white shadow-[0_4px_0_rgba(27,37,71,0.35)]"
+      style={style}
+    >
+      <span
+        className={cn(
+          "bg-lib-ink absolute h-4 w-4 rotate-45 rounded-sm",
+          pointer === "down" ? "-bottom-1.5 left-7" : "top-1/2 -left-1.5 -mt-2"
+        )}
+        aria-hidden
+      />
+      <span className="relative">
+        <span className="text-lib-neon block text-[10px] font-extrabold tracking-widest uppercase">
+          Free lesson
+        </span>
+        <span className="font-heading block text-[15px] font-semibold">Start here</span>
+      </span>
+      <button
+        type="button"
+        onClick={onPlay}
+        disabled={busy}
+        className="bg-lib-neon font-heading text-lib-ink relative inline-flex items-center gap-1.5 rounded-full border-2 border-white px-3.5 py-1 text-[13px] font-semibold transition hover:bg-white disabled:opacity-60"
+      >
+        {busy ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+        ) : (
+          <Play className="h-3 w-3 fill-current" aria-hidden />
+        )}
+        Play
+      </button>
+    </div>
+  );
+}
+
+function PeekText({
+  lesson,
+  index,
+  locked,
+  clamp,
+}: {
+  lesson: GameTitleLesson;
+  index: number;
+  locked: boolean;
+  clamp?: boolean;
+}) {
+  const premium = lesson.tier === "PREMIUM";
+  return (
+    <>
+      <LessonTierLine index={index} premium={premium} locked={locked} />
+      <p className="font-heading text-lib-ink mt-1.5 text-lg leading-tight font-semibold">
+        {lesson.name}
+      </p>
+      <p className={cn("text-lib-ink/70 mt-1.5 text-sm leading-relaxed", clamp && "line-clamp-4")}>
+        {lesson.description?.trim() || "No description for this lesson yet."}
+      </p>
+    </>
+  );
+}
+
+/** "LESSON 3" and its plan chip (with a lock when this account cannot play it). */
+function LessonTierLine({
+  index,
+  premium,
+  locked,
+}: {
+  index: number;
+  premium: boolean;
+  locked: boolean;
+}) {
+  return (
+    <p className="flex items-center gap-2">
+      <span className="text-lib-ink/55 text-[11px] font-extrabold tracking-[0.16em] uppercase">
+        Lesson {index + 1}
+      </span>
+      <span
+        className={cn(
+          libChip,
+          premium ? libPlanChip.PREMIUM : libPlanChip.FREE,
+          "py-px text-[10px]"
+        )}
+      >
+        {locked && <Lock className="h-2.5 w-2.5" aria-hidden />}
+        {premium ? "Premium" : "Free"}
+      </span>
+    </p>
+  );
+}
+
+function PlayButton({
+  locked,
+  busy,
+  onPlay,
+  className,
+}: {
+  locked: boolean;
+  busy: boolean;
+  onPlay: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPlay}
+      disabled={busy}
+      // a locked lesson asks for Premium in the Premium colour
+      className={libButton(
+        "primary",
+        "md",
+        cn("w-full", locked && "bg-lib-orange text-lib-ink hover:bg-lib-orange/85", className)
+      )}
+    >
+      {busy ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+      ) : locked ? null : (
+        <Play className="h-4 w-4 fill-current" aria-hidden />
+      )}
+      {locked ? "See Premium" : "Play"}
+    </button>
+  );
+}
+
+/** Mouse: the description beside the hovered stop. A click on the stop plays it. */
+function HoverCard({
+  lesson,
+  index,
+  point,
+  disc,
+  width,
+  locked,
+}: {
+  lesson: GameTitleLesson;
+  index: number;
+  point: Point;
+  disc: number;
+  width: number;
+  locked: boolean;
+}) {
+  const cardW = 260;
+  const onRight = point.x + disc / 2 + 16 + cardW <= width - 8;
+  const left = onRight ? point.x + disc / 2 + 16 : point.x - disc / 2 - 16 - cardW;
+  return (
+    <div
+      role="tooltip"
+      className="border-lib-ink pointer-events-none absolute z-[6] rounded-2xl border-2 bg-white p-4 shadow-[0_5px_0_#1b2547]"
+      style={{ left: Math.max(8, left), top: Math.max(8, point.y - 70), width: cardW }}
+    >
+      <span
+        className={cn(
+          "border-lib-ink absolute top-[62px] h-3.5 w-3.5 rotate-45 bg-white",
+          onRight ? "-left-[9px] border-b-2 border-l-2" : "-right-[9px] border-t-2 border-r-2"
+        )}
+        aria-hidden
+      />
+      <PeekText lesson={lesson} index={index} locked={locked} clamp />
+    </div>
+  );
+}
+
+/** Tablet: a tap shows the description in a popover under the stop. */
+function Popover({
+  lesson,
+  index,
+  point,
+  disc,
+  width,
+  locked,
+  busy,
+  onPlay,
+}: {
+  lesson: GameTitleLesson;
+  index: number;
+  point: Point;
+  disc: number;
+  width: number;
+  locked: boolean;
+  busy: boolean;
+  onPlay: () => void;
+}) {
+  const popW = 320;
+  const left = Math.min(Math.max(8, point.x - popW / 2), width - popW - 8);
+  const top = point.y + disc / 2 + 60;
+  return (
+    <div
+      data-lesson-peek
+      role="dialog"
+      aria-label={lesson.name}
+      className="border-lib-ink absolute z-[8] rounded-3xl border-2 bg-white p-5 shadow-[0_6px_0_#1b2547]"
+      style={{ left, top, width: popW }}
+    >
+      <span
+        className="border-lib-ink absolute -top-[9px] h-3.5 w-3.5 rotate-45 border-t-2 border-l-2 bg-white"
+        style={{ left: point.x - left - 7 }}
+        aria-hidden
+      />
+      <PeekText lesson={lesson} index={index} locked={locked} />
+      <PlayButton locked={locked} busy={busy} onPlay={onPlay} className="mt-4" />
+    </div>
+  );
+}
+
+/** Phone: a tap opens a sheet from the bottom, with the button under the thumb. */
+function Sheet({
+  lessons,
+  index,
+  locked,
+  busy,
+  onPlay,
+  onMove,
+  onClose,
+}: {
+  lessons: GameTitleLesson[];
+  index: number;
+  locked: boolean;
+  busy: boolean;
+  onPlay: () => void;
+  onMove: (index: number) => void;
+  onClose: () => void;
+}) {
+  const lesson = lessons[index]!;
+  const dragFrom = useRef<number | null>(null);
+  return (
+    <div className="fixed inset-0 z-50" data-lesson-peek>
+      <button
+        type="button"
+        aria-label="Close"
+        className="bg-lib-ink/50 absolute inset-0"
+        onClick={onClose}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={lesson.name}
+        className="border-lib-ink text-lib-ink absolute inset-x-0 bottom-0 rounded-t-[28px] border-t-2 bg-white px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        onTouchStart={(e) => (dragFrom.current = e.touches[0]?.clientY ?? null)}
+        onTouchEnd={(e) => {
+          const from = dragFrom.current;
+          const to = e.changedTouches[0]?.clientY;
+          dragFrom.current = null;
+          if (from != null && to != null && to - from > 60) onClose();
+        }}
+      >
+        <span className="bg-lib-ink/20 mx-auto mb-4 block h-1.5 w-10 rounded-full" aria-hidden />
+        <div className="flex items-center gap-3">
+          <span className="border-lib-ink bg-lib-ink/5 h-14 w-[5.5rem] shrink-0 overflow-hidden rounded-xl border-2">
+            <LessonThumb
+              thumbnailUrl={lesson.thumbnailUrl}
+              fileId={lesson.fileId}
+              className="h-full w-full"
+              fallbackClassName="text-2xl"
+            />
+          </span>
+          <div className="min-w-0">
+            <LessonTierLine index={index} premium={lesson.tier === "PREMIUM"} locked={locked} />
+            <p className="font-heading text-lib-ink mt-0.5 truncate text-lg font-semibold">
+              {lesson.name}
+            </p>
+          </div>
+        </div>
+        <p className="text-lib-ink/70 mt-3 text-[15px] leading-relaxed">
+          {lesson.description?.trim() || "No description for this lesson yet."}
+        </p>
+        <PlayButton locked={locked} busy={busy} onPlay={onPlay} className="mt-4 h-12 text-base" />
+        <div className="text-lib-ink/60 mt-4 flex justify-between text-sm font-bold">
+          {index > 0 ? (
+            <button
+              type="button"
+              onClick={() => onMove(index - 1)}
+              className="hover:text-lib-violet flex items-center gap-0.5"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden /> Lesson {index}
+            </button>
+          ) : (
+            <span />
+          )}
+          {index < lessons.length - 1 && (
+            <button
+              type="button"
+              onClick={() => onMove(index + 1)}
+              className="hover:text-lib-violet flex items-center gap-0.5"
+            >
+              Lesson {index + 2} <ChevronRight className="h-4 w-4" aria-hidden />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,16 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Character, CHARACTER_NAMES } from "@games/counting-numbers/components/Characters";
-import { Thing, ANT_COLORS } from "@games/counting-numbers/components/CountingArt";
-import { StarBurst } from "@games/counting-numbers/components/Placement";
-import type { CharacterId } from "@games/counting-numbers/constants/levels";
+import { Character, CHARACTER_NAMES } from "@shared/art/counting/Characters";
+import { Thing, ANT_COLORS } from "@shared/art/counting/CountingArt";
+import { StarBurst } from "@shared/art/counting/Placement";
+import type { CharacterId } from "@shared/art/counting-numbers/levels";
 import { Confetti } from "@shared/components/game/Confetti";
 import { cssVars } from "@shared/styles/cssVars";
 
 /**
  * The screens around the levels: the title, the friend who pops up between
- * levels, the pause sheet, and the summary at the end.
+ * levels, and the summary at the end.
  */
 
 /** TITLE — the name of the game over five ants, Pip waving from the corner,
@@ -94,25 +94,6 @@ export function CelebrationBreak({ id }: { id: CharacterId }) {
           <Character id={id} pose="cheer" />
         </motion.div>
       </motion.div>
-    </motion.div>
-  );
-}
-
-/** PAUSED — everything under it waits. One big way back in. */
-export function PauseSheet({ onResume }: { onResume: () => void }) {
-  return (
-    <motion.div
-      className="cn-pause"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      <button type="button" className="cn-pause-play" onClick={onResume} aria-label="Play">
-        <svg viewBox="0 0 40 40" className="h-full w-full" aria-hidden="true">
-          <path d="M13 8 L32 20 L13 32 Z" fill="#FFFFFF" />
-        </svg>
-      </button>
     </motion.div>
   );
 }

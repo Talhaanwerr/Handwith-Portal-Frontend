@@ -1,6 +1,6 @@
 "use client";
 
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { RocketArt } from "@games/rhyme-rocket/components/RocketArt";
 import type { ModuleId } from "@games/rhyme-rocket/constants/rounds";
 

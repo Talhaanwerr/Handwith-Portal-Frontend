@@ -7,6 +7,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { useSpring } from "framer-motion";
 import { findDropTarget, registerTarget, toRootPoint } from "@shared/utils/pointer";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { playPickUpSound, playSnapSound, playThudSound } from "@shared/audio/sfx";
@@ -118,6 +119,16 @@ export function useCarry({
   /** The same drag, readable from a window listener, where state would be
    *  whatever it was when the listener was attached. */
   const dragRef = useRef<CarryDrag | null>(null);
+  /**
+   * The carried ghost, moved WITHOUT a React render: each finger move writes
+   * its `--sm-x`/`--sm-y` straight onto the element and its lean into this
+   * spring. State only changes when the drag starts or ends, or when the
+   * place under the finger changes — a render per move redrew the board.
+   */
+  const ghostRef = useRef<HTMLElement | null>(null);
+  const tilt = useSpring(0, { stiffness: 260, damping: 18 });
+  /** The lit place, readable without waiting for a render. */
+  const nearRef = useRef<number | null>(null);
   const [flight, setFlight] = useState<CarryFlight | null>(null);
   /** The place the finger is over right now — it lights up. */
   const [near, setNear] = useState<number | null>(null);
@@ -267,11 +278,13 @@ export function useCarry({
       playPickUpSound();
       const point = toRoot(event.clientX, event.clientY);
       dragRef.current = { id, x: point.x, y: point.y, tilt: 0 };
+      tilt.jump(0);
       setDrag(dragRef.current);
       setPicked(null);
+      nearRef.current = null;
       setNear(null);
     },
-    [locked, flight, toRoot, countTouch]
+    [locked, flight, toRoot, countTouch, tilt]
   );
 
   /**
@@ -288,11 +301,24 @@ export function useCarry({
       const point = toRoot(clientX, clientY);
       const travelled = point.x - current.x;
       const lean = Math.max(-MAX_TILT, Math.min(MAX_TILT, current.tilt * 0.6 + travelled * 0.7));
-      dragRef.current = { ...current, x: point.x, y: point.y, tilt: Number(lean.toFixed(2)) };
-      setDrag(dragRef.current);
-      setNear(findDropTarget(holeRefs.current, clientX, clientY, DROP_SLOP_PX, isOpen));
+      const next = { ...current, x: point.x, y: point.y, tilt: Number(lean.toFixed(2)) };
+      dragRef.current = next;
+      tilt.set(next.tilt);
+      const ghost = ghostRef.current;
+      if (ghost) {
+        ghost.style.setProperty("--sm-x", `${next.x}px`);
+        ghost.style.setProperty("--sm-y", `${next.y}px`);
+      }
+      // render only when the lit place changes — and bring the drag state up
+      // to date then, so that render puts the ghost where the finger is
+      const over = findDropTarget(holeRefs.current, clientX, clientY, DROP_SLOP_PX, isOpen);
+      if (over !== nearRef.current) {
+        nearRef.current = over;
+        setNear(over);
+        setDrag(next);
+      }
     },
-    [toRoot, isOpen]
+    [toRoot, isOpen, tilt]
   );
 
   /** The finger lets go. */
@@ -302,6 +328,7 @@ export function useCarry({
       if (!current) return;
       dragRef.current = null;
       setDrag(null);
+      nearRef.current = null;
       setNear(null);
       const over = findDropTarget(holeRefs.current, clientX, clientY, DROP_SLOP_PX, isOpen);
       // let go over open ground: the thing is simply home again, no fuss
@@ -362,6 +389,10 @@ export function useCarry({
     centreOf,
     picked,
     drag,
+    /** ref={ghostRef} on the carried ghost: moves follow the finger there. */
+    ghostRef,
+    /** style={{ rotate: tilt }} on the carried ghost: its lean. */
+    tilt,
     flight,
     /** The place the finger is over: light it up. */
     near,

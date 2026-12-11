@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { LitSign, ShowPicture, ShowStage } from "@games/phonics-show/components/ShowStage";
-import { ShowGuideBar, ShowHand, lineText } from "@games/phonics-show/components/ShowGuide";
+import { LitSign, ShowPicture, ShowStage } from "@shared/kits/show/components/ShowStage";
+import { ShowGuideBar, ShowHand, lineText } from "@shared/kits/show/components/ShowGuide";
 import { ROUNDS, TOTAL_ROUNDS, oddOf } from "@games/odd-sound/constants/rounds";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
@@ -87,6 +87,17 @@ export function OddRound({ index, onSolved, onBack, onExitPortal }: OddRoundProp
       };
     },
     [round, index]
+  );
+
+  /** The cancel of the last "hear again" run, so a newer one (or leaving the
+   *  round) stops the old one from moving the cards and the bar. */
+  const hearCancel = useRef<() => void>(() => {});
+  useEffect(
+    () => () => {
+      hearCancel.current();
+      hearCancel.current = () => {};
+    },
+    [index]
   );
 
   // a new round: name the four, then ask
@@ -185,7 +196,8 @@ export function OddRound({ index, onSolved, onBack, onExitPortal }: OddRoundProp
             onClick={() => {
               if (!ready || solved) return;
               playClickSound();
-              nameAll([], () => {});
+              hearCancel.current();
+              hearCancel.current = nameAll([], () => {});
             }}
             aria-label="Hear the four words again"
           >

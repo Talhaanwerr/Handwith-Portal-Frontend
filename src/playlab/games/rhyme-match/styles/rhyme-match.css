@@ -102,6 +102,12 @@
 .rym-opt.is-away {
   visibility: hidden;
 }
+/* a wrong picture stays crossed out and cannot be dragged again */
+.rym-opt.is-wrong {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: default;
+}
 .rym-opt.is-hint {
   animation: rym-hint 1.1s ease-in-out infinite;
 }

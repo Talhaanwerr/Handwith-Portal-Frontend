@@ -1,8 +1,8 @@
 "use client";
 
 import { memo } from "react";
-import { PirateWorld } from "@games/pirate-match/components/MatchScreens";
-import { IslandMound } from "@shared/components/pirate/PirateOcean";
+import { PirateWorld } from "@shared/worlds/pirate/PirateWorld";
+import { IslandMound } from "@shared/worlds/pirate/PirateOcean";
 
 /**
  * WHAT'S INSIDE?'S WORLD — Pirate Match's cove, reused as it is (the layered

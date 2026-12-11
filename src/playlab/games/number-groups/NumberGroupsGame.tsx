@@ -1,15 +1,15 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
 import { useNumberGroupsStore } from "@games/number-groups/store/numberGroupsStore";
 import { MODULES, VOICE, type ModuleId } from "@games/number-groups/constants/rounds";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { PlayroomWorld } from "@games/number-groups/components/NgWorlds";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { PlayroomWorld } from "@shared/worlds/NgWorlds";
 import { ModuleMini } from "@games/number-groups/components/NgMinis";
 import { PlatesRound } from "@games/number-groups/components/PlatesRound";
 import { CardsRound } from "@games/number-groups/components/CardsRound";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 
 const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
   plates: PlatesRound,

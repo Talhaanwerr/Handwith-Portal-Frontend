@@ -1,10 +1,10 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { LEVEL_NAMES, type Level } from "@games/jigsaw-fun/constants/levels";
-import { PuzzleShell } from "@games/jigsaw-fun/components/PuzzleShell";
-import type { PuzzleCard } from "@games/jigsaw-fun/components/PuzzleHome";
-import type { PuzzleFinale } from "@games/jigsaw-fun/components/PuzzleComplete";
+import { Picture } from "@shared/art/PictureArt";
+import { LEVEL_NAMES, type Level } from "@shared/kits/puzzles/constants/levels";
+import { PuzzleShell } from "@shared/kits/puzzles/components/PuzzleShell";
+import type { PuzzleCard } from "@shared/kits/puzzles/components/PuzzleHome";
+import type { PuzzleFinale } from "@shared/kits/puzzles/components/PuzzleComplete";
 import { useTangramTownStore } from "@games/tangram-town/store/tangramTownStore";
 import { Studio } from "@games/tangram-town/components/Studio";
 import { TtLevels } from "@games/tangram-town/components/TtLevels";

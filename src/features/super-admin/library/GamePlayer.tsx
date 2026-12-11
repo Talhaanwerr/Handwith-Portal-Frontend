@@ -6,6 +6,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useEffect,
   useState,
   type ComponentType,
   type LazyExoticComponent,
@@ -13,7 +14,11 @@ import {
 import { GAMES } from "@/constants/games";
 import { HowToPlay } from "@shared/components/ui/HowToPlay";
 import { HowToPlayProvider } from "@shared/components/ui/HowToPlayGate";
-import { GATED_GAMES, howToPlayFor } from "@shared/constants/howToPlay";
+import { GATED_GAMES, LESSON_HOME_GAMES, howToPlayFor } from "@shared/constants/howToPlay";
+import { GAME_LESSON_BY_ID } from "@/constants/gameLessons";
+import { GameLessonProvider } from "@shared/lesson/GameLesson";
+import { setPortalRoute } from "@shared/constants/routes";
+import { GameErrorBoundary, GameLoading, GameMissing } from "./GameFallbacks";
 
 const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
   "letter-tracing": lazy(() =>
@@ -32,9 +37,6 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
   ),
   "dino-dig": lazy(() =>
     import("@games/dino-dig/AlphabetDinoDigGame").then((m) => ({ default: m.AlphabetDinoDigGame }))
-  ),
-  "letter-treats": lazy(() =>
-    import("@games/letter-treats/LetterTreatsGame").then((m) => ({ default: m.LetterTreatsGame }))
   ),
   "feed-the-shark": lazy(() =>
     import("@games/feed-the-shark/FeedTheSharkGame").then((m) => ({ default: m.FeedTheSharkGame }))
@@ -144,184 +146,278 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
     import("@games/rhyme-train/RhymeTrainGame").then((m) => ({ default: m.RhymeTrainGame }))
   ),
   "shape-circle": lazy(() =>
-    import("@games/shape-circle/ShapeCircleGame").then((m) => ({ default: m.ShapeCircleGame }))
+    import("@shared/kits/shape-lesson/series").then((m) => ({ default: m.ShapeCircleGame }))
   ),
   "shape-square": lazy(() =>
-    import("@games/shape-square/ShapeSquareGame").then((m) => ({ default: m.ShapeSquareGame }))
+    import("@shared/kits/shape-lesson/series").then((m) => ({ default: m.ShapeSquareGame }))
   ),
   "shape-triangle": lazy(() =>
-    import("@games/shape-triangle/ShapeTriangleGame").then((m) => ({
+    import("@shared/kits/shape-lesson/series").then((m) => ({
       default: m.ShapeTriangleGame,
     }))
   ),
   "shape-rectangle": lazy(() =>
-    import("@games/shape-rectangle/ShapeRectangleGame").then((m) => ({
+    import("@shared/kits/shape-lesson/series").then((m) => ({
       default: m.ShapeRectangleGame,
     }))
   ),
   "shape-star": lazy(() =>
-    import("@games/shape-star/ShapeStarGame").then((m) => ({ default: m.ShapeStarGame }))
+    import("@shared/kits/shape-lesson/series").then((m) => ({ default: m.ShapeStarGame }))
   ),
   "words-animals": lazy(() =>
-    import("@games/words-animals/WordsAnimalsGame").then((m) => ({ default: m.WordsAnimalsGame }))
+    import("@shared/kits/word-lesson/series").then((m) => ({ default: m.WordsAnimalsGame }))
   ),
   "words-food": lazy(() =>
-    import("@games/words-food/WordsFoodGame").then((m) => ({ default: m.WordsFoodGame }))
+    import("@shared/kits/word-lesson/series").then((m) => ({ default: m.WordsFoodGame }))
   ),
   "words-home": lazy(() =>
-    import("@games/words-home/WordsHomeGame").then((m) => ({ default: m.WordsHomeGame }))
+    import("@shared/kits/word-lesson/series").then((m) => ({ default: m.WordsHomeGame }))
   ),
   "words-out": lazy(() =>
-    import("@games/words-out/WordsOutGame").then((m) => ({ default: m.WordsOutGame }))
+    import("@shared/kits/word-lesson/series").then((m) => ({ default: m.WordsOutGame }))
   ),
   "words-body": lazy(() =>
-    import("@games/words-body/WordsBodyGame").then((m) => ({ default: m.WordsBodyGame }))
+    import("@shared/kits/word-lesson/series").then((m) => ({ default: m.WordsBodyGame }))
   ),
   "word-builder-a": lazy(() =>
-    import("@games/word-builder-a/WordBuilderAGame").then((m) => ({
+    import("@shared/kits/word-builder/series").then((m) => ({
       default: m.WordBuilderAGame,
     }))
   ),
   "word-builder-e": lazy(() =>
-    import("@games/word-builder-e/WordBuilderEGame").then((m) => ({
+    import("@shared/kits/word-builder/series").then((m) => ({
       default: m.WordBuilderEGame,
     }))
   ),
   "word-builder-i": lazy(() =>
-    import("@games/word-builder-i/WordBuilderIGame").then((m) => ({
+    import("@shared/kits/word-builder/series").then((m) => ({
       default: m.WordBuilderIGame,
     }))
   ),
   "word-builder-o": lazy(() =>
-    import("@games/word-builder-o/WordBuilderOGame").then((m) => ({
+    import("@shared/kits/word-builder/series").then((m) => ({
       default: m.WordBuilderOGame,
     }))
   ),
   "word-builder-u": lazy(() =>
-    import("@games/word-builder-u/WordBuilderUGame").then((m) => ({
+    import("@shared/kits/word-builder/series").then((m) => ({
       default: m.WordBuilderUGame,
     }))
   ),
   "rainbow-words-red": lazy(() =>
-    import("@games/rainbow-words-red/RainbowWordsRedGame").then((m) => ({
+    import("@shared/kits/rainbow-words/series").then((m) => ({
       default: m.RainbowWordsRedGame,
     }))
   ),
   "rainbow-words-orange": lazy(() =>
-    import("@games/rainbow-words-orange/RainbowWordsOrangeGame").then((m) => ({
+    import("@shared/kits/rainbow-words/series").then((m) => ({
       default: m.RainbowWordsOrangeGame,
     }))
   ),
   "rainbow-words-yellow": lazy(() =>
-    import("@games/rainbow-words-yellow/RainbowWordsYellowGame").then((m) => ({
+    import("@shared/kits/rainbow-words/series").then((m) => ({
       default: m.RainbowWordsYellowGame,
     }))
   ),
   "rainbow-words-green": lazy(() =>
-    import("@games/rainbow-words-green/RainbowWordsGreenGame").then((m) => ({
+    import("@shared/kits/rainbow-words/series").then((m) => ({
       default: m.RainbowWordsGreenGame,
     }))
   ),
   "rainbow-words-blue": lazy(() =>
-    import("@games/rainbow-words-blue/RainbowWordsBlueGame").then((m) => ({
+    import("@shared/kits/rainbow-words/series").then((m) => ({
       default: m.RainbowWordsBlueGame,
     }))
   ),
   "rainbow-words-indigo": lazy(() =>
-    import("@games/rainbow-words-indigo/RainbowWordsIndigoGame").then((m) => ({
+    import("@shared/kits/rainbow-words/series").then((m) => ({
       default: m.RainbowWordsIndigoGame,
     }))
   ),
   "rainbow-words-violet": lazy(() =>
-    import("@games/rainbow-words-violet/RainbowWordsVioletGame").then((m) => ({
+    import("@shared/kits/rainbow-words/series").then((m) => ({
       default: m.RainbowWordsVioletGame,
     }))
   ),
+  "try-it-float": lazy(() =>
+    import("@shared/kits/try-it/series").then((m) => ({
+      default: m.TryItFloatGame,
+    }))
+  ),
+  "try-it-roll": lazy(() =>
+    import("@shared/kits/try-it/series").then((m) => ({
+      default: m.TryItRollGame,
+    }))
+  ),
+  "feed-me-farm": lazy(() =>
+    import("@shared/kits/feed-me/series").then((m) => ({
+      default: m.FeedMeFarmGame,
+    }))
+  ),
+  "feed-me-jungle": lazy(() =>
+    import("@shared/kits/feed-me/series").then((m) => ({
+      default: m.FeedMeJungleGame,
+    }))
+  ),
+  "feed-me-wild": lazy(() =>
+    import("@shared/kits/feed-me/series").then((m) => ({
+      default: m.FeedMeWildGame,
+    }))
+  ),
+  "goes-together-weather": lazy(() =>
+    import("@shared/kits/goes-together/series").then((m) => ({
+      default: m.GoesTogetherWeatherGame,
+    }))
+  ),
+  "goes-together-homes": lazy(() =>
+    import("@shared/kits/goes-together/series").then((m) => ({
+      default: m.GoesTogetherHomesGame,
+    }))
+  ),
+  "goes-together-things": lazy(() =>
+    import("@shared/kits/goes-together/series").then((m) => ({
+      default: m.GoesTogetherThingsGame,
+    }))
+  ),
+  "big-small-animals": lazy(() =>
+    import("@shared/kits/big-small/series").then((m) => ({
+      default: m.BigSmallAnimalsGame,
+    }))
+  ),
+  "big-small-food": lazy(() =>
+    import("@shared/kits/big-small/series").then((m) => ({
+      default: m.BigSmallFoodGame,
+    }))
+  ),
+  "big-small-toys": lazy(() =>
+    import("@shared/kits/big-small/series").then((m) => ({
+      default: m.BigSmallToysGame,
+    }))
+  ),
+  "peek-a-boo-garden": lazy(() =>
+    import("@shared/kits/peek-a-boo/series").then((m) => ({
+      default: m.PeekABooGardenGame,
+    }))
+  ),
+  "peek-a-boo-home": lazy(() =>
+    import("@shared/kits/peek-a-boo/series").then((m) => ({
+      default: m.PeekABooHomeGame,
+    }))
+  ),
+  "peek-a-boo-farm": lazy(() =>
+    import("@shared/kits/peek-a-boo/series").then((m) => ({
+      default: m.PeekABooFarmGame,
+    }))
+  ),
+  "make-it-garden": lazy(() =>
+    import("@shared/kits/make-it/series").then((m) => ({
+      default: m.MakeItGardenGame,
+    }))
+  ),
+  "make-it-sky": lazy(() =>
+    import("@shared/kits/make-it/series").then((m) => ({
+      default: m.MakeItSkyGame,
+    }))
+  ),
+  "make-it-party": lazy(() =>
+    import("@shared/kits/make-it/series").then((m) => ({
+      default: m.MakeItPartyGame,
+    }))
+  ),
   "our-world-animals": lazy(() =>
-    import("@games/our-world-animals/OurWorldAnimalsGame").then((m) => ({
+    import("@shared/kits/our-world/series").then((m) => ({
       default: m.OurWorldAnimalsGame,
     }))
   ),
   "our-world-sea": lazy(() =>
-    import("@games/our-world-sea/OurWorldSeaGame").then((m) => ({
+    import("@shared/kits/our-world/series").then((m) => ({
       default: m.OurWorldSeaGame,
     }))
   ),
   "our-world-road": lazy(() =>
-    import("@games/our-world-road/OurWorldRoadGame").then((m) => ({
+    import("@shared/kits/our-world/series").then((m) => ({
       default: m.OurWorldRoadGame,
     }))
   ),
   "our-world-food": lazy(() =>
-    import("@games/our-world-food/OurWorldFoodGame").then((m) => ({
+    import("@shared/kits/our-world/series").then((m) => ({
       default: m.OurWorldFoodGame,
     }))
   ),
   "our-world-play": lazy(() =>
-    import("@games/our-world-play/OurWorldPlayGame").then((m) => ({
+    import("@shared/kits/our-world/series").then((m) => ({
       default: m.OurWorldPlayGame,
     }))
   ),
   "our-world-body": lazy(() =>
-    import("@games/our-world-body/OurWorldBodyGame").then((m) => ({
+    import("@shared/kits/our-world/series").then((m) => ({
       default: m.OurWorldBodyGame,
     }))
   ),
   "sticker-studio-garden": lazy(() =>
-    import("@games/sticker-studio-garden/StickerStudioGardenGame").then((m) => ({
+    import("@shared/kits/sticker-studio/series").then((m) => ({
       default: m.StickerStudioGardenGame,
     }))
   ),
   "sticker-studio-space": lazy(() =>
-    import("@games/sticker-studio-space/StickerStudioSpaceGame").then((m) => ({
+    import("@shared/kits/sticker-studio/series").then((m) => ({
       default: m.StickerStudioSpaceGame,
     }))
   ),
   "sticker-studio-farm": lazy(() =>
-    import("@games/sticker-studio-farm/StickerStudioFarmGame").then((m) => ({
+    import("@shared/kits/sticker-studio/series").then((m) => ({
       default: m.StickerStudioFarmGame,
     }))
   ),
   "sticker-studio-park": lazy(() =>
-    import("@games/sticker-studio-park/StickerStudioParkGame").then((m) => ({
+    import("@shared/kits/sticker-studio/series").then((m) => ({
       default: m.StickerStudioParkGame,
     }))
   ),
   "sticker-studio-street": lazy(() =>
-    import("@games/sticker-studio-street/StickerStudioStreetGame").then((m) => ({
+    import("@shared/kits/sticker-studio/series").then((m) => ({
       default: m.StickerStudioStreetGame,
     }))
   ),
   "sticker-studio-party": lazy(() =>
-    import("@games/sticker-studio-party/StickerStudioPartyGame").then((m) => ({
+    import("@shared/kits/sticker-studio/series").then((m) => ({
       default: m.StickerStudioPartyGame,
     }))
   ),
   "colours-road": lazy(() =>
-    import("@games/colours-road/ColoursRoadGame").then((m) => ({ default: m.ColoursRoadGame }))
+    import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursRoadGame }))
+  ),
+  "magic-fill": lazy(() =>
+    import("@games/magic-fill/MagicFillGame").then((m) => ({ default: m.MagicFillGame }))
+  ),
+  "paint-number": lazy(() =>
+    import("@games/paint-number/PaintNumberGame").then((m) => ({ default: m.PaintNumberGame }))
+  ),
+  "glow-studio": lazy(() =>
+    import("@games/glow-studio/GlowStudioGame").then((m) => ({ default: m.GlowStudioGame }))
   ),
   "colours-sea": lazy(() =>
-    import("@games/colours-sea/ColoursSeaGame").then((m) => ({ default: m.ColoursSeaGame }))
+    import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursSeaGame }))
   ),
   "colours-sky": lazy(() =>
-    import("@games/colours-sky/ColoursSkyGame").then((m) => ({ default: m.ColoursSkyGame }))
+    import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursSkyGame }))
   ),
   "colours-space": lazy(() =>
-    import("@games/colours-space/ColoursSpaceGame").then((m) => ({ default: m.ColoursSpaceGame }))
+    import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursSpaceGame }))
   ),
   "colours-emergency": lazy(() =>
-    import("@games/colours-emergency/ColoursEmergencyGame").then((m) => ({
+    import("@shared/kits/magic-colours/series").then((m) => ({
       default: m.ColoursEmergencyGame,
     }))
   ),
   "colours-build": lazy(() =>
-    import("@games/colours-build/ColoursBuildGame").then((m) => ({ default: m.ColoursBuildGame }))
+    import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursBuildGame }))
   ),
   "fruit-easy": lazy(() =>
-    import("@games/fruit-easy/FruitEasyGame").then((m) => ({ default: m.FruitEasyGame }))
+    import("@shared/kits/fruit-puzzles/series").then((m) => ({ default: m.FruitEasyGame }))
   ),
   "fruit-tricky": lazy(() =>
-    import("@games/fruit-tricky/FruitTrickyGame").then((m) => ({ default: m.FruitTrickyGame }))
+    import("@shared/kits/fruit-puzzles/series").then((m) => ({ default: m.FruitTrickyGame }))
   ),
   "math-maze": lazy(() =>
     import("@games/math-maze/MathMazeGame").then((m) => ({ default: m.MathMazeGame }))
@@ -443,6 +539,9 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
 interface GamePlayerProps {
   gameId: string;
   className?: string;
+  /** Where the game's own "Back to Games" goes — the page it was opened
+   *  from. Default: the admin Library (the admin preview). */
+  exitTo?: string;
 }
 
 /**
@@ -457,14 +556,26 @@ interface GamePlayerProps {
  * music or narration starts behind it. Either way nothing starts until the
  * child presses Play.
  */
-export function GamePlayer({ gameId, className }: GamePlayerProps) {
-  const Game = GAME_COMPONENTS[gameId];
-  const steps = howToPlayFor(gameId);
+export function GamePlayer({ gameId, className, exitTo }: GamePlayerProps) {
+  // every game's "Back to Games" returns to the page that opened it
+  useEffect(() => {
+    setPortalRoute(exitTo);
+    return () => setPortalRoute();
+  }, [exitTo]);
+  // A LESSON of a split game opens its game, told which part to play.
+  const lesson = GAME_LESSON_BY_ID.get(gameId);
+  const baseId = lesson?.game ?? gameId;
+  const Game = GAME_COMPONENTS[baseId];
+  const steps = howToPlayFor(baseId, lesson?.key);
   const title = GAMES.find((g) => g.id === gameId)?.title;
   // Keyed by game id, so opening another game shows its own card again.
   const [startedId, setStartedId] = useState<string | null>(null);
   const start = useCallback(() => setStartedId(gameId), [gameId]);
-  const gated = GATED_GAMES.has(gameId);
+  // A lesson opens on its game's home screen and gets the card from that
+  // screen's Play (LESSON_HOME_GAMES); a lesson whose game does not do that
+  // yet gets the card first, before the game mounts.
+  const lessonHome = !!lesson && LESSON_HOME_GAMES.has(baseId);
+  const gated = lesson ? lessonHome : GATED_GAMES.has(baseId);
   const started = gated || startedId === gameId || !steps;
 
   return (
@@ -476,15 +587,26 @@ export function GamePlayer({ gameId, className }: GamePlayerProps) {
     >
       {Game ? (
         started ? (
-          <HowToPlayProvider gameId={gameId} title={title}>
-            <Suspense fallback={null}>
-              <Game />
-            </Suspense>
+          <HowToPlayProvider
+            gameId={baseId}
+            title={title}
+            shown={!!lesson && !lessonHome}
+            lessonKey={lesson?.key}
+          >
+            <GameLessonProvider lesson={lesson?.key}>
+              <GameErrorBoundary>
+                <Suspense fallback={<GameLoading />}>
+                  <Game />
+                </Suspense>
+              </GameErrorBoundary>
+            </GameLessonProvider>
           </HowToPlayProvider>
         ) : (
           <HowToPlay gameTitle={title} steps={steps} onPlay={start} onClose={start} />
         )
-      ) : null}
+      ) : (
+        <GameMissing />
+      )}
     </div>
   );
 }

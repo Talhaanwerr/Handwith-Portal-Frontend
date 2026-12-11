@@ -4,7 +4,7 @@ import Link from "next/link";
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, Play } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { libraryApi } from "@/features/library/api";
 import {
@@ -20,8 +20,16 @@ import { parseLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { libraryTokenManager } from "@/lib/library-token";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { ChildSelectModal } from "@/features/library/components/ChildSelectModal";
+import {
+  DetailFact,
+  DetailPlanChip,
+  PlayCardHead,
+  detailNoticeClass,
+  playCardClass,
+} from "@/features/library/components/DetailParts";
 import { LessonThumb } from "@/features/library/components/LessonThumb";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { libButton, libEyebrow, libLink, libMarker } from "@/features/library/theme";
 import { ApiError } from "@/lib/api-error";
 
 function readLibraryTierFromCookie(): "FREE" | "PREMIUM" | null {
@@ -141,17 +149,19 @@ export default function LessonPlayPage({ params }: Props) {
 
   if (lessonQuery.isLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center gap-2 text-stone-500">
-        <Loader2 className="h-5 w-5 animate-spin" /> Loading…
+      <div className="text-lib-ink/60 flex min-h-[60vh] items-center justify-center gap-2 font-semibold">
+        <Loader2 className="text-lib-violet h-5 w-5 animate-spin" /> Loading…
       </div>
     );
   }
 
   if (lessonQuery.isError || !lesson || !parentTitle) {
     return (
-      <div className="space-y-3 py-16 text-center">
-        <p className="text-stone-700">Lesson not found or no longer available.</p>
-        <Link href={ROUTES.LIBRARY_TITLE} className="text-sm text-indigo-600 hover:underline">
+      <div className="border-lib-ink/20 space-y-4 rounded-3xl border-2 border-dashed bg-white/60 py-16 text-center">
+        <p className="font-heading text-lib-ink text-xl font-semibold">
+          Lesson not found or no longer available.
+        </p>
+        <Link href={ROUTES.LIBRARY_TITLE} className={libButton("secondary", "sm")}>
           Back to games
         </Link>
       </div>
@@ -163,62 +173,64 @@ export default function LessonPlayPage({ params }: Props) {
   return (
     <article className="mx-auto max-w-3xl space-y-8">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-stone-500">
-        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-stone-800">
+      <nav
+        aria-label="Breadcrumb"
+        className="text-lib-ink/55 flex flex-wrap items-center gap-2 text-sm font-semibold"
+      >
+        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-violet">
           Games
         </Link>
-        <span>›</span>
-        <Link href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`} className="hover:text-stone-800">
+        <span aria-hidden>›</span>
+        <Link href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`} className="hover:text-lib-violet">
           {parentTitle.name}
         </Link>
-        <span>›</span>
-        <span className="text-stone-700">{lesson.name}</span>
+        <span aria-hidden>›</span>
+        <span className="text-lib-ink">{lesson.name}</span>
       </nav>
 
       <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-start">
         {/* Left: thumbnail + details */}
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+          <div className="border-lib-ink bg-lib-ink/5 overflow-hidden rounded-3xl border-2 shadow-[0_5px_0_#1b2547]">
             <LessonThumb
               thumbnailUrl={lesson.thumbnailUrl || parentTitle.thumbnailUrl}
               fileId={lesson.fileId}
               className="aspect-[16/10] w-full"
-              fallbackClassName="bg-stone-100 text-5xl"
+              fallbackClassName="bg-lib-ink/5 text-5xl"
             />
           </div>
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium tracking-wide text-stone-500 uppercase">
-              {CATEGORY_LABELS[parentTitle.category] ?? parentTitle.category}
-              {" · "}
-              {lesson.tier === "PREMIUM" ? "Premium" : "Free"}
+          <div className="space-y-2.5 pt-2">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className={libEyebrow}>
+                {CATEGORY_LABELS[parentTitle.category] ?? parentTitle.category}
+              </span>
+              <DetailPlanChip tier={lesson.tier} />
             </p>
-            <h1 className="font-serif text-3xl text-stone-900">{lesson.name}</h1>
-            <p className="text-sm text-stone-500">
+            <h1 className="font-heading text-lib-ink text-3xl font-semibold sm:text-4xl">
+              <span className={libMarker}>{lesson.name}</span>
+            </h1>
+            <p className="text-lib-ink/60 text-sm">
               Part of{" "}
-              <Link
-                href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`}
-                className="text-indigo-600 hover:underline"
-              >
+              <Link href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`} className={libLink}>
                 {parentTitle.name}
               </Link>
             </p>
-            {lesson.description && <p className="text-stone-600">{lesson.description}</p>}
+            {lesson.description && (
+              <p className="text-lib-ink/75 leading-relaxed">{lesson.description}</p>
+            )}
           </div>
 
-          <dl className="grid grid-cols-2 gap-3 text-sm text-stone-600 sm:grid-cols-3">
-            <div>
-              <dt className="text-stone-400">Age</dt>
-              <dd>{AGE_LABELS[parentTitle.ageRange] ?? parentTitle.ageRange}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-400">Difficulty</dt>
-              <dd>{labelOrRaw(DIFFICULTY_LABELS, lesson.difficulty)}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-400">Plays</dt>
-              <dd>{lesson.playCount}</dd>
-            </div>
+          <dl className="grid grid-cols-3 gap-2">
+            <DetailFact
+              label="Age"
+              value={AGE_LABELS[parentTitle.ageRange] ?? parentTitle.ageRange}
+            />
+            <DetailFact
+              label="Difficulty"
+              value={labelOrRaw(DIFFICULTY_LABELS, lesson.difficulty)}
+            />
+            <DetailFact label="Plays" value={String(lesson.playCount)} />
           </dl>
 
           {lesson.tags.length > 0 && (
@@ -226,7 +238,7 @@ export default function LessonPlayPage({ params }: Props) {
               {lesson.tags.map((tag) => (
                 <li
                   key={tag.id}
-                  className="rounded-full bg-stone-200/70 px-2.5 py-0.5 text-xs text-stone-700"
+                  className="border-lib-ink/10 text-lib-ink rounded-full border-2 bg-white px-3 py-0.5 text-xs font-semibold"
                 >
                   {tag.label}
                 </li>
@@ -236,61 +248,80 @@ export default function LessonPlayPage({ params }: Props) {
         </div>
 
         {/* Right: play card */}
-        <aside className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+        <aside className={playCardClass}>
           {allowed ? (
             <>
-              <h2 className="font-medium text-stone-900">Ready to play?</h2>
+              <PlayCardHead icon="play" title="Ready to play?" />
               {playable.kind === "unavailable" ? (
-                <p className="text-sm text-amber-700">{playable.reason}</p>
+                <p className={detailNoticeClass}>{playable.reason}</p>
               ) : (
                 <>
-                  <p className="text-sm text-stone-500">
+                  <p className="text-lib-ink/70 text-sm leading-relaxed">
                     {authMode === "library"
                       ? "We will save this play to the selected child profile."
                       : "You can play free lessons without an account. Sign in to track progress."}
                   </p>
-                  <Button className="w-full" onClick={startPlayFlow} disabled={isStarting}>
+                  <button
+                    type="button"
+                    className={libButton("primary", "lg", "w-full")}
+                    onClick={startPlayFlow}
+                    disabled={isStarting}
+                  >
+                    {isStarting ? (
+                      <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Play aria-hidden className="h-4 w-4 fill-current" />
+                    )}
                     {isStarting ? "Starting…" : "Play lesson"}
-                  </Button>
+                  </button>
                 </>
               )}
             </>
           ) : authMode === "library" || authMode === "portal" ? (
             <>
-              <h2 className="font-medium text-stone-900">Premium lesson</h2>
-              <p className="text-sm text-stone-500">
+              <PlayCardHead icon="lock" title="Premium lesson" />
+              <p className="text-lib-ink/70 text-sm leading-relaxed">
                 Your account is on the Free plan. Upgrade to Premium to unlock this lesson and all
                 Premium content.
               </p>
-              <Button className="w-full" disabled title="Payments coming soon">
+              <button
+                type="button"
+                className={libButton("primary", "lg", "bg-lib-orange text-lib-ink w-full")}
+                disabled
+                title="Payments coming soon"
+              >
                 Upgrade to Premium
-              </Button>
-              <p className="text-center text-xs text-stone-400">
+              </button>
+              <p className="text-lib-ink/50 text-center text-xs">
                 Self-serve billing is not available yet. Ask your admin to set your account to
                 Premium, or check back soon.
               </p>
             </>
           ) : (
             <>
-              <h2 className="font-medium text-stone-900">Premium lesson</h2>
-              <p className="text-sm text-stone-500">
+              <PlayCardHead icon="lock" title="Premium lesson" />
+              <p className="text-lib-ink/70 text-sm leading-relaxed">
                 Create a free account or log in, then upgrade to Premium to play this lesson.
               </p>
-              <div className="flex flex-col gap-2">
-                <Link href={ROUTES.LIBRARY_REGISTER}>
-                  <Button className="w-full">Create free account</Button>
+              <div className="flex flex-col gap-3">
+                <Link
+                  href={ROUTES.LIBRARY_REGISTER}
+                  className={libButton("primary", "lg", "w-full")}
+                >
+                  Create free account
                 </Link>
-                <Link href={ROUTES.LIBRARY_LOGIN}>
-                  <Button variant="outline" className="w-full">
-                    Log in
-                  </Button>
+                <Link
+                  href={ROUTES.LIBRARY_LOGIN}
+                  className={libButton("secondary", "lg", "w-full")}
+                >
+                  Log in
                 </Link>
               </div>
             </>
           )}
 
           {playError && (
-            <p role="alert" className="text-sm text-amber-800">
+            <p role="alert" className={detailNoticeClass}>
               {playError}
             </p>
           )}
@@ -298,7 +329,7 @@ export default function LessonPlayPage({ params }: Props) {
           {authMode === "library" && childrenList.length === 0 && (
             <Link
               href={ROUTES.LIBRARY_SETUP_CHILD}
-              className="block text-center text-sm text-stone-600 underline hover:text-stone-900"
+              className={cn(libLink, "block text-center text-sm")}
             >
               Set up a child profile
             </Link>

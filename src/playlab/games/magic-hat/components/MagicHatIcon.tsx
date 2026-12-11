@@ -1,4 +1,4 @@
-import { wordSrc } from "@games/rhyme-or-not/constants/words";
+import { wordSrc } from "@shared/art/rhyme/words";
 
 /**
  * The Library card's scene for Magic Hat Swap: the purple tower room — a

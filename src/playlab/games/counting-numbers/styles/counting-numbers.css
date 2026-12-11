@@ -626,7 +626,8 @@
   gap: 6cqh;
 }
 .cn-choices--top-left {
-  left: 10%;
+  /* clear of the Back pill pinned in the top-left corner */
+  left: max(10%, 112px);
   top: 6cqh;
 }
 .cn-choices--bottom-right {
@@ -810,6 +811,8 @@
 }
 .cn-scene--panel .cn-panel--left .cn-panel-choices {
   padding-left: 22%;
+  /* the column starts below the Back pill pinned in the top-left corner */
+  padding-top: 64px;
 }
 .cn-scene--panel .cn-panel .cn-bubble {
   --cn-bubble: 18cqh;
@@ -824,7 +827,8 @@
 .cn-scene--classroom .cn-panel--left .cn-panel-choices {
   flex-direction: row;
   gap: 8cqh;
-  padding: 2% 8% 8% 4%;
+  /* the row sits below the Back pill pinned in the top-left corner */
+  padding: max(2%, 64px) 8% 8% 4%;
 }
 
 /* ── The progress strip ── */
@@ -853,8 +857,17 @@
   background: linear-gradient(#6ad46f, #3fae4a);
 }
 /** Pip rides the front of the fill. */
+/** The full width of the bar, slid along by transform so Pip (inside, at
+ *  its left edge) rides the front of the fill without animating `left`. */
+.cn-progress-track {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
 .cn-progress-mascot {
   position: absolute;
+  left: 0;
   top: 50%;
   z-index: 1;
   width: 13cqh;
@@ -978,25 +991,6 @@
   left: 40%;
   bottom: 0;
   width: 20%;
-}
-
-.cn-pause {
-  position: absolute;
-  inset: 0;
-  z-index: 35;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(20, 24, 40, 0.5);
-}
-.cn-pause-play {
-  width: 26cqh;
-  aspect-ratio: 1;
-  padding: 5cqh;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(62, 66, 44, 0.85);
-  cursor: pointer;
 }
 
 .cn-final {

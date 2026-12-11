@@ -1,0 +1,369 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   TOT KIT — the five games for two-to-four-year-olds. Shared classes are
+   `tot-`; each game adds its own prefix (`fdm-`, `pkb-`, `bgs-`, `gtg-`,
+   `mki-`). The frame, picture, wiggle and pulse are Our World's (`owd-`).
+   Everything is big: a toddler's finger is not a pointer.
+   ───────────────────────────────────────────────────────────────────────── */
+.tot-play {
+  /* a choice card, and the big figure of the page */
+  --tot-card: min(30cqh, 21cqw);
+  --tot-big: min(40cqh, 30cqw);
+}
+.tot-play .owd-board {
+  gap: 4cqh;
+}
+.tot-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4cqw;
+}
+
+/* ─── A choice: a picture on a big white card ──────────────────────────── */
+.tot-slot {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--tot-card);
+  height: var(--tot-card);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tot-slot.is-away {
+  visibility: hidden;
+}
+.tot-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 11%;
+  border-radius: 22%;
+  background: #ffffff;
+  box-shadow: 0 1.4cqh 0 #c9a26a;
+}
+.tot-card.is-found {
+  box-shadow:
+    0 1.4cqh 0 #c9a26a,
+    0 0 0 1.2cqh #ffd84a;
+}
+.tot-card.is-pulse,
+.tot-pulse {
+  animation: owd-pulse 1s ease-in-out infinite;
+}
+
+/* ─── The big figure of a page (an animal, a thing) ────────────────────── */
+.tot-big {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--tot-big);
+  height: var(--tot-big);
+}
+.tot-big.is-happy {
+  animation: tot-happy 0.5s ease-in-out 3;
+}
+@keyframes tot-happy {
+  50% {
+    transform: translateY(-8%) scale(1.08);
+  }
+}
+/* a little heart that pops beside the figure when the page is won */
+.tot-pop {
+  position: absolute;
+  right: -6%;
+  top: -4%;
+  width: 34%;
+  height: 34%;
+  animation: tot-pop 0.5s ease-out both;
+}
+@keyframes tot-pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tot-big {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── GOES TOGETHER: one thing + an empty place ────────────────────────── */
+.gtg-sum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqw;
+}
+.gtg-plus {
+  flex: none;
+  color: #ffffff;
+  font-size: calc(var(--tot-card) * 0.5);
+  line-height: 1;
+  text-shadow: 0 0.6cqh 0 rgba(60, 40, 20, 0.3);
+}
+.gtg-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: max(4px, 0.9cqh) dashed #ffffff;
+  border-radius: 22%;
+  background: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-size: calc(var(--tot-card) * 0.5);
+  line-height: 1;
+  text-shadow: 0 0.6cqh 0 rgba(60, 40, 20, 0.3);
+}
+
+/* ─── BIG AND SMALL: the same picture at different sizes ───────────────── */
+.bgs-play {
+  --bgs-seat: min(46cqh, 27cqw);
+}
+.bgs-seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  width: var(--bgs-seat);
+  height: calc(var(--bgs-seat) * 1.22);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bgs-seat .owd-wiggle {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--bgs-seat);
+}
+.bgs-thing {
+  display: block;
+  flex: none;
+  width: calc(var(--bgs-seat) * var(--bgs-size));
+  height: calc(var(--bgs-seat) * var(--bgs-size));
+  transform-origin: 50% 100%;
+}
+/* the shadow sits on the picture inside, not on .bgs-thing: that one bounces
+   (tot-happy), and a filter must never be on a moving thing */
+.bgs-thing > .owd-pic {
+  filter: drop-shadow(0 1cqh 0 rgba(60, 40, 20, 0.18));
+}
+.bgs-thing.is-named {
+  animation: tot-happy 0.5s ease-in-out 3;
+}
+.bgs-word {
+  flex: none;
+  height: calc(var(--bgs-seat) * 0.22);
+  color: #ffffff;
+  font-size: calc(var(--bgs-seat) * 0.2);
+  line-height: 1.1;
+  text-shadow: 0 0.5cqh 0 rgba(60, 40, 20, 0.35);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.bgs-word.is-on {
+  opacity: 1;
+}
+
+/* ─── PEEK-A-BOO: who is asked for, and three hiding places ────────────── */
+.pkb-play {
+  --pkb-spot: min(40cqh, 25cqw);
+}
+.pkb-want {
+  flex: none;
+  width: calc(var(--pkb-spot) * 0.5);
+  height: calc(var(--pkb-spot) * 0.5);
+  min-width: 48px;
+  min-height: 48px;
+  padding: 1.2cqh;
+  border: max(4px, 0.9cqh) solid #ffd84a;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1.2cqh 0 rgba(60, 40, 20, 0.25);
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+.pkb-want.is-waiting {
+  opacity: 0;
+}
+.pkb-spot {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--pkb-spot);
+  height: var(--pkb-spot);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* hidden outright while the cover is down: covers are all shapes (a tree, a
+   cloud) and must never let a foot show */
+.pkb-who {
+  position: absolute;
+  left: 22%;
+  bottom: 2%;
+  width: 56%;
+  height: 56%;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.pkb-spot.is-up .pkb-who {
+  opacity: 1;
+  transform: scale(1);
+}
+.pkb-cover {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  filter: drop-shadow(0 1cqh 0 rgba(60, 40, 20, 0.18));
+}
+.pkb-spot.is-up .pkb-cover {
+  transform: translateY(-58%) rotate(-6deg);
+}
+.pkb-spot.is-hint .pkb-cover {
+  animation: owd-wiggle 0.9s ease-in-out infinite;
+}
+
+/* ─── MAKE IT: the picture and the stamps ──────────────────────────────── */
+.mki-play {
+  --mki-stamp: min(15cqh, 10cqw);
+  --mki-pot: min(17cqh, 12cqw);
+}
+.mki-play .owd-board {
+  justify-content: flex-end;
+  gap: 2cqh;
+  padding-bottom: 2cqh;
+}
+.mki-canvas {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  margin: 0 3cqw;
+  border: max(4px, 0.8cqh) dashed rgba(255, 255, 255, 0.85);
+  border-radius: 5cqh;
+  cursor: pointer;
+  touch-action: none;
+  overflow: hidden;
+}
+.mki-stamp {
+  position: absolute;
+  left: var(--mki-x);
+  top: var(--mki-y);
+  width: calc(var(--mki-stamp) * var(--mki-size));
+  height: calc(var(--mki-stamp) * var(--mki-size));
+  margin: calc(var(--mki-stamp) * var(--mki-size) * -0.5) 0 0
+    calc(var(--mki-stamp) * var(--mki-size) * -0.5);
+  rotate: var(--mki-tilt);
+  pointer-events: none;
+  animation: tot-pop 0.35s ease-out both;
+}
+.mki-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 2.4cqw;
+}
+.mki-pot {
+  flex: none;
+  width: var(--mki-pot);
+  height: var(--mki-pot);
+  min-width: 48px;
+  min-height: 48px;
+  padding: 1.4cqh;
+  border: max(4px, 0.8cqh) solid #ffffff;
+  border-radius: 28%;
+  background: #ffffff;
+  box-shadow: 0 1.2cqh 0 #c9a26a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mki-pot.is-picked {
+  border-color: #ffd84a;
+  box-shadow:
+    0 1.2cqh 0 #c9a26a,
+    0 0 0 1cqh #ffd84a;
+}
+.mki-done {
+  flex: none;
+  min-height: 48px;
+  margin-left: 2cqw;
+  padding: 1.6cqh 4cqw;
+  border: 0;
+  border-radius: 999px;
+  background: #4caf6a;
+  color: #ffffff;
+  font-size: clamp(18px, min(6cqh, 4cqw), 44px);
+  line-height: 1;
+  box-shadow: 0 1.2cqh 0 #2e7d46;
+  cursor: pointer;
+}
+
+/* ─── A short screen (a phone on its side) ─────────────────────────────── */
+@container ng (max-height: 520px) {
+  .tot-play {
+    --tot-card: min(29cqh, 19cqw);
+    --tot-big: min(36cqh, 26cqw);
+  }
+  .tot-play .owd-board {
+    gap: 3cqh;
+  }
+  .bgs-play {
+    --bgs-seat: min(42cqh, 26cqw);
+  }
+  .pkb-play {
+    --pkb-spot: min(38cqh, 24cqw);
+  }
+}
+
+/* ─── Upright ──────────────────────────────────────────────────────────── */
+@container ng (orientation: portrait) {
+  .tot-play {
+    --tot-card: min(28cqw, 18cqh);
+    --tot-big: min(46cqw, 24cqh);
+  }
+  .tot-row {
+    gap: 3cqw;
+  }
+  .bgs-play {
+    --bgs-seat: min(30cqw, 22cqh);
+  }
+  .pkb-play {
+    --pkb-spot: min(30cqw, 22cqh);
+  }
+  .pkb-want {
+    width: 26cqw;
+    height: 26cqw;
+  }
+  .mki-play {
+    --mki-stamp: min(16cqw, 9cqh);
+    --mki-pot: min(19cqw, 11cqh);
+  }
+  .mki-tray {
+    flex-wrap: wrap;
+    gap: 2cqw;
+  }
+}

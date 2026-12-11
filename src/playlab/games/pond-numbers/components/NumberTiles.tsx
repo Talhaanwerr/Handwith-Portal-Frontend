@@ -1,9 +1,9 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { TILE_MAX } from "@games/pond-numbers/constants/rounds";
+import { CrossMark } from "@shared/art/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { TILE_MAX } from "@shared/art/pond-numbers/rounds";
 
 /**
  * The answer row both modules share: tiles 1..TILE_MAX on the dock. The

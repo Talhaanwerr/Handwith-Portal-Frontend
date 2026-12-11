@@ -33,7 +33,7 @@ import {
 import { adminLibraryApi } from "@/lib/admin-library-api";
 import { DIFFICULTY_LABELS } from "@/features/library/labels";
 import { LessonThumb } from "@/features/library/components/LessonThumb";
-import { GAMES } from "@/constants/games";
+import { GAMES, gameOptionLabel } from "@/constants/games";
 import { normalizePublicFileUrl } from "@/lib/public-file-url";
 import { cn } from "@/lib/utils";
 
@@ -559,7 +559,7 @@ function LessonInlineForm({
           <option value="">Select a game…</option>
           {PLAYLAB_OPTIONS.map((g) => (
             <option key={g.id} value={g.id}>
-              {g.glyph} {g.title} ({g.id})
+              {g.glyph} {gameOptionLabel(g)} ({g.id})
             </option>
           ))}
         </Select>

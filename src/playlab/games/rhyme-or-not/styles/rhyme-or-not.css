@@ -16,9 +16,10 @@
   pointer-events: none;
   -webkit-user-drag: none;
 }
-/* a real animal photo fills its box, with soft corners */
+/* a real animal photo (on white) is shown whole — never cropped, so a wide
+   frog or fish and a tall duck keep their heads, tails and feet */
 .ryn-pic-img--photo {
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 16%;
 }
 
@@ -145,6 +146,10 @@
 .ryn-btn:disabled {
   opacity: 0.55;
   cursor: default;
+}
+/* the wrong thumb, once tapped, stays crossed out */
+.ryn-btn.is-wrong:disabled {
+  opacity: 0.3;
 }
 .ryn-btn:not(:disabled):active {
   translate: 0 0.6cqh;

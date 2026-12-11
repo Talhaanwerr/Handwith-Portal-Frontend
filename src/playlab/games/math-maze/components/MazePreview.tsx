@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
+import { CrossMark } from "@shared/art/CrossMark";
 
 type Tile =
   | { kind: "start" }

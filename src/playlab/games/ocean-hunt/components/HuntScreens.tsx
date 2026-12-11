@@ -14,11 +14,13 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
 import { StartOptions } from "@shared/components/ui/StartOptions";
 import { CaseSelectScreen } from "@shared/components/game/CaseSelectScreen";
+import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { continueLetter } from "@shared/utils/progression";
 import { playClickSound } from "@shared/audio/sfx";
-import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
-import { FriendlyShark } from "@games/feed-the-shark/components/SharkArt";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
+import { FriendlyShark } from "@shared/art/SharkArt";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
  * The world every Ocean Hunt screen sits in — the same seabed, rays and
@@ -102,32 +104,76 @@ export function HuntSplash({ onExitPortal }: { onExitPortal?: () => void }) {
 /** BIG/small — the SHARED picker, painted for this game by .oh-screen rules. */
 export function HuntCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: () => void }) {
   const { setCase, setScreen } = useHuntStore();
+  /** One lesson is one letter size: only that plate is shown, and it is the
+   *  lesson's Play — the How to Play card first, then the doorway. */
+  const lesson = useGameLesson();
+  const { gate } = useHowToPlay();
+  const pick = (c: LetterCase) => {
+    const start = () => {
+      setCase(c);
+      setScreen("start");
+    };
+    if (lesson) gate(start);
+    else start();
+  };
+  const screen = {
+    title: "Which letters?",
+    subtitle: "Find the missing letter in the row",
+    backdrop: <HuntWorld />,
+    tone: "ocean" as const,
+    backAriaLabel: "Back to the game portal",
+    onBack: onExitPortal,
+    onPick: pick,
+  };
 
   return (
     <div className="oh-screen relative h-full w-full">
-      <CaseSelectScreen
-        title="Which letters?"
-        subtitle="Find the missing letter in the row"
-        backdrop={<HuntWorld />}
-        tone="ocean"
-        backAriaLabel="Back to Ocean Hunt home"
-        onBack={onExitPortal}
-        onPick={(c: LetterCase) => {
-          setCase(c);
-          setScreen("start");
-        }}
-      />
+      {lesson ? (
+        <>
+          {/* the lesson's home: its pill leaves the game */}
+          <ChoiceScreen<LetterCase>
+            {...screen}
+            backLabel="Back to Games"
+            options={LESSON_CASES.filter((o) => o.value === lesson)}
+          />
+        </>
+      ) : (
+        <CaseSelectScreen {...screen} />
+      )}
     </div>
   );
 }
+
+/** The two plates CaseSelectScreen shows, for a lesson that shows one. */
+const LESSON_CASES: readonly Choice<LetterCase>[] = [
+  {
+    value: "upper",
+    preview: "ABC",
+    label: "UPPERCASE",
+    aria: "Play with uppercase letters",
+    variant: "upper",
+  },
+  {
+    value: "lower",
+    preview: "abc",
+    label: "lowercase",
+    aria: "Play with lowercase letters",
+    variant: "lower",
+  },
+];
 
 /** The doorway: Start from A always; Continue only when this case has saved
  *  progress mid-alphabet — the contract every game's start now follows. */
 export function HuntStart() {
   const store = useHuntStore();
   const { letterCase, setScreen, beginRun } = store;
-  const { gate } = useHowToPlay();
+  const { gate: gateCard } = useHowToPlay();
   const done = doneFor(store, letterCase);
+  /** One lesson is one letter size: Back returns to the lesson's home (the
+   *  size choice), and play starts straight away — the How to Play card was
+   *  already shown from that home's Play. */
+  const inLesson = !!useGameLesson();
+  const gate = (start: () => void) => (inLesson ? start() : gateCard(start));
 
   const nextUndone = continueLetter(ALPHA, done);
   const runComplete = done.length >= ALPHA.length;

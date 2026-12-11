@@ -1,155 +1,164 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "@/constants";
 import { libraryApi } from "@/features/library/api";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { resolvePlayableFromLesson } from "@/features/library/playable";
+import { orderedLessons } from "@/features/library/title-content";
+import { useLessonLaunch } from "@/features/library/use-lesson-launch";
+import {
+  SHORT_SCREEN,
+  SM_UP,
+  playerBarHeight,
+  useMediaQuery,
+} from "@/features/library/use-media-query";
+import { GameTitleView, useGameTitle } from "@/features/library/components/title/GameTitleView";
+import { PlayerBar, type PlayerMode } from "@/features/library/components/player/PlayerBar";
+import { LessonBoard } from "@/features/library/components/player/LessonBoard";
 import { GamePlayer } from "@/features/super-admin/library/GamePlayer";
-import { Button } from "@/components/ui/button";
+import { libButton } from "@/features/library/theme";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type Summary = {
   durationSecs: number;
   score: number | null;
   completionPct: number | null;
-  skillLabels: string[];
 };
 
-function formatDuration(secs: number): string {
-  const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  if (m <= 0) return `${s}s`;
-  return `${m}m ${s.toString().padStart(2, "0")}s`;
-}
+/** The game's own "Back" comes back to this page with ?ended=1 — that shows the board. */
+const ENDED = "ended";
 
 function LessonPlayContent() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
   const id = params.id;
   const sessionId = searchParams.get("sessionId");
+  const childId = searchParams.get("childId");
+  const endedByGame = searchParams.get(ENDED) === "1";
 
   const startedAt = useRef<number | null>(null);
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [isFinishing, setIsFinishing] = useState(false);
+  const completedSession = useRef<string | null>(null);
+  const [mode, setMode] = useState<PlayerMode>("full");
+  /** Bumped by Replay when the play is not tracked, to restart the game. */
+  const [run, setRun] = useState(0);
+  /** One play of the lesson: a new lesson, session (Replay / Next) or restart is a new play. */
+  const playKey = `${id}:${sessionId ?? ""}:${run}`;
+  const [ended, setEnded] = useState<(Summary & { playKey: string }) | null>(null);
+  const summary = ended?.playKey === playKey ? ended : null;
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["library-lesson", id],
     queryFn: () => libraryApi.getLesson(id),
     enabled: Boolean(id),
   });
-
   const lesson = data?.data?.lesson;
   const parentTitle = data?.data?.parentTitle;
   const playable = useMemo(() => (lesson ? resolvePlayableFromLesson(lesson) : null), [lesson]);
 
+  // the game's lessons in order: for "Lesson 2 of 9" and the Next button
+  const titleQuery = useGameTitle(parentTitle?.id);
+  const lessons = useMemo(
+    () => orderedLessons(titleQuery.data?.data?.lessons ?? []),
+    [titleQuery.data]
+  );
+  const index = lessons.findIndex((l) => l.id === id);
+  const next = index >= 0 ? lessons[index + 1] : undefined;
+
+  const { launch, canPlay, startingId, childPicker } = useLessonLaunch();
+  const short = useMediaQuery(SHORT_SCREEN);
+  const smUp = useMediaQuery(SM_UP);
+  const gameHref = parentTitle ? `${ROUTES.LIBRARY_TITLE}/${parentTitle.id}` : ROUTES.LIBRARY_TITLE;
+
+  // each play times itself from when it starts
   useEffect(() => {
     startedAt.current = Date.now();
-  }, [id]);
+  }, [playKey]);
 
-  async function finishPlay() {
-    if (!lesson || isFinishing) return;
-    setIsFinishing(true);
-
+  const finishPlay = useCallback(async () => {
+    if (!lesson) return;
     const start = startedAt.current ?? Date.now();
     const durationSecs = Math.max(1, Math.round((Date.now() - start) / 1000));
     const completionPct = Math.min(100, Math.round((durationSecs / 120) * 100));
-    const skillLabels = lesson.tags.filter((t) => t.category === "SKILL_AREA").map((t) => t.label);
+    setEnded({ playKey, durationSecs, score: null, completionPct });
 
-    if (sessionId) {
+    // only a library session is completed here (never a homework one), and only once
+    if (sessionId && completedSession.current !== sessionId) {
+      completedSession.current = sessionId;
       try {
         await ensureLibraryAccessToken();
-        await libraryApi.completeSession(sessionId, {
-          durationSecs,
-          completionPct,
-          score: null,
-        });
+        await libraryApi.completeSession(sessionId, { durationSecs, completionPct, score: null });
       } catch {
-        // Still show local summary if API fails.
+        // the board still shows; the play just is not saved
       }
     }
+  }, [lesson, sessionId, playKey]);
 
-    setSummary({
-      durationSecs,
-      score: null,
-      completionPct,
-      skillLabels,
-    });
-    setIsFinishing(false);
+  // the game's own Back button lands here with ?ended=1
+  const exitTo = useMemo(() => {
+    const qs = new URLSearchParams(searchParams.toString());
+    qs.set(ENDED, "1");
+    return `${pathname}?${qs.toString()}`;
+  }, [pathname, searchParams]);
+
+  useEffect(() => {
+    if (!endedByGame || !lesson) return;
+    if (!summary) void finishPlay();
+    const qs = new URLSearchParams(searchParams.toString());
+    qs.delete(ENDED);
+    router.replace(qs.toString() ? `${pathname}?${qs.toString()}` : pathname);
+  }, [endedByGame, lesson, summary, finishPlay, searchParams, pathname, router]);
+
+  // the board packs itself into two columns when the player is short or narrow
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => setCompact(el.clientHeight < 500 && el.clientWidth >= 520);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [lesson, playable]);
+
+  function replay() {
+    if (!lesson) return;
+    if (childId) void launch(lesson, { childId, replace: true });
+    else setRun((r) => r + 1);
   }
 
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-stone-600" />
+        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
       </div>
     );
   }
 
   if (isError || !lesson || !playable) {
     return (
-      <div className="space-y-3 p-6">
-        <p className="text-stone-700">Could not load this lesson.</p>
-        <Link href={ROUTES.LIBRARY_TITLE} className="text-sm underline">
+      <div className="border-lib-ink/20 space-y-4 rounded-3xl border-2 border-dashed bg-white/60 py-16 text-center">
+        <p className="font-heading text-lib-ink text-xl font-semibold">
+          Could not load this lesson.
+        </p>
+        <Link href={ROUTES.LIBRARY_TITLE} className={libButton("secondary", "sm")}>
           Back to games
         </Link>
-      </div>
-    );
-  }
-
-  if (summary) {
-    return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-5 px-4 text-center">
-        <p className="text-sm font-medium tracking-wide text-stone-500 uppercase">
-          Session complete
-        </p>
-        <h1 className="font-serif text-3xl text-stone-900">Well done!</h1>
-        <p className="text-stone-600">
-          You practiced <span className="font-medium text-stone-900">{lesson.name}</span>
-          {parentTitle ? (
-            <>
-              {" "}
-              from <span className="font-medium text-stone-900">{parentTitle.name}</span>
-            </>
-          ) : null}
-          .
-        </p>
-        <dl className="grid w-full grid-cols-2 gap-3 rounded-2xl border border-stone-200 bg-white p-4 text-left text-sm">
-          <div>
-            <dt className="text-stone-400">Time</dt>
-            <dd className="font-medium text-stone-900">{formatDuration(summary.durationSecs)}</dd>
-          </div>
-          <div>
-            <dt className="text-stone-400">Completion</dt>
-            <dd className="font-medium text-stone-900">{summary.completionPct}%</dd>
-          </div>
-          <div className="col-span-2">
-            <dt className="text-stone-400">Skills</dt>
-            <dd className="font-medium text-stone-900">
-              {summary.skillLabels.length > 0 ? summary.skillLabels.join(", ") : "General practice"}
-            </dd>
-          </div>
-        </dl>
-        <div className="flex w-full flex-col gap-2 sm:flex-row">
-          <Button className="flex-1" onClick={() => router.push(`${ROUTES.LIBRARY_LESSON}/${id}`)}>
-            Back to lesson
-          </Button>
-          <Button
-            variant="outline"
-            className="flex-1"
-            onClick={() =>
-              router.push(
-                parentTitle ? `${ROUTES.LIBRARY_TITLE}/${parentTitle.id}` : ROUTES.LIBRARY_TITLE
-              )
-            }
-          >
-            More lessons
-          </Button>
-        </div>
       </div>
     );
   }
@@ -157,45 +166,92 @@ function LessonPlayContent() {
   if (playable.kind === "unavailable") {
     return (
       <div className="mx-auto max-w-lg space-y-4 px-4 py-12 text-center">
-        <h1 className="font-serif text-2xl text-stone-900">{lesson.name}</h1>
-        <p className="text-sm text-stone-600">{playable.reason}</p>
-        <Link href={`${ROUTES.LIBRARY_LESSON}/${id}`}>
-          <Button variant="outline">Back</Button>
+        <h1 className="font-heading text-lib-ink text-2xl font-semibold">{lesson.name}</h1>
+        <p className="text-lib-ink/70 text-sm">{playable.reason}</p>
+        <Link href={`${ROUTES.LIBRARY_LESSON}/${id}`} className={libButton("secondary", "md")}>
+          Back
         </Link>
       </div>
     );
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-2.5">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-stone-900">{lesson.name}</p>
-          <p className="text-xs text-stone-500">
-            {parentTitle ? `${parentTitle.name} · ` : ""}Playing lesson
-          </p>
-        </div>
-        <Button variant="outline" size="sm" onClick={finishPlay} disabled={isFinishing}>
-          {isFinishing ? "Saving…" : "I'm done"}
-        </Button>
-      </div>
+  const minimized = mode === "min";
 
-      <div className="relative min-h-0 flex-1">
-        {playable.kind === "playlab" ? (
-          <div className="absolute inset-0">
-            <GamePlayer gameId={playable.gameId} />
-          </div>
-        ) : (
-          <iframe
-            title={lesson.name}
-            src={playable.url}
-            className="h-full w-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
+  return (
+    <>
+      {/* minimized: the game page stays in view, dimmed, around the smaller game */}
+      {minimized && parentTitle && (
+        <div inert aria-hidden>
+          <GameTitleView id={parentTitle.id} />
+        </div>
+      )}
+      {minimized && <div className="bg-lib-ink/60 fixed inset-0 z-40" aria-hidden />}
+
+      <div
+        className={cn(
+          "bg-lib-ink fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden transition-[width,height,border-radius] duration-300",
+          minimized
+            ? "border-lib-ink w-[70vw] rounded-[28px] border-4 shadow-[0_10px_0_rgba(0,0,0,0.35)]"
+            : "h-dvh w-screen rounded-none"
         )}
+        // minimized: the game itself is 70% of the screen, with the same bar on top of it
+        style={
+          minimized ? { height: `calc(70dvh + ${playerBarHeight(short, smUp)}px)` } : undefined
+        }
+      >
+        <PlayerBar
+          gameName={parentTitle?.name ?? lesson.name}
+          lessonNumber={index >= 0 ? index + 1 : null}
+          lessonCount={lessons.length}
+          mode={mode}
+          onMode={setMode}
+          onLeave={() => {
+            // leaving with ✕ still saves the play (time on the dashboard and in history)
+            if (!summary) void finishPlay();
+            router.push(gameHref);
+          }}
+        />
+
+        <div ref={stageRef} className="relative min-h-0 flex-1 bg-white">
+          {playable.kind === "playlab" ? (
+            <div className="absolute inset-0">
+              <GamePlayer
+                key={`${sessionId ?? ""}:${run}`}
+                gameId={playable.gameId}
+                exitTo={exitTo}
+              />
+            </div>
+          ) : (
+            <iframe
+              key={`${sessionId ?? ""}:${run}`}
+              title={lesson.name}
+              src={playable.url}
+              className="h-full w-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          )}
+
+          {summary && (
+            <LessonBoard
+              lessonNumber={index >= 0 ? index + 1 : null}
+              lessonCount={lessons.length}
+              lessonName={lesson.name}
+              score={summary.score}
+              completionPct={summary.completionPct}
+              durationSecs={summary.durationSecs}
+              onHome={() => router.push(gameHref)}
+              onReplay={replay}
+              onNext={next ? () => void launch(next, { childId }) : undefined}
+              nextLocked={next ? !canPlay(next.tier) : false}
+              busy={startingId !== null}
+              compact={compact}
+            />
+          )}
+        </div>
       </div>
-    </div>
+      {childPicker}
+    </>
   );
 }
 
@@ -204,7 +260,7 @@ export default function LessonPlayPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[50vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-stone-600" />
+          <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
         </div>
       }
     >

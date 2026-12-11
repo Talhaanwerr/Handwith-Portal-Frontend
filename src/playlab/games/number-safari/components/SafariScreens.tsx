@@ -6,7 +6,7 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { Confetti } from "@shared/components/game/Confetti";
 import { Burst } from "@shared/components/game/Burst";
-import { Teacher } from "@games/door-count/components/Teacher";
+import { Teacher } from "@shared/art/Teacher";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { Spark, Thing } from "@games/number-safari/components/SceneArt";
@@ -171,7 +171,8 @@ export function CompleteScreen({
   difficulty: Difficulty;
   stars: number;
   onAgain: () => void;
-  onChoose: () => void;
+  /** Back to the safari picker (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }) {
   return (
@@ -205,16 +206,18 @@ export function CompleteScreen({
           >
             Play again
           </button>
-          <button
-            type="button"
-            className="ns-done-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onChoose();
-            }}
-          >
-            Another safari
-          </button>
+          {onChoose && (
+            <button
+              type="button"
+              className="ns-done-btn font-rounded font-black"
+              onClick={() => {
+                playClickSound();
+                onChoose();
+              }}
+            >
+              Another safari
+            </button>
+          )}
           <button
             type="button"
             className="ns-done-btn font-rounded font-black"

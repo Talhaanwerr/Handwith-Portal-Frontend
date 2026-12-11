@@ -1,9 +1,9 @@
 "use client";
 
-import { VOCAB_ART } from "@games/letter-treats/components/candy-world/VocabArt";
-import { Thing as CountingThing } from "@games/counting-numbers/components/CountingArt";
-import { ShapeGlyph } from "@games/shape-match/components/ShapeArt";
-import type { ShapeId } from "@games/shape-match/constants/shapes";
+import { VOCAB_ART } from "@shared/art/candy/VocabArt";
+import { Thing as CountingThing } from "@shared/art/counting/CountingArt";
+import { ShapeGlyph } from "@shared/art/shapes/ShapeArt";
+import type { ShapeId } from "@shared/art/shapes/shapes";
 import type { ArtId } from "@games/food-sort/constants/activities";
 
 /**

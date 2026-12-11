@@ -2,7 +2,7 @@
 
 import { useImperativeHandle, type RefObject } from "react";
 import type { PaintActivity } from "@games/color-paint/constants/activities";
-import type { PaintColor } from "@games/color-paint/constants/colors";
+import type { PaintColor } from "@shared/art/paintColors";
 import { usePaintEngine } from "@games/color-paint/hooks/usePaintEngine";
 import { ObjectOutline } from "@games/color-paint/components/ObjectOutline";
 

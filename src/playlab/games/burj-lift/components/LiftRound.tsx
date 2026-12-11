@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { animate, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   playChime,
   playClickSound,
@@ -16,18 +16,19 @@ import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { Thing } from "@games/number-groups/components/SumParts";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { Thing } from "@shared/kits/ng/components/SumParts";
+import { shake } from "@shared/utils/shake";
 import {
   BurjFloor,
   BurjGlow,
   BurjPodium,
   BurjSpire,
   floorShape,
-} from "@shared/components/dubai/BurjTower";
-import { DubaiWorld } from "@shared/components/dubai/DubaiWorld";
+} from "@shared/worlds/dubai/BurjTower";
+import { DubaiWorld } from "@shared/worlds/dubai/DubaiWorld";
 import { KidArt } from "@games/burj-lift/components/KidArt";
 import {
   FloorSign,
@@ -94,11 +95,6 @@ interface HandPath {
   tx: number;
   ty: number;
   key: string;
-}
-
-/** A wrong button shakes (a tween: five keyframes). */
-function shake(el: Element | null | undefined) {
-  if (el) void animate(el, { x: [0, -10, 9, -5, 0] }, { duration: 0.4 });
 }
 
 /** A child as they wait on the sand (and as they are carried): the figure,

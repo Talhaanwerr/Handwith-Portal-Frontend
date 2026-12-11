@@ -5,20 +5,17 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { usePondNumbersStore, type PnScreen } from "@games/pond-numbers/store/pondNumbersStore";
-import { ROUND_COUNT } from "@games/pond-numbers/constants/rounds";
+import { ROUND_COUNT } from "@shared/art/pond-numbers/rounds";
 import { PnHome } from "@games/pond-numbers/components/PnHome";
 import { QuickLookRound } from "@games/pond-numbers/components/QuickLookRound";
 import { OneMoreRound } from "@games/pond-numbers/components/OneMoreRound";
 import { PnComplete } from "@games/pond-numbers/components/PnComplete";
 
 /** GAME_DEV: no `mode="wait"` on the screen router; the leaving screen takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 function toBucket(screen: PnScreen): "menu" | "play" {
   return screen === "home" ? "menu" : "play";
@@ -36,20 +33,28 @@ export function PondNumbersGame() {
     usePondNumbersStore();
 
   const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  /** Opened as ONE LESSON (Quick Look or One More): the pond's home shows
+   *  only its card, which (after the How to Play card) starts it; every way
+   *  back comes home to that title. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "quick" || lessonKey === "more" ? lessonKey : undefined;
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "play" && module) setScreen(round >= ROUND_COUNT ? "complete" : "play");
+      // a lesson's play is always its own module
+      if (bucket === "play" && lesson && module !== lesson) start(lesson);
+      else if (bucket === "play" && module) setScreen(round >= ROUND_COUNT ? "complete" : "play");
       else setScreen("home");
     },
-    [setScreen, module, round]
+    [setScreen, start, module, round, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => toHome(),
+    // a lesson opens on the home too
+    onEnter: toHome,
     silentScreen: "home",
   });
 
@@ -66,27 +71,27 @@ export function PondNumbersGame() {
       <div className="pn-root">
         <AnimatePresence>
           {screen === "home" && (
-            <motion.div key="home" className="pn-layer" {...SCREEN}>
-              <PnHome onPick={start} onExitPortal={exitPortal} />
+            <motion.div key="home" className="pn-layer" {...SCREEN_TRANSITION}>
+              <PnHome only={lesson} onPick={start} onExitPortal={exitPortal} />
             </motion.div>
           )}
           {screen === "play" && module === "quick" && (
-            <motion.div key={`quick-${round}`} className="pn-layer" {...SCREEN}>
+            <motion.div key={`quick-${round}`} className="pn-layer" {...SCREEN_TRANSITION}>
               <QuickLookRound {...roundProps} />
             </motion.div>
           )}
           {screen === "play" && module === "more" && (
-            <motion.div key={`more-${round}`} className="pn-layer" {...SCREEN}>
+            <motion.div key={`more-${round}`} className="pn-layer" {...SCREEN_TRANSITION}>
               <OneMoreRound {...roundProps} />
             </motion.div>
           )}
           {screen === "complete" && module && (
-            <motion.div key="complete" className="pn-layer" {...SCREEN}>
+            <motion.div key="complete" className="pn-layer" {...SCREEN_TRANSITION}>
               <PnComplete
                 module={module}
                 misses={misses}
                 onPlayAgain={restart}
-                onOther={() => start(module === "quick" ? "more" : "quick")}
+                onOther={lesson ? undefined : () => start(module === "quick" ? "more" : "quick")}
                 onExitPortal={exitPortal}
               />
             </motion.div>

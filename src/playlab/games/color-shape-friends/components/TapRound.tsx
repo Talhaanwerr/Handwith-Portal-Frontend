@@ -14,7 +14,7 @@ import {
 } from "@games/color-shape-friends/constants/rounds";
 import { BerryArt } from "@games/color-shape-friends/components/Friends";
 import { HeldCard } from "@games/color-shape-friends/components/HeldCard";
-import { EaselArt } from "@games/color-shape-friends/components/SceneDecor";
+import { EaselArt } from "@shared/worlds/SceneDecor";
 import {
   ShapeTapButton,
   type TapState,

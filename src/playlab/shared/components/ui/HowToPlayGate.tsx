@@ -40,10 +40,18 @@ interface Pending {
 export function HowToPlayProvider({
   gameId,
   title,
+  shown = false,
+  lessonKey,
   children,
 }: {
   gameId: string;
   title?: string;
+  /** The card was already shown before the game started (a LESSON of a split
+   *  game): `gate` then just starts, so the child never sees it twice. */
+  shown?: boolean;
+  /** Opened as one LESSON: the card describes that lesson's part even when
+   *  the game's Play button does not name a module. */
+  lessonKey?: string;
   children: ReactNode;
 }) {
   const [pending, setPending] = useState<Pending | null>(null);
@@ -51,7 +59,7 @@ export function HowToPlayProvider({
 
   const gate = useCallback(
     (start: () => void, moduleId?: string) => {
-      const steps = howToPlayFor(gameId, moduleId);
+      const steps = shown ? undefined : howToPlayFor(gameId, moduleId ?? lessonKey);
       if (!steps || open.current) {
         if (!steps) start();
         return;
@@ -59,7 +67,7 @@ export function HowToPlayProvider({
       open.current = true;
       setPending({ start, steps });
     },
-    [gameId]
+    [gameId, shown, lessonKey]
   );
 
   const finish = useCallback(() => {

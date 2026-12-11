@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Teacher } from "@shared/art/Teacher";
+import { Picture } from "@shared/art/PictureArt";
 import { CheeseBlock, Kitchen } from "@games/find-the-mouse/components/SceneArt";
 import { ROUND_COUNT } from "@games/find-the-mouse/constants/scene";
 

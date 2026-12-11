@@ -6,10 +6,10 @@ import { playIncorrectSound, playStarPop } from "@shared/audio/sfx";
 import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { Thing } from "@games/number-groups/components/SumParts";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { Thing } from "@shared/kits/ng/components/SumParts";
 import { AirportWorld, ItemPicture, Snowflake } from "@games/plane-trip/components/TripArt";
 import {
   ITEM_NAME,
@@ -18,14 +18,13 @@ import {
   TRIPS,
   type Trip,
 } from "@games/plane-trip/constants/rounds";
+import { wait } from "@shared/utils/wait";
 
 /** The least time between a thing going in and the next one appearing. */
 const PACKED_MS = 1100;
 /** Into the case: a shared layout animation carries the very same thing. */
 const SLIDE = { type: "spring" as const, stiffness: 210, damping: 22 };
 const SHAKE = { x: [0, -10, 9, -5, 0], transition: { duration: 0.4 } };
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * ONE ROUND OF PACKING — four things, one after another, into two cases.

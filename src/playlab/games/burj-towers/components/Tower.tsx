@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent, type Ref } from "react";
 import { motion, useAnimationControls } from "framer-motion";
-import { Thing } from "@games/number-groups/components/SumParts";
+import { Thing } from "@shared/kits/ng/components/SumParts";
 import {
   BurjFloor,
   BurjGlow,
@@ -10,7 +10,7 @@ import {
   BurjSpire,
   type BurjTime,
   type FloorVariant,
-} from "@shared/components/dubai/BurjTower";
+} from "@shared/worlds/dubai/BurjTower";
 
 /** A wrong drop on it: a quick shake (a tween — a spring takes two keyframes only). */
 const SHAKE = { x: [0, -12, 11, -6, 0], transition: { duration: 0.42 } };

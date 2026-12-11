@@ -1,0 +1,37 @@
+[
+  {
+    "id": "fdm-welcome",
+    "file": "/audio/feed-me/welcome.mp3",
+    "text": "Feed Me!"
+  },
+  {
+    "id": "fdm-done",
+    "file": "/audio/feed-me/done.mp3",
+    "text": "Everyone is full! Thank you!"
+  },
+  {
+    "id": "fdm-mode-farm",
+    "file": "/audio/feed-me/mode-farm.mp3",
+    "text": "The farm friends are hungry!"
+  },
+  {
+    "id": "fdm-mode-jungle",
+    "file": "/audio/feed-me/mode-jungle.mp3",
+    "text": "The jungle friends are hungry!"
+  },
+  {
+    "id": "fdm-mode-wild",
+    "file": "/audio/feed-me/mode-wild.mp3",
+    "text": "These friends are hungry!"
+  },
+  {
+    "id": "fdm-ask",
+    "file": "/audio/feed-me/ask.mp3",
+    "text": "What does it eat?"
+  },
+  {
+    "id": "fdm-yum",
+    "file": "/audio/feed-me/yum.mp3",
+    "text": "Yum yum!"
+  }
+]

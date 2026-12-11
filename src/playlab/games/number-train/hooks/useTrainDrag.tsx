@@ -9,7 +9,7 @@ import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { playPickUpSound, playSnapSound, playThudSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
-import { centreIn } from "@games/number-groups/components/NgKit";
+import { centreIn } from "@shared/kits/ng/components/NgKit";
 
 const SNAP_MS = 240;
 const BACK_MS = 260;
