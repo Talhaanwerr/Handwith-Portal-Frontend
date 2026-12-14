@@ -201,6 +201,12 @@ export function proxy(request: NextRequest) {
     return withLibraryHeaders(request, isStandalone, needsRewrite ? pathname : undefined);
   }
 
+  // Any other /library address is not a page: show the Library 404, never the
+  // staff portal's log-in
+  if (pathname.startsWith("/library/")) {
+    return withLibraryHeaders(request, isStandalone, needsRewrite ? pathname : undefined);
+  }
+
   // Public portal auth pages
   if (isPublic(pathname)) {
     if (isPortalAuthenticated && PUBLIC_PATHS.includes(pathname)) {

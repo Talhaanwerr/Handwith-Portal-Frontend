@@ -95,8 +95,10 @@ export const colourWordClip = (c: PaintColorId) => `friends-is-${c}`;
 /** The clip for a pot. */
 export const potClip = (p: PaintId) => (isPattern(p) ? PATTERNS[p].clip : colourWordClip(p));
 
-/** The label for a pot (screen readers). */
-export const potLabel = (p: PaintId) => (isPattern(p) ? PATTERNS[p].label : PAINT_COLORS[p].label);
+/** The label for a pot (screen readers). A pot of a colour that is not one
+ *  of the paints (Mix & Paint's white) is called by its own name. */
+export const potLabel = (p: PaintId) =>
+  isPattern(p) ? PATTERNS[p].label : (PAINT_COLORS[p]?.label ?? String(p));
 
 /** A pot's paint as an SVG fill: a colour, or the pattern defined under `uid`. */
 export function paintFill(p: PaintId, uid: string): string {

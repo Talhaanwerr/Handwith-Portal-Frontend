@@ -36,7 +36,7 @@ export default function LibraryProfilePlanPage() {
   return (
     <div className="space-y-3">
       <h1 className="sr-only">Plan</h1>
-      <div className={cn(libCard, "overflow-x-auto")}>
+      <div className={cn(libCard, "relative overflow-x-auto")}>
         <table className="w-full min-w-[520px] border-collapse text-sm">
           <caption className="sr-only">
             Free and Premium compared. Your plan is {isPremium ? "Premium" : "Free"}.

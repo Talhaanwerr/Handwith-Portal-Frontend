@@ -29,8 +29,8 @@ type Point = { x: number; y: number };
 const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
 
 /**
- * Every lesson as a stop on one winding path (the Lesson Map). Wide screens
- * snake three stops a row; phones wind down the screen two across.
+ * Every lesson as a stop on one winding path (the Lesson Map). It snakes three
+ * stops a row on every screen; phones get smaller stops so the map stays short.
  *
  * A lesson's short description: with a mouse, hovering a stop shows it in a
  * card and a click plays the lesson. Touch screens have no hover, so a tap
@@ -55,8 +55,9 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
   }, []);
 
   const wide = width >= 640;
-  const disc = wide ? 104 : 84;
-  const stopWidth = wide ? 170 : 140;
+  const disc = wide ? 104 : width < 320 ? 56 : 64;
+  // three stops share a phone's width; the name wraps under its disc
+  const stopWidth = wide ? 170 : Math.floor(width / 3) - 4;
   const { points, height, pathD } = layoutPath(lessons.length, width, wide);
 
   // where a child should begin: the first lesson this account can play
@@ -159,8 +160,9 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
                     >
                       <span
                         className={cn(
-                          "border-lib-ink bg-lib-ink/5 absolute inset-0 overflow-hidden rounded-full border-4 shadow-[0_5px_0_#1b2547] transition",
-                          isStart && "ring-lib-neon ring-8",
+                          "border-lib-ink bg-lib-ink/5 absolute inset-0 overflow-hidden rounded-full shadow-[0_5px_0_#1b2547] transition",
+                          wide ? "border-4" : "border-[3px]",
+                          isStart && (wide ? "ring-lib-neon ring-8" : "ring-lib-neon ring-4"),
                           active && "-translate-y-1 shadow-[0_8px_0_#1b2547]",
                           active && !isStart && "ring-lib-violet ring-4"
                         )}
@@ -170,11 +172,16 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
                           thumbnailUrl={lesson.thumbnailUrl}
                           fileId={lesson.fileId}
                           className={cn("h-full w-full", locked && "grayscale-[0.5]")}
-                          fallbackClassName="text-3xl"
+                          fallbackClassName={wide ? "text-3xl" : "text-xl"}
                         />
                         {(locked || startingId === lesson.id) && (
                           <span className="absolute inset-0 grid place-items-center bg-white/25">
-                            <span className="bg-lib-ink/80 grid h-10 w-10 place-items-center rounded-full text-white">
+                            <span
+                              className={cn(
+                                "bg-lib-ink/80 grid place-items-center rounded-full text-white",
+                                wide ? "h-10 w-10" : "h-7 w-7"
+                              )}
+                            >
                               {startingId === lesson.id ? (
                                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
                               ) : (
@@ -186,24 +193,30 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
                       </span>
                       <span
                         className={cn(
-                          "border-lib-ink text-lib-ink absolute -top-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-extrabold",
+                          "border-lib-ink text-lib-ink absolute -top-1 -right-1 grid place-items-center rounded-full border-2 font-extrabold",
+                          wide ? "h-8 w-8 text-xs" : "h-6 w-6 text-[10px]",
                           isStart ? "bg-lib-neon" : "bg-white"
                         )}
                       >
                         {i + 1}
                       </span>
                     </button>
-                    <p className="text-lib-ink mt-2.5 text-[15px] leading-tight font-bold">
+                    <p
+                      className={cn(
+                        "text-lib-ink leading-tight font-bold",
+                        wide ? "mt-2.5 text-[15px]" : "mt-1.5 text-[12px]"
+                      )}
+                    >
                       {lesson.name}
                     </p>
-                    <p className="mt-1 flex items-center justify-center">
+                    <p className={cn("flex items-center justify-center", wide ? "mt-1" : "mt-0.5")}>
                       {lesson.tier === "PREMIUM" ? (
                         <span className={cn(libChip, libPlanChip.PREMIUM, "py-px text-[10px]")}>
                           <Lock className="h-2.5 w-2.5" aria-hidden /> Premium
                         </span>
                       ) : (
                         <span className={cn(libChip, libPlanChip.FREE, "py-px text-[10px]")}>
-                          Free{isStart ? " · start here" : ""}
+                          Free{isStart && wide ? " · start here" : ""}
                         </span>
                       )}
                     </p>
@@ -213,16 +226,23 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
             </ol>
 
             {start && startIndex >= 0 && (
-              // desktop and phone: to the right of lesson 1; iPad (three across, narrow): above it
+              // desktop: to the right of lesson 1; iPad and phone (three across, narrow): above it
               <StartBubble
                 style={
                   !wide
-                    ? { left: start.x + disc / 2 + 12, top: start.y - 26 }
+                    ? {
+                        left: Math.min(Math.max(6, start.x - 30), width - 186),
+                        top: start.y - disc / 2 - 58,
+                      }
                     : width >= 900
                       ? { left: start.x + disc / 2 + 18, top: start.y - disc / 2 - 30 }
                       : { left: start.x - 34, top: start.y - disc / 2 - 70 }
                 }
-                pointer={wide && width < 900 ? "down" : "left"}
+                pointer={width < 900 ? "down" : "left"}
+                pointerLeft={
+                  !wide ? start.x - Math.min(Math.max(6, start.x - 30), width - 186) - 8 : undefined
+                }
+                compact={!wide}
                 onPlay={() => launch(lessons[startIndex]!)}
                 busy={startingId === lessons[startIndex]!.id}
               />
@@ -275,42 +295,28 @@ function layoutPath(count: number, width: number, wide: boolean) {
   const points: Point[] = [];
   if (width <= 0 || count === 0) return { points, height: 320, pathD: "" };
 
-  if (wide) {
-    const cols = 3;
-    const xs = [width / 6, width / 2, (width * 5) / 6];
-    const top = 150;
-    const rowH = 236;
-    for (let i = 0; i < count; i++) {
-      const row = Math.floor(i / cols);
-      const col = row % 2 === 0 ? i % cols : cols - 1 - (i % cols);
-      points.push({ x: xs[col]!, y: top + row * rowH });
-    }
-    const rows = Math.ceil(count / cols);
-    const height = top + (rows - 1) * rowH + 140;
-    let d = `M${points[0]!.x} ${points[0]!.y}`;
-    for (let i = 1; i < count; i++) {
-      const p = points[i - 1]!;
-      const q = points[i]!;
-      if (p.y === q.y) d += ` L${q.x} ${q.y}`;
-      else {
-        // turn at the end of a row, bulging out towards the edge
-        const bulge = (p.x > width / 2 ? 1 : -1) * Math.min(130, width * 0.13);
-        d += ` C${p.x + bulge} ${p.y}, ${q.x + bulge} ${q.y}, ${q.x} ${q.y}`;
-      }
-    }
-    return { points, height, pathD: d };
+  const cols = 3;
+  const xs = [width / 6, width / 2, (width * 5) / 6];
+  // the top leaves room for the "Start here" bubble over lesson 1
+  const top = wide ? 150 : 104;
+  const rowH = wide ? 236 : 142;
+  for (let i = 0; i < count; i++) {
+    const row = Math.floor(i / cols);
+    const col = row % 2 === 0 ? i % cols : cols - 1 - (i % cols);
+    points.push({ x: xs[col]!, y: top + row * rowH });
   }
-
-  const xs = [width * 0.28, width * 0.72];
-  const top = 104;
-  const step = 128;
-  for (let i = 0; i < count; i++) points.push({ x: xs[i % 2]!, y: top + i * step });
-  const height = top + (count - 1) * step + 118;
+  const rows = Math.ceil(count / cols);
+  const height = top + (rows - 1) * rowH + (wide ? 140 : 96);
   let d = `M${points[0]!.x} ${points[0]!.y}`;
   for (let i = 1; i < count; i++) {
     const p = points[i - 1]!;
     const q = points[i]!;
-    d += ` C${p.x} ${p.y + 66}, ${q.x} ${q.y - 66}, ${q.x} ${q.y}`;
+    if (p.y === q.y) d += ` L${q.x} ${q.y}`;
+    else {
+      // turn at the end of a row, bulging out towards the edge
+      const bulge = (p.x > width / 2 ? 1 : -1) * Math.min(130, width * 0.13);
+      d += ` C${p.x + bulge} ${p.y}, ${q.x + bulge} ${q.y}, ${q.x} ${q.y}`;
+    }
   }
   return { points, height, pathD: d };
 }
@@ -318,17 +324,26 @@ function layoutPath(count: number, width: number, wide: boolean) {
 function StartBubble({
   style,
   pointer,
+  pointerLeft,
+  compact,
   onPlay,
   busy,
 }: {
   style: CSSProperties;
   pointer: "down" | "left";
+  /** Where the down pointer sits (px from the bubble's left), when it is not the default. */
+  pointerLeft?: number;
+  /** Phones: a smaller bubble. */
+  compact?: boolean;
   onPlay: () => void;
   busy: boolean;
 }) {
   return (
     <div
-      className="bg-lib-ink absolute z-[4] flex items-center gap-3 rounded-2xl py-2 pr-2 pl-4 text-white shadow-[0_4px_0_rgba(27,37,71,0.35)]"
+      className={cn(
+        "bg-lib-ink absolute z-[4] flex items-center rounded-2xl text-white shadow-[0_4px_0_rgba(27,37,71,0.35)]",
+        compact ? "gap-2 py-1.5 pr-1.5 pl-3" : "gap-3 py-2 pr-2 pl-4"
+      )}
       style={style}
     >
       <span
@@ -336,13 +351,26 @@ function StartBubble({
           "bg-lib-ink absolute h-4 w-4 rotate-45 rounded-sm",
           pointer === "down" ? "-bottom-1.5 left-7" : "top-1/2 -left-1.5 -mt-2"
         )}
+        style={pointer === "down" && pointerLeft !== undefined ? { left: pointerLeft } : undefined}
         aria-hidden
       />
       <span className="relative">
-        <span className="text-lib-neon block text-[10px] font-extrabold tracking-widest uppercase">
+        <span
+          className={cn(
+            "text-lib-neon block font-extrabold tracking-widest uppercase",
+            compact ? "text-[9px]" : "text-[10px]"
+          )}
+        >
           Free lesson
         </span>
-        <span className="font-heading block text-[15px] font-semibold">Start here</span>
+        <span
+          className={cn(
+            "font-heading block font-semibold",
+            compact ? "text-[13px]" : "text-[15px]"
+          )}
+        >
+          Start here
+        </span>
       </span>
       <button
         type="button"

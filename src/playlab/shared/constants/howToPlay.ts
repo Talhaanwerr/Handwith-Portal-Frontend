@@ -225,6 +225,57 @@ export const HOW_TO_PLAY: Readonly<Record<string, HowToPlayEntry>> = {
       stamp: ["Listen to what to stamp, then tap the sky.", "Count the stamps as they glow!"],
     },
   },
+  "brush-painter": {
+    default: ["Tap a paint pot to dip the brush.", "Then paint the animal with your finger."],
+    modules: {
+      dip: [
+        "Tap a paint pot to dip the brush, then paint the animal.",
+        "When the brush runs dry, dip it again!",
+      ],
+      match: [
+        "Look at the coloured dot on each part.",
+        "Dip the brush in the same colour, then paint that part.",
+      ],
+      rainbow: ["Dip the brush in the rainbow pot.", "Paint every part, then watch it come alive!"],
+      sparkle: ["Dip the brush in any colour.", "Paint the animal with glittery paint!"],
+    },
+  },
+  "mix-paint": {
+    default: [
+      "Dip the brush in each paint and dab it on the palette.",
+      "Swirl them together to make a new colour, then paint!",
+    ],
+    modules: {
+      orange: [
+        "Dab red and yellow on the palette and swirl them together.",
+        "Then paint the empty parts with your orange!",
+      ],
+      green: [
+        "Dab blue and yellow on the palette and swirl them together.",
+        "Then paint the empty parts with your green!",
+      ],
+      purple: [
+        "Dab red and blue on the palette and swirl them together.",
+        "Then paint the empty parts with your purple!",
+      ],
+      pink: [
+        "Dab red and white on the palette and swirl them together.",
+        "Then paint the empty parts with your pink!",
+      ],
+    },
+  },
+  "brush-strokes": {
+    default: [
+      "Put your finger on the big dot.",
+      "Paint along the dotted line to finish the picture.",
+    ],
+    modules: {
+      lines: ["Start on the big dot.", "Paint straight down the dotted line."],
+      curves: ["Start on the big dot.", "Paint along the curvy dotted line."],
+      zigzags: ["Start on the big dot.", "Paint the zigzag, up and down."],
+      circles: ["Start on the big dot at the top.", "Paint round and round the circle."],
+    },
+  },
   "colours-build": ["Tap each part to colour it.", "Then watch it drive away!"],
   "colours-emergency": ["Tap each part to colour it.", "Then watch it rush off to help!"],
   "colours-road": ["Tap each part to colour it.", "Then watch it drive away!"],
@@ -913,6 +964,9 @@ export const GATED_GAMES: ReadonlySet<string> = new Set<string>([
   "magic-fill",
   "paint-number",
   "glow-studio",
+  "brush-painter",
+  "mix-paint",
+  "brush-strokes",
   "colours-emergency",
   "colours-road",
   "colours-sea",
@@ -1038,12 +1092,15 @@ export const LESSON_HOME_GAMES: ReadonlySet<string> = new Set<string>([
   // NgShell
   "animal-repair",
   "birthday-party",
+  "brush-painter",
+  "brush-strokes",
   "burj-lift",
   "burj-towers",
   "car-garage",
   "drum-beats",
   "glow-studio",
   "magic-fill",
+  "mix-paint",
   "number-groups",
   "number-hunt",
   "number-train",

@@ -10,6 +10,7 @@ import { GAMES } from "@/constants/games";
 import { libraryApi } from "@/features/library/api";
 import { LibraryContentCard } from "@/features/library/components/LibraryContentCard";
 import { ChildSelectModal } from "@/features/library/components/ChildSelectModal";
+import { useActiveChildStore } from "@/features/library/active-child";
 import {
   DetailFact,
   DetailPlanChip,
@@ -140,6 +141,13 @@ export default function LibraryGameDetailPage() {
       return;
     }
 
+    // the child chosen in the header / profile plays without asking again
+    const chosen = kids.find((k) => k.id === useActiveChildStore.getState().childId);
+    if (chosen) {
+      await beginSessionAndPlay(chosen.id);
+      return;
+    }
+
     if (kids.length > 1) {
       setSelectedChildId(kids[0]?.id ?? null);
       setShowChildModal(true);
@@ -150,6 +158,8 @@ export default function LibraryGameDetailPage() {
   }
 
   async function beginSessionAndPlay(childId: string) {
+    // the child this play is for becomes "who's playing" everywhere (profile, history)
+    useActiveChildStore.getState().setChildId(childId);
     setIsStarting(true);
     setPlayError(null);
     try {

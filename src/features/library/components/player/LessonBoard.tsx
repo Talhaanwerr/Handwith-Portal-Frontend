@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight, House, Loader2, Lock, RotateCcw, Star } from "lucide-react";
 import { formatClock, starsFor } from "../../title-content";
 import { cn } from "@/lib/utils";
@@ -45,8 +45,11 @@ export function LessonBoard({
   compact,
 }: Props) {
   const [up, setUp] = useState(false);
+  const boardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const raf = requestAnimationFrame(() => setUp(true));
+    // the ✕ that ended the lesson hides now: keyboard focus moves onto the board
+    boardRef.current?.focus({ preventScroll: true });
     return () => cancelAnimationFrame(raf);
   }, []);
 
@@ -67,10 +70,12 @@ export function LessonBoard({
       )}
     >
       <div
+        ref={boardRef}
+        tabIndex={-1}
         role="dialog"
         aria-label="Lesson finished"
         className={cn(
-          "border-lib-ink bg-lib-violet relative w-full rounded-[2rem] border-2 p-3 shadow-[0_8px_0_#1b2547] transition duration-500 ease-out",
+          "border-lib-ink bg-lib-violet relative w-full rounded-[2rem] border-2 p-3 shadow-[0_8px_0_#1b2547] transition duration-500 ease-out outline-none",
           compact ? "max-w-xl" : "max-w-md",
           up ? "translate-y-0 opacity-100" : "translate-y-[60vh] opacity-0"
         )}

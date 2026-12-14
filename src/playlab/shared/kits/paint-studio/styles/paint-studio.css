@@ -193,3 +193,98 @@
     grid-template-columns: repeat(3, var(--ps-pot));
   }
 }
+
+/* ── The paintbrush (Brush Painter, Mix & Paint, Brush Strokes) ──────────── */
+
+/* the brush over the stage: its tip on the finger, or resting in a pot */
+.ps-brush {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  /* the picture shrinks with the narrower side on a phone held upright, so
+     the brush does too (or it hides the part being painted) */
+  width: min(7.2cqh, 6.4cqw);
+  height: min(21.6cqh, 19.2cqw);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 97%;
+  filter: drop-shadow(0.6cqh 1cqh 0.5cqh rgba(40, 30, 60, 0.28));
+  will-change: transform;
+}
+.ps-brush > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ps-brush.is-gliding {
+  transition:
+    transform 0.34s cubic-bezier(0.3, 0.7, 0.4, 1),
+    opacity 0.2s ease;
+}
+/* a dunk into the paint, once it has arrived */
+.ps-brush.is-dipping > svg {
+  animation: ps-dip 0.5s ease-in-out 0.3s;
+}
+@keyframes ps-dip {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(10%);
+  }
+  75% {
+    transform: translateY(-3%);
+  }
+}
+
+/* a picture to paint with the brush: paper, the brush's canvas, the ink */
+.ps-brushpic {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ps-brushpic-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ps-brushpic-layer [role="button"] {
+  outline: none;
+}
+.ps-brushpic-layer [role="button"]:focus-visible {
+  stroke: #ffc93c;
+  stroke-width: 12px;
+}
+.ps-brushpic-dot {
+  animation: ps-dot-pulse 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes ps-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-brush.is-gliding {
+    transition: none;
+  }
+  .ps-brush.is-dipping > svg,
+  .ps-brushpic-dot {
+    animation: none;
+  }
+}

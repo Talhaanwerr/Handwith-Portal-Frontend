@@ -205,6 +205,21 @@ export const SHELF_TITLES: readonly ShelfTitle[] = [
     ids: range("glow-studio", ["trace", "mirror", "stamp"]),
   },
   {
+    title: "Brush Painter",
+    category: "creativity",
+    ids: range("brush-painter", ["dip", "match", "rainbow", "sparkle"]),
+  },
+  {
+    title: "Mix & Paint",
+    category: "creativity",
+    ids: range("mix-paint", ["orange", "green", "purple", "pink"]),
+  },
+  {
+    title: "Brush Strokes",
+    category: "creativity",
+    ids: range("brush-strokes", ["lines", "curves", "zigzags", "circles"]),
+  },
+  {
     title: "Shape Scenes",
     category: "creativity",
     ids: range("shape-match", [

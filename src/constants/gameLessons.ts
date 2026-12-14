@@ -266,6 +266,25 @@ export const GAME_LESSONS: readonly GameLesson[] = [
     ["mirror", "Mirror Magic"],
     ["stamp", "Stamp the Night"],
   ]),
+  // ── painting with a brush: three games, four lessons each ───────────────
+  ...split("brush-painter", [
+    ["dip", "Dip & Paint"],
+    ["match", "Match the Dots"],
+    ["rainbow", "Rainbow Brush"],
+    ["sparkle", "Sparkle Brush"],
+  ]),
+  ...split("mix-paint", [
+    ["orange", "Make Orange"],
+    ["green", "Make Green"],
+    ["purple", "Make Purple"],
+    ["pink", "Make Pink"],
+  ]),
+  ...split("brush-strokes", [
+    ["lines", "Straight Lines"],
+    ["curves", "Curves"],
+    ["zigzags", "Zigzags"],
+    ["circles", "Circles"],
+  ]),
 ];
 
 export const GAME_LESSON_BY_ID: ReadonlyMap<string, GameLesson> = new Map(

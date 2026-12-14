@@ -20,6 +20,7 @@ import { parseLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { libraryTokenManager } from "@/lib/library-token";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { ChildSelectModal } from "@/features/library/components/ChildSelectModal";
+import { useActiveChildStore } from "@/features/library/active-child";
 import {
   DetailFact,
   DetailPlanChip,
@@ -69,6 +70,8 @@ export default function LessonPlayPage({ params }: Props) {
   const lesson = data?.lesson;
   const parentTitle = data?.parentTitle;
   const childrenList = (childrenQuery.data?.data ?? []).filter((c) => c.isActive);
+  const activeChildId = useActiveChildStore((s) => s.childId);
+  const activeChild = childrenList.find((c) => c.id === activeChildId) ?? null;
 
   const libraryTier = authMode === "library" ? readLibraryTierFromCookie() : null;
   const allowed = lesson
@@ -118,6 +121,13 @@ export default function LessonPlayPage({ params }: Props) {
       return;
     }
 
+    // the child chosen in the header / profile plays without asking again
+    const chosen = kids.find((k) => k.id === useActiveChildStore.getState().childId);
+    if (chosen) {
+      await beginSessionAndPlay(chosen.id);
+      return;
+    }
+
     if (kids.length > 1) {
       setSelectedChildId(kids[0]?.id ?? null);
       setShowChildModal(true);
@@ -128,6 +138,8 @@ export default function LessonPlayPage({ params }: Props) {
   }
 
   async function beginSessionAndPlay(childId: string) {
+    // the child this play is for becomes "who's playing" everywhere (profile, history)
+    useActiveChildStore.getState().setChildId(childId);
     setIsStarting(true);
     setPlayError(null);
     try {
@@ -258,7 +270,9 @@ export default function LessonPlayPage({ params }: Props) {
                 <>
                   <p className="text-lib-ink/70 text-sm leading-relaxed">
                     {authMode === "library"
-                      ? "We will save this play to the selected child profile."
+                      ? activeChild
+                        ? `${activeChild.name} is playing. We will save this play to their profile.`
+                        : "We will save this play to the selected child profile."
                       : "You can play free lessons without an account. Sign in to track progress."}
                   </p>
                   <button

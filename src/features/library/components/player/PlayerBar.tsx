@@ -13,14 +13,15 @@ type Props = {
   lessonCount: number;
   mode: PlayerMode;
   onMode: (mode: PlayerMode) => void;
-  /** ✕: leaves the game; the child's place is kept. */
-  onLeave: () => void;
+  /** ✕: ends the lesson (its board shows). Left out while the board is up, so
+   *  the board stays until the parent leaves with its own Home button. */
+  onLeave?: () => void;
 };
 
 /**
  * The bar across the top of a lesson: the game's name and "Lesson 1 of 9" on
  * the left; on the right the Minimize / Full screen pill (the current one is
- * lit) and ✕ to leave the game. Minimized, the same bar sits on top of the
+ * lit) and ✕ to end the lesson. Minimized, the same bar sits on top of the
  * smaller game. On a phone the bar is thinner, says "1 of 9" and the pill
  * shows icons only.
  */
@@ -72,11 +73,14 @@ export function PlayerBar({ gameName, lessonNumber, lessonCount, mode, onMode, o
       <button
         type="button"
         onClick={onLeave}
-        aria-label="Leave the game"
-        title="Leave the game"
+        disabled={!onLeave}
+        aria-label="End the lesson"
+        title="End the lesson"
         className={cn(
           "hover:bg-lib-orange hover:text-lib-ink grid shrink-0 place-items-center rounded-full bg-white/10 transition",
-          roomy ? "h-11 w-11" : "h-9 w-9"
+          roomy ? "h-11 w-11" : "h-9 w-9",
+          // keeps its place in the bar, so nothing shifts while the board is up
+          !onLeave && "invisible"
         )}
       >
         <X className="h-5 w-5" aria-hidden />

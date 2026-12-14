@@ -708,8 +708,8 @@
 .lp-auth [data-field],
 .lp-auth [data-form] {
   transition:
-    transform 0.45s cubic-bezier(0.65, 0, 0.25, 1),
-    border-radius 0.45s;
+    transform 0.35s cubic-bezier(0.65, 0, 0.25, 1),
+    border-radius 0.35s;
 }
 .lp-auth--to-left [data-field] {
   transform: translateX(100%);
@@ -730,7 +730,13 @@
   opacity: 0;
   transition: opacity 0.12s;
 }
-/* arriving from a swap: no intro, the page is already in place; the new form fades in */
+/* the halves have landed and the other form is in: they keep their new sides
+   without sliding back (one frame, then transitions are back on) */
+.lp-auth--snap [data-field],
+.lp-auth--snap [data-form] {
+  transition: none;
+}
+/* after a swap: no intro, the page is already in place; the new form fades in */
 .lp-auth--still [data-scan],
 .lp-auth--still [data-w],
 .lp-auth--still [data-sub],

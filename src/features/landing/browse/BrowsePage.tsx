@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
+import { SlidersHorizontal } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { libraryApi, type GameTitleCard, type SearchLessonHit } from "@/features/library/api";
 import { landingFonts } from "@/features/landing/fonts";
@@ -13,6 +14,7 @@ import { C } from "@/features/landing/palette";
 import { GameArt, useLenis } from "@/features/landing/parts";
 import { SiteHeader } from "@/features/landing/SiteHeader";
 import { useMotionOK } from "@/features/landing/motion";
+import { useMediaQuery } from "@/features/library/use-media-query";
 import {
   AGES,
   CATEGORIES,
@@ -56,6 +58,10 @@ function BrowseBody() {
   const freeOnly = params.get("free") === "1";
   const sort = (params.get("sort") as SortKey) || "popular";
   const [q, setQ] = useState(params.get("q") ?? "");
+  /** Phones: age and free-only sit behind the Filters button. */
+  const [moreOpen, setMoreOpen] = useState(false);
+  const wideBand = useMediaQuery("(min-width: 768px)");
+  const extraCount = (age ? 1 : 0) + (freeOnly ? 1 : 0);
 
   /** Write one filter into the URL (without scrolling the page). */
   const set = (key: string, value: string | null) => {
@@ -119,12 +125,14 @@ function BrowseBody() {
   return (
     <main>
       {/* ── The top band: search and the filters ─────────────────────── */}
-      <section className="relative px-5 pt-[clamp(120px,15vh,160px)] pb-6">
+      {/* phones: one row (search + Filters), the skills as one sliding row; age and
+          free-only fold away behind Filters so the band stays short */}
+      <section className="relative px-4 pt-[clamp(122px,15vh,160px)] pb-3 sm:px-5 md:pb-6">
         <div className="mx-auto max-w-6xl">
           <motion.p
             initial={ok ? { opacity: 0, y: 10 } : false}
             animate={{ opacity: 1, y: 0 }}
-            className="lp-eyebrow"
+            className="lp-eyebrow !text-[0.68rem] md:!text-[0.8rem]"
           >
             The library
             {all.length
@@ -135,7 +143,7 @@ function BrowseBody() {
             initial={ok ? { opacity: 0, y: 24 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="lp-display mt-3 text-[clamp(2.8rem,7vw,6rem)]"
+            className="lp-display mt-2 text-[clamp(1.9rem,7vw,6rem)] md:mt-3"
           >
             Find the{" "}
             <span className="bg-[linear-gradient(transparent_58%,#c6ff1a_58%,#c6ff1a_94%,transparent_94%)] [box-decoration-break:clone] px-1">
@@ -143,12 +151,12 @@ function BrowseBody() {
             </span>
           </motion.h1>
 
-          <div className="mt-7 flex flex-col gap-3 md:flex-row md:items-center">
-            <label className="relative flex-1">
+          <div className="mt-4 flex items-center gap-2 md:mt-7 md:gap-3">
+            <label className="relative min-w-0 flex-1">
               <span className="sr-only">Search games and lessons</span>
               <span
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-xl"
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base md:left-5 md:text-xl"
               >
                 🔍
               </span>
@@ -160,33 +168,35 @@ function BrowseBody() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") set("q", q.trim() || null);
                 }}
-                placeholder="Try “rhyme”, “counting” or “animals”"
-                className="h-16 w-full rounded-full border-[3px] border-[var(--lp-ink)] bg-white pr-5 pl-14 text-lg font-semibold shadow-[0_6px_0_var(--lp-ink)] outline-none placeholder:text-[var(--lp-ink)]/45 focus:shadow-[0_3px_0_var(--lp-ink)]"
+                placeholder={wideBand ? "Try “rhyme”, “counting” or “animals”" : "Search games"}
+                className="h-11 w-full rounded-full border-2 border-[var(--lp-ink)] bg-white pr-3 pl-10 text-base font-semibold shadow-[0_3px_0_var(--lp-ink)] outline-none placeholder:text-[var(--lp-ink)]/45 focus:shadow-[0_1px_0_var(--lp-ink)] md:h-16 md:border-[3px] md:pr-5 md:pl-14 md:text-lg md:shadow-[0_6px_0_var(--lp-ink)] md:focus:shadow-[0_3px_0_var(--lp-ink)]"
               />
             </label>
+            {/* phones: age and free-only open from here */}
             <button
               type="button"
-              role="switch"
-              aria-checked={freeOnly}
-              onClick={() => set("free", freeOnly ? null : "1")}
-              className="flex h-16 shrink-0 items-center gap-3 rounded-full border-[3px] border-[var(--lp-ink)] bg-white px-5 font-extrabold shadow-[0_6px_0_var(--lp-ink)]"
+              aria-expanded={moreOpen}
+              aria-controls="browse-more-filters"
+              onClick={() => setMoreOpen((o) => !o)}
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-[var(--lp-ink)] bg-white px-3.5 text-sm font-extrabold shadow-[0_3px_0_var(--lp-ink)] md:hidden"
             >
-              <span
-                className="relative h-7 w-12 rounded-full transition-colors"
-                style={{ background: freeOnly ? C.neon : "#E4E6EE" }}
-              >
-                <motion.span
-                  className="absolute top-1 h-5 w-5 rounded-full bg-[var(--lp-ink)]"
-                  animate={{ left: freeOnly ? 26 : 4 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                />
-              </span>
-              Free only
+              <SlidersHorizontal className="h-4 w-4" aria-hidden />
+              Filters
+              {extraCount > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[var(--color-lib-violet)] px-1 text-[11px] text-white">
+                  {extraCount}
+                </span>
+              )}
             </button>
+            <FreeSwitch
+              on={freeOnly}
+              onToggle={() => set("free", freeOnly ? null : "1")}
+              className="hidden md:flex"
+            />
           </div>
 
-          {/* skills */}
-          <div className="mt-6 flex [scrollbar-width:none] gap-3 overflow-x-auto pb-2">
+          {/* skills: one sliding row everywhere */}
+          <div className="-mx-4 mt-3 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1.5 sm:-mx-5 sm:px-5 md:mx-0 md:mt-6 md:gap-3 md:px-0 md:pb-2">
             <Chip active={!category} onClick={() => set("category", null)} label="All skills" />
             {CATEGORIES.map((c) => (
               <Chip
@@ -200,30 +210,43 @@ function BrowseBody() {
               />
             ))}
           </div>
-          {/* ages */}
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-sm font-extrabold opacity-70">Age</span>
-            {[{ id: "", label: "All" }, ...AGES].map((a) => (
-              <button
-                key={a.id || "all"}
-                type="button"
-                aria-pressed={age === a.id}
-                onClick={() => set("age", a.id || null)}
-                className="rounded-full px-4 py-1.5 text-sm font-extrabold transition-colors"
-                style={
-                  age === a.id ? { background: C.ink, color: C.white } : { background: C.white }
-                }
-              >
-                {a.label}
-              </button>
-            ))}
+
+          {/* ages (and, on phones, free only): always shown from md, behind Filters below it */}
+          <div
+            id="browse-more-filters"
+            className={`${moreOpen ? "flex" : "hidden"} mt-2 flex-col gap-2 md:flex md:flex-row md:items-center`}
+          >
+            <div className="-mx-4 flex [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-4 sm:-mx-5 sm:px-5 md:mx-0 md:flex-wrap md:gap-2 md:overflow-visible md:px-0">
+              <span className="mr-1 shrink-0 text-xs font-extrabold opacity-70 md:text-sm">
+                Age
+              </span>
+              {[{ id: "", label: "All" }, ...AGES].map((a) => (
+                <button
+                  key={a.id || "all"}
+                  type="button"
+                  aria-pressed={age === a.id}
+                  onClick={() => set("age", a.id || null)}
+                  className="shrink-0 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition-colors md:px-4 md:py-1.5 md:text-sm"
+                  style={
+                    age === a.id ? { background: C.ink, color: C.white } : { background: C.white }
+                  }
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            <FreeSwitch
+              on={freeOnly}
+              onToggle={() => set("free", freeOnly ? null : "1")}
+              className="flex self-start md:hidden"
+              small
+            />
           </div>
         </div>
-        {/* slanted edge into the results */}
       </section>
 
       {/* ── Results ─────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-5 pt-6 pb-28">
+      <section className="mx-auto max-w-6xl px-4 pt-3 pb-20 sm:px-5 md:pt-6 md:pb-28">
         {titlesQuery.isLoading ? (
           <SkeletonGrid />
         ) : titlesQuery.isError ? (
@@ -235,9 +258,9 @@ function BrowseBody() {
           />
         ) : filtering ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="lp-display mr-2 text-[clamp(1.5rem,2.4vw,2.1rem)]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 md:gap-4">
+              <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
+                <p className="lp-display mr-1 text-[clamp(1.25rem,2.4vw,2.1rem)] md:mr-2">
                   {filtered.length} {filtered.length === 1 ? "game" : "games"}
                 </p>
                 {category && (
@@ -257,13 +280,13 @@ function BrowseBody() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="ml-1 text-sm font-extrabold underline underline-offset-4"
+                  className="ml-1 text-xs font-extrabold underline underline-offset-4 md:text-sm"
                 >
                   Clear all
                 </button>
               </div>
               <div
-                className="flex rounded-full border-[3px] border-[var(--lp-ink)] bg-white p-1"
+                className="flex rounded-full border-2 border-[var(--lp-ink)] bg-white p-0.5 md:border-[3px] md:p-1"
                 role="group"
                 aria-label="Sort"
               >
@@ -273,7 +296,7 @@ function BrowseBody() {
                     type="button"
                     aria-pressed={sort === s.id}
                     onClick={() => set("sort", s.id === "popular" ? null : s.id)}
-                    className="relative rounded-full px-4 py-1.5 text-sm font-extrabold"
+                    className="relative rounded-full px-3 py-1 text-xs font-extrabold md:px-4 md:py-1.5 md:text-sm"
                   >
                     {sort === s.id && (
                       <motion.span
@@ -293,7 +316,7 @@ function BrowseBody() {
             {filtered.length ? (
               <motion.ul
                 layout
-                className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:mt-8 md:gap-x-5 md:gap-y-8 lg:grid-cols-4 xl:grid-cols-5"
               >
                 <AnimatePresence mode="popLayout">
                   {filtered.map((t, i) => (
@@ -338,7 +361,9 @@ function BrowseBody() {
 
       <footer className="bg-[var(--lp-ink)] px-5 py-10 text-sm font-extrabold text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6">
-          <Link href={ROUTES.LIBRARY}>← Back to home</Link>
+          <Link href={ROUTES.LIBRARY} className="inline-block py-2">
+            ← Back to home
+          </Link>
           <p className="opacity-60">Learning games for every kind of mind.</p>
         </div>
       </footer>
@@ -358,7 +383,7 @@ function Shelves({
   const featured = all.filter((t) => t.isFeatured);
   const popular = [...all].sort((a, b) => b.playCount - a.playCount).slice(0, 10);
   return (
-    <div className="space-y-14">
+    <div className="space-y-8 md:space-y-14">
       <Shelf
         title={featured.length ? "Featured" : "Most played"}
         games={featured.length ? featured : popular}
@@ -405,14 +430,14 @@ function Shelf({
       transition={{ type: "spring", stiffness: 160, damping: 22 }}
     >
       <div className="flex items-end justify-between gap-4">
-        <h2 className="lp-display flex items-center gap-3 text-[clamp(1.6rem,2.8vw,2.4rem)]">
+        <h2 className="lp-display flex items-center gap-2 text-[clamp(1.3rem,2.8vw,2.4rem)] md:gap-3">
           {icon && (
             <span
-              className="grid h-11 w-11 place-items-center rounded-xl"
+              className="grid h-8 w-8 place-items-center rounded-lg md:h-11 md:w-11 md:rounded-xl"
               style={{ background: C.white }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/landing/icons/${icon}.png`} alt="" className="h-8 w-8" />
+              <img src={`/landing/icons/${icon}.png`} alt="" className="h-6 w-6 md:h-8 md:w-8" />
             </span>
           )}
           <span className="bg-[linear-gradient(transparent_58%,#c6ff1a_58%,#c6ff1a_94%,transparent_94%)] [box-decoration-break:clone] px-1">
@@ -424,7 +449,7 @@ function Shelf({
             <button
               type="button"
               onClick={onSeeAll}
-              className="mr-2 text-sm font-extrabold underline underline-offset-4"
+              className="mr-2 text-xs font-extrabold whitespace-nowrap underline underline-offset-4 md:text-sm"
             >
               See all {games.length}
             </button>
@@ -439,10 +464,10 @@ function Shelf({
       </div>
       <div
         ref={row}
-        className="-mx-5 mt-5 flex snap-x snap-mandatory [scrollbar-width:none] gap-5 overflow-x-auto px-5 pt-3 pb-6"
+        className="-mx-4 mt-3 flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto px-4 pt-2 pb-4 sm:-mx-5 sm:px-5 md:mt-5 md:gap-5 md:pt-3 md:pb-6"
       >
         {games.map((t) => (
-          <div key={t.id} className="w-[clamp(150px,18vw,210px)] shrink-0 snap-start">
+          <div key={t.id} className="w-[clamp(132px,18vw,210px)] shrink-0 snap-start">
             <TitleCover title={t} />
           </div>
         ))}
@@ -590,19 +615,54 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       whileTap={{ scale: 0.94 }}
-      className="flex shrink-0 items-center gap-2.5 rounded-2xl border-[3px] border-[var(--lp-ink)] px-4 py-2.5 font-extrabold transition-colors"
-      style={
-        active
-          ? { background: color, color: fg, boxShadow: `0 5px 0 ${C.ink}` }
-          : { background: C.white, color: C.ink, boxShadow: `0 5px 0 ${C.ink}` }
-      }
+      className="flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-[var(--lp-ink)] px-2.5 py-1 text-sm font-extrabold whitespace-nowrap shadow-[0_3px_0_var(--lp-ink)] transition-colors md:gap-2.5 md:rounded-2xl md:border-[3px] md:px-4 md:py-2.5 md:text-base md:shadow-[0_5px_0_var(--lp-ink)]"
+      style={active ? { background: color, color: fg } : { background: C.white, color: C.ink }}
     >
       {icon && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/landing/icons/${icon}.png`} alt="" className="h-7 w-7" />
+        <img src={`/landing/icons/${icon}.png`} alt="" className="h-5 w-5 md:h-7 md:w-7" />
       )}
       {label}
     </motion.button>
+  );
+}
+
+/** "Free only" as a switch: in the search row from md, in the Filters panel on phones. */
+function FreeSwitch({
+  on,
+  onToggle,
+  className = "",
+  small,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  className?: string;
+  small?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={onToggle}
+      className={`${className} shrink-0 items-center rounded-full border-[var(--lp-ink)] bg-white font-extrabold ${
+        small
+          ? "h-9 gap-2 border-2 px-3 text-xs shadow-[0_3px_0_var(--lp-ink)]"
+          : "h-16 gap-3 border-[3px] px-5 shadow-[0_6px_0_var(--lp-ink)]"
+      }`}
+    >
+      <span
+        className={`relative rounded-full transition-colors ${small ? "h-5 w-9" : "h-7 w-12"}`}
+        style={{ background: on ? C.neon : "#E4E6EE" }}
+      >
+        <motion.span
+          className={`absolute rounded-full bg-[var(--lp-ink)] ${small ? "top-0.5 h-4 w-4" : "top-1 h-5 w-5"}`}
+          animate={{ left: on ? (small ? 18 : 26) : small ? 2 : 4 }}
+          transition={{ type: "spring", stiffness: 500, damping: 30 }}
+        />
+      </span>
+      Free only
+    </button>
   );
 }
 
@@ -611,7 +671,7 @@ function Pill({ label, onRemove }: { label: string; onRemove: () => void }) {
     <button
       type="button"
       onClick={onRemove}
-      className="flex items-center gap-2 rounded-full bg-[var(--color-lib-violet)] px-3.5 py-1.5 text-sm font-extrabold text-white"
+      className="flex items-center gap-1.5 rounded-full bg-[var(--color-lib-violet)] px-3 py-1 text-xs font-extrabold text-white md:gap-2 md:px-3.5 md:py-1.5 md:text-sm"
       aria-label={`Remove ${label}`}
     >
       {label} <span aria-hidden>×</span>

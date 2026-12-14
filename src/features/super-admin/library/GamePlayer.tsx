@@ -396,6 +396,19 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
   "glow-studio": lazy(() =>
     import("@games/glow-studio/GlowStudioGame").then((m) => ({ default: m.GlowStudioGame }))
   ),
+  "brush-painter": lazy(() =>
+    import("@games/brush-painter/BrushPainterGame").then((m) => ({
+      default: m.BrushPainterGame,
+    }))
+  ),
+  "mix-paint": lazy(() =>
+    import("@games/mix-paint/MixPaintGame").then((m) => ({ default: m.MixPaintGame }))
+  ),
+  "brush-strokes": lazy(() =>
+    import("@games/brush-strokes/BrushStrokesGame").then((m) => ({
+      default: m.BrushStrokesGame,
+    }))
+  ),
   "colours-sea": lazy(() =>
     import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursSeaGame }))
   ),

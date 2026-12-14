@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ROUTES } from "@/constants";
 import "@/features/landing/landing.css";
 import { landingFonts } from "@/features/landing/fonts";
@@ -26,6 +18,7 @@ export function AuthShell({
   words,
   sub,
   flip = false,
+  onSwitch,
   children,
 }: {
   /** sign up: form on the left, field on the right */
@@ -34,37 +27,62 @@ export function AuthShell({
   words: string[];
   sub: string;
   tone?: string;
+  /** Shows the other form in place (log in <-> sign up); called with its address. */
+  onSwitch: (href: string) => void;
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const mode = useRef<Mode>("idle");
   const ripples = useRef<{ t: number }[]>([]);
-  const router = useRouter();
-  // log in <-> sign up: the two halves swap sides, then the other page opens in place
-  const [swap, setSwap] = useState(false);
-  // arriving from a swap: skip the intro (set before paint, so no flash)
-  useLayoutEffect(() => {
-    if (sessionStorage.getItem("lp-auth-swap") === "1")
-      root.current?.classList.add("lp-auth--still");
-    sessionStorage.removeItem("lp-auth-swap");
-  }, []);
+  // log in <-> sign up: the two halves slide to the other side (the way they go
+  // is fixed when the swap starts), then the other form takes their place
+  const [swap, setSwap] = useState<"to-left" | "to-right" | null>(null);
+  // the halves have landed: they take their new sides with no transition back
+  const [snap, setSnap] = useState(false);
+  // after the first swap the intro never plays again; the new form just fades in
+  const [still, setStill] = useState(false);
+  const swapTimer = useRef<number | null>(null);
+  // the address a swap is heading to: a second click (a double click) must not push it again
+  const pendingHref = useRef<string | null>(null);
+  useEffect(() => () => window.clearTimeout(swapTimer.current ?? undefined), []);
+
+  // the other form is in (the address changed): drop the slide in the same
+  // render, so the halves never paint half-way or slide back
+  const [shownFlip, setShownFlip] = useState(flip);
+  if (shownFlip !== flip) {
+    setShownFlip(flip);
+    setSwap(null);
+    setSnap(true);
+  }
   useEffect(() => {
-    router.prefetch(flip ? ROUTES.LIBRARY_LOGIN : ROUTES.LIBRARY_REGISTER);
-  }, [flip, router]);
+    if (!snap) return;
+    const raf = requestAnimationFrame(() => setSnap(false));
+    return () => cancelAnimationFrame(raf);
+  }, [snap]);
+
   const onClickCapture = (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
     const href = a?.getAttribute("href");
     if (!href || (href !== ROUTES.LIBRARY_LOGIN && href !== ROUTES.LIBRARY_REGISTER)) return;
-    if (href === (flip ? ROUTES.LIBRARY_REGISTER : ROUTES.LIBRARY_LOGIN)) return;
-    const wide = window.matchMedia("(min-width: 1024px)").matches;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!wide || still) return;
     e.preventDefault();
-    setSwap(true);
-    sessionStorage.setItem("lp-auth-swap", "1");
-    // load the other page while the halves swap, not after
-    router.push(href);
+    if (swap || pendingHref.current === href || window.location.pathname === href) return;
+    setStill(true);
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pendingHref.current = href;
+    if (!wide || reduced) {
+      // stacked on a phone (or no motion): the other form shows at once, from the top
+      onSwitch(href);
+      pendingHref.current = null;
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    setSwap(flip ? "to-right" : "to-left");
+    swapTimer.current = window.setTimeout(() => {
+      onSwitch(href);
+      pendingHref.current = null;
+    }, 350);
   };
 
   // the form drives the field
@@ -246,7 +264,7 @@ export function AuthShell({
     <div
       ref={root}
       onClickCapture={onClickCapture}
-      className={`lp lp-auth ${swap ? (flip ? "lp-auth--to-right" : "lp-auth--to-left") : ""} ${landingFonts} grid min-h-[100svh] overflow-hidden !bg-[var(--lp-ink)] lg:grid-cols-2`}
+      className={`lp lp-auth ${swap ? `lp-auth--${swap}` : ""} ${snap ? "lp-auth--snap" : ""} ${still ? "lp-auth--still" : ""} ${landingFonts} grid min-h-[100svh] overflow-hidden !bg-[var(--lp-ink)] lg:grid-cols-2`}
     >
       {/* the live panel */}
       <section
@@ -258,7 +276,8 @@ export function AuthShell({
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,rgba(87,58,255,.35),transparent_60%),radial-gradient(ellipse_at_85%_95%,rgba(255,112,23,.45),transparent_55%)]"
         />
-        <div className="mt-[112px] lg:mt-[128px]">
+        {/* keyed: the other form's words fade in after a swap */}
+        <div key={title} className="mt-[112px] lg:mt-[128px]">
           <div data-scan className="mb-6 h-[3px] w-24 origin-left bg-[var(--lp-navy)]" />
           <h1 className="lp-display text-[clamp(2rem,min(6vw,9vh),6rem)] leading-[0.9] uppercase">
             {words.map((w, i) => (
@@ -293,7 +312,11 @@ export function AuthShell({
         data-form
         className={`${flip ? "lg:order-1 lg:rounded-r-[40px]" : "lg:rounded-l-[40px]"} relative z-10 flex items-center justify-center bg-[var(--lp-navy)] px-5 pt-8 pb-12 lg:pt-[150px]`}
       >
-        <div data-card className="lp-auth-form w-full max-w-[440px] text-[var(--lp-ink)]">
+        <div
+          key={title}
+          data-card
+          className="lp-auth-form w-full max-w-[440px] text-[var(--lp-ink)]"
+        >
           <h2 className="lp-display text-[clamp(2.2rem,4vw,3rem)] leading-none uppercase">
             {title}
           </h2>

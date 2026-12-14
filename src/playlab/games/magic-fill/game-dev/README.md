@@ -53,7 +53,8 @@ There are three lessons (modules) with 4 animals each (`ROUND_TOTAL = 4`; `ROUND
   `ROUND_TOTAL` (4), `MODULES`, `ROUNDS`, `PROMPT` and `VOICE`.
 - `components/FillRound.tsx` (244 lines):
   - timing constants: `NAME_MS`, `ALIVE_MIN_MS`, `ALIVE_LATEST_MS`;
-  - motion: `JOY` and `EXITS`;
+  - motion: `JOY` and `EXITS` now live in the kit (`shared/kits/paint-studio/constants/alive.ts`,
+    moved Dec 14 so Brush Painter can share them);
   - `FillRoundOf` (76–234) and `FILL_ROUNDS` (237).
 - `components/MfMini.tsx` (41 lines): `MINIS` (a half-painted card picture per lesson), `MfMini`
   (home and star cards), `MfIcon` and the three Library icons.

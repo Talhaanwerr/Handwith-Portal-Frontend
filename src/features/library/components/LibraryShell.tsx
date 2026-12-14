@@ -126,7 +126,9 @@ export function LibraryShell({ children }: { children: React.ReactNode }) {
       {/* same footer as Browse */}
       <footer className="bg-lib-ink px-5 py-10 text-sm font-extrabold text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6">
-          <Link href={ROUTES.LIBRARY}>← Back to home</Link>
+          <Link href={ROUTES.LIBRARY} className="inline-block py-2">
+            ← Back to home
+          </Link>
           <p className="opacity-60">Learning games for every kind of mind.</p>
         </div>
       </footer>

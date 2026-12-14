@@ -1,0 +1,82 @@
+/**
+ * Brush Strokes — one big sheet of paper on the easel (no pots: the brush
+ * comes loaded with each stroke's colour). Sized in the `ng` container's
+ * units, like the paint-studio kit.
+ */
+
+.bs-wrap {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.bs-play .bs-frame {
+  max-width: 100%;
+}
+
+.bs-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bs-board:focus-visible {
+  border-radius: 2cqh;
+  box-shadow: 0 0 0 0.6cqh #3b82f6;
+}
+.bs-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* the dotted line to paint along: faint until it is the one to paint */
+.bs-guide {
+  stroke: #c9c3d6;
+  stroke-width: 7px;
+  stroke-linecap: round;
+  stroke-dasharray: 0 15;
+}
+.bs-guide.is-now {
+  stroke: #8f86a6;
+  stroke-width: 9px;
+}
+
+/* the start of the stroke to paint, pulsing */
+.bs-start-ring {
+  fill: none;
+  stroke-width: 5px;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bs-ring 1.4s ease-out infinite;
+}
+@keyframes bs-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* the finished picture raining in the cheer */
+.bs-cast {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-start-ring {
+    animation: none;
+  }
+}

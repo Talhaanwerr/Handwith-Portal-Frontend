@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -10,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -32,6 +34,8 @@ import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
 import { LogoutButton } from "@/features/library/profile/LogoutButton";
+import { MemberDrawer } from "@/features/landing/MemberDrawer";
+import { isProfileSectionPath } from "@/features/library/components/ProfileSubNav";
 import { LIBRARY_CHILDREN_KEY, useActiveChildStore } from "@/features/library/active-child";
 
 /* ─── Smooth scrolling (Lenis) ─────────────────────────────────────────── */
@@ -375,6 +379,14 @@ function Edge({ to, kind }: { to: string; kind: EdgeKind }) {
 
 /* ─── Header: logo in the middle, takes the colour of the scene under it ── */
 
+/** Pages that belong to Browse in the header: the catalogue, its games and lessons. */
+const BROWSE_PATHS = [
+  ROUTES.LIBRARY_BROWSE,
+  ROUTES.LIBRARY_TITLE,
+  ROUTES.LIBRARY_GAME,
+  ROUTES.LIBRARY_LESSON,
+];
+
 /** The session cookie has no change event; a sign-in or sign-out changes authMode, which re-renders. */
 const noSubscribe = () => () => {};
 
@@ -383,6 +395,22 @@ export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
   // the landing pages tint the pill per scene; every other library page passes one fixed look
   const scene = look ?? sceneOf(active);
   const [bar, setBar] = useState(true);
+  // the page you are on is the filled pill (Browse covers its games and lessons);
+  // the others are plain, so Profile is no longer dark on Browse
+  const pathname = usePathname() ?? "";
+  const here = isProfileSectionPath(pathname)
+    ? "profile"
+    : BROWSE_PATHS.some((r) => pathname.startsWith(r))
+      ? "browse"
+      : pathname === ROUTES.LIBRARY
+        ? "home"
+        : null;
+  const navPill = (on: boolean, extra = "") => ({
+    className: `rounded-full px-4 py-1.5 transition-colors ${on ? "" : "hover:bg-current/10"} ${extra}`,
+    // filled in the header's own ink, so it reads on every scene's tint
+    style: on ? { backgroundColor: scene.fg, color: scene.bg } : undefined,
+    "aria-current": on ? ("page" as const) : undefined,
+  });
   // same rule as the library header: member links only once signed in (verified library parent or portal parent)
   const { authMode } = useLibrary();
   // read on the client only (the server render says signed out), so the first paint matches
@@ -397,6 +425,9 @@ export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
   const queryClient = useQueryClient();
   const setActiveChild = useActiveChildStore((s) => s.setChildId);
   const [leaving, setLeaving] = useState(false);
+  // phones: the signed-in links live in a side menu
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   async function signOut() {
     if (leaving) return;
     setLeaving(true);
@@ -446,30 +477,52 @@ export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
         >
           handwith
         </Link>
-        <nav className="ml-auto hidden gap-6 text-sm font-extrabold md:flex">
+        <nav className="ml-auto hidden gap-1 text-sm font-extrabold md:flex">
           {signedIn ? (
-            <Link href={ROUTES.LIBRARY_BROWSE}>Browse</Link>
+            <Link href={ROUTES.LIBRARY_BROWSE} {...navPill(here === "browse")}>
+              Browse
+            </Link>
           ) : (
             <>
-              <Link href={ROUTES.LIBRARY}>Home</Link>
-              <Link href={ROUTES.LIBRARY_BROWSE}>Browse</Link>
+              <Link href={ROUTES.LIBRARY} {...navPill(here === "home")}>
+                Home
+              </Link>
+              <Link href={ROUTES.LIBRARY_BROWSE} {...navPill(here === "browse")}>
+                Browse
+              </Link>
             </>
           )}
         </nav>
         <div className="flex shrink-0 items-center gap-2.5 text-sm font-extrabold sm:gap-4">
           {signedIn ? (
             <>
-              <Link href={ROUTES.LIBRARY_BROWSE} className="md:hidden">
-                Browse
-              </Link>
               <Link
                 href={ROUTES.LIBRARY_PROFILE}
-                className="rounded-full bg-[var(--lp-ink)] px-3 py-1.5 text-white sm:px-4"
+                {...navPill(here === "profile", "hidden md:inline")}
               >
                 Profile
               </Link>
               {/* asks first, in a small confirm window under the button */}
-              <LogoutButton onLogout={signOut} loggingOut={leaving} />
+              <div className="hidden md:block">
+                <LogoutButton onLogout={signOut} loggingOut={leaving} />
+              </div>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={menuOpen}
+                aria-haspopup="dialog"
+                className="-mr-1 grid h-9 w-9 place-items-center rounded-full bg-[var(--lp-ink)] text-white md:hidden"
+              >
+                <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" aria-hidden>
+                  <path
+                    d="M3 5.5h14M3 10h14M3 14.5h14"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
             </>
           ) : (
             <>
@@ -486,6 +539,9 @@ export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
           )}
         </div>
       </motion.header>
+      {signedIn && (
+        <MemberDrawer open={menuOpen} onClose={closeMenu} onLogout={signOut} loggingOut={leaving} />
+      )}
     </div>
   );
 }

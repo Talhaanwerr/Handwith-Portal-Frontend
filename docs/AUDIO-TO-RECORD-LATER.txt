@@ -122,3 +122,58 @@ pup
 small
 soup
 wind
+
+=== 3. THE THREE BRUSH GAMES (14 Dec 2026, not pushed yet) ===
+Brush Painter, Mix & Paint, Brush Strokes. Each line's file name is in the game's NEW-CLIPS.json
+(src/playlab/games/<game>/NEW-CLIPS.json); until recorded, the browser voice says them.
+
+BRUSH PAINTER (12)
+Welcome to Brush Painter!
+What a beautiful painting!
+Dip and paint! Dip your brush, then paint the animal.
+Match the dots! Paint each part the colour of its dot.
+Rainbow brush! Paint with a magic rainbow.
+Sparkle brush! Paint with glittery paint.
+Dip your brush in a paint. Then paint the picture!
+Dip your brush in the colour of the dot. Then paint!
+Dip your brush in the rainbow. Then paint!
+Pick a sparkly paint. Then paint the picture!
+Your brush is dry. Dip it in the paint again!
+Dip your brush in a paint first!
+
+MIX & PAINT (20)
+Welcome to Mix and Paint!
+You are a colour mixing star!
+Make orange! Mix red and yellow.
+Make green! Mix blue and yellow.
+Make purple! Mix red and blue.
+Make pink! Mix red and white.
+Let's make orange! Put red and yellow on the palette.
+Let's make green! Put blue and yellow on the palette.
+Let's make purple! Put red and blue on the palette.
+Let's make pink! Put red and white on the palette.
+Red and yellow make orange!
+Blue and yellow make green!
+Red and blue make purple!
+Red and white make pink!
+Now dab it on the palette!
+Now dip in the other paint!
+Now swirl them together!
+Now paint the empty parts!
+First, mix the colour on the palette!
+Dip your brush in the palette again!
+
+BRUSH STROKES (13)
+Welcome to Brush Strokes!
+Look at all your painting!
+Straight lines! Paint down the dots.
+Curves! Paint along the curvy dots.
+Zigzags! Paint up and down.
+Circles! Paint round and round.
+Start on the big dot, and paint straight down!
+Start on the big dot, and paint along the curve!
+Start on the big dot, and paint the zigzag!
+Start on the big dot, and paint round the circle!
+Grass!
+Balloons!
+Bubbles!

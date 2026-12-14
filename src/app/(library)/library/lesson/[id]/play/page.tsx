@@ -36,6 +36,8 @@ type Summary = {
   durationSecs: number;
   score: number | null;
   completionPct: number | null;
+  /** Ended with the bar's ✕: the game is taken down (and goes quiet) behind the board. */
+  closed: boolean;
 };
 
 /** The game's own "Back" comes back to this page with ?ended=1 — that shows the board. */
@@ -89,24 +91,27 @@ function LessonPlayContent() {
     startedAt.current = Date.now();
   }, [playKey]);
 
-  const finishPlay = useCallback(async () => {
-    if (!lesson) return;
-    const start = startedAt.current ?? Date.now();
-    const durationSecs = Math.max(1, Math.round((Date.now() - start) / 1000));
-    const completionPct = Math.min(100, Math.round((durationSecs / 120) * 100));
-    setEnded({ playKey, durationSecs, score: null, completionPct });
+  const finishPlay = useCallback(
+    async (closed = false) => {
+      if (!lesson) return;
+      const start = startedAt.current ?? Date.now();
+      const durationSecs = Math.max(1, Math.round((Date.now() - start) / 1000));
+      const completionPct = Math.min(100, Math.round((durationSecs / 120) * 100));
+      setEnded({ playKey, durationSecs, score: null, completionPct, closed });
 
-    // only a library session is completed here (never a homework one), and only once
-    if (sessionId && completedSession.current !== sessionId) {
-      completedSession.current = sessionId;
-      try {
-        await ensureLibraryAccessToken();
-        await libraryApi.completeSession(sessionId, { durationSecs, completionPct, score: null });
-      } catch {
-        // the board still shows; the play just is not saved
+      // only a library session is completed here (never a homework one), and only once
+      if (sessionId && completedSession.current !== sessionId) {
+        completedSession.current = sessionId;
+        try {
+          await ensureLibraryAccessToken();
+          await libraryApi.completeSession(sessionId, { durationSecs, completionPct, score: null });
+        } catch {
+          // the board still shows; the play just is not saved
+        }
       }
-    }
-  }, [lesson, sessionId, playKey]);
+    },
+    [lesson, sessionId, playKey]
+  );
 
   // the game's own Back button lands here with ?ended=1
   const exitTo = useMemo(() => {
@@ -205,15 +210,17 @@ function LessonPlayContent() {
           lessonCount={lessons.length}
           mode={mode}
           onMode={setMode}
-          onLeave={() => {
-            // leaving with ✕ still saves the play (time on the dashboard and in history)
-            if (!summary) void finishPlay();
-            router.push(gameHref);
-          }}
+          // ✕ ends the lesson: the play is saved and its board shows (Home,
+          // Replay, Next). It hides while the board is up, so the board stays
+          // until the parent leaves with Home: a second tap can never skip it.
+          onLeave={summary ? undefined : () => void finishPlay(true)}
         />
 
-        <div ref={stageRef} className="relative min-h-0 flex-1 bg-white">
-          {playable.kind === "playlab" ? (
+        <div
+          ref={stageRef}
+          className={cn("relative min-h-0 flex-1", summary?.closed ? "bg-lib-canvas" : "bg-white")}
+        >
+          {summary?.closed ? null : playable.kind === "playlab" ? (
             <div className="absolute inset-0">
               <GamePlayer
                 key={`${sessionId ?? ""}:${run}`}

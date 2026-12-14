@@ -1195,6 +1195,34 @@ const WHOLE_GAMES: readonly GameMeta[] = [
     route: "/play/glow-studio",
     colors: { bg: "#EEEBFF", border: "#7B6CF2", text: "#2E2580" },
   },
+  // ── Painting with a brush: three games, four lessons each ───────────────
+  {
+    id: "brush-painter",
+    category: "cognitive",
+    title: "Brush Painter",
+    description: "Dip the brush in paint and paint the animal",
+    glyph: "🖌️",
+    route: "/play/brush-painter",
+    colors: { bg: "#FFF3E6", border: "#F28C28", text: "#7A4210" },
+  },
+  {
+    id: "mix-paint",
+    category: "cognitive",
+    title: "Mix & Paint",
+    description: "Mix two paints into a new colour, then paint with it",
+    glyph: "🎨",
+    route: "/play/mix-paint",
+    colors: { bg: "#F3EEFF", border: "#8A5CD6", text: "#3E2380" },
+  },
+  {
+    id: "brush-strokes",
+    category: "cognitive",
+    title: "Brush Strokes",
+    description: "Paint lines, curves, zigzags and circles to finish a picture",
+    glyph: "〰️",
+    route: "/play/brush-strokes",
+    colors: { bg: "#EAF5FF", border: "#2F8FCB", text: "#0F4C75" },
+  },
 ] as const;
 
 /**

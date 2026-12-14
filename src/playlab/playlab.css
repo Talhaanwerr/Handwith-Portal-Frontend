@@ -59,6 +59,9 @@
 @import "./shared/kits/paint-studio/styles/paint-studio.css";
 @import "./games/paint-number/styles/paint-number.css";
 @import "./games/glow-studio/styles/glow-studio.css";
+@import "./games/brush-painter/styles/brush-painter.css";
+@import "./games/mix-paint/styles/mix-paint.css";
+@import "./games/brush-strokes/styles/brush-strokes.css";
 @import "./shared/kits/fruit-puzzles/styles/fruit-puzzles.css";
 @import "./games/rhyme-or-not/styles/rhyme-or-not.css";
 @import "./games/rhyme-match/styles/rhyme-match.css";

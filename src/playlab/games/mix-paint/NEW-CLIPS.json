@@ -1,0 +1,102 @@
+[
+  {
+    "id": "mx-welcome",
+    "file": "/audio/mix-paint/welcome.mp3",
+    "text": "Welcome to Mix and Paint!"
+  },
+  {
+    "id": "mx-done",
+    "file": "/audio/mix-paint/done.mp3",
+    "text": "You are a colour mixing star!"
+  },
+  {
+    "id": "mx-mode-orange",
+    "file": "/audio/mix-paint/mode-orange.mp3",
+    "text": "Make orange! Mix red and yellow."
+  },
+  {
+    "id": "mx-mode-green",
+    "file": "/audio/mix-paint/mode-green.mp3",
+    "text": "Make green! Mix blue and yellow."
+  },
+  {
+    "id": "mx-mode-purple",
+    "file": "/audio/mix-paint/mode-purple.mp3",
+    "text": "Make purple! Mix red and blue."
+  },
+  {
+    "id": "mx-mode-pink",
+    "file": "/audio/mix-paint/mode-pink.mp3",
+    "text": "Make pink! Mix red and white."
+  },
+  {
+    "id": "mx-mix-orange",
+    "file": "/audio/mix-paint/mix-orange.mp3",
+    "text": "Let's make orange! Put red and yellow on the palette."
+  },
+  {
+    "id": "mx-mix-green",
+    "file": "/audio/mix-paint/mix-green.mp3",
+    "text": "Let's make green! Put blue and yellow on the palette."
+  },
+  {
+    "id": "mx-mix-purple",
+    "file": "/audio/mix-paint/mix-purple.mp3",
+    "text": "Let's make purple! Put red and blue on the palette."
+  },
+  {
+    "id": "mx-mix-pink",
+    "file": "/audio/mix-paint/mix-pink.mp3",
+    "text": "Let's make pink! Put red and white on the palette."
+  },
+  {
+    "id": "mx-made-orange",
+    "file": "/audio/mix-paint/made-orange.mp3",
+    "text": "Red and yellow make orange!"
+  },
+  {
+    "id": "mx-made-green",
+    "file": "/audio/mix-paint/made-green.mp3",
+    "text": "Blue and yellow make green!"
+  },
+  {
+    "id": "mx-made-purple",
+    "file": "/audio/mix-paint/made-purple.mp3",
+    "text": "Red and blue make purple!"
+  },
+  {
+    "id": "mx-made-pink",
+    "file": "/audio/mix-paint/made-pink.mp3",
+    "text": "Red and white make pink!"
+  },
+  {
+    "id": "mx-dab",
+    "file": "/audio/mix-paint/dab.mp3",
+    "text": "Now dab it on the palette!"
+  },
+  {
+    "id": "mx-other",
+    "file": "/audio/mix-paint/other.mp3",
+    "text": "Now dip in the other paint!"
+  },
+  {
+    "id": "mx-swirl",
+    "file": "/audio/mix-paint/swirl.mp3",
+    "text": "Now swirl them together!"
+  },
+  {
+    "id": "mx-paint-now",
+    "file": "/audio/mix-paint/paint-now.mp3",
+    "text": "Now paint the empty parts!"
+  },
+  {
+    "id": "mx-mix-first",
+    "file": "/audio/mix-paint/mix-first.mp3",
+    "text": "First, mix the colour on the palette!"
+  },
+  {
+    "id": "mx-dip-again",
+    "file": "/audio/mix-paint/dip-again.mp3",
+    "text": "Dip your brush in the palette again!"
+  }
+]

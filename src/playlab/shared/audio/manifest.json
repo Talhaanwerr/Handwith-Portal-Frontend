@@ -10105,6 +10105,276 @@
       "text": "Make your own! Tap Done when you finish.",
       "speak": "Make your own! Tap Done when you finish.",
       "speakUntilRecorded": true
+    },
+    "bp-welcome": {
+      "file": "/audio/brush-painter/welcome.mp3",
+      "text": "Welcome to Brush Painter!",
+      "speak": "Welcome to Brush Painter!",
+      "speakUntilRecorded": true
+    },
+    "bp-done": {
+      "file": "/audio/brush-painter/done.mp3",
+      "text": "What a beautiful painting!",
+      "speak": "What a beautiful painting!",
+      "speakUntilRecorded": true
+    },
+    "bp-mode-dip": {
+      "file": "/audio/brush-painter/mode-dip.mp3",
+      "text": "Dip and paint! Dip your brush, then paint the animal.",
+      "speak": "Dip and paint! Dip your brush, then paint the animal.",
+      "speakUntilRecorded": true
+    },
+    "bp-mode-match": {
+      "file": "/audio/brush-painter/mode-match.mp3",
+      "text": "Match the dots! Paint each part the colour of its dot.",
+      "speak": "Match the dots! Paint each part the colour of its dot.",
+      "speakUntilRecorded": true
+    },
+    "bp-mode-rainbow": {
+      "file": "/audio/brush-painter/mode-rainbow.mp3",
+      "text": "Rainbow brush! Paint with a magic rainbow.",
+      "speak": "Rainbow brush! Paint with a magic rainbow.",
+      "speakUntilRecorded": true
+    },
+    "bp-mode-sparkle": {
+      "file": "/audio/brush-painter/mode-sparkle.mp3",
+      "text": "Sparkle brush! Paint with glittery paint.",
+      "speak": "Sparkle brush! Paint with glittery paint.",
+      "speakUntilRecorded": true
+    },
+    "bp-tap-dip": {
+      "file": "/audio/brush-painter/tap-dip.mp3",
+      "text": "Dip your brush in a paint. Then paint the picture!",
+      "speak": "Dip your brush in a paint. Then paint the picture!",
+      "speakUntilRecorded": true
+    },
+    "bp-tap-match": {
+      "file": "/audio/brush-painter/tap-match.mp3",
+      "text": "Dip your brush in the colour of the dot. Then paint!",
+      "speak": "Dip your brush in the colour of the dot. Then paint!",
+      "speakUntilRecorded": true
+    },
+    "bp-tap-rainbow": {
+      "file": "/audio/brush-painter/tap-rainbow.mp3",
+      "text": "Dip your brush in the rainbow. Then paint!",
+      "speak": "Dip your brush in the rainbow. Then paint!",
+      "speakUntilRecorded": true
+    },
+    "bp-tap-sparkle": {
+      "file": "/audio/brush-painter/tap-sparkle.mp3",
+      "text": "Pick a sparkly paint. Then paint the picture!",
+      "speak": "Pick a sparkly paint. Then paint the picture!",
+      "speakUntilRecorded": true
+    },
+    "bp-dip-again": {
+      "file": "/audio/brush-painter/dip-again.mp3",
+      "text": "Your brush is dry. Dip it in the paint again!",
+      "speak": "Your brush is dry. Dip it in the paint again!",
+      "speakUntilRecorded": true
+    },
+    "bp-dip-first": {
+      "file": "/audio/brush-painter/dip-first.mp3",
+      "text": "Dip your brush in a paint first!",
+      "speak": "Dip your brush in a paint first!",
+      "speakUntilRecorded": true
+    },
+    "mx-welcome": {
+      "file": "/audio/mix-paint/welcome.mp3",
+      "text": "Welcome to Mix and Paint!",
+      "speak": "Welcome to Mix and Paint!",
+      "speakUntilRecorded": true
+    },
+    "mx-done": {
+      "file": "/audio/mix-paint/done.mp3",
+      "text": "You are a colour mixing star!",
+      "speak": "You are a colour mixing star!",
+      "speakUntilRecorded": true
+    },
+    "mx-mode-orange": {
+      "file": "/audio/mix-paint/mode-orange.mp3",
+      "text": "Make orange! Mix red and yellow.",
+      "speak": "Make orange! Mix red and yellow.",
+      "speakUntilRecorded": true
+    },
+    "mx-mode-green": {
+      "file": "/audio/mix-paint/mode-green.mp3",
+      "text": "Make green! Mix blue and yellow.",
+      "speak": "Make green! Mix blue and yellow.",
+      "speakUntilRecorded": true
+    },
+    "mx-mode-purple": {
+      "file": "/audio/mix-paint/mode-purple.mp3",
+      "text": "Make purple! Mix red and blue.",
+      "speak": "Make purple! Mix red and blue.",
+      "speakUntilRecorded": true
+    },
+    "mx-mode-pink": {
+      "file": "/audio/mix-paint/mode-pink.mp3",
+      "text": "Make pink! Mix red and white.",
+      "speak": "Make pink! Mix red and white.",
+      "speakUntilRecorded": true
+    },
+    "mx-mix-orange": {
+      "file": "/audio/mix-paint/mix-orange.mp3",
+      "text": "Let's make orange! Put red and yellow on the palette.",
+      "speak": "Let's make orange! Put red and yellow on the palette.",
+      "speakUntilRecorded": true
+    },
+    "mx-mix-green": {
+      "file": "/audio/mix-paint/mix-green.mp3",
+      "text": "Let's make green! Put blue and yellow on the palette.",
+      "speak": "Let's make green! Put blue and yellow on the palette.",
+      "speakUntilRecorded": true
+    },
+    "mx-mix-purple": {
+      "file": "/audio/mix-paint/mix-purple.mp3",
+      "text": "Let's make purple! Put red and blue on the palette.",
+      "speak": "Let's make purple! Put red and blue on the palette.",
+      "speakUntilRecorded": true
+    },
+    "mx-mix-pink": {
+      "file": "/audio/mix-paint/mix-pink.mp3",
+      "text": "Let's make pink! Put red and white on the palette.",
+      "speak": "Let's make pink! Put red and white on the palette.",
+      "speakUntilRecorded": true
+    },
+    "mx-made-orange": {
+      "file": "/audio/mix-paint/made-orange.mp3",
+      "text": "Red and yellow make orange!",
+      "speak": "Red and yellow make orange!",
+      "speakUntilRecorded": true
+    },
+    "mx-made-green": {
+      "file": "/audio/mix-paint/made-green.mp3",
+      "text": "Blue and yellow make green!",
+      "speak": "Blue and yellow make green!",
+      "speakUntilRecorded": true
+    },
+    "mx-made-purple": {
+      "file": "/audio/mix-paint/made-purple.mp3",
+      "text": "Red and blue make purple!",
+      "speak": "Red and blue make purple!",
+      "speakUntilRecorded": true
+    },
+    "mx-made-pink": {
+      "file": "/audio/mix-paint/made-pink.mp3",
+      "text": "Red and white make pink!",
+      "speak": "Red and white make pink!",
+      "speakUntilRecorded": true
+    },
+    "mx-dab": {
+      "file": "/audio/mix-paint/dab.mp3",
+      "text": "Now dab it on the palette!",
+      "speak": "Now dab it on the palette!",
+      "speakUntilRecorded": true
+    },
+    "mx-other": {
+      "file": "/audio/mix-paint/other.mp3",
+      "text": "Now dip in the other paint!",
+      "speak": "Now dip in the other paint!",
+      "speakUntilRecorded": true
+    },
+    "mx-swirl": {
+      "file": "/audio/mix-paint/swirl.mp3",
+      "text": "Now swirl them together!",
+      "speak": "Now swirl them together!",
+      "speakUntilRecorded": true
+    },
+    "mx-paint-now": {
+      "file": "/audio/mix-paint/paint-now.mp3",
+      "text": "Now paint the empty parts!",
+      "speak": "Now paint the empty parts!",
+      "speakUntilRecorded": true
+    },
+    "mx-mix-first": {
+      "file": "/audio/mix-paint/mix-first.mp3",
+      "text": "First, mix the colour on the palette!",
+      "speak": "First, mix the colour on the palette!",
+      "speakUntilRecorded": true
+    },
+    "mx-dip-again": {
+      "file": "/audio/mix-paint/dip-again.mp3",
+      "text": "Dip your brush in the palette again!",
+      "speak": "Dip your brush in the palette again!",
+      "speakUntilRecorded": true
+    },
+    "bs-welcome": {
+      "file": "/audio/brush-strokes/welcome.mp3",
+      "text": "Welcome to Brush Strokes!",
+      "speak": "Welcome to Brush Strokes!",
+      "speakUntilRecorded": true
+    },
+    "bs-done": {
+      "file": "/audio/brush-strokes/done.mp3",
+      "text": "Look at all your painting!",
+      "speak": "Look at all your painting!",
+      "speakUntilRecorded": true
+    },
+    "bs-mode-lines": {
+      "file": "/audio/brush-strokes/mode-lines.mp3",
+      "text": "Straight lines! Paint down the dots.",
+      "speak": "Straight lines! Paint down the dots.",
+      "speakUntilRecorded": true
+    },
+    "bs-mode-curves": {
+      "file": "/audio/brush-strokes/mode-curves.mp3",
+      "text": "Curves! Paint along the curvy dots.",
+      "speak": "Curves! Paint along the curvy dots.",
+      "speakUntilRecorded": true
+    },
+    "bs-mode-zigzags": {
+      "file": "/audio/brush-strokes/mode-zigzags.mp3",
+      "text": "Zigzags! Paint up and down.",
+      "speak": "Zigzags! Paint up and down.",
+      "speakUntilRecorded": true
+    },
+    "bs-mode-circles": {
+      "file": "/audio/brush-strokes/mode-circles.mp3",
+      "text": "Circles! Paint round and round.",
+      "speak": "Circles! Paint round and round.",
+      "speakUntilRecorded": true
+    },
+    "bs-tap-lines": {
+      "file": "/audio/brush-strokes/tap-lines.mp3",
+      "text": "Start on the big dot, and paint straight down!",
+      "speak": "Start on the big dot, and paint straight down!",
+      "speakUntilRecorded": true
+    },
+    "bs-tap-curves": {
+      "file": "/audio/brush-strokes/tap-curves.mp3",
+      "text": "Start on the big dot, and paint along the curve!",
+      "speak": "Start on the big dot, and paint along the curve!",
+      "speakUntilRecorded": true
+    },
+    "bs-tap-zigzags": {
+      "file": "/audio/brush-strokes/tap-zigzags.mp3",
+      "text": "Start on the big dot, and paint the zigzag!",
+      "speak": "Start on the big dot, and paint the zigzag!",
+      "speakUntilRecorded": true
+    },
+    "bs-tap-circles": {
+      "file": "/audio/brush-strokes/tap-circles.mp3",
+      "text": "Start on the big dot, and paint round the circle!",
+      "speak": "Start on the big dot, and paint round the circle!",
+      "speakUntilRecorded": true
+    },
+    "bs-name-grass": {
+      "file": "/audio/brush-strokes/name-grass.mp3",
+      "text": "Grass!",
+      "speak": "Grass!",
+      "speakUntilRecorded": true
+    },
+    "bs-name-balloons": {
+      "file": "/audio/brush-strokes/name-balloons.mp3",
+      "text": "Balloons!",
+      "speak": "Balloons!",
+      "speakUntilRecorded": true
+    },
+    "bs-name-bubbles": {
+      "file": "/audio/brush-strokes/name-bubbles.mp3",
+      "text": "Bubbles!",
+      "speak": "Bubbles!",
+      "speakUntilRecorded": true
     }
   },
   "edgeVoice": {

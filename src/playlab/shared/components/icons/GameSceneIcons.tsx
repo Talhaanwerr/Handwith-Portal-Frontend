@@ -120,6 +120,24 @@ import {
 } from "@games/paint-number/components/PnMini";
 import { GlowMirrorIcon, GlowStampIcon, GlowTraceIcon } from "@games/glow-studio/components/GsMini";
 import {
+  BrushPainterDipIcon,
+  BrushPainterMatchIcon,
+  BrushPainterRainbowIcon,
+  BrushPainterSparkleIcon,
+} from "@games/brush-painter/components/BpMini";
+import {
+  MixGreenIcon,
+  MixOrangeIcon,
+  MixPinkIcon,
+  MixPurpleIcon,
+} from "@games/mix-paint/components/MxMini";
+import {
+  BrushStrokesCirclesIcon,
+  BrushStrokesCurvesIcon,
+  BrushStrokesLinesIcon,
+  BrushStrokesZigzagsIcon,
+} from "@games/brush-strokes/components/BsMini";
+import {
   ColoursSeaIcon,
   ColoursSkyIcon,
   ColoursSpaceIcon,
@@ -274,6 +292,18 @@ const WHOLE_GAME_ICONS: Record<string, () => ReactNode> = {
   "glow-studio-trace": GlowTraceIcon,
   "glow-studio-mirror": GlowMirrorIcon,
   "glow-studio-stamp": GlowStampIcon,
+  "brush-painter-dip": BrushPainterDipIcon,
+  "brush-painter-match": BrushPainterMatchIcon,
+  "brush-painter-rainbow": BrushPainterRainbowIcon,
+  "brush-painter-sparkle": BrushPainterSparkleIcon,
+  "mix-paint-orange": MixOrangeIcon,
+  "mix-paint-green": MixGreenIcon,
+  "mix-paint-purple": MixPurpleIcon,
+  "mix-paint-pink": MixPinkIcon,
+  "brush-strokes-lines": BrushStrokesLinesIcon,
+  "brush-strokes-curves": BrushStrokesCurvesIcon,
+  "brush-strokes-zigzags": BrushStrokesZigzagsIcon,
+  "brush-strokes-circles": BrushStrokesCirclesIcon,
   "colours-sea": ColoursSeaIcon,
   "colours-sky": ColoursSkyIcon,
   "colours-space": ColoursSpaceIcon,
