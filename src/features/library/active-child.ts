@@ -38,6 +38,12 @@ export function pickActiveChild<T extends { id: string }>(
 /** Same cache key as the dashboard, so both share one children request. */
 export const LIBRARY_CHILDREN_KEY = ["library", "children"] as const;
 
+/** Every child profile on the account (turned-off ones too, not removed ones). */
+export async function fetchLibraryChildren() {
+  await ensureLibraryAccessToken();
+  return libraryApi.listChildren();
+}
+
 /** Active child profiles plus the one being played for. */
 export function useActiveChild(enabled = true): {
   kids: ChildProfile[];
@@ -49,10 +55,7 @@ export function useActiveChild(enabled = true): {
   const setChildId = useActiveChildStore((s) => s.setChildId);
   const query = useQuery({
     queryKey: LIBRARY_CHILDREN_KEY,
-    queryFn: async () => {
-      await ensureLibraryAccessToken();
-      return libraryApi.listChildren();
-    },
+    queryFn: fetchLibraryChildren,
     enabled,
   });
   const kids = useMemo(() => (query.data?.data ?? []).filter((c) => c.isActive), [query.data]);

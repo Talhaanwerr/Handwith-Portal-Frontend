@@ -60,9 +60,9 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
   const lit = (k: StepKey) => step === "all" || step === k;
 
   return (
-    <div className="relative mx-auto grid h-full max-w-7xl items-center gap-8 px-5 pt-24 pb-10 md:grid-cols-[0.9fr_1.1fr] md:px-10">
+    <div className="relative mx-auto grid h-full max-w-7xl items-center gap-8 px-5 pt-24 pb-10 md:grid-cols-[0.9fr_1.1fr] md:px-10 md:pt-[calc(var(--lp-head)+24px)]">
       <div>
-        <p className="lp-eyebrow" style={{ color: C.red }}>
+        <p className="lp-eyebrow" style={{ color: C.violet }}>
           For parents
         </p>
         <h2 className="lp-display mt-2 text-[clamp(2.2rem,min(5vw,8vh),4.8rem)]">
@@ -77,7 +77,7 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
               className="flex gap-4 rounded-2xl p-3"
               style={{ background: lit(s.key) && step !== "all" ? C.white : "transparent" }}
             >
-              <span className="lp-display grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lp-navy)] text-xl text-white">
+              <span className="lp-display grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lp-violet)] text-xl text-white">
                 {i + 1}
               </span>
               <div>
@@ -130,7 +130,7 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                 <span className="absolute inset-[2px] rounded-full bg-[#3a5b8c] opacity-70" />
               </span>
               {/* the screen */}
-              <div className="relative overflow-hidden rounded-[1.7rem] bg-[var(--lp-cream)] p-5">
+              <div className="relative overflow-hidden rounded-[1.7rem] bg-white p-5">
                 {/* glass glare that sweeps across as the tablet turns */}
                 <motion.span
                   aria-hidden
@@ -143,15 +143,15 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                 />
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="lp-display grid h-11 w-11 place-items-center rounded-2xl bg-[var(--lp-blush)] text-xl">
+                    <span className="lp-display grid h-11 w-11 place-items-center rounded-2xl bg-[var(--lp-lilac-deep)] text-xl">
                       A
                     </span>
                     <div>
                       <p className="font-extrabold">Aliya, 4</p>
-                      <p className="text-xs font-semibold opacity-60">This week</p>
+                      <p className="text-xs font-semibold opacity-75">This week</p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-[var(--lp-navy)] px-3 py-1 text-[11px] font-extrabold text-white">
+                  <span className="rounded-full bg-[var(--lp-neon)] px-3 py-1 text-[11px] font-extrabold text-[var(--lp-ink)]">
                     Sample
                   </span>
                 </div>
@@ -168,7 +168,7 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                         <div key={i} className="flex flex-1 flex-col items-center gap-1">
                           <motion.span
                             className="block w-full rounded-md"
-                            style={{ background: i === 5 ? C.navy : "#BFDCDB" }}
+                            style={{ background: i === 5 ? C.violet : C.skyDeep }}
                             animate={{ height: lit("time") ? m * 3.2 : m * 1.4 }}
                             transition={{
                               type: "spring",
@@ -192,7 +192,7 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                         <div key={r.id} className="flex items-center gap-2">
                           <GameCard id={r.id} className="h-8 w-8 shrink-0 !rounded-lg" />
                           <p className="flex-1 truncate text-xs font-extrabold">{r.name}</p>
-                          <p className="text-xs font-extrabold text-[var(--lp-red)]">
+                          <p className="text-xs font-extrabold text-[var(--lp-violet)]">
                             {"★".repeat(r.stars)}
                             <span className="opacity-25">{"★".repeat(3 - r.stars)}</span>
                           </p>
@@ -227,13 +227,13 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                       />
                     </div>
                     <div className="flex-1">
-                      <p className="text-xs font-extrabold opacity-60">Up next for Aliya</p>
+                      <p className="text-xs font-extrabold opacity-75">Up next for Aliya</p>
                       <p className="lp-display text-xl">Pond Numbers</p>
                       <p className="text-xs font-semibold opacity-70">
                         Numbers to 10 need a little more practice.
                       </p>
                     </div>
-                    <span className="rounded-full bg-[var(--lp-navy)] px-4 py-2 text-xs font-extrabold text-white">
+                    <span className="rounded-full bg-[var(--lp-violet)] px-4 py-2 text-xs font-extrabold text-white">
                       Play
                     </span>
                   </div>
@@ -265,7 +265,7 @@ function Panel({
     <motion.div
       animate={{ opacity: lit ? 1 : 0.32, scale: lit ? 1 : 0.985 }}
       transition={{ duration: 0.35 }}
-      className={`rounded-2xl bg-white p-3.5 ${lit ? "ring-[3px] ring-[var(--lp-navy)]" : ""} ${className}`}
+      className={`rounded-2xl bg-white p-3.5 ${lit ? "ring-[3px] ring-[var(--lp-violet)]" : ""} ${className}`}
     >
       {children}
     </motion.div>
@@ -277,7 +277,7 @@ function Ring({ fill, color }: { fill: number; color: string }) {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 44 44" className="h-11 w-11 -rotate-90" aria-hidden>
-      <circle cx="22" cy="22" r={r} fill="none" stroke="#ECE8FB" strokeWidth="6" />
+      <circle cx="22" cy="22" r={r} fill="none" stroke="#ECE6FF" strokeWidth="6" />
       <motion.circle
         cx="22"
         cy="22"

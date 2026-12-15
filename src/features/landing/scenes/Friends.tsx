@@ -64,13 +64,7 @@ export function Friends() {
                     className="mx-auto h-56 w-auto object-contain"
                   />
                   <p className="lp-display mt-2 text-2xl">{f.name}</p>
-                  <p
-                    className="text-sm font-bold"
-                    style={{
-                      color:
-                        skillOf(f.skill).color === "#95CAC8" ? "#1B2547" : skillOf(f.skill).color,
-                    }}
-                  >
+                  <p className="text-sm font-bold" style={{ color: "#1B2547", opacity: 0.75 }}>
                     {skillOf(f.skill).title}
                   </p>
                 </div>
@@ -101,7 +95,7 @@ function FriendsStage({ p }: { p: MotionValue<number> }) {
   const s = skillOf(f.skill);
 
   return (
-    <div className="relative isolate flex h-full flex-col items-center justify-start gap-[2vh] px-[5vw] pt-[13vh] pb-[var(--lp-edge)]">
+    <div className="relative isolate flex h-full flex-col items-center justify-start gap-[2vh] px-[5vw] pt-[calc(var(--lp-head)+3vh)] pb-[var(--lp-edge)]">
       {/* no sunlight wash at the top: it made the section lighter than the wave above it (a visible seam) */}
       <Playroom tint="rgba(255,255,255,0)" grid={false} />
       <Heading />

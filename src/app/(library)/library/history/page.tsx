@@ -30,12 +30,13 @@ import {
   type HistoryRange,
 } from "@/features/library/profile/history-data";
 import {
-  libButton,
-  libCard,
+  libSoftButton,
   libChip,
   libEyebrow,
   libLink,
   libPlanChip,
+  libSoftCard,
+  libSoftTitle,
 } from "@/features/library/theme";
 
 type View = "games" | "plays";
@@ -91,15 +92,22 @@ function HistoryInner() {
 
   const rangeLabel = HISTORY_RANGES.find((r) => r.value === range)?.label ?? "";
   const isFree = data?.tier === "FREE";
+  // the window the numbers really cover: Free history stops at its own window
+  const windowLabel =
+    isFree && data?.historyWindowDays
+      ? `in the last ${data.historyWindowDays} days`
+      : range === "all"
+        ? "all time"
+        : `in the ${rangeLabel.toLowerCase()}`;
 
   if (kidsLoading) return <Spinner />;
 
   if (!active) {
     return (
-      <div className="border-lib-ink/20 rounded-3xl border-2 border-dashed bg-white px-6 py-12 text-center">
-        <p className="font-heading text-lib-ink text-xl font-semibold">No child yet</p>
-        <p className="text-lib-ink/65 mt-1 text-sm">Add a child to see what they played.</p>
-        <Link href={ROUTES.LIBRARY_SETUP_CHILD} className={libButton("primary", "md", "mt-5")}>
+      <div className={cn(libSoftCard, "px-6 py-12 text-center")}>
+        <p className={libSoftTitle}>No child yet</p>
+        <p className="text-lib-ink/75 mt-1 text-sm">Add a child to see what they played.</p>
+        <Link href={ROUTES.LIBRARY_SETUP_CHILD} className={libSoftButton("primary", "md", "mt-5")}>
           Add a child
         </Link>
       </div>
@@ -107,7 +115,7 @@ function HistoryInner() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <h1 className="sr-only">History</h1>
 
       {/* toolbar: view, range, and what the numbers cover */}
@@ -115,7 +123,7 @@ function HistoryInner() {
         <div
           role="tablist"
           aria-label="Show history"
-          className="border-lib-ink/10 inline-flex w-fit gap-1 rounded-full border-2 bg-white p-1"
+          className="inline-flex w-fit gap-1 rounded-full bg-white p-1 shadow-[0_1px_2px_rgba(60,40,140,0.06)]"
         >
           {(
             [
@@ -133,10 +141,10 @@ function HistoryInner() {
                 aria-selected={on}
                 onClick={() => setView(v.value)}
                 className={cn(
-                  "font-display flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
+                  "flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-[600] transition sm:h-9 sm:px-4 sm:text-sm",
                   on
                     ? "bg-lib-violet text-white"
-                    : "text-lib-ink/65 hover:bg-lib-ink/5 hover:text-lib-ink"
+                    : "text-lib-ink/80 hover:text-lib-ink hover:bg-lib-wash"
                 )}
               >
                 <Icon aria-hidden className="h-4 w-4" />
@@ -148,15 +156,18 @@ function HistoryInner() {
 
         <div className="flex flex-wrap items-center gap-3">
           {data ? (
-            <p className="text-lib-ink/60 text-sm">
-              <span className="text-lib-ink font-bold">{active.name}</span> · {totals.plays}{" "}
-              {totals.plays === 1 ? "play" : "plays"} · {formatTotal(totals.secs)}
+            <p className="text-lib-ink/70 text-xs sm:text-sm">
+              <span className="text-lib-ink font-bold">{active.name}</span> ·{" "}
+              <span className="text-lib-ink font-semibold">
+                {totals.plays} {totals.plays === 1 ? "play" : "plays"} {windowLabel}
+              </span>{" "}
+              · {formatTotal(totals.secs)}
               {view === "games"
                 ? ` · ${games.length} ${games.length === 1 ? "game" : "games"}`
                 : ""}
             </p>
           ) : null}
-          <label className="border-lib-ink/15 text-lib-ink focus-within:border-lib-violet focus-within:ring-lib-violet/20 hover:border-lib-ink/40 relative flex h-10 items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 text-sm font-semibold focus-within:ring-3">
+          <label className="text-lib-ink focus-within:ring-lib-violet/30 relative flex h-9 items-center gap-2 rounded-full bg-white pr-3 pl-3 text-[13px] font-[600] shadow-[0_1px_2px_rgba(60,40,140,0.06)] focus-within:ring-3 sm:h-10 sm:pl-3.5 sm:text-sm">
             <CalendarDays aria-hidden className="text-lib-violet h-4 w-4" />
             <span className="sr-only">Date range</span>
             <select
@@ -165,7 +176,7 @@ function HistoryInner() {
                 setRange(e.target.value as HistoryRange);
                 setShownPlays(PLAYS_STEP);
               }}
-              className="font-display appearance-none bg-transparent pr-4 focus:outline-none"
+              className="appearance-none bg-transparent pr-4 focus:outline-none"
             >
               {HISTORY_RANGES.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -175,14 +186,14 @@ function HistoryInner() {
             </select>
             <ChevronRight
               aria-hidden
-              className="text-lib-ink/40 pointer-events-none absolute right-2.5 h-3.5 w-3.5 rotate-90"
+              className="text-lib-ink/60 pointer-events-none absolute right-2.5 h-3.5 w-3.5 rotate-90"
             />
           </label>
         </div>
       </div>
 
       {isFree ? (
-        <p className="text-lib-ink/65 flex flex-wrap items-center gap-2 text-xs">
+        <p className="text-lib-ink/70 flex flex-wrap items-center gap-2 text-xs">
           <Lock aria-hidden className="h-3.5 w-3.5" />
           <span className={cn(libChip, libPlanChip.FREE, "text-[10px]")}>Free plan only</span>
           Free accounts show the last {data?.historyWindowDays ?? 7} days of play history.
@@ -194,20 +205,20 @@ function HistoryInner() {
 
       {history.isLoading ? <Spinner /> : null}
       {history.isError ? (
-        <p className={cn(libCard, "text-lib-ink px-4 py-6 text-center text-sm font-semibold")}>
+        <p className={cn(libSoftCard, "text-lib-ink px-4 py-6 text-center text-sm font-semibold")}>
           Could not load the history. Try again in a moment.
         </p>
       ) : null}
 
       {data && data.items.length === 0 ? (
-        <div className="border-lib-ink/20 rounded-3xl border-2 border-dashed bg-white px-6 py-12 text-center">
-          <p className="font-heading text-lib-ink text-xl font-semibold">No plays in this time</p>
-          <p className="text-lib-ink/65 mt-1 text-sm">
+        <div className={cn(libSoftCard, "px-6 py-12 text-center")}>
+          <p className={libSoftTitle}>No plays in this time</p>
+          <p className="text-lib-ink/75 mt-1 text-sm">
             {range === "all"
               ? `${active.name} has not played anything yet.`
               : "Try a longer date range, or play a lesson."}
           </p>
-          <Link href={ROUTES.LIBRARY_BROWSE} className={libButton("primary", "md", "mt-5")}>
+          <Link href={ROUTES.LIBRARY_BROWSE} className={libSoftButton("primary", "md", "mt-5")}>
             Browse games
           </Link>
         </div>
@@ -239,7 +250,7 @@ function HistoryInner() {
       ) : null}
 
       {data?.capped ? (
-        <p className="text-lib-ink/50 text-center text-xs">
+        <p className="text-lib-ink/70 text-center text-xs">
           Showing the newest {data.items.length} of {data.total} plays.
         </p>
       ) : null}
@@ -274,23 +285,28 @@ function GameRow({
   const played = game.lessons.length;
   const finished = game.lessons.filter((l) => lessonStatus(l) === "finished").length;
   return (
-    <li className={cn(libCard, "flex flex-col gap-4 p-4 sm:flex-row sm:items-center")}>
-      <div className="flex min-w-0 flex-1 items-center gap-4">
+    <li
+      className={cn(
+        libSoftCard,
+        "flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+      )}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         <TitleThumb
           thumbnailUrl={game.thumbnailUrl}
           category={game.category ?? undefined}
-          className="h-16 w-16 flex-none rounded-2xl text-2xl sm:h-[72px] sm:w-[72px]"
+          className="h-12 w-12 flex-none rounded-xl text-xl sm:h-[72px] sm:w-[72px] sm:rounded-2xl sm:text-2xl"
           fallbackClassName="bg-lib-ink/5"
         />
         <div className="min-w-0 flex-1">
-          <p className="font-heading text-lib-ink truncate text-lg font-semibold">{game.name}</p>
-          <p className="text-lib-ink/60 truncate text-xs">
+          <p className="text-lib-ink truncate text-base font-[600] sm:text-[17.5px]">{game.name}</p>
+          <p className="text-lib-ink/75 truncate text-[11px] sm:text-xs">
             {[categoryLabel, `Last played ${whenPlayed(game.lastPlayedAt)}`]
               .filter(Boolean)
               .join(" · ")}
           </p>
           {game.titleId ? (
-            <div className="mt-2 max-w-xs space-y-1.5">
+            <div className="mt-1.5 max-w-xs space-y-1 sm:mt-2 sm:space-y-1.5">
               {lessonCount ? <ProgressBar value={played} max={lessonCount} /> : null}
               <p className="text-lib-ink flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
                 <span>
@@ -298,34 +314,34 @@ function GameRow({
                   {played === 1 && !lessonCount ? "lesson" : "lessons"} played
                 </span>
                 {finished ? (
-                  <span className={cn(libChip, "bg-lib-neon text-lib-ink px-2 text-[10px]")}>
+                  <span className={cn(libChip, "bg-lib-neon-soft text-lib-ink px-2 text-[10px]")}>
                     {finished} finished
                   </span>
                 ) : null}
               </p>
             </div>
           ) : (
-            <p className="text-lib-ink/70 mt-2 text-xs font-semibold">Single activity</p>
+            <p className="text-lib-ink/80 mt-2 text-xs font-semibold">Single activity</p>
           )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 sm:justify-end">
+      <div className="border-lib-track flex items-center justify-between gap-4 border-t pt-2.5 sm:justify-end sm:border-t-0 sm:pt-0">
         <dl className="flex gap-5 text-left">
           <div>
             <dt className={libEyebrow}>Plays</dt>
-            <dd className="font-display text-lib-ink text-xl font-bold tabular-nums">
+            <dd className="text-lib-ink text-lg font-[800] tracking-[-0.02em] tabular-nums sm:text-xl">
               {game.plays}
             </dd>
           </div>
           <div>
             <dt className={libEyebrow}>Time</dt>
-            <dd className="font-display text-lib-ink text-xl font-bold whitespace-nowrap tabular-nums">
+            <dd className="text-lib-ink text-lg font-[800] tracking-[-0.02em] whitespace-nowrap tabular-nums sm:text-xl">
               {formatTotal(game.totalSecs)}
             </dd>
           </div>
         </dl>
-        <button type="button" onClick={onOpen} className={libButton("secondary", "sm", "pr-3")}>
+        <button type="button" onClick={onOpen} className={libSoftButton("secondary", "sm", "pr-3")}>
           View details
           <ChevronRight aria-hidden className="h-4 w-4" />
         </button>
@@ -372,19 +388,19 @@ function PlayTimeline({
         >
           {/* the day on the left of a line, one card per play on the right */}
           <h2 className="flex items-baseline gap-2 px-1 sm:relative sm:block sm:px-0 sm:pt-4 sm:pr-6 sm:text-right">
-            <span className="font-display text-lib-ink text-xs font-extrabold tracking-wider uppercase">
+            <span className="text-lib-ink text-xs font-[700] tracking-wider uppercase">
               {day.label}
             </span>
-            <span className="text-lib-ink/55 text-xs sm:mt-0.5 sm:block">
+            <span className="text-lib-ink/70 text-xs sm:mt-0.5 sm:block">
               {day.plays.length} {day.plays.length === 1 ? "play" : "plays"} ·{" "}
               {formatTotal(day.secs)}
             </span>
             <span
               aria-hidden
-              className="border-lib-ink bg-lib-neon absolute top-[16px] -right-[7px] hidden h-3.5 w-3.5 rounded-full border-2 sm:block"
+              className="bg-lib-fill ring-lib-wash absolute top-[16px] -right-[7px] hidden h-3.5 w-3.5 rounded-full ring-4 sm:block"
             />
           </h2>
-          <ul className="sm:border-lib-ink/15 space-y-2.5 sm:border-l-2 sm:pl-5">
+          <ul className="sm:border-lib-glance-line space-y-2.5 sm:border-l-2 sm:pl-5">
             {day.plays.map((row) => {
               const lesson = row.gameLesson;
               const name = lesson?.name ?? row.content?.title ?? "—";
@@ -394,7 +410,7 @@ function PlayTimeline({
               return (
                 <li
                   key={row.id}
-                  className={cn(libCard, "flex items-center gap-3 rounded-2xl px-3 py-2.5 sm:px-4")}
+                  className={cn(libSoftCard, "flex items-center gap-3 px-3 py-2.5 sm:px-4")}
                 >
                   <LessonThumb
                     thumbnailUrl={
@@ -408,15 +424,15 @@ function PlayTimeline({
                   <div className="min-w-0 flex-1">
                     <Link
                       href={href}
-                      className="font-display text-lib-ink hover:text-lib-violet block truncate text-[15px] font-semibold hover:underline"
+                      className="text-lib-ink hover:text-lib-violet block truncate text-[15px] font-[600] hover:underline"
                     >
                       {name}
                     </Link>
-                    <p className="text-lib-ink/60 truncate text-xs">
+                    <p className="text-lib-ink/75 truncate text-xs">
                       {lesson?.parentTitle.name ?? "Activity"} · {timeOfDay(row.playedAt)}
                     </p>
                   </div>
-                  <span className="text-lib-ink/60 hidden text-xs tabular-nums sm:block">
+                  <span className="text-lib-ink/75 hidden text-xs tabular-nums sm:block">
                     <span className="text-lib-ink font-bold">{formatClock(row.durationSecs)}</span>{" "}
                     played
                   </span>
@@ -429,7 +445,7 @@ function PlayTimeline({
       ))}
       {items.length > shown ? (
         <div className="flex justify-center">
-          <button type="button" onClick={onMore} className={libButton("secondary", "sm")}>
+          <button type="button" onClick={onMore} className={libSoftButton("secondary", "sm")}>
             Show more plays
           </button>
         </div>

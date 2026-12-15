@@ -1,29 +1,50 @@
 /* Landing page — Playbox Pop. Everything is scoped under .lp. */
 .lp {
-  --lp-cream: #f6f6ee;
-  --lp-glacier: #95cac8;
-  --lp-glacier-deep: #5e9c9a;
-  --lp-teal: #4ba998;
-  --lp-blush: #eca9c2;
-  --lp-navy: #ff7017;
-  --lp-neon: #c6ff1a;
-  --lp-red: #573aff;
+  /* the Library's light accents (same values as the lib-* tokens) */
+  --lp-lilac: #ece6ff;
+  --lp-lilac-deep: #d3c6ff;
+  --lp-sky: #dff0ff;
+  --lp-sky-deep: #b5dcff;
+  --lp-neon: #d1f075;
+  --lp-neon-soft: #f0fad1;
+  --lp-violet: #573aff;
   --lp-ink: #1b2547;
+  /* where the fixed header bar ends (notice strip + bar, set in parts.tsx Header):
+     held scenes keep their text below this line. Change both together. */
+  --lp-head: 120px;
   /* height of the shaped edge between scenes, and the safe zone above it */
   --lp-edge: clamp(64px, 10vw, 150px);
-  background: var(--lp-cream);
+  background: #fff;
   color: var(--lp-ink);
   font-family: var(--lp-body), system-ui, sans-serif;
   overflow-x: clip;
 }
+@media (min-width: 768px) {
+  .lp {
+    --lp-head: 136px;
+  }
+}
 .lp-display {
   font-family: var(--lp-display), system-ui, sans-serif;
+  /* Titan One (one weight only). Dec 15: drawn about 8% smaller than before by pinning the
+     cap height (Titan's own is 0.71em) instead of editing every headline's size class, with
+     the line height and letter spacing set to match. */
+  font-weight: 400;
+  font-size-adjust: cap-height 0.65;
+  text-transform: uppercase;
+  line-height: 0.8;
+  letter-spacing: 0.03em;
+}
+/* the HANDWITH wordmark: the logo keeps Titan One */
+.lp-logo {
+  font-family: var(--lp-logo), system-ui, sans-serif;
+  font-weight: 400;
   text-transform: uppercase;
   line-height: 0.86;
   letter-spacing: 0.01em;
 }
 .lp-eyebrow {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -36,7 +57,7 @@
   gap: 0.6rem;
   border-radius: 999px;
   padding: 1rem 1.8rem;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
   line-height: 1;
   transition:
@@ -48,15 +69,15 @@
   transform: translateY(5px);
 }
 .lp-btn--primary {
-  background: var(--lp-glacier);
-  color: var(--lp-ink);
+  background: var(--lp-violet);
+  color: #fff;
   box-shadow: 0 6px 0 var(--lp-ink);
 }
 .lp-btn--primary:active {
   box-shadow: 0 1px 0 var(--lp-ink);
 }
 .lp-btn--ink {
-  background: var(--lp-navy);
+  background: var(--lp-violet);
   color: #fff;
   box-shadow: 0 6px 0 var(--lp-ink);
 }
@@ -74,7 +95,7 @@
 .lp-btn:focus-visible,
 .lp a:focus-visible,
 .lp button:focus-visible {
-  outline: 3px solid var(--lp-navy);
+  outline: 3px solid var(--lp-violet);
   outline-offset: 4px;
 }
 
@@ -158,7 +179,7 @@
   width: 100%;
   overflow: hidden;
   border-radius: 1.4rem;
-  background: var(--lp-cream);
+  background: #fff;
   border: 4px solid #fff;
   box-shadow:
     0 2px 0 rgba(22, 11, 46, 0.08),
@@ -218,7 +239,7 @@
   }
 }
 
-/* ─── Neon lime in the plain cream sections (skills, how it works, questions) ─── */
+/* ─── Soft neon in the plain white sections (skills, how it works, questions) ─── */
 :is(#scene-skills, #scene-steps, .lp-cream-neon) .lp-eyebrow {
   display: table; /* its own line, above the headline */
   margin: 0 auto 0.9rem;
@@ -287,53 +308,9 @@
   transform: scale(0);
 }
 
-/* sign up / log in form, in the landing's look */
-.lp-auth form label {
-  font-weight: 800;
-  color: var(--lp-ink);
-}
-.lp-auth form input {
-  height: 52px;
-  border-radius: 16px;
-  border: 2px solid rgba(27, 37, 71, 0.18);
-  background: var(--lp-cream);
-  padding: 0 16px;
-  font-size: 1rem;
-  font-weight: 600;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.2s;
-}
-.lp-auth form input:focus {
-  outline: none;
-  border-color: var(--lp-red);
-  box-shadow: 0 0 0 4px rgba(87, 58, 255, 0.18);
-  background: #fff;
-}
-.lp-auth form button[type="submit"] {
-  height: 54px;
-  border-radius: 999px;
-  background: var(--lp-ink);
-  color: #fff;
-  font-family: var(--lp-font-display, inherit);
-  font-size: 1.1rem;
-  font-weight: 900;
-  box-shadow: 0 5px 0 var(--lp-red);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
-}
-.lp-auth form button[type="submit"]:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 0 var(--lp-red);
-}
-.lp-auth form button[type="submit"]:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--lp-red);
-}
+/* sign up / log in: the form's look lives with .lp-auth-form below */
 .lp-auth a {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @keyframes lp-pop {
@@ -477,7 +454,7 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  background: #c6ff1a;
+  background: #d1f075;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   animation: lp-live-spark 1.8s ease-out infinite;
 }
@@ -533,7 +510,7 @@
   border-radius: 999px;
   background: #1b2547;
   color: #fff;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 14px;
   padding: 7px 16px;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
@@ -571,61 +548,60 @@
   }
 }
 
-/* ─── Sign in / sign up form: chunky landing inputs ─────────────────────── */
+/* ─── Sign in / sign up form (Dec 15): soft light inputs, a violet button ─── */
 .lp-auth-form label {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.9rem;
   color: var(--lp-ink);
 }
 .lp-auth-form input {
-  height: 3.4rem;
+  height: 3.25rem;
   border-radius: 999px;
-  border: 2.5px solid var(--lp-ink);
-  background: #fff;
-  padding-inline: 1.3rem;
+  border: 2px solid rgb(27 37 71 / 0.14);
+  background: var(--color-lib-cream);
+  padding-inline: 1.25rem;
   font-size: 1rem;
   font-weight: 600;
   color: var(--lp-ink);
-  box-shadow: 0 4px 0 var(--lp-ink);
+  box-shadow: none;
   transition:
     box-shadow 0.15s,
-    transform 0.15s,
-    border-color 0.15s;
+    border-color 0.15s,
+    background 0.15s;
 }
 .lp-auth-form input::placeholder {
-  color: rgb(27 37 71 / 0.4);
+  color: rgb(27 37 71 / 0.5);
 }
 .lp-auth-form input:focus,
 .lp-auth-form input:focus-visible {
   outline: none;
-  border-color: var(--lp-red);
-  box-shadow:
-    0 4px 0 var(--lp-red),
-    0 0 0 5px rgb(87 58 255 / 0.18);
+  border-color: var(--color-lib-violet);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(87 58 255 / 0.15);
 }
 .lp-auth-form button[type="submit"] {
-  height: 3.6rem;
+  height: 3.4rem;
   border-radius: 999px;
-  border: 2.5px solid var(--lp-ink);
-  background: var(--lp-red);
+  border: 0;
+  background: var(--color-lib-violet);
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
-  box-shadow: 0 6px 0 var(--lp-ink);
+  box-shadow: 0 12px 24px -12px rgb(87 58 255 / 0.7);
   transition:
     transform 0.12s,
     box-shadow 0.12s,
     background 0.2s;
 }
 .lp-auth-form button[type="submit"]:hover {
-  background: var(--lp-ink);
+  background: var(--color-lib-violet-deep);
 }
 .lp-auth-form button[type="submit"]:active {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 var(--lp-ink);
+  transform: translateY(1px);
+  box-shadow: 0 6px 14px -10px rgb(87 58 255 / 0.7);
 }
 .lp-auth-form a {
-  color: var(--lp-ink);
+  color: var(--color-lib-violet);
   font-weight: 700;
 }
 .lp-auth-form a:hover {
@@ -693,15 +669,12 @@
     animation: none;
   }
 }
-/* form on the orange side: card-white inputs, ink links */
+/* form on the white side */
 .lp-auth-form p {
   color: var(--lp-ink);
 }
 .lp-auth-form [role="alert"] {
   background: #fff;
-}
-.lp-auth-form input {
-  background: #fff !important;
 }
 
 /* log in <-> sign up swap: each half slides to the other side, then the next page opens in place */
@@ -745,4 +718,16 @@
 }
 .lp-auth--still :is([data-card], [data-field] > div) {
   animation: lp-a-fade 0.2s ease-out both;
+}
+
+/* Dec 15: lighter type on the landing, browse, header and sign-in (Anek Latin). Tailwind's
+   heavy weights step down one notch inside .lp; the HANDWITH wordmark keeps its own. */
+.lp :is(.font-black) {
+  font-weight: 750;
+}
+.lp .font-extrabold {
+  font-weight: 650;
+}
+.lp .font-bold {
+  font-weight: 600;
 }

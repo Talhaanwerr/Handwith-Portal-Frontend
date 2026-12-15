@@ -285,6 +285,24 @@ export const GAME_LESSONS: readonly GameLesson[] = [
     ["zigzags", "Zigzags"],
     ["circles", "Circles"],
   ]),
+  // ── comparing, measuring and sorting: three games with clay-kid guides ──
+  ...split("look-compare", [
+    ["large", "Large & Small"],
+    ["same", "Same & Different"],
+    ["long", "Long & Short"],
+  ]),
+  ...split("measure-it", [
+    ["tall", "Tall & Short"],
+    ["heavy", "Heavy & Light"],
+    ["blocks", "Measure with Blocks"],
+    ["tools", "Measuring Tools"],
+  ]),
+  ...split("sort-spot", [
+    ["kind", "Sort by Kind"],
+    ["type", "Sort by Type"],
+    ["colour", "Sort by Colour"],
+    ["odd", "Which One Doesn't Belong?"],
+  ]),
 ];
 
 export const GAME_LESSON_BY_ID: ReadonlyMap<string, GameLesson> = new Map(

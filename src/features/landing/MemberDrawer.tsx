@@ -13,6 +13,7 @@ import { useMotionOK } from "@/features/landing/motion";
 import { useActiveChild } from "@/features/library/active-child";
 import { Avatar } from "@/features/library/profile/Avatar";
 import { initialOf } from "@/features/library/profile/format";
+import { useChildSlots } from "@/features/library/profile/child-slots";
 import { PROFILE_TABS, isProfileTabActive } from "@/features/library/components/ProfileSubNav";
 
 const noSubscribe = () => () => {};
@@ -63,6 +64,7 @@ function DrawerPanel({
   const closeRef = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const { kids, active, setActive, isLoading } = useActiveChild();
+  const slots = useChildSlots();
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -109,11 +111,7 @@ function DrawerPanel({
         transition={{ type: "spring", stiffness: 420, damping: 40 }}
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
-          <Link
-            href={ROUTES.LIBRARY}
-            onClick={onClose}
-            className="font-[family-name:var(--lp-display)] text-[1.35rem] uppercase"
-          >
+          <Link href={ROUTES.LIBRARY} onClick={onClose} className="lp-logo text-[1.35rem]">
             handwith
           </Link>
           <button
@@ -172,18 +170,21 @@ function DrawerPanel({
                 </button>
               );
             })}
-            <Link
-              href={ROUTES.LIBRARY_SETUP_CHILD}
-              onClick={onClose}
-              className="flex w-14 flex-none flex-col items-center gap-1"
-            >
-              <span className="p-[2px]">
-                <span className="border-lib-ink/30 text-lib-ink/60 grid h-10 w-10 place-items-center rounded-full border-2 border-dashed">
-                  <Plus className="h-4 w-4" aria-hidden />
+            {/* only while the plan has room; the Children page says when it is full */}
+            {slots.canAdd ? (
+              <Link
+                href={ROUTES.LIBRARY_SETUP_CHILD}
+                onClick={onClose}
+                className="flex w-14 flex-none flex-col items-center gap-1"
+              >
+                <span className="p-[2px]">
+                  <span className="border-lib-ink/30 text-lib-ink/60 grid h-10 w-10 place-items-center rounded-full border-2 border-dashed">
+                    <Plus className="h-4 w-4" aria-hidden />
+                  </span>
                 </span>
-              </span>
-              <span className="text-lib-ink/70 text-xs">Add</span>
-            </Link>
+                <span className="text-lib-ink/70 text-xs">Add</span>
+              </Link>
+            ) : null}
           </div>
         </div>
 

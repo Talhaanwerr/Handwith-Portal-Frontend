@@ -169,7 +169,7 @@ export default function LessonPlayPage({ params }: Props) {
 
   if (lessonQuery.isError || !lesson || !parentTitle) {
     return (
-      <div className="border-lib-ink/20 space-y-4 rounded-3xl border-2 border-dashed bg-white/60 py-16 text-center">
+      <div className="border-lib-lilac-deep bg-lib-lilac space-y-4 rounded-3xl border-2 border-dashed py-16 text-center">
         <p className="font-heading text-lib-ink text-xl font-semibold">
           Lesson not found or no longer available.
         </p>
@@ -187,7 +187,7 @@ export default function LessonPlayPage({ params }: Props) {
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="text-lib-ink/55 flex flex-wrap items-center gap-2 text-sm font-semibold"
+        className="text-lib-ink/70 flex flex-wrap items-center gap-2 text-sm font-semibold"
       >
         <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-violet">
           Games
@@ -222,7 +222,7 @@ export default function LessonPlayPage({ params }: Props) {
             <h1 className="font-heading text-lib-ink text-3xl font-semibold sm:text-4xl">
               <span className={libMarker}>{lesson.name}</span>
             </h1>
-            <p className="text-lib-ink/60 text-sm">
+            <p className="text-lib-ink/70 text-sm">
               Part of{" "}
               <Link href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`} className={libLink}>
                 {parentTitle.name}
@@ -250,7 +250,7 @@ export default function LessonPlayPage({ params }: Props) {
               {lesson.tags.map((tag) => (
                 <li
                   key={tag.id}
-                  className="border-lib-ink/10 text-lib-ink rounded-full border-2 bg-white px-3 py-0.5 text-xs font-semibold"
+                  className="border-lib-lilac-deep bg-lib-lilac text-lib-ink rounded-full border-2 px-3 py-0.5 text-xs font-semibold"
                 >
                   {tag.label}
                 </li>
@@ -260,7 +260,13 @@ export default function LessonPlayPage({ params }: Props) {
         </div>
 
         {/* Right: play card */}
-        <aside className={playCardClass}>
+        {/* the play card in the lesson's plan colour: pale neon for Free, light blue for Premium */}
+        <aside
+          className={cn(
+            playCardClass,
+            lesson.tier === "PREMIUM" ? "bg-lib-sky" : "bg-lib-neon-soft"
+          )}
+        >
           {allowed ? (
             <>
               <PlayCardHead icon="play" title="Ready to play?" />
@@ -268,7 +274,7 @@ export default function LessonPlayPage({ params }: Props) {
                 <p className={detailNoticeClass}>{playable.reason}</p>
               ) : (
                 <>
-                  <p className="text-lib-ink/70 text-sm leading-relaxed">
+                  <p className="text-lib-ink/80 text-sm leading-relaxed">
                     {authMode === "library"
                       ? activeChild
                         ? `${activeChild.name} is playing. We will save this play to their profile.`
@@ -294,19 +300,20 @@ export default function LessonPlayPage({ params }: Props) {
           ) : authMode === "library" || authMode === "portal" ? (
             <>
               <PlayCardHead icon="lock" title="Premium lesson" />
-              <p className="text-lib-ink/70 text-sm leading-relaxed">
+              <p className="text-lib-ink/80 text-sm leading-relaxed">
                 Your account is on the Free plan. Upgrade to Premium to unlock this lesson and all
                 Premium content.
               </p>
               <button
                 type="button"
-                className={libButton("primary", "lg", "bg-lib-orange text-lib-ink w-full")}
+                // white on the light-blue card: payments are not live yet, so it stays disabled
+                className={libButton("primary", "lg", "text-lib-ink w-full bg-white")}
                 disabled
                 title="Payments coming soon"
               >
                 Upgrade to Premium
               </button>
-              <p className="text-lib-ink/50 text-center text-xs">
+              <p className="text-lib-ink/75 text-center text-xs">
                 Self-serve billing is not available yet. Ask your admin to set your account to
                 Premium, or check back soon.
               </p>
@@ -314,7 +321,7 @@ export default function LessonPlayPage({ params }: Props) {
           ) : (
             <>
               <PlayCardHead icon="lock" title="Premium lesson" />
-              <p className="text-lib-ink/70 text-sm leading-relaxed">
+              <p className="text-lib-ink/80 text-sm leading-relaxed">
                 Create a free account or log in, then upgrade to Premium to play this lesson.
               </p>
               <div className="flex flex-col gap-3">

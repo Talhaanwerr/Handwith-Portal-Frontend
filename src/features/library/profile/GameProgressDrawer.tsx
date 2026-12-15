@@ -12,6 +12,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { libraryFonts } from "@/features/library/fonts";
+import { landingFonts } from "@/features/landing/fonts";
 import { LessonThumb } from "@/features/library/components/LessonThumb";
 import { TitleThumb } from "@/features/library/components/TitleThumb";
 import { DoneRing, ProgressBar } from "@/features/library/profile/DoneRing";
@@ -24,14 +25,14 @@ import {
   type LessonProgress,
   type LessonStatus,
 } from "@/features/library/profile/history-data";
-import { libButton, libEyebrow } from "@/features/library/theme";
+import { libEyebrow, libSoftButton } from "@/features/library/theme";
 
 const STATUS: Record<LessonStatus, { label: string; className: string }> = {
-  finished: { label: "Finished", className: "border-lib-ink bg-lib-neon text-lib-ink" },
-  started: { label: "Started", className: "border-transparent bg-lib-violet-soft text-lib-violet" },
+  finished: { label: "Finished", className: "bg-lib-neon-soft text-lib-ink" },
+  started: { label: "Started", className: "bg-lib-glance text-lib-ink" },
   "not-played": {
     label: "Not played yet",
-    className: "border-dashed border-lib-ink/25 bg-white text-lib-ink/55",
+    className: "bg-lib-wash text-lib-ink/70",
   },
 };
 
@@ -40,7 +41,7 @@ function StatusChip({ status }: { status: LessonStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border-2 px-2 py-px text-[11px] font-extrabold",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-[700]",
         s.className
       )}
     >
@@ -51,17 +52,14 @@ function StatusChip({ status }: { status: LessonStatus }) {
   );
 }
 
-/** One number; the "win" number (finished lessons) sits on neon. */
+/** One number on a lilac tile; the "win" number (finished lessons) sits on soft neon. */
 function Stat({ label, value, win }: { label: string; value: string; win?: boolean }) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl border-2 px-3 py-2.5",
-        win ? "border-lib-ink bg-lib-neon shadow-[0_3px_0_#1b2547]" : "border-lib-ink/10 bg-white"
-      )}
-    >
+    <div className={cn("rounded-2xl px-3 py-2.5", win ? "bg-lib-neon-soft" : "bg-lib-glance")}>
       <dt className={cn(libEyebrow, win && "text-lib-ink/70")}>{label}</dt>
-      <dd className="font-display text-lib-ink mt-0.5 text-xl font-bold tabular-nums">{value}</dd>
+      <dd className="text-lib-ink mt-0.5 text-xl font-[800] tracking-[-0.02em] tabular-nums">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -84,7 +82,7 @@ function LessonRow({
   const status = lessonStatus(progress);
   return (
     <li className="flex items-center gap-3 py-3">
-      <span className="text-lib-ink/40 w-5 flex-none text-right text-xs font-extrabold tabular-nums">
+      <span className="text-lib-ink/70 w-5 flex-none text-right text-xs font-extrabold tabular-nums">
         {index}
       </span>
       <LessonThumb
@@ -96,7 +94,7 @@ function LessonRow({
         <p
           className={cn(
             "truncate text-sm font-semibold",
-            status === "not-played" ? "text-lib-ink/55" : "text-lib-ink"
+            status === "not-played" ? "text-lib-ink/70" : "text-lib-ink"
           )}
         >
           {name}
@@ -104,7 +102,7 @@ function LessonRow({
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
           <StatusChip status={status} />
           {progress ? (
-            <span className="text-lib-ink/60 text-xs">
+            <span className="text-lib-ink/70 text-xs">
               {progress.plays} {progress.plays === 1 ? "play" : "plays"} ·{" "}
               {formatTotal(progress.totalSecs)} · {whenPlayed(progress.lastPlayedAt)}
             </span>
@@ -115,7 +113,7 @@ function LessonRow({
       <Link
         href={`${ROUTES.LIBRARY_LESSON}/${id}`}
         aria-label={`Play ${name}`}
-        className={libButton("primary", "sm", "w-9 flex-none px-0")}
+        className={libSoftButton("primary", "sm", "w-9 flex-none px-0")}
       >
         <Play aria-hidden className="h-4 w-4 fill-current" />
       </Link>
@@ -157,24 +155,25 @@ export function GameProgressDrawer({
         side="right"
         className={cn(
           libraryFonts,
-          "border-lib-ink text-lib-ink w-full gap-0 overflow-y-auto border-l-2 bg-white p-0 sm:max-w-lg"
+          landingFonts,
+          "lib-landing text-lib-ink w-full gap-0 overflow-y-auto border-l-0 bg-white p-0 [font-stretch:108%] sm:max-w-lg"
         )}
       >
         {game ? (
           <>
-            <SheetHeader className="border-lib-ink/10 bg-lib-cream gap-0 border-b-2 p-5 pr-12">
+            <SheetHeader className="bg-lib-wash gap-0 p-5 pr-12">
               <div className="flex items-center gap-3.5">
                 <TitleThumb
                   thumbnailUrl={detail.data?.thumbnailUrl ?? game.thumbnailUrl}
                   category={game.category ?? undefined}
-                  className="border-lib-ink h-16 w-16 flex-none rounded-2xl border-2 text-2xl"
+                  className="h-16 w-16 flex-none rounded-2xl text-2xl"
                   fallbackClassName="bg-white"
                 />
                 <div className="min-w-0">
-                  <SheetTitle className="font-heading text-lib-ink truncate text-2xl">
+                  <SheetTitle className="text-lib-ink truncate text-2xl font-[800] tracking-[-0.02em]">
                     {game.name}
                   </SheetTitle>
-                  <SheetDescription className="text-lib-ink/60">
+                  <SheetDescription className="text-lib-ink/75">
                     {[
                       categoryLabel ?? detail.data?.categoryLabel,
                       `${childName}'s progress`,
@@ -209,13 +208,13 @@ export function GameProgressDrawer({
                 {game.titleId && lessonCount ? (
                   <div className="mt-3 space-y-1.5">
                     <ProgressBar value={playedCount} max={lessonCount} />
-                    <p className="text-lib-ink/60 text-xs">
+                    <p className="text-lib-ink/70 text-xs">
                       Played {playedCount} of {lessonCount} lessons · last played{" "}
                       {whenPlayed(game.lastPlayedAt)}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-lib-ink/60 mt-3 text-xs">
+                  <p className="text-lib-ink/70 mt-3 text-xs">
                     Last played {whenPlayed(game.lastPlayedAt)}
                   </p>
                 )}
@@ -265,7 +264,7 @@ export function GameProgressDrawer({
               ) : (
                 <section
                   aria-label="Activity"
-                  className="border-lib-ink/10 bg-lib-cream flex items-center gap-3 rounded-2xl border-2 p-3"
+                  className="bg-lib-wash flex items-center gap-3 rounded-2xl p-3"
                 >
                   <DoneRing pct={game.bestPct} size={44} />
                   <p className="text-lib-ink/70 flex-1 text-sm">
@@ -274,7 +273,7 @@ export function GameProgressDrawer({
                   {game.contentId ? (
                     <Link
                       href={`${ROUTES.LIBRARY_GAME}/${game.contentId}`}
-                      className={libButton("primary", "sm")}
+                      className={libSoftButton("primary", "sm")}
                     >
                       <Play aria-hidden className="h-4 w-4 fill-current" />
                       Play
@@ -286,13 +285,13 @@ export function GameProgressDrawer({
               {game.titleId ? (
                 <Link
                   href={`${ROUTES.LIBRARY_TITLE}/${game.titleId}`}
-                  className={libButton("secondary", "md", "w-full")}
+                  className={libSoftButton("secondary", "md", "w-full")}
                 >
                   Open the game
                   <ArrowUpRight aria-hidden className="h-4 w-4" />
                 </Link>
               ) : null}
-              <p className="text-lib-ink/50 text-xs leading-relaxed">
+              <p className="text-lib-ink/70 text-xs leading-relaxed">
                 Done % is play time: 2 minutes in a lesson counts as finished.
               </p>
             </div>

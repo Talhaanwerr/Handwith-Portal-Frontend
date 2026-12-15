@@ -1,0 +1,137 @@
+[
+  {
+    "id": "ssp-welcome",
+    "file": "/audio/sort-spot/welcome.mp3",
+    "text": "Welcome to Sort and Spot! I'm Mei."
+  },
+  {
+    "id": "ssp-done",
+    "file": "/audio/sort-spot/done.mp3",
+    "text": "You sorted everything! Well done!"
+  },
+  {
+    "id": "ssp-mode-kind",
+    "file": "/audio/sort-spot/mode-kind.mp3",
+    "text": "Sort by kind! Put each thing in its group."
+  },
+  {
+    "id": "ssp-mode-type",
+    "file": "/audio/sort-spot/mode-type.mp3",
+    "text": "Sort by type! Look closely at each one."
+  },
+  {
+    "id": "ssp-mode-colour",
+    "file": "/audio/sort-spot/mode-colour.mp3",
+    "text": "Sort by colour! Put each thing in the box of its colour."
+  },
+  {
+    "id": "ssp-mode-odd",
+    "file": "/audio/sort-spot/mode-odd.mp3",
+    "text": "Which one doesn't belong? Find the odd one out!"
+  },
+  {
+    "id": "ssp-place-animals",
+    "file": "/audio/sort-spot/place-animals.mp3",
+    "text": "Animals"
+  },
+  {
+    "id": "ssp-place-food",
+    "file": "/audio/sort-spot/place-food.mp3",
+    "text": "Food"
+  },
+  {
+    "id": "ssp-place-toys",
+    "file": "/audio/sort-spot/place-toys.mp3",
+    "text": "Toys"
+  },
+  {
+    "id": "ssp-place-clothes",
+    "file": "/audio/sort-spot/place-clothes.mp3",
+    "text": "Clothes"
+  },
+  {
+    "id": "ssp-place-go",
+    "file": "/audio/sort-spot/place-go.mp3",
+    "text": "Things that go"
+  },
+  {
+    "id": "ssp-place-fruit",
+    "file": "/audio/sort-spot/place-fruit.mp3",
+    "text": "Fruit"
+  },
+  {
+    "id": "ssp-place-drinks",
+    "file": "/audio/sort-spot/place-drinks.mp3",
+    "text": "Drinks"
+  },
+  {
+    "id": "ssp-place-sea",
+    "file": "/audio/sort-spot/place-sea.mp3",
+    "text": "Sea animals"
+  },
+  {
+    "id": "ssp-place-farm",
+    "file": "/audio/sort-spot/place-farm.mp3",
+    "text": "Farm animals"
+  },
+  {
+    "id": "ssp-place-sky",
+    "file": "/audio/sort-spot/place-sky.mp3",
+    "text": "In the sky"
+  },
+  {
+    "id": "ssp-place-water",
+    "file": "/audio/sort-spot/place-water.mp3",
+    "text": "On the water"
+  },
+  {
+    "id": "ssp-place-head",
+    "file": "/audio/sort-spot/place-head.mp3",
+    "text": "On your head"
+  },
+  {
+    "id": "ssp-place-hands",
+    "file": "/audio/sort-spot/place-hands.mp3",
+    "text": "On your hands"
+  },
+  {
+    "id": "ssp-place-red",
+    "file": "/audio/sort-spot/place-red.mp3",
+    "text": "Red"
+  },
+  {
+    "id": "ssp-place-yellow",
+    "file": "/audio/sort-spot/place-yellow.mp3",
+    "text": "Yellow"
+  },
+  {
+    "id": "ssp-place-green",
+    "file": "/audio/sort-spot/place-green.mp3",
+    "text": "Green"
+  },
+  {
+    "id": "ssp-place-blue",
+    "file": "/audio/sort-spot/place-blue.mp3",
+    "text": "Blue"
+  },
+  {
+    "id": "ssp-odd-blue",
+    "file": "/audio/sort-spot/odd-blue.mp3",
+    "text": "Which one is not blue?"
+  },
+  {
+    "id": "ssp-odd-animal",
+    "file": "/audio/sort-spot/odd-animal.mp3",
+    "text": "Which one is not an animal?"
+  },
+  {
+    "id": "ssp-odd-food",
+    "file": "/audio/sort-spot/odd-food.mp3",
+    "text": "Which one is not food?"
+  },
+  {
+    "id": "ssp-odd-wear",
+    "file": "/audio/sort-spot/odd-wear.mp3",
+    "text": "Which one is not something we wear?"
+  }
+]

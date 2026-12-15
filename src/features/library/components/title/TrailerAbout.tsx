@@ -5,7 +5,7 @@ import { Play } from "lucide-react";
 import { CATEGORY_ICONS } from "../../labels";
 import { cn } from "@/lib/utils";
 import { SafeImage } from "./SafeImage";
-import { libCard, libEyebrow, libLink } from "../../theme";
+import { libEyebrow, libLink, libTone } from "../../theme";
 
 type Props = {
   gameName: string;
@@ -83,7 +83,7 @@ export function TrailerAbout({ gameName, category, thumbnailUrl, heading, about,
         </div>
       )}
 
-      <div className={cn(libCard, "flex flex-col justify-center p-6 sm:p-7")}>
+      <div className={cn(libTone.lilac, "flex flex-col justify-center p-6 sm:p-7")}>
         <p className={libEyebrow}>About this course</p>
         <h2 className="font-heading text-lib-ink mt-2 text-2xl leading-tight font-semibold">
           {heading ?? gameName}

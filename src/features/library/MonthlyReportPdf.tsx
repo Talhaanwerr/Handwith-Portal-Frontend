@@ -61,7 +61,7 @@ function ReportDocument({ data }: { data: ChildMonthlyReportPayload }) {
           <Text style={styles.sectionTitle}>Summary</Text>
           <View style={styles.row}>
             <View style={styles.statBox}>
-              <Text style={styles.statLabel}>Sessions</Text>
+              <Text style={styles.statLabel}>Plays</Text>
               <Text style={styles.statValue}>{report.totalSessions}</Text>
             </View>
             <View style={styles.statBox}>
@@ -74,7 +74,7 @@ function ReportDocument({ data }: { data: ChildMonthlyReportPayload }) {
             </View>
           </View>
           <Text style={styles.line}>
-            vs prior month: sessions {report.previousMonth.sessionsDelta >= 0 ? "+" : ""}
+            vs prior month: plays {report.previousMonth.sessionsDelta >= 0 ? "+" : ""}
             {report.previousMonth.sessionsDelta}, time{" "}
             {report.previousMonth.timeDeltaSecs >= 0 ? "+" : ""}
             {formatDuration(Math.abs(report.previousMonth.timeDeltaSecs))}

@@ -98,7 +98,7 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-heading text-lib-ink text-2xl font-semibold sm:text-3xl">Lessons</h2>
-          <p className="text-lib-ink/60 mt-1 text-sm">
+          <p className="text-lib-ink/70 mt-1 text-sm">
             {lessons.length} stop{lessons.length === 1 ? "" : "s"} on one path · play them in order
           </p>
         </div>
@@ -114,7 +114,7 @@ export function LessonPath({ lessons, launch, canPlay, startingId }: Props) {
 
       <div ref={wrapRef} className="relative" style={{ height: width ? height : 320 }}>
         {/* the map's ground: white, with a faint dot grid */}
-        <div className="border-lib-ink absolute inset-0 rounded-[28px] border-2 bg-white bg-[radial-gradient(rgba(27,37,71,0.09)_1.5px,transparent_1.5px)] [background-size:22px_22px] shadow-[0_5px_0_#1b2547]" />
+        <div className="border-lib-ink absolute inset-0 rounded-[28px] border-2 bg-[radial-gradient(rgba(27,37,71,0.1)_1.5px,transparent_1.5px),linear-gradient(135deg,var(--color-lib-lilac),var(--color-lib-sky))] [background-size:22px_22px,100%_100%] shadow-[0_5px_0_#1b2547]" />
 
         {width > 0 && (
           <>
@@ -407,7 +407,7 @@ function PeekText({
       <p className="font-heading text-lib-ink mt-1.5 text-lg leading-tight font-semibold">
         {lesson.name}
       </p>
-      <p className={cn("text-lib-ink/70 mt-1.5 text-sm leading-relaxed", clamp && "line-clamp-4")}>
+      <p className={cn("text-lib-ink/80 mt-1.5 text-sm leading-relaxed", clamp && "line-clamp-4")}>
         {lesson.description?.trim() || "No description for this lesson yet."}
       </p>
     </>
@@ -426,7 +426,7 @@ function LessonTierLine({
 }) {
   return (
     <p className="flex items-center gap-2">
-      <span className="text-lib-ink/55 text-[11px] font-extrabold tracking-[0.16em] uppercase">
+      <span className="text-lib-ink/75 text-[11px] font-extrabold tracking-[0.16em] uppercase">
         Lesson {index + 1}
       </span>
       <span
@@ -476,6 +476,10 @@ function PlayButton({
   );
 }
 
+/** A lesson's card fill: pale neon for a Free lesson, light blue for a Premium one (the plan colours). */
+const tierFill = (lesson: GameTitleLesson) =>
+  lesson.tier === "PREMIUM" ? "bg-lib-sky" : "bg-lib-neon-soft";
+
 /** Mouse: the description beside the hovered stop. A click on the stop plays it. */
 function HoverCard({
   lesson,
@@ -498,12 +502,16 @@ function HoverCard({
   return (
     <div
       role="tooltip"
-      className="border-lib-ink pointer-events-none absolute z-[6] rounded-2xl border-2 bg-white p-4 shadow-[0_5px_0_#1b2547]"
+      className={cn(
+        "border-lib-ink pointer-events-none absolute z-[6] rounded-2xl border-2 p-4 shadow-[0_5px_0_#1b2547]",
+        tierFill(lesson)
+      )}
       style={{ left: Math.max(8, left), top: Math.max(8, point.y - 70), width: cardW }}
     >
       <span
         className={cn(
-          "border-lib-ink absolute top-[62px] h-3.5 w-3.5 rotate-45 bg-white",
+          "border-lib-ink absolute top-[62px] h-3.5 w-3.5 rotate-45",
+          tierFill(lesson),
           onRight ? "-left-[9px] border-b-2 border-l-2" : "-right-[9px] border-t-2 border-r-2"
         )}
         aria-hidden
@@ -541,11 +549,17 @@ function Popover({
       data-lesson-peek
       role="dialog"
       aria-label={lesson.name}
-      className="border-lib-ink absolute z-[8] rounded-3xl border-2 bg-white p-5 shadow-[0_6px_0_#1b2547]"
+      className={cn(
+        "border-lib-ink absolute z-[8] rounded-3xl border-2 p-5 shadow-[0_6px_0_#1b2547]",
+        tierFill(lesson)
+      )}
       style={{ left, top, width: popW }}
     >
       <span
-        className="border-lib-ink absolute -top-[9px] h-3.5 w-3.5 rotate-45 border-t-2 border-l-2 bg-white"
+        className={cn(
+          "border-lib-ink absolute -top-[9px] h-3.5 w-3.5 rotate-45 border-t-2 border-l-2",
+          tierFill(lesson)
+        )}
         style={{ left: point.x - left - 7 }}
         aria-hidden
       />
@@ -587,7 +601,10 @@ function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={lesson.name}
-        className="border-lib-ink text-lib-ink absolute inset-x-0 bottom-0 rounded-t-[28px] border-t-2 bg-white px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className={cn(
+          "border-lib-ink text-lib-ink absolute inset-x-0 bottom-0 rounded-t-[28px] border-t-2 px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+          tierFill(lesson)
+        )}
         onTouchStart={(e) => (dragFrom.current = e.touches[0]?.clientY ?? null)}
         onTouchEnd={(e) => {
           const from = dragFrom.current;
@@ -613,11 +630,11 @@ function Sheet({
             </p>
           </div>
         </div>
-        <p className="text-lib-ink/70 mt-3 text-[15px] leading-relaxed">
+        <p className="text-lib-ink/80 mt-3 text-[15px] leading-relaxed">
           {lesson.description?.trim() || "No description for this lesson yet."}
         </p>
         <PlayButton locked={locked} busy={busy} onPlay={onPlay} className="mt-4 h-12 text-base" />
-        <div className="text-lib-ink/60 mt-4 flex justify-between text-sm font-bold">
+        <div className="text-lib-ink/75 mt-4 flex justify-between text-sm font-bold">
           {index > 0 ? (
             <button
               type="button"

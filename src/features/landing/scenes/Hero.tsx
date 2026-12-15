@@ -21,7 +21,7 @@ gsap.registerPlugin(useGSAP);
  *  4. The buttons come up.
  * Without motion (reduced motion or phones) it shows the final frame.
  */
-const ORANGE = C.navy; // the page's orange (it took navy's place)
+const WORDS = C.neon; // soft neon reads well on the darkened photo
 
 export function Hero() {
   return (
@@ -55,7 +55,7 @@ function HeroStage() {
         gsap.set(q("[data-leap]"), { fontSize: MID });
         gsap.set(q("[data-learn]"), { fontSize: MID * 0.8 });
         gsap.set(q("[data-cta]"), { autoAlpha: 1, y: 0 });
-        gsap.set(q("[data-bg]"), { backgroundColor: C.cream });
+        gsap.set(q("[data-bg]"), { backgroundColor: C.sky });
         return;
       }
 
@@ -72,7 +72,7 @@ function HeroStage() {
         autoAlpha: 0,
       });
       gsap.set(q("[data-cta]"), { autoAlpha: 0, y: 30 });
-      gsap.set(q("[data-bg]"), { backgroundColor: C.glacier });
+      gsap.set(q("[data-bg]"), { backgroundColor: C.lilac });
 
       // 1. plays on its own when the page opens: drop + ONE LITTLE TAP.
       const intro = gsap
@@ -88,7 +88,7 @@ function HeroStage() {
       const t = gsap.timeline({
         paused: true,
         onComplete: () => {
-          gsap.set(q("[data-bg]"), { backgroundColor: C.glacier });
+          gsap.set(q("[data-bg]"), { backgroundColor: C.lilac });
           intro.restart(true);
         },
       });
@@ -106,7 +106,7 @@ function HeroStage() {
           { fontSize: 0, duration: 0.6, ease: "power2.in", stagger: 0.06 },
           2
         )
-        .to(q("[data-bg]"), { backgroundColor: C.cream, duration: 0.4 }, 2.5);
+        .to(q("[data-bg]"), { backgroundColor: C.sky, duration: 0.4 }, 2.5);
 
       // 3. A GIANT LEAP FOR LITTLE LEARNERS.
       t.fromTo(
@@ -191,7 +191,7 @@ function HeroStage() {
       />
       <div
         className="relative flex h-full flex-col items-center justify-center px-4 pt-[6vh] text-center"
-        style={{ color: ORANGE }}
+        style={{ color: WORDS }}
       >
         <div
           data-kid
@@ -231,7 +231,7 @@ function HeroStage() {
           <span data-w data-leap className={word}>
             leap for
           </span>
-          <span data-w data-learn className={word} style={{ color: C.red }}>
+          <span data-w data-learn className={word} style={{ color: C.lilacDeep }}>
             little learners.
           </span>
         </div>

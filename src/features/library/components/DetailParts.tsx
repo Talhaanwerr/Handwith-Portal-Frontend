@@ -13,7 +13,7 @@ export const playCardClass =
 
 /** A short message (an error, or why a lesson cannot play) inside the play card. */
 export const detailNoticeClass =
-  "rounded-2xl border-2 border-lib-ink/10 bg-lib-orange-soft px-3.5 py-2.5 text-sm font-semibold text-lib-ink";
+  "rounded-2xl border-2 border-lib-ink/10 bg-white px-3.5 py-2.5 text-sm font-semibold text-lib-ink";
 
 export function DetailPlanChip({ tier }: { tier: string }) {
   const premium = tier === "PREMIUM";
@@ -33,7 +33,7 @@ export function DetailPlanChip({ tier }: { tier: string }) {
 /** One small fact tile (age, difficulty, plays). */
 export function DetailFact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border-lib-ink/10 rounded-2xl border-2 bg-white px-3 py-2.5">
+    <div className="border-lib-lilac-deep bg-lib-lilac rounded-2xl border-2 px-3 py-2.5">
       <dt className={libEyebrow}>{label}</dt>
       <dd className="font-heading text-lib-ink mt-0.5 text-base leading-tight font-semibold sm:text-lg">
         {value}
@@ -42,7 +42,7 @@ export function DetailFact({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** The play card's title, with a violet Play sticker or an orange Premium lock. */
+/** The play card's title, with a white Play sticker or a light-blue Premium lock. */
 export function PlayCardHead({ icon, title }: { icon: "play" | "lock"; title: string }) {
   return (
     <div className="flex items-center gap-3">
@@ -50,7 +50,7 @@ export function PlayCardHead({ icon, title }: { icon: "play" | "lock"; title: st
         aria-hidden
         className={cn(
           "border-lib-ink grid h-11 w-11 flex-none -rotate-6 place-items-center rounded-2xl border-2",
-          icon === "play" ? "bg-lib-violet text-white" : "bg-lib-orange text-lib-ink"
+          icon === "play" ? "text-lib-ink bg-white" : "bg-lib-orange text-lib-ink"
         )}
       >
         {icon === "play" ? <Play className="h-5 w-5 fill-current" /> : <Lock className="h-5 w-5" />}

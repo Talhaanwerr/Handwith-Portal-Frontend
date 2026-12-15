@@ -7,11 +7,14 @@ import { cn } from "@/lib/utils";
 import { libChip, libEyebrow, libLink, libMarker, libPlanChip } from "../../theme";
 import { SafeImage } from "./SafeImage";
 
-/** One sticker per line, in the library's three colours. */
+/**
+ * One sticker per line. Lilac is the page's "about this course" colour (neon means
+ * Free, light blue means Premium, violet is for buttons), so all three are lilac.
+ */
 const LINE_STYLES = [
-  { Icon: Ear, tile: "bg-lib-violet text-white" },
-  { Icon: Layers, tile: "bg-lib-neon text-lib-ink" },
-  { Icon: Sparkles, tile: "bg-lib-orange text-lib-ink" },
+  { Icon: Ear, tile: "bg-lib-lilac-deep text-lib-ink" },
+  { Icon: Layers, tile: "bg-lib-lilac-deep text-lib-ink" },
+  { Icon: Sparkles, tile: "bg-lib-lilac-deep text-lib-ink" },
 ] as const;
 
 /** Where "See Premium" goes, or null to hide it (the account already has Premium). */
@@ -52,9 +55,9 @@ export function TitleHero({ title, lines, lessonCount, premium }: Props) {
         <div className="absolute inset-0 hidden bg-gradient-to-r from-white/95 via-white/70 to-transparent md:block" />
       </div>
 
-      <div className="border-lib-ink relative flex flex-col gap-6 border-t-2 p-5 sm:p-6 md:min-h-[340px] md:flex-row md:items-center md:justify-between md:gap-8 md:border-t-0 md:p-10">
+      <div className="border-lib-ink bg-lib-lilac relative flex flex-col gap-6 border-t-2 p-5 sm:p-6 md:min-h-[340px] md:flex-row md:items-center md:justify-between md:gap-8 md:border-t-0 md:bg-transparent md:p-10">
         <div className="min-w-0 md:max-w-[26rem] lg:max-w-[32rem]">
-          <h1 className="font-display text-lib-ink text-[2.15rem] leading-[1.02] font-bold tracking-[-0.005em] text-balance uppercase md:text-[3.1rem]">
+          <h1 className="font-display text-lib-ink text-[2.15rem] leading-[1.02] font-bold text-balance md:text-[3.1rem]">
             <span className={libMarker}>{title.name}</span>
           </h1>
 
@@ -106,7 +109,7 @@ function Figure({ value, label, first }: { value: string; label: string; first?:
       <dt className="sr-only">{label}</dt>
       <dd>
         <span className="font-heading text-lib-ink block text-xl font-semibold">{value}</span>
-        <span className="text-lib-ink/60 text-xs">{label}</span>
+        <span className="text-lib-ink/75 text-xs">{label}</span>
       </dd>
     </div>
   );
@@ -136,14 +139,9 @@ function PlanCard({ premium, className }: { premium: PremiumLink; className?: st
           </Link>
         )}
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-1 lg:grid-cols-2">
         <PlanColumn name="Free" points={freePoints} tone="free" />
-        <PlanColumn
-          name="Premium"
-          points={premiumPoints}
-          tone="premium"
-          className="border-lib-ink/10 border-l-2 pl-3 md:mt-3 md:border-t-2 md:border-l-0 md:pt-3 md:pl-0 lg:mt-0 lg:border-t-0 lg:border-l-2 lg:pt-0 lg:pl-4"
-        />
+        <PlanColumn name="Premium" points={premiumPoints} tone="premium" />
       </div>
     </div>
   );
@@ -161,7 +159,14 @@ function PlanColumn({
   className?: string;
 }) {
   return (
-    <div className={cn("min-w-0 pr-2", className)}>
+    // each plan sits on its own colour: neon for Free, light blue for Premium, as on the lesson path
+    <div
+      className={cn(
+        "min-w-0 rounded-2xl p-3",
+        tone === "free" ? "bg-lib-neon-soft" : "bg-lib-sky",
+        className
+      )}
+    >
       <p className="mb-1.5 flex flex-wrap items-center gap-1.5">
         <span
           className={cn(
@@ -173,7 +178,7 @@ function PlanColumn({
           {name}
         </span>
         {tone === "premium" && (
-          <span className="text-lib-ink/60 text-[11px] font-bold whitespace-nowrap">All games</span>
+          <span className="text-lib-ink/75 text-[11px] font-bold whitespace-nowrap">All games</span>
         )}
       </p>
       <ul className="space-y-1">
@@ -181,7 +186,10 @@ function PlanColumn({
           <li key={p} className="text-lib-ink/80 flex items-start gap-1.5 text-[13px] leading-snug">
             <span
               aria-hidden
-              className="bg-lib-violet mt-px grid h-4 w-4 shrink-0 place-items-center rounded-full text-white"
+              className={cn(
+                "border-lib-ink text-lib-ink mt-px grid h-4 w-4 shrink-0 place-items-center rounded-full border-[1.5px]",
+                tone === "free" ? "bg-lib-neon" : "bg-lib-sky-deep"
+              )}
             >
               <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
             </span>

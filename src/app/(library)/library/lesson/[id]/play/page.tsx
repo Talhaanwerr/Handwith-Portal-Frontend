@@ -157,7 +157,7 @@ function LessonPlayContent() {
 
   if (isError || !lesson || !playable) {
     return (
-      <div className="border-lib-ink/20 space-y-4 rounded-3xl border-2 border-dashed bg-white/60 py-16 text-center">
+      <div className="border-lib-lilac-deep bg-lib-lilac space-y-4 rounded-3xl border-2 border-dashed py-16 text-center">
         <p className="font-heading text-lib-ink text-xl font-semibold">
           Could not load this lesson.
         </p>
@@ -190,11 +190,12 @@ function LessonPlayContent() {
           <GameTitleView id={parentTitle.id} />
         </div>
       )}
-      {minimized && <div className="bg-lib-ink/60 fixed inset-0 z-40" aria-hidden />}
+      {/* above the site header (a fixed z-50 layer), so the whole page dims, header included */}
+      {minimized && <div className="bg-lib-ink/60 fixed inset-0 z-[60]" aria-hidden />}
 
       <div
         className={cn(
-          "bg-lib-ink fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden transition-[width,height,border-radius] duration-300",
+          "bg-lib-ink fixed top-1/2 left-1/2 z-[70] flex -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden transition-[width,height,border-radius] duration-300",
           minimized
             ? "border-lib-ink w-[70vw] rounded-[28px] border-4 shadow-[0_10px_0_rgba(0,0,0,0.35)]"
             : "h-dvh w-screen rounded-none"
@@ -208,6 +209,7 @@ function LessonPlayContent() {
           gameName={parentTitle?.name ?? lesson.name}
           lessonNumber={index >= 0 ? index + 1 : null}
           lessonCount={lessons.length}
+          tier={lesson.tier}
           mode={mode}
           onMode={setMode}
           // ✕ ends the lesson: the play is saved and its board shows (Home,
@@ -257,7 +259,8 @@ function LessonPlayContent() {
           )}
         </div>
       </div>
-      {childPicker}
+      {/* the child picker (z-50 inside) still opens over the player */}
+      <div className="relative z-[80]">{childPicker}</div>
     </>
   );
 }

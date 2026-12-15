@@ -1,0 +1,17 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   LOOK & COMPARE — Large & Small, Same & Different, Long & Short (Zara).
+   Everything is the compare kit's (`cmp-`, see shared/kits/compare); this
+   sheet only gives each lesson its colour.
+   ───────────────────────────────────────────────────────────────────────── */
+.lkc-play--large {
+  --cmp-accent: #3a8edb;
+  --cmp-edge: #1f5c9c;
+}
+.lkc-play--same {
+  --cmp-accent: #4caf6a;
+  --cmp-edge: #2e7d46;
+}
+.lkc-play--long {
+  --cmp-accent: #f0a223;
+  --cmp-edge: #be7a0c;
+}

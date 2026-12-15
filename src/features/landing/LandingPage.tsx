@@ -21,8 +21,8 @@ import { PromiseScene } from "@/features/landing/scenes/Promise";
 import { Close } from "@/features/landing/scenes/Close";
 
 /**
- * THE LANDING PAGE — a scroll story in eight scenes on four colours (Sunshine,
- * Paper, Grape, Ink), each cutting into the next with a slanted wedge:
+ * THE LANDING PAGE — a scroll story in eight scenes on the Library's light
+ * accents (white, lilac, sky, soft neon; violet buttons), each cutting into the next:
  * hero, six skills, meet the library, games, how it works, for parents,
  * our promise, start. Smooth scrolling is Lenis.
  */

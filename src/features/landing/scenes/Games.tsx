@@ -16,12 +16,12 @@ gsap.registerPlugin(useGSAP);
 
 /** A new colour on every swap, from the page palette (text colour that reads on it). */
 const TONES = [
-  { bg: C.red, fg: C.white },
-  { bg: C.navy, fg: C.white },
-  { bg: C.teal, fg: C.ink },
-  { bg: C.blush, fg: C.ink },
-  { bg: "#C6FF1A", fg: C.ink },
-  { bg: C.glacier, fg: C.ink },
+  { bg: C.lilacDeep, fg: C.ink },
+  { bg: C.skyDeep, fg: C.ink },
+  { bg: C.neon, fg: C.ink },
+  { bg: C.lilac, fg: C.ink },
+  { bg: C.sky, fg: C.ink },
+  { bg: C.neonSoft, fg: C.ink },
 ];
 
 /** Ten games at most; busy and simple posters take turns. Games with a hover video come first in line. */

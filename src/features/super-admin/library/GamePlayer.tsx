@@ -409,6 +409,15 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
       default: m.BrushStrokesGame,
     }))
   ),
+  "sort-spot": lazy(() =>
+    import("@games/sort-spot/SortSpotGame").then((m) => ({ default: m.SortSpotGame }))
+  ),
+  "measure-it": lazy(() =>
+    import("@games/measure-it/MeasureItGame").then((m) => ({ default: m.MeasureItGame }))
+  ),
+  "look-compare": lazy(() =>
+    import("@games/look-compare/LookCompareGame").then((m) => ({ default: m.LookCompareGame }))
+  ),
   "colours-sea": lazy(() =>
     import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursSeaGame }))
   ),

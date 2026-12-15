@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils";
 export const AVATAR_TINTS = [
   "bg-lib-orange text-lib-ink",
   "bg-lib-neon text-lib-ink",
-  "bg-lib-violet text-white",
+  "bg-lib-lilac-deep text-lib-ink",
   "bg-lib-orange-soft text-lib-ink",
-  "bg-white text-lib-ink",
+  // no edge on avatars any more, so the fifth tint is pale lilac, not white
+  "bg-lib-glance text-lib-ink",
 ] as const;
 
 /** Tint used for the parent (not a child). */
@@ -37,7 +38,7 @@ export function Avatar({
     <span
       aria-hidden
       className={cn(
-        "border-lib-ink font-display inline-grid flex-none place-items-center rounded-full border-2 font-bold",
+        "inline-grid flex-none place-items-center rounded-full font-[700]",
         AVATAR_TINTS[((tint % AVATAR_TINTS.length) + AVATAR_TINTS.length) % AVATAR_TINTS.length],
         SIZES[size],
         className

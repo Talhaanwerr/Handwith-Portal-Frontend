@@ -86,7 +86,7 @@ export function GameTitleView({ id }: { id: string }) {
     <div className="space-y-6 sm:space-y-8">
       <nav
         aria-label="Breadcrumb"
-        className="text-lib-ink/55 flex flex-wrap items-center gap-2 text-sm font-semibold"
+        className="text-lib-ink/70 flex flex-wrap items-center gap-2 text-sm font-semibold"
       >
         <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-violet">
           Games
@@ -114,7 +114,7 @@ export function GameTitleView({ id }: { id: string }) {
       <TagStrip groups={view.groups} />
 
       {view.lessons.length === 0 ? (
-        <p className="border-lib-ink/20 text-lib-ink/60 rounded-3xl border-2 border-dashed bg-white/60 py-12 text-center">
+        <p className="border-lib-lilac-deep text-lib-ink/75 bg-lib-lilac rounded-3xl border-2 border-dashed py-12 text-center">
           No lessons available yet.
         </p>
       ) : (

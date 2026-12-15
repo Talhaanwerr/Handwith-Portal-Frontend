@@ -7,7 +7,7 @@ import { useLibraryAuthStore } from "@/features/library/auth-store";
 import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { Check, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { libCard, libChip, libLink, libPlanChip } from "@/features/library/theme";
+import { libChip, libLink, libPlanChip, libSoftCard } from "@/features/library/theme";
 
 /**
  * Plan: Free and Premium compared row by row, the current plan shaded and marked.
@@ -20,7 +20,7 @@ export default function LibraryProfilePlanPage() {
 
   if (authMode === "anonymous") {
     return (
-      <div className={cn(libCard, "space-y-3 p-6")}>
+      <div className={cn(libSoftCard, "space-y-3 p-6")}>
         <p className="text-lib-ink/75">Sign in to view your plan.</p>
         <Link href={ROUTES.LIBRARY_LOGIN} className={libLink}>
           Log in
@@ -36,14 +36,15 @@ export default function LibraryProfilePlanPage() {
   return (
     <div className="space-y-3">
       <h1 className="sr-only">Plan</h1>
-      <div className={cn(libCard, "relative overflow-x-auto")}>
-        <table className="w-full min-w-[520px] border-collapse text-sm">
+      <div className={cn(libSoftCard, "relative overflow-x-auto")}>
+        {/* fits a phone without scrolling sideways: tighter cells and smaller text there */}
+        <table className="w-full border-collapse text-xs sm:min-w-[520px] sm:text-sm">
           <caption className="sr-only">
             Free and Premium compared. Your plan is {isPremium ? "Premium" : "Free"}.
           </caption>
           <thead>
             <tr>
-              <th scope="col" className="px-5 py-4 text-left">
+              <th scope="col" className="px-3 py-3 text-left sm:px-5 sm:py-4">
                 <span className="sr-only">What you get</span>
               </th>
               {PLANS.map((plan) => (
@@ -51,21 +52,21 @@ export default function LibraryProfilePlanPage() {
                   key={plan.id}
                   scope="col"
                   className={cn(
-                    "w-36 px-4 pt-5 pb-4 text-center sm:w-44",
-                    plan.id === yours && "bg-lib-violet-soft"
+                    "w-[5.5rem] px-1.5 pt-4 pb-3 text-center sm:w-44 sm:px-4 sm:pt-5 sm:pb-4",
+                    plan.id === yours && "bg-lib-glance"
                   )}
                 >
                   <span
                     className={cn(
                       libChip,
                       libPlanChip[plan.id === "premium" ? "PREMIUM" : "FREE"],
-                      "border-lib-ink border-2 px-3 py-1 text-xs shadow-[0_2px_0_#1b2547]"
+                      "px-2.5 py-0.5 text-[11px] sm:px-3 sm:py-1 sm:text-xs"
                     )}
                   >
                     {plan.label}
                   </span>
                   {plan.id === yours ? (
-                    <span className="bg-lib-violet mx-auto mt-2 flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    <span className="bg-lib-violet mx-auto mt-2 flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[700] whitespace-nowrap text-white sm:px-2.5 sm:text-[11px]">
                       <Check aria-hidden className="h-3 w-3" />
                       Your plan
                     </span>
@@ -78,16 +79,19 @@ export default function LibraryProfilePlanPage() {
           </thead>
           <tbody>
             {ROWS.map((row) => (
-              <tr key={row.label} className="border-lib-ink/5 border-t-2">
-                <th scope="row" className="text-lib-ink px-5 py-3.5 text-left font-semibold">
+              <tr key={row.label} className="border-lib-track border-t">
+                <th
+                  scope="row"
+                  className="text-lib-ink px-3 py-2.5 text-left font-[600] sm:px-5 sm:py-3.5"
+                >
                   {row.label}
                 </th>
                 {PLANS.map((plan) => (
                   <td
                     key={plan.id}
                     className={cn(
-                      "text-lib-ink px-4 py-3.5 text-center",
-                      plan.id === yours && "bg-lib-violet-soft"
+                      "text-lib-ink px-1.5 py-2.5 text-center sm:px-4 sm:py-3.5",
+                      plan.id === yours && "bg-lib-wash"
                     )}
                   >
                     <Cell value={row[plan.id]} />
@@ -98,7 +102,7 @@ export default function LibraryProfilePlanPage() {
           </tbody>
         </table>
       </div>
-      <p className="text-lib-ink/60 flex items-start gap-2 px-1 text-xs">
+      <p className="text-lib-ink/70 flex items-start gap-2 px-1 text-xs">
         <Mail aria-hidden className="mt-px h-3.5 w-3.5 flex-none" />
         {authMode === "portal"
           ? "Premium comes with your therapy centre account. Billing and self-serve upgrades are not available yet."
@@ -130,7 +134,7 @@ function Cell({ value }: { value: boolean | string }) {
       <>
         <span
           aria-hidden
-          className="bg-lib-violet mx-auto grid h-6 w-6 place-items-center rounded-full text-white"
+          className="bg-lib-glance text-lib-ink mx-auto grid h-6 w-6 place-items-center rounded-full"
         >
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
         </span>
@@ -141,12 +145,12 @@ function Cell({ value }: { value: boolean | string }) {
   if (value === false) {
     return (
       <>
-        <span aria-hidden className="text-lib-ink/25">
+        <span aria-hidden className="text-lib-ink/70">
           —
         </span>
         <span className="sr-only">Not included</span>
       </>
     );
   }
-  return <span className="font-semibold">{value}</span>;
+  return <span className="font-[600]">{value}</span>;
 }

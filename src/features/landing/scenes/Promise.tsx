@@ -16,7 +16,7 @@ const PROMISES = [
     text: "Every game is planned with speech and occupational therapists.",
     source: null,
     icon: "raised_hand",
-    color: C.glacier,
+    color: C.skyDeep,
     fg: C.ink,
   },
   {
@@ -24,7 +24,7 @@ const PROMISES = [
     text: "A warm voice reads every instruction, so children who don't read yet can play on their own. Tap the mouth to hear it.",
     source: null,
     icon: "mouth",
-    color: C.blush,
+    color: C.lilacDeep,
     fg: C.ink,
   },
   {
@@ -32,7 +32,7 @@ const PROMISES = [
     text: "One clear task at a time. When they get stuck, a hand gently shows the way.",
     source: null,
     icon: "hugging_face",
-    color: C.teal,
+    color: C.sky,
     fg: C.ink,
   },
   {
@@ -40,8 +40,8 @@ const PROMISES = [
     text: "Short practice spread over days is remembered far better than one long session.",
     source: "Cepeda et al., 2006 · Psychological Bulletin",
     icon: "alarm_clock",
-    color: C.red,
-    fg: C.white,
+    color: C.lilac,
+    fg: C.ink,
   },
 ];
 
@@ -60,7 +60,7 @@ function PromiseBody() {
       <h2 className="lp-display text-center text-[clamp(2.8rem,7vw,6rem)]">
         Peace of mind,
         <br />
-        <span style={{ color: C.glacier }}>built right in.</span>
+        <span style={{ color: C.violet }}>built right in.</span>
       </h2>
       <div className="mt-[clamp(44px,7vh,76px)] grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {PROMISES.map((pr, i) => (
@@ -168,7 +168,7 @@ function SpeakingMouth() {
         <img src="/landing/icons/mouth.png" alt="" className="h-11 w-11" />
         {!talking && (
           <span
-            className="absolute -bottom-1 -left-1 grid h-6 w-6 place-items-center rounded-full bg-[var(--lp-navy)] text-[10px] text-white"
+            className="absolute -bottom-1 -left-1 grid h-6 w-6 place-items-center rounded-full bg-[var(--lp-violet)] text-[10px] text-white"
             aria-hidden
           >
             ▶
@@ -182,7 +182,7 @@ function SpeakingMouth() {
         {[0, 1, 2, 3].map((k) => (
           <motion.span
             key={k}
-            className="block w-1.5 rounded-full bg-[var(--lp-navy)]"
+            className="block w-1.5 rounded-full bg-[var(--lp-violet)]"
             animate={talking ? { height: [6, 26, 10, 20, 6] } : { height: 6 }}
             transition={
               talking ? { duration: 0.6, repeat: Infinity, delay: k * 0.1 } : { duration: 0.3 }

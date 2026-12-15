@@ -8,24 +8,25 @@ export { isProfileSectionPath } from "@/features/library/components/ProfileSubNa
 type Props = {
   children: React.ReactNode;
   parent: ProfileParent;
-  onLogout: () => void;
-  loggingOut?: boolean;
 };
 
 /**
- * Style B ("header and tabs") chrome for the Profile hub: one violet band with the
- * parent, the children and Log out, the six tabs on white under it, then the tab's page.
- * No overflow clipping here: the Log out popover hangs below the band.
+ * Profile hub chrome (Dec 15, "lilac wash, white top"): on the pale lilac page, one white
+ * container holds the parent, the "Viewing" child and the six tabs (no edge, no lift, the
+ * open tab underlined in ink), then the tab's page. Type is Anek Latin like the rest of the
+ * Library, set a little wider here (108%) and at text weight 450.
+ * Below md the band is one line and the tabs live in the header's menu, which only
+ * shows there, so every width has exactly one way to switch tabs.
  */
-export function ProfileSectionLayout({ children, parent, onLogout, loggingOut }: Props) {
+export function ProfileSectionLayout({ children, parent }: Props) {
   return (
-    <div className="space-y-7">
+    <div className="space-y-4 font-[450] [font-stretch:108%] md:space-y-6">
       <section
         aria-label="Your profile"
-        className="border-lib-ink rounded-[28px] border-2 bg-white shadow-[0_5px_0_#1b2547]"
+        className="rounded-[24px] bg-white shadow-[0_1px_2px_rgba(60,40,140,0.06)] md:rounded-[28px]"
       >
-        <ProfileBand parent={parent} onLogout={onLogout} loggingOut={loggingOut} />
-        <div className="border-lib-ink rounded-b-[26px] border-t-2 bg-white px-3 sm:px-5">
+        <ProfileBand parent={parent} />
+        <div className="hidden px-8 pt-6 md:block">
           <ProfileTabs />
         </div>
       </section>

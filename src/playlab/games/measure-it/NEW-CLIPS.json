@@ -1,0 +1,177 @@
+[
+  {
+    "id": "msr-welcome",
+    "file": "/audio/measure-it/welcome.mp3",
+    "text": "Welcome to Measure It! I'm Ayaan."
+  },
+  {
+    "id": "msr-done",
+    "file": "/audio/measure-it/done.mp3",
+    "text": "You measured everything! Great job!"
+  },
+  {
+    "id": "msr-mode-tall",
+    "file": "/audio/measure-it/mode-tall.mp3",
+    "text": "Tall and short! Find the tall one and the short one."
+  },
+  {
+    "id": "msr-mode-heavy",
+    "file": "/audio/measure-it/mode-heavy.mp3",
+    "text": "Heavy and light! Find which one is heavier."
+  },
+  {
+    "id": "msr-mode-blocks",
+    "file": "/audio/measure-it/mode-blocks.mp3",
+    "text": "Let's measure with blocks! Count how many blocks long."
+  },
+  {
+    "id": "msr-mode-tools",
+    "file": "/audio/measure-it/mode-tools.mp3",
+    "text": "Measuring tools! Find the right tool."
+  },
+  {
+    "id": "msr-watch-tall",
+    "file": "/audio/measure-it/watch-tall.mp3",
+    "text": "Look! One is tall, and one is short."
+  },
+  {
+    "id": "msr-watch-heavy",
+    "file": "/audio/measure-it/watch-heavy.mp3",
+    "text": "Look! The heavy one goes down. The light one goes up."
+  },
+  {
+    "id": "msr-watch-blocks",
+    "file": "/audio/measure-it/watch-blocks.mp3",
+    "text": "Let's count the blocks under the pencil."
+  },
+  {
+    "id": "msr-watch-tools",
+    "file": "/audio/measure-it/watch-tools.mp3",
+    "text": "These are measuring tools."
+  },
+  {
+    "id": "msr-tall",
+    "file": "/audio/measure-it/tall.mp3",
+    "text": "Tall!"
+  },
+  {
+    "id": "msr-short",
+    "file": "/audio/measure-it/short.mp3",
+    "text": "Short!"
+  },
+  {
+    "id": "msr-tallest",
+    "file": "/audio/measure-it/tallest.mp3",
+    "text": "Tallest!"
+  },
+  {
+    "id": "msr-shortest",
+    "file": "/audio/measure-it/shortest.mp3",
+    "text": "Shortest!"
+  },
+  {
+    "id": "msr-heavy",
+    "file": "/audio/measure-it/heavy.mp3",
+    "text": "Heavy!"
+  },
+  {
+    "id": "msr-light",
+    "file": "/audio/measure-it/light.mp3",
+    "text": "Light!"
+  },
+  {
+    "id": "msr-heavier",
+    "file": "/audio/measure-it/heavier.mp3",
+    "text": "Heavier!"
+  },
+  {
+    "id": "msr-lighter",
+    "file": "/audio/measure-it/lighter.mp3",
+    "text": "Lighter!"
+  },
+  {
+    "id": "msr-ask-tall",
+    "file": "/audio/measure-it/ask-tall.mp3",
+    "text": "Tap the tall one!"
+  },
+  {
+    "id": "msr-ask-short",
+    "file": "/audio/measure-it/ask-short.mp3",
+    "text": "Tap the short one!"
+  },
+  {
+    "id": "msr-ask-tallest",
+    "file": "/audio/measure-it/ask-tallest.mp3",
+    "text": "Tap the tallest one!"
+  },
+  {
+    "id": "msr-ask-shortest",
+    "file": "/audio/measure-it/ask-shortest.mp3",
+    "text": "Tap the shortest one!"
+  },
+  {
+    "id": "msr-ask-heavier",
+    "file": "/audio/measure-it/ask-heavier.mp3",
+    "text": "Which one is heavier? Tap it!"
+  },
+  {
+    "id": "msr-ask-lighter",
+    "file": "/audio/measure-it/ask-lighter.mp3",
+    "text": "Which one is lighter? Tap it!"
+  },
+  {
+    "id": "msr-ask-blocks",
+    "file": "/audio/measure-it/ask-blocks.mp3",
+    "text": "How many blocks long is it?"
+  },
+  {
+    "id": "msr-blocks-3",
+    "file": "/audio/measure-it/blocks-3.mp3",
+    "text": "Three blocks long!"
+  },
+  {
+    "id": "msr-ruler",
+    "file": "/audio/measure-it/ruler.mp3",
+    "text": "Ruler!"
+  },
+  {
+    "id": "msr-scale",
+    "file": "/audio/measure-it/scale.mp3",
+    "text": "Scale!"
+  },
+  {
+    "id": "msr-clock",
+    "file": "/audio/measure-it/clock.mp3",
+    "text": "Clock!"
+  },
+  {
+    "id": "msr-thermometer",
+    "file": "/audio/measure-it/thermometer.mp3",
+    "text": "Thermometer!"
+  },
+  {
+    "id": "msr-ask-tool-long",
+    "file": "/audio/measure-it/ask-tool-long.mp3",
+    "text": "Which tool tells us how long something is?"
+  },
+  {
+    "id": "msr-ask-tool-heavy",
+    "file": "/audio/measure-it/ask-tool-heavy.mp3",
+    "text": "Which tool tells us how heavy something is?"
+  },
+  {
+    "id": "msr-ask-tool-time",
+    "file": "/audio/measure-it/ask-tool-time.mp3",
+    "text": "Which tool tells us the time?"
+  },
+  {
+    "id": "msr-ask-tool-hot",
+    "file": "/audio/measure-it/ask-tool-hot.mp3",
+    "text": "Which tool tells us how hot or cold it is?"
+  },
+  {
+    "id": "msr-ask-tool-tall",
+    "file": "/audio/measure-it/ask-tool-tall.mp3",
+    "text": "Which tool tells us how tall something is?"
+  }
+]

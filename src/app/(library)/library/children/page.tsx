@@ -1,34 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { INTEREST_OPTIONS, libraryApi, type ChildProfile } from "@/features/library/api";
+import { libraryApi, type ChildProfile } from "@/features/library/api";
 import {
+  fetchLibraryChildren,
   LIBRARY_CHILDREN_KEY,
   useActiveChildStore,
   pickActiveChild,
 } from "@/features/library/active-child";
-import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
-import { libraryFonts } from "@/features/library/fonts";
 import { Avatar } from "@/features/library/profile/Avatar";
+import { AddChildBlocked, ChildFormDialog } from "@/features/library/profile/ChildForm";
+import { slotsUsedLabel, useChildSlots } from "@/features/library/profile/child-slots";
 import { ageInYears, initialOf } from "@/features/library/profile/format";
 import { ApiError } from "@/lib/api-error";
-import { ROUTES } from "@/constants";
-import { Input } from "@/components/ui/input";
-import { FormField } from "@/components/ui/form-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { libButton, libCard, libChip, libFormLabels, libInput } from "@/features/library/theme";
+import { libChip, libSoftButton, libSoftCard } from "@/features/library/theme";
 
 function bornLabel(dob: string | null): string {
   if (!dob) return "No birthday added";
@@ -49,18 +38,12 @@ export default function LibraryChildrenPage() {
   const [isRemoving, setIsRemoving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [editing, setEditing] = useState<ChildProfile | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editDob, setEditDob] = useState("");
-  const [editInterests, setEditInterests] = useState<string[]>([]);
-  const [editActive, setEditActive] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const slots = useChildSlots();
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: LIBRARY_CHILDREN_KEY,
-    queryFn: async () => {
-      await ensureLibraryAccessToken();
-      return libraryApi.listChildren();
-    },
+    queryFn: fetchLibraryChildren,
   });
 
   const children = data?.data ?? [];
@@ -78,41 +61,6 @@ export default function LibraryChildrenPage() {
         ? error.message
         : "Could not load child profiles."
       : null);
-
-  function openEdit(child: ChildProfile) {
-    setEditing(child);
-    setEditName(child.name);
-    setEditDob(child.dateOfBirth ? child.dateOfBirth.slice(0, 10) : "");
-    setEditInterests(Array.isArray(child.primaryInterests) ? child.primaryInterests : []);
-    setEditActive(child.isActive);
-    setActionError(null);
-  }
-
-  function toggleInterest(label: string) {
-    setEditInterests((prev) =>
-      prev.includes(label) ? prev.filter((i) => i !== label) : [...prev, label]
-    );
-  }
-
-  async function handleSaveEdit() {
-    if (!editing) return;
-    setIsSaving(true);
-    setActionError(null);
-    try {
-      await libraryApi.updateChild(editing.id, {
-        name: editName.trim(),
-        dateOfBirth: editDob || undefined,
-        primaryInterests: editInterests,
-        isActive: editActive,
-      });
-      setEditing(null);
-      await qc.invalidateQueries({ queryKey: LIBRARY_CHILDREN_KEY });
-    } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "Could not update profile.");
-    } finally {
-      setIsSaving(false);
-    }
-  }
 
   async function handleRemove() {
     if (!removing) return;
@@ -148,7 +96,7 @@ export default function LibraryChildrenPage() {
           <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
         </div>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {children.map((child, i) => {
             const isViewing = child.id === viewing?.id;
             const interests = Array.isArray(child.primaryInterests) ? child.primaryInterests : [];
@@ -156,68 +104,69 @@ export default function LibraryChildrenPage() {
               <li
                 key={child.id}
                 className={cn(
-                  libCard,
-                  "flex flex-col items-center px-5 pt-6 pb-4 text-center",
-                  isViewing && "border-lib-violet shadow-[0_5px_0_#573aff]",
-                  !child.isActive && "bg-lib-cream"
+                  libSoftCard,
+                  "flex flex-col items-center px-3 pt-4 pb-3 text-center sm:px-5 sm:pt-6 sm:pb-4",
+                  // the open child: a violet ring ("you are here"); turned-off ones go pale
+                  isViewing && "ring-lib-violet ring-2",
+                  !child.isActive && "bg-lib-cream shadow-none"
                 )}
               >
                 <Avatar
                   label={initialOf(child.name)}
                   tint={tintOf(child, i)}
-                  size="xl"
-                  className={cn(!child.isActive && "opacity-60")}
+                  size="lg"
+                  className={cn("sm:h-16 sm:w-16 sm:text-2xl", !child.isActive && "opacity-60")}
                 />
-                <p className="font-heading text-lib-ink mt-3 text-2xl font-semibold">
+                <p className="text-lib-ink mt-2 max-w-full truncate text-lg font-[700] tracking-[-0.01em] sm:mt-3 sm:text-2xl">
                   {child.name}
                 </p>
-                <p className="text-lib-ink/60 text-xs">{bornLabel(child.dateOfBirth)}</p>
-                <div className="mt-2.5 flex min-h-6 flex-wrap justify-center gap-1.5">
+                <p className="text-lib-ink/75 text-[11px] sm:text-xs">
+                  {bornLabel(child.dateOfBirth)}
+                </p>
+                <div className="mt-2 flex min-h-6 flex-wrap justify-center gap-1 sm:mt-2.5 sm:gap-1.5">
                   {interests.map((label) => (
                     <span
                       key={label}
-                      className="bg-lib-cream text-lib-ink/75 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                      className="text-lib-ink/80 bg-lib-wash rounded-full px-2 py-0.5 text-[10px] font-[600] sm:px-2.5 sm:text-[11px]"
                     >
                       {label}
                     </span>
                   ))}
                   {child.therapyChildId ? (
-                    <span className="bg-lib-violet-soft text-lib-violet rounded-full px-2.5 py-0.5 text-[11px] font-bold">
+                    <span className="text-lib-violet bg-lib-wash rounded-full px-2.5 py-0.5 text-[11px] font-[700]">
                       Therapy-linked
                     </span>
                   ) : null}
                 </div>
 
-                <div className="border-lib-ink/5 mt-4 w-full border-t-2 pt-3">
+                <div className="border-lib-track mt-3 w-full border-t pt-2.5 sm:mt-4 sm:pt-3">
                   {!child.isActive ? (
-                    <span className={cn(libChip, "bg-lib-ink/10 text-lib-ink/60 h-8 px-3")}>
+                    <span className={cn(libChip, "bg-lib-ink/10 text-lib-ink/80 h-8 px-3")}>
                       Inactive
                     </span>
                   ) : isViewing ? (
-                    <span
-                      className={cn(
-                        libChip,
-                        "border-lib-ink bg-lib-neon text-lib-ink h-8 border-2 px-3"
-                      )}
-                    >
+                    <span className={cn(libChip, "bg-lib-glance text-lib-ink h-8 px-3")}>
                       Viewing now
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setActive(child.id)}
-                      className={libButton("secondary", "sm", "h-8 px-3.5 text-xs")}
+                      className={libSoftButton("secondary", "sm", "h-8 px-3.5 text-xs")}
                     >
                       <Eye aria-hidden className="h-3.5 w-3.5" />
                       View
                     </button>
                   )}
                 </div>
-                <div className="border-lib-ink/5 mt-3 flex w-full items-center justify-center gap-2 border-t-2 pt-3">
+                <div className="border-lib-track mt-2.5 flex w-full items-center justify-center gap-2 border-t pt-2.5 sm:mt-3 sm:pt-3">
                   <button
                     type="button"
-                    onClick={() => openEdit(child)}
-                    className={libButton("ghost", "sm")}
+                    onClick={() => {
+                      setActionError(null);
+                      setEditing(child);
+                    }}
+                    className={libSoftButton("ghost", "sm")}
                   >
                     <Pencil aria-hidden className="h-3.5 w-3.5" />
                     Edit
@@ -226,10 +175,10 @@ export default function LibraryChildrenPage() {
                     type="button"
                     onClick={() => setRemoving(child)}
                     aria-label={`Remove ${child.name}`}
-                    className={libButton(
+                    className={libSoftButton(
                       "ghost",
                       "sm",
-                      "text-lib-ink/60 w-9 px-0 hover:bg-red-50 hover:text-red-700"
+                      "text-lib-ink/75 w-9 px-0 hover:bg-red-50 hover:text-red-700"
                     )}
                   >
                     <Trash2 aria-hidden className="h-4 w-4" />
@@ -239,26 +188,45 @@ export default function LibraryChildrenPage() {
             );
           })}
 
-          <li>
-            <Link
-              href={ROUTES.LIBRARY_SETUP_CHILD}
-              className="group border-lib-ink/25 text-lib-ink/60 hover:border-lib-violet hover:text-lib-ink flex h-full min-h-64 flex-col items-center justify-center rounded-3xl border-2 border-dashed px-5 py-8 text-center transition hover:bg-white"
+          {/* Add while the plan has room; when it is full, say so here instead of after a form */}
+          {slots.isLoading ? null : slots.canAdd ? (
+            <li>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className="group border-lib-glance-line text-lib-ink/75 hover:border-lib-violet hover:text-lib-ink flex h-full min-h-40 w-full flex-col items-center justify-center rounded-[20px] border-2 border-dashed bg-white/60 px-4 py-5 text-center transition hover:bg-white sm:min-h-64 sm:px-5 sm:py-8"
+              >
+                <span className="bg-lib-violet grid h-11 w-11 place-items-center rounded-full text-white sm:h-14 sm:w-14">
+                  <Plus aria-hidden className="h-5 w-5 sm:h-6 sm:w-6" />
+                </span>
+                <span className="text-lib-ink mt-2.5 text-base font-[700] sm:mt-3 sm:text-lg">
+                  Add a child
+                </span>
+                <span className="text-[11px] sm:text-xs">Name, birthday and interests</span>
+              </button>
+            </li>
+          ) : (
+            <li
+              className={cn(libSoftCard, "col-span-2 flex items-center p-4 sm:col-span-1 sm:p-5")}
             >
-              <span className="border-lib-ink bg-lib-violet grid h-14 w-14 place-items-center rounded-full border-2 text-white shadow-[0_3px_0_#1b2547] transition group-hover:-translate-y-0.5">
-                <Plus aria-hidden className="h-6 w-6" />
-              </span>
-              <span className="font-heading text-lib-ink mt-3 text-lg font-semibold">
-                Add a child
-              </span>
-              <span className="text-xs">Name, birthday and interests</span>
-            </Link>
-          </li>
+              <AddChildBlocked slots={slots} />
+            </li>
+          )}
         </ul>
       )}
 
-      <p className="text-lib-ink/50 text-xs">
-        Free accounts can add 1 child. Premium accounts can add up to 5.
-      </p>
+      {/* how full the plan is; when it is full, the card above already says so */}
+      {slots.isLoading ? null : slots.canAdd ? (
+        <p className="text-lib-ink/70 text-xs">
+          {slots.tier === "PREMIUM" ? "Premium plan" : "Free plan"}: {slotsUsedLabel(slots)},{" "}
+          {slots.left} left.
+          {children.some((c) => !c.isActive) ? " Turned-off profiles count too." : ""}
+        </p>
+      ) : children.some((c) => !c.isActive) ? (
+        <p className="text-lib-ink/60 text-xs">
+          Turned-off profiles still use a place. Removing one frees it.
+        </p>
+      ) : null}
 
       <ConfirmDialog
         open={Boolean(removing)}
@@ -271,95 +239,12 @@ export default function LibraryChildrenPage() {
         confirmLabel="Remove"
       />
 
-      <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent
-          className={cn(
-            libraryFonts,
-            "border-lib-ink text-lib-ink max-w-md rounded-3xl border-2 shadow-[0_6px_0_#1b2547]"
-          )}
-        >
-          <DialogHeader>
-            <DialogTitle className="font-heading text-xl">
-              Edit {editing?.name ?? "child"}
-            </DialogTitle>
-            <DialogDescription>
-              {editing?.therapyChildId
-                ? "Therapy-linked profiles can still update library fields. Therapy-sourced identity stays linked."
-                : "Change the name, birthday or interests. Turning a profile off keeps its history."}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className={cn("space-y-4", libFormLabels)}>
-            <FormField label="Child name" required>
-              <Input
-                className={libInput}
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Date of birth">
-              <Input
-                className={libInput}
-                type="date"
-                value={editDob}
-                onChange={(e) => setEditDob(e.target.value)}
-              />
-            </FormField>
-            <div className="space-y-2">
-              <p className="text-lib-ink text-sm font-semibold">Interests</p>
-              <div className="flex flex-wrap gap-2">
-                {INTEREST_OPTIONS.map((label) => {
-                  const selected = editInterests.includes(label);
-                  return (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => toggleInterest(label)}
-                      aria-pressed={selected}
-                      className={cn(
-                        "rounded-full border-2 px-3 py-1 text-xs font-semibold transition-colors",
-                        selected
-                          ? "border-lib-violet bg-lib-violet text-white"
-                          : "border-lib-ink/15 text-lib-ink hover:border-lib-ink/40 bg-white"
-                      )}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <label className="text-lib-ink flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="accent-lib-violet h-4 w-4"
-                checked={editActive}
-                onChange={(e) => setEditActive(e.target.checked)}
-              />
-              Active (turn off to hide this child; history is kept)
-            </label>
-          </div>
-
-          <DialogFooter>
-            <button
-              type="button"
-              className={libButton("secondary", "sm")}
-              onClick={() => setEditing(null)}
-              disabled={isSaving}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={libButton("primary", "sm", "min-w-20")}
-              onClick={handleSaveEdit}
-              disabled={isSaving || !editName.trim()}
-            >
-              {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ChildFormDialog
+        open={Boolean(editing)}
+        onOpenChange={(open) => !open && setEditing(null)}
+        child={editing}
+      />
+      <ChildFormDialog open={adding} onOpenChange={setAdding} />
     </div>
   );
 }

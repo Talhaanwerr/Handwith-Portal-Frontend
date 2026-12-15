@@ -35,7 +35,7 @@ export function isProfileTabActive(pathname: string, tab: ProfileTab): boolean {
   return pathname === tab.href || pathname.startsWith(`${tab.href}/`);
 }
 
-/** Style B tab row: icon + label, the current tab underlined in violet. Scrolls sideways on phones. */
+/** Tab row inside the white profile container: icon + label, the open tab bold and underlined in ink. */
 export function ProfileTabs({ className }: { className?: string }) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
@@ -54,7 +54,7 @@ export function ProfileTabs({ className }: { className?: string }) {
     <nav
       ref={navRef}
       aria-label="Profile"
-      className={cn("flex [scrollbar-width:none] gap-1 overflow-x-auto", className)}
+      className={cn("flex [scrollbar-width:none] gap-7 overflow-x-auto", className)}
     >
       {PROFILE_TABS.map((tab) => {
         const on = isProfileTabActive(pathname, tab);
@@ -65,10 +65,10 @@ export function ProfileTabs({ className }: { className?: string }) {
             href={tab.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "font-display flex flex-none items-center gap-2 border-b-4 px-3 pt-3.5 pb-3 text-[15px] font-semibold whitespace-nowrap transition-colors",
+              "flex flex-none items-center gap-2 border-b-2 px-0.5 pb-3.5 text-[15px] whitespace-nowrap transition-colors",
               on
-                ? "border-lib-violet text-lib-violet"
-                : "text-lib-ink/60 hover:border-lib-ink/15 hover:text-lib-ink border-transparent"
+                ? "border-lib-ink text-lib-ink font-[700]"
+                : "text-lib-ink/75 hover:text-lib-ink hover:border-lib-ink/20 border-transparent font-[500]"
             )}
           >
             <Icon aria-hidden className="h-4 w-4" />

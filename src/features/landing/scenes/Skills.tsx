@@ -32,7 +32,7 @@ function SkillsBody() {
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className="text-center"
       >
-        <p className="lp-eyebrow" style={{ color: "var(--lp-red)" }}>
+        <p className="lp-eyebrow" style={{ color: "var(--lp-violet)" }}>
           Building early skills
         </p>
         <h2 className="lp-display mt-3 text-[clamp(2.8rem,7vw,6rem)]">Six ways to grow.</h2>

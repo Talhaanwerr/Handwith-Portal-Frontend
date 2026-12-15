@@ -55,7 +55,9 @@ function MeetStage({ p }: { p: MotionValue<number> }) {
 
   return (
     <div className="relative flex h-full items-center justify-center">
-      <p className="lp-eyebrow absolute top-[9vh] left-1/2 -translate-x-1/2">Why it works</p>
+      <p className="lp-eyebrow absolute top-[calc(var(--lp-head)+14px)] left-1/2 -translate-x-1/2">
+        Why it works
+      </p>
       {LINES.map((l, i) => (
         <GiantLine key={l.small} line={l} i={i} p={p} />
       ))}
@@ -93,7 +95,7 @@ function MeetStage({ p }: { p: MotionValue<number> }) {
           style={{ opacity: endOpacity }}
           className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-4 text-center"
         >
-          <p className="lp-display rounded-2xl bg-[var(--lp-blush)] px-5 py-3 text-[clamp(1.6rem,4vw,3rem)] text-[var(--lp-ink)]">
+          <p className="lp-display rounded-2xl bg-[var(--lp-lilac-deep)] px-5 py-3 text-[clamp(1.6rem,4vw,3rem)] text-[var(--lp-ink)]">
             Build it brick by brick.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -134,7 +136,7 @@ function GiantLine({
     [0, 1, 1, 0]
   );
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[11%] flex flex-col items-center">
+    <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--lp-head)+52px)] flex flex-col items-center">
       <motion.h2
         aria-label={line.big.join(" ")}
         className="lp-display text-center text-[clamp(2.4rem,min(9vw,14vh),9rem)]"

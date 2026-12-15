@@ -1,0 +1,64 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   MEASURE IT! — Tall & Short, Heavy & Light, Measure with Blocks, Measuring
+   Tools (Ayaan). Everything is the compare kit's (`cmp-`, see
+   shared/kits/compare); this sheet gives each lesson its colour and sizes.
+   ───────────────────────────────────────────────────────────────────────── */
+.msr-play--tall {
+  --cmp-accent: #e8742a;
+  --cmp-edge: #a8501a;
+  /* five blocks and the shelf fit under the question */
+  --cmp-u: min(12.5cqh, 9cqw);
+}
+.msr-play--heavy {
+  --cmp-accent: #8a63d2;
+  --cmp-edge: #5e3ba6;
+}
+.msr-play--blocks {
+  --cmp-accent: #2fa3a0;
+  --cmp-edge: #1d6e6c;
+  --cmp-u: min(11cqh, 9cqw);
+}
+.msr-play--tools {
+  --cmp-accent: #e8554e;
+  --cmp-edge: #b43a34;
+}
+
+/* home cards */
+.msr-mini--tall {
+  --cmp-u: min(19cqh, 14cqw);
+}
+.msr-mini--tall .cmp-tower {
+  --cmp-u: min(19cqh, 14cqw);
+}
+.msr-mini--blocks {
+  align-items: center;
+}
+.msr-mini--tools .cmp-mini-pic {
+  --cmp-s: 0.75;
+}
+
+@container ng (max-height: 520px) {
+  .msr-play--tall {
+    --cmp-u: min(12cqh, 9cqw);
+  }
+  .msr-play--blocks {
+    --cmp-u: min(10cqh, 8cqw);
+  }
+}
+
+@container ng (orientation: portrait) {
+  .msr-play--tall {
+    --cmp-u: min(14cqw, 8cqh);
+  }
+  .msr-play--heavy {
+    --cmp-scale-w: 94cqw;
+  }
+  .msr-play--blocks {
+    --cmp-u: min(14cqw, 7cqh);
+  }
+  /* the three numbers stay in one row */
+  .msr-play--blocks .cmp-choices--n3 {
+    display: flex;
+    --cmp-card: min(26cqw, 14cqh);
+  }
+}
