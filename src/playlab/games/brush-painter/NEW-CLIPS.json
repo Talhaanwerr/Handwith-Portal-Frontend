@@ -1,0 +1,62 @@
+[
+  {
+    "id": "bp-welcome",
+    "file": "/audio/brush-painter/welcome.mp3",
+    "text": "Welcome to Brush Painter!"
+  },
+  {
+    "id": "bp-done",
+    "file": "/audio/brush-painter/done.mp3",
+    "text": "What a beautiful painting!"
+  },
+  {
+    "id": "bp-mode-dip",
+    "file": "/audio/brush-painter/mode-dip.mp3",
+    "text": "Dip and paint! Dip your brush, then paint the animal."
+  },
+  {
+    "id": "bp-mode-match",
+    "file": "/audio/brush-painter/mode-match.mp3",
+    "text": "Match the dots! Paint each part the colour of its dot."
+  },
+  {
+    "id": "bp-mode-rainbow",
+    "file": "/audio/brush-painter/mode-rainbow.mp3",
+    "text": "Rainbow brush! Paint with a magic rainbow."
+  },
+  {
+    "id": "bp-mode-sparkle",
+    "file": "/audio/brush-painter/mode-sparkle.mp3",
+    "text": "Sparkle brush! Paint with glittery paint."
+  },
+  {
+    "id": "bp-tap-dip",
+    "file": "/audio/brush-painter/tap-dip.mp3",
+    "text": "Dip your brush in a paint. Then paint the picture!"
+  },
+  {
+    "id": "bp-tap-match",
+    "file": "/audio/brush-painter/tap-match.mp3",
+    "text": "Dip your brush in the colour of the dot. Then paint!"
+  },
+  {
+    "id": "bp-tap-rainbow",
+    "file": "/audio/brush-painter/tap-rainbow.mp3",
+    "text": "Dip your brush in the rainbow. Then paint!"
+  },
+  {
+    "id": "bp-tap-sparkle",
+    "file": "/audio/brush-painter/tap-sparkle.mp3",
+    "text": "Pick a sparkly paint. Then paint the picture!"
+  },
+  {
+    "id": "bp-dip-again",
+    "file": "/audio/brush-painter/dip-again.mp3",
+    "text": "Your brush is dry. Dip it in the paint again!"
+  },
+  {
+    "id": "bp-dip-first",
+    "file": "/audio/brush-painter/dip-first.mp3",
+    "text": "Dip your brush in a paint first!"
+  }
+]

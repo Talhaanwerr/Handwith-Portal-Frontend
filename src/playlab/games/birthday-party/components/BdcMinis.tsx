@@ -1,7 +1,7 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { PlateArt } from "@games/sesame-activities/components/SesameArt";
+import { Picture } from "@shared/art/PictureArt";
+import { PlateArt } from "@shared/art/SesameArt";
 import { CakeArt, Candle, GuestHead } from "@games/birthday-party/components/PartyArt";
 import type { ModuleId } from "@games/birthday-party/constants/rounds";
 

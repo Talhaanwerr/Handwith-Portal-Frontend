@@ -8,8 +8,8 @@ import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { PnStage } from "@games/pond-numbers/components/PnStage";
 import { NumberTiles } from "@games/pond-numbers/components/NumberTiles";
 import { IDLE_MS, NUMBER_CLIPS, SAY_MS, wait } from "@games/pond-numbers/components/QuickLookRound";
-import { Frog, LilyPad } from "@games/pond-numbers/components/PondArt";
-import { moreStart } from "@games/pond-numbers/constants/rounds";
+import { Frog, LilyPad } from "@shared/art/PondArt";
+import { moreStart } from "@shared/art/pond-numbers/rounds";
 
 const READY_MS = 700;
 const COUNT_MS = 1900;

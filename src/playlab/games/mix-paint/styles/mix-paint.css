@@ -1,0 +1,95 @@
+/**
+ * Mix & Paint — the paint-studio kit's board, with two pots and a wooden
+ * palette beside the easel instead of the row of pots. Sized in the `ng`
+ * container's units, like the kit.
+ */
+
+.mx-play {
+  /* a pot, and the column of two pots with the palette under them */
+  --mx-pot: min(17cqh, 10cqw);
+  --mx-side: calc(2 * var(--mx-pot) + 1.6cqw);
+}
+.mx-play .ps-frame {
+  max-width: calc(100% - var(--mx-side) - 4cqw);
+}
+
+.mx-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqh;
+}
+.mx-side .ps-pots {
+  --ps-pot: var(--mx-pot);
+  grid-template-columns: repeat(2, var(--ps-pot));
+}
+
+/* the palette: tap it to dab or dip, drag round it to swirl */
+.mx-dish {
+  position: relative;
+  width: var(--mx-side);
+  aspect-ratio: 300 / 220;
+  border-radius: 30%;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mx-dish:focus-visible {
+  outline: 0.5cqh solid #3b82f6;
+  outline-offset: 0.4cqh;
+}
+.mx-dish.is-swirl {
+  cursor: grab;
+  animation: mx-ready 1.4s ease-in-out infinite;
+}
+@keyframes mx-ready {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(255, 201, 60, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 1.6cqh rgba(255, 201, 60, 0.95));
+  }
+}
+.mx-dish-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* a lesson card: the palette, big */
+.mx-mini-dish {
+  display: block;
+  width: 84cqw;
+  height: 76cqh;
+}
+
+/* ── A phone held upright: the pots and the palette side by side ────────── */
+
+@container ng (orientation: portrait) {
+  .mx-play {
+    --mx-pot: min(10cqh, 20cqw);
+    --mx-side: calc(2.6 * var(--mx-pot));
+  }
+  .mx-play .ps-frame {
+    max-width: none;
+    max-height: calc(100% - 2 * var(--mx-pot) - 7cqh);
+  }
+  .mx-side {
+    flex-direction: row;
+    gap: 4cqw;
+  }
+  .mx-side .ps-pots {
+    grid-template-columns: var(--ps-pot);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-dish.is-swirl {
+    animation: none;
+  }
+}

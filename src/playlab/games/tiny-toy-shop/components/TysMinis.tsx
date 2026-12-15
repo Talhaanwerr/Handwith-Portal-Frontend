@@ -1,8 +1,8 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { Basket } from "@games/tiny-toy-shop/components/ShopParts";
-import type { ModuleId } from "@games/tiny-toy-shop/constants/rounds";
+import { Picture } from "@shared/art/PictureArt";
+import { Basket } from "@shared/art/ShopParts";
+import type { ModuleId } from "@shared/art/tiny-toy-shop/rounds";
 
 /**
  * Each Tiny Toy Shop module in miniature, for its home card and the star

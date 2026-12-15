@@ -1,17 +1,11 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import {
-  RHYME_ROUNDS,
-  MODULES,
-  MODULE_IDS,
-  VOICE,
-  type ModuleId,
-} from "@games/rhyme-or-not/constants/rounds";
-import { RynWorld } from "@games/rhyme-or-not/components/RynWorld";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { RHYME_ROUNDS, MODULES, MODULE_IDS, VOICE, type ModuleId } from "@shared/art/rhyme/rounds";
+import { RynWorld } from "@shared/worlds/RynWorld";
 import { ModuleMini } from "@games/rhyme-or-not/components/RynMini";
 import { YesNoRound } from "@games/rhyme-or-not/components/YesNoRound";
 

@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useSillyRobotStore } from "@games/silly-robot/store/sillyRobotStore";
 import { MODULES, VOICE, type ModuleId } from "@games/silly-robot/constants/rounds";
 import { SiteWorld } from "@games/silly-robot/components/SrbWorld";
@@ -20,7 +20,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * Two modules of four rounds on the calm building site: Fix the Robot (give
  * the robot back the part whose dots match its tummy) and Quick Look (the
  * tummy flashes its dots; tap the number). Shell, stage, celebrations, drag
- * and store are Count & Match's, from `@games/number-groups`.
+ * and store are Count & Match's, from `@shared/kits/ng`.
  */
 export function SillyRobotGame() {
   const store = useSillyRobotStore();

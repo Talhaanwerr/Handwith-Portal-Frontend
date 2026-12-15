@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import type {
   Activity,
   SortBoard as SortBoardData,
@@ -15,8 +15,9 @@ import { Burst } from "@shared/components/game/Burst";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { handDelay, markHandShown } from "@shared/hooks/useIdleHand";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
-import { useDragDrop } from "@shared/hooks/useDragDrop";
+import { useDragDrop, type DropInfo } from "@shared/hooks/useDragDrop";
 import { registerTarget, toRootPoint } from "@shared/utils/pointer";
 import {
   playClickSound,
@@ -86,8 +87,11 @@ export function SortBoard({
   const [cheer, setCheer] = useState(false);
 
   /** The demo loop on the first activity, dropped the moment a child touches
-   *  anything — a hand still waving while they play is clutter. */
+   *  anything — a hand still waving while they play is clutter. It shows once
+   *  its wait (handDelay: none for the game's first hint, 10 s after that) is
+   *  over. */
   const [hand, setHand] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
+  const [handDue, setHandDue] = useState(false);
   const [touched, setTouched] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -131,6 +135,15 @@ export function SortBoard({
     setHand({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
   }, [index, touched, hand, firstObject, toRoot]);
 
+  useEffect(() => {
+    if (!hand || touched) return;
+    const t = setTimeout(() => {
+      markHandShown();
+      setHandDue(true);
+    }, handDelay());
+    return () => clearTimeout(t);
+  }, [hand, touched]);
+
   /** Both boards register through one callback — filling the map of drop
    *  targets and measuring the hand are the same job. */
   const registerBoard = useCallback(
@@ -153,8 +166,9 @@ export function SortBoard({
    *  changing their mind — and the WRONG board is a gentle nudge and nothing
    *  else: no buzzer, no red, nothing counted. */
   const drop = useCallback(
-    (object: SortObject, target: string | null) => {
-      if (!target) return;
+    (object: SortObject, target: string | null, info: DropInfo) => {
+      // a tap (a press that never moved) is never a drop
+      if (!target || !info.moved) return;
       if (target !== object.group) {
         playIncorrectSound();
         void playClip("instr-try-again");
@@ -236,11 +250,13 @@ export function SortBoard({
             about measuring things against each other, and the ruler says that
             without being another face on the screen */}
         <motion.span
-          className="so-progress-ruler"
-          animate={{ left: `${(done / activity.objects.length) * 100}%` }}
+          className="so-progress-track"
+          animate={{ x: `${(done / activity.objects.length) * 100}%` }}
           transition={{ type: "spring", stiffness: 180, damping: 20 }}
           aria-hidden="true"
-        />
+        >
+          <span className="so-progress-ruler" />
+        </motion.span>
         <span className="so-round font-rounded font-black">
           {index + 1} / {total}
         </span>
@@ -308,7 +324,9 @@ export function SortBoard({
         </div>
       )}
 
-      {hand && !touched && <TeachingHand fx={hand.fx} fy={hand.fy} tx={hand.tx} ty={hand.ty} />}
+      {hand && handDue && !touched && (
+        <TeachingHand fx={hand.fx} fy={hand.fy} tx={hand.tx} ty={hand.ty} />
+      )}
     </div>
   );
 }

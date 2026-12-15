@@ -4,13 +4,13 @@ import { useCallback, useMemo } from "react";
 import { cheerFor } from "@shared/audio/cheers";
 import { clipText } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { cheerSeed } from "@games/jigsaw-fun/constants/levels";
-import type { PuzzleRoundProps } from "@games/jigsaw-fun/components/PuzzleShell";
-import { Playroom } from "@games/jigsaw-fun/components/JfStage";
-import { PuzzleStage, TrayPiece } from "@games/jigsaw-fun/components/PuzzleStage";
+import { Picture } from "@shared/art/PictureArt";
+import { cheerSeed } from "@shared/kits/puzzles/constants/levels";
+import type { PuzzleRoundProps } from "@shared/kits/puzzles/components/PuzzleShell";
+import { Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { PuzzleStage, TrayPiece } from "@shared/kits/puzzles/components/PuzzleStage";
 import { JigsawBoard, JigsawPieceSvg } from "@games/jigsaw-fun/components/JigsawArt";
-import { usePuzzleBoard } from "@games/jigsaw-fun/hooks/usePuzzleBoard";
+import { usePuzzleBoard } from "@shared/kits/puzzles/hooks/usePuzzleBoard";
 import {
   CELL,
   MODULE_IDS,
@@ -23,7 +23,7 @@ import {
   seedOf,
   trayOrder,
   type ModuleId,
-} from "@games/jigsaw-fun/constants/jigsaw";
+} from "@shared/kits/puzzles/constants/jigsaw";
 
 const WORLD = <Playroom />;
 /** A piece's drawing box: its cell and room for its knobs, in picture units. */

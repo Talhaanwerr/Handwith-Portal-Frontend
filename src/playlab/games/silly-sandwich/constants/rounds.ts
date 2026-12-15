@@ -19,8 +19,8 @@ import {
   roundChecker,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
-import { checkWords, rhymes, type Word } from "@games/rhyme-or-not/constants/words";
+} from "@shared/kits/ng/constants/kit";
+import { checkWords, rhymes, type Word } from "@shared/art/rhyme/words";
 
 export type ModuleId = "make";
 export const MODULE_IDS: readonly ModuleId[] = ["make"];

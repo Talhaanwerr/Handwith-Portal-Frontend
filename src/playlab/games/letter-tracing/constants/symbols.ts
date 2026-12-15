@@ -1,4 +1,4 @@
-import type { Module } from "@games/letter-tracing/types";
+import type { Module } from "@shared/kits/tracing/types";
 
 /** Canonical symbol lists for progress tracking, shared by the store, the
  *  home shelf and the page router — defined once, imported everywhere.

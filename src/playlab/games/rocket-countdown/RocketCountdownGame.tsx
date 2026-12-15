@@ -1,12 +1,12 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useRocketCountdownStore } from "@games/rocket-countdown/store/rocketCountdownStore";
 import { MODULES, VOICE, type ModuleId } from "@games/rocket-countdown/constants/rounds";
-import { SpaceWorld } from "@games/rocket-countdown/components/RocketParts";
+import { SpaceWorld } from "@shared/worlds/RocketParts";
 import { ModuleMini } from "@games/rocket-countdown/components/RkcMinis";
 import { CountRound } from "@games/rocket-countdown/components/CountRound";
 import { FuelRound } from "@games/rocket-countdown/components/FuelRound";
@@ -23,7 +23,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * Fuel the Rocket (as many star cells as the fuel window says, then pull Go!).
  *
  * The shell, the chrome, the celebrations and the store are Count & Match's
- * (`@games/number-groups`); the drag and the idle hand are Birthday Party's;
+ * (`@shared/kits/ng`); the drag and the idle hand are Birthday Party's;
  * the world is Space ABC's. Only the pad, tower, cells, tank and lever are
  * drawn here.
  */

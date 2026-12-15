@@ -110,7 +110,7 @@ Export name examples already in the repo:
 - Prefer classes scoped to the game (prefix with the game id, e.g. `.star-catch-board`)
 - Shared look: Tailwind tokens already on the PlayLab `@theme` in `src/app/globals.css` (`font-rounded`, `bg-mint`, `bg-lavender`, …)
 
-`playlab.css` is imported only by `src/app/(play)/layout.tsx`. That layout wraps the game in `.pl-shell` (full viewport, overflow hidden). Do not copy that shell into the game.
+`playlab.css` is imported by `src/app/(play)/layout.tsx` and by `GamePlayer.tsx` (so games also style correctly on the Library and homework play pages). The play layout wraps the game in `.pl-shell` (full viewport, overflow hidden). Do not copy that shell into the game.
 
 ### 3. Images / audio files
 
@@ -136,7 +136,7 @@ Most SFX are generated in code via `@shared/audio/sfx`. Voice lines: `@shared/au
 }
 ```
 
-`id` must match the folder name and the `GamePlayer` loader key.
+`id` must match the folder name (or, for a series card, its line in the kit's `series.tsx`) and the `GamePlayer` loader key.
 
 **B.** Loader — `src/features/super-admin/library/GamePlayer.tsx`, add to `GAME_LOADERS`:
 
@@ -153,23 +153,31 @@ You do **not** add `src/app/play/<game-id>/page.tsx`. One dynamic route already 
 
 ---
 
-## Folders that are not one game (audited Nov 13, 2026)
+## Where things live (restructured Dec 1, 2026)
 
-Every folder in `src/playlab/games/` is a game with one `<PascalCase>Game.tsx` root, except these:
+`src/playlab/games/` holds **real games only**: every folder is one game with one `<PascalCase>Game.tsx` root. Everything games share lives in `src/playlab/shared/`:
 
-| Folder                           | What it is                                                                                            |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `number-groups`                  | A game **and** the NgShell kit (`NgShell`, `NgStage`, `NgCheckpoint`, `createModuleStore`)            |
-| `word-lesson`, `shape-lesson`    | Lesson kits with no root. The `words-*` and `shape-*` folders are thin games built on them            |
-| `word-builder`                   | Lesson kit with no root. The five `word-builder-a` … `-u` folders are thin games built on it          |
-| `rainbow-words`                  | Lesson kit with no root. The seven `rainbow-words-red` … `-violet` folders are thin games built on it |
-| `our-world`                      | Lesson kit with no root. The six `our-world-*` folders are thin games built on it                     |
-| `sticker-studio`                 | Lesson kit with no root. The six `sticker-studio-*` folders are thin games built on it                |
-| `magic-colours`, `fruit-puzzles` | Art, rounds and CSS only. Played through `colours-*` and `fruit-easy` / `fruit-tricky`                |
-| `brick-lab/engine`               | The SVG brick engine the `brick-*` games share                                                        |
-| `blend-read`, `jigsaw-fun`       | Games whose `PictureArt` and `Cheer` components most newer games import                               |
+| Folder                | What it is                                                                                                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shared/kits/ng`      | The NgShell kit (`NgShell`, `NgStage`, `NgKit`, `NgHome`, `NgComplete`, `NgCheckpoint`, `createModuleStore`, `roundProps`, `usePlayPage`). Its CSS is `shared/kits/ng/styles/ng.css` (`ng-`) and `sum-parts.css`                                       |
+| `shared/kits/bricks`  | The SVG brick engine (`BrickShell`, `BrickBoard`, `RoundWin` …) the `brick-*` games share                                                                                                                                                              |
+| `shared/kits/show`    | The phonics show stage (`ShowStage`, `ShowGuide`, `ShowScreens`, `showStore`, `show.css`) — phonics-show, sound-show, odd-sound                                                                                                                        |
+| `shared/kits/plane`   | The plane pieces (`SeatParts`, `CabinWorld`, rounds) — plane-seats, plane-trip, plane-snacks                                                                                                                                                           |
+| `shared/kits/tracing` | Letter shapes and the tracing canvas (`letterData`, `TracingCanvas`, `AnchorArt`, phonics) — letter-tracing, ocean-abc, Space ABC's vocabulary                                                                                                         |
+| `shared/kits/puzzles` | `PuzzleShell` and its screens, the round cheer (`Cheer`), `JfStage` (playroom, leave pill) — jigsaw-fun and tangram-town                                                                                                                               |
+| `shared/kits/<kit>`   | Lesson kits: `word-lesson`, `word-builder`, `rainbow-words`, `our-world`, `try-it`, `sticker-studio`, `shape-lesson`, `tot-kit` (+ `big-small`, `feed-me`, `goes-together`, `peek-a-boo`, `make-it`), `magic-colours`, `fruit-puzzles`, `paint-studio` |
+| `shared/worlds`       | Backdrops several games use: `construction`, `pirate`, `arctic`, `dubai`, `candy-world`, `NgWorlds` (playroom, park), `ClassroomScene`, `SiteScene`, `SpaceScene`, `RocketParts`, the rhyme worlds (`Rym`, `Ryn`, `Rrk`, `Ryh`)                        |
+| `shared/art`          | Pictures several games use: `PictureArt`, `candy/` (CandyDefs, VocabArt, CandyArt), `rhyme/` (RhymePic, words), `Teacher`, `CrossMark`, `paintColors`, `spaceVocab`                                                                                    |
 
-`NEW-CLIPS.json` and `HOW-TO-PLAY.json` at a game's root are read by the audio scripts in `scripts/` (and by the lesson kits). Leave them where they are.
+**Series cards.** A Library card that is just a kit with one key (Rainbow Words: Red, Paint My Ride: Sea, First Words: Animals …) has **no folder**. Its game and card picture are two lines in that kit's `series.tsx`; `GamePlayer` and `GameSceneIcons` import them from there. To add a card: add its two lines to the kit's `series.tsx`, then wire it like any game (`games.ts`, `GamePlayer`, `GameSceneIcons`). Its notes live in the kit's `cards/` folder (`<id>.how-to-play.json`, `<id>.new-clips.json`).
+
+**Rule: a game never imports from another game, and `shared/` never imports from a game** (the only exception is the card registry `GameSceneIcons.tsx`, which lists every game's picture). As of Dec 1, 2026 there are none. If two games need the same thing, move it into `shared/` (`kits`, `worlds`, `art`, `hooks`, `utils`) — with the data it needs.
+
+**Hint hand timing** (`@shared/hooks/useIdleHand`): a game's FIRST hint shows at once, one time only; every later hint waits 10 s without a touch. Use `useIdleHand(armed, resetKey)`; a game that times its own hand uses `handDelay()` and `markHandShown()`. No other delays.
+
+`NEW-CLIPS.json` and `HOW-TO-PLAY.json` in a game folder (or a kit's `cards/`) are notes for recording and for people; nothing in the code reads them.
+
+**Per-game developer notes (`game-dev/`).** Every game folder and every kit folder has a `game-dev/README.md` (added Dec 4, 2026): what the child does, how the game is wired into the portal, a file map, the screen flow, store, data model and component tree, the round lifecycle, lessons, audio, layout, step-by-step recipes for extending it, gotchas, and a code-health audit. **Read it before changing a game, and update it in the same change.** A game built on a kit links to the kit's own `game-dev/README.md`. The block between `<!-- AUTO:DEAD-CODE -->` and `<!-- /AUTO:DEAD-CODE -->` was generated by a scan; re-run a scan rather than trusting it after the code has moved on. Nothing reads these files at build time. The repo-wide summary of that audit (security, dead code, duplication, shared code styled by one game's CSS, bugs, and what to fix first) is `CODE-HEALTH.md` in this folder.
 
 The old `games/registry.ts` copy of the game list is gone (nothing read it). `src/constants/games.ts` is the only list.
 
@@ -202,8 +210,8 @@ More shared pieces the newer games are built from:
 | Spoken instructions when a screen opens      | `useSayOnEnter` from `@shared/hooks/useSayOnEnter`         |
 | Praise words                                 | `cheerFor(seed)` from `@shared/audio/cheers`               |
 | Checking saved progress on load              | `@shared/utils/persisted` in the store's `merge`           |
-| Pictures                                     | `Picture` from `@games/blend-read/components/PictureArt`   |
-| Worlds                                       | `@shared/components/construction`, `arctic`, `pirate`      |
+| Pictures                                     | `Picture` from `@shared/art/PictureArt`                    |
+| Worlds                                       | `@shared/worlds/*` (construction, pirate, arctic, …)       |
 
 ---
 

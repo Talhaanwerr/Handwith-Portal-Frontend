@@ -1,7 +1,7 @@
 "use client";
 
 import { ModeSelect } from "@shared/components/game/ModeSelect";
-import type { PracticeMode } from "@games/letter-tracing/types";
+import type { PracticeMode } from "@shared/kits/tracing/types";
 
 interface ModeSelectScreenProps {
   onSelect: (mode: PracticeMode) => void;

@@ -27,6 +27,7 @@ export function resolveLibraryPathname(pathname: string, libraryHost: boolean): 
   if (!libraryHost) return pathname;
   if (pathname.startsWith("/library")) return pathname;
   if (pathname.startsWith("/api") || pathname.startsWith("/_next")) return pathname;
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return pathname;
 
   if (pathname === "/") return "/library";
   return `/library${pathname}`;

@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
-import { TracingCanvas } from "@games/letter-tracing/components/tracing/TracingCanvas";
-import { LETTER_DATA } from "@games/letter-tracing/constants/letterData";
-import { LOWERCASE_LETTER_DATA } from "@games/letter-tracing/constants/lowercaseLetterData";
-import type { LetterDefinition } from "@games/letter-tracing/types";
+import { TracingCanvas } from "@shared/kits/tracing/components/TracingCanvas";
+import { LETTER_DATA } from "@shared/kits/tracing/constants/letterData";
+import { LOWERCASE_LETTER_DATA } from "@shared/kits/tracing/constants/lowercaseLetterData";
+import type { LetterDefinition } from "@shared/kits/tracing/types";
 import type { LetterCase } from "@games/ocean-abc/store/oceanStore";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { playChime } from "@shared/audio/sfx";

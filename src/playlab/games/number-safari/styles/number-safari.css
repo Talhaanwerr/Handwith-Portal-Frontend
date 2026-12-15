@@ -219,6 +219,11 @@
   opacity: 0;
   pointer-events: none;
 }
+/** Tried and wrong this level — faded, and it cannot be tapped again. */
+.ns-bubble--crossed {
+  opacity: 0.4;
+  pointer-events: none;
+}
 /** Under the finger: the ghost is the one that moves. */
 .ns-bubble--dragging {
   opacity: 0.25;

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
-import type { PuzzleLevelsProps } from "@games/jigsaw-fun/components/PuzzleShell";
+import type { PuzzleLevelsProps } from "@shared/kits/puzzles/components/PuzzleShell";
 import { cssVars } from "@shared/styles/cssVars";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import {
@@ -11,8 +11,8 @@ import {
   bestKey,
   starsText,
   type Level,
-} from "@games/jigsaw-fun/constants/levels";
-import { LeavePill } from "@games/jigsaw-fun/components/JfStage";
+} from "@shared/kits/puzzles/constants/levels";
+import { LeavePill } from "@shared/kits/puzzles/components/JfStage";
 import { Studio } from "@games/tangram-town/components/Studio";
 import { guideImage } from "@games/tangram-town/components/TangramArt";
 import { GUIDES, figureOf, type Guide, type ModuleId } from "@games/tangram-town/constants/tangram";
@@ -33,6 +33,7 @@ export function TtLevels({
   onPick,
   onBack,
   onExitPortal,
+  gated,
 }: PuzzleLevelsProps<ModuleId>) {
   const { gate } = useHowToPlay();
   const fig = figureOf(module);
@@ -66,7 +67,8 @@ export function TtLevels({
         tone="ocean"
         backAriaLabel="Back to the Tangram Town pictures"
         onBack={onBack}
-        onPick={(level) => gate(() => onPick(level), level)}
+        // a lesson already showed the card on its home
+        onPick={(level) => (gated ? onPick(level) : gate(() => onPick(level), level))}
         options={options}
       />
       <LeavePill className="tt-leave" onExit={onExitPortal} />

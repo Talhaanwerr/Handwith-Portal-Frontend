@@ -10,7 +10,7 @@ import { playCorrectSound } from "@shared/audio/sfx";
 import { JIGSAW_PIECES, jigsawChoices, missingPiece } from "@games/shape-match/constants/modules";
 import { SCENES, type SceneId } from "@games/shape-match/constants/scenes";
 import { ScenePicture } from "@games/shape-match/components/SceneArt";
-import { Twinkle } from "@games/shape-match/components/ShapeArt";
+import { Twinkle } from "@shared/art/shapes/ShapeArt";
 import { Banner } from "@games/shape-match/components/Banner";
 import { FLIGHT_MS, SHAKE_MS, useCarry } from "@games/shape-match/hooks/useCarry";
 import { useDemoHand } from "@games/shape-match/hooks/useDemoHand";
@@ -77,6 +77,8 @@ export function JigsawBoard({ scene, seed, locked, teach, onWrong, onSolved }: J
     registerHole,
     picked,
     drag,
+    ghostRef,
+    tilt,
     flight,
     near,
     wrong,
@@ -202,9 +204,11 @@ export function JigsawBoard({ scene, seed, locked, teach, onWrong, onSolved }: J
         <motion.span
           className="sm-ghost"
           data-strip="yes"
-          style={cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" })}
-          animate={{ rotate: drag.tilt }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          ref={ghostRef}
+          style={{
+            ...cssVars({ "--sm-x": drag.x + "px", "--sm-y": drag.y + "px" }),
+            rotate: tilt,
+          }}
           aria-hidden="true"
         >
           <Strip scene={scene} at={choices[drag.id]} />

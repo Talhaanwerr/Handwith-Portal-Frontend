@@ -10,7 +10,7 @@ import { playClip, clipText, stopVoice } from "@shared/audio/voice";
 import { LOWERCASE, caseLetter } from "@games/magnet-match/constants/letters";
 import { useMagnetStore } from "@games/magnet-match/store/magnetStore";
 import { ChefArt } from "@games/magnet-match/components/MagnetArt";
-import { KitchenBackdrop } from "@games/magnet-match/components/KitchenBackdrop";
+import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
 
 interface MagnetCompleteProps {
   onPlayAgain: () => void;

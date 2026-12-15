@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
-import { Plate } from "@games/counting-numbers/components/CountingArt";
+import { Plate } from "@shared/art/counting/CountingArt";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { toRootPoint } from "@shared/utils/pointer";
 import { FoodArt } from "@games/food-sort/components/FoodArt";

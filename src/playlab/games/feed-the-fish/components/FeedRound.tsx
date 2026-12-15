@@ -11,9 +11,9 @@ import { unit } from "@shared/utils/hash";
 import { playChime } from "@shared/audio/sfx";
 import { clipText, sayAfter } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { BURST_MS, PieceBurst } from "@games/jigsaw-fun/components/Cheer";
-import { OceanBackdrop } from "@games/feed-the-shark/components/OceanBackdrop";
-import { VOCAB_ART } from "@games/letter-treats/components/candy-world/VocabArt";
+import { BURST_MS, PieceBurst } from "@shared/kits/puzzles/components/Cheer";
+import { OceanBackdrop } from "@shared/worlds/OceanBackdrop";
+import { VOCAB_ART } from "@shared/art/candy/VocabArt";
 import {
   FishArt,
   FlakeArt,

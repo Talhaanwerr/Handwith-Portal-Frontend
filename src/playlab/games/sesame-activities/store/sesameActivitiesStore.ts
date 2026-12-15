@@ -3,12 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { asRecord, wholeNumber } from "@shared/utils/persisted";
-import {
-  MODULE_IDS,
-  ROUNDS,
-  starsFor,
-  type ModuleId,
-} from "@games/sesame-activities/constants/content";
+import { MODULE_IDS, ROUNDS, starsFor, type ModuleId } from "@shared/art/sesame-activities/content";
 
 export type SesameScreen = "home" | "play" | "complete";
 

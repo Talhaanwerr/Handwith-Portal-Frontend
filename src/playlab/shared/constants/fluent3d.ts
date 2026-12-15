@@ -149,6 +149,8 @@ export const FLUENT_PICTURE: Readonly<Record<string, string>> = {
   ruler: "straight_ruler",
   shell: "spiral_shell",
   ship: "ship",
+  /** A shirt — the word the games use for it, never "top", "vest" or "T-shirt". */
+  shirt: "t-shirt",
   shoe: "running_shoe",
   six: "keycap_6",
   snake: "snake",

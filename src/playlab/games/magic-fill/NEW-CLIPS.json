@@ -1,0 +1,77 @@
+[
+  {
+    "id": "mf-welcome",
+    "file": "/audio/magic-fill/welcome.mp3",
+    "text": "Welcome to Magic Fill!"
+  },
+  {
+    "id": "mf-done",
+    "file": "/audio/magic-fill/done.mp3",
+    "text": "What a beautiful picture!"
+  },
+  {
+    "id": "mf-mode-splash",
+    "file": "/audio/magic-fill/mode-splash.mp3",
+    "text": "Colour Splash! Pick a colour and tap the picture."
+  },
+  {
+    "id": "mf-mode-patterns",
+    "file": "/audio/magic-fill/mode-patterns.mp3",
+    "text": "Patterns and glitter! Make it sparkle."
+  },
+  {
+    "id": "mf-mode-alive",
+    "file": "/audio/magic-fill/mode-alive.mp3",
+    "text": "Bring it alive! Colour the animal and watch it move."
+  },
+  {
+    "id": "mf-tap-splash",
+    "file": "/audio/magic-fill/tap-splash.mp3",
+    "text": "Pick a paint. Then tap the picture!"
+  },
+  {
+    "id": "mf-tap-patterns",
+    "file": "/audio/magic-fill/tap-patterns.mp3",
+    "text": "Pick a pattern. Then tap the picture!"
+  },
+  {
+    "id": "mf-tap-alive",
+    "file": "/audio/magic-fill/tap-alive.mp3",
+    "text": "Colour every part, and it comes alive!"
+  },
+  {
+    "id": "mf-pat-stripes",
+    "file": "/audio/magic-fill/pat-stripes.mp3",
+    "text": "Stripes!"
+  },
+  {
+    "id": "mf-pat-dots",
+    "file": "/audio/magic-fill/pat-dots.mp3",
+    "text": "Dots!"
+  },
+  {
+    "id": "mf-pat-stars",
+    "file": "/audio/magic-fill/pat-stars.mp3",
+    "text": "Stars!"
+  },
+  {
+    "id": "mf-pat-hearts",
+    "file": "/audio/magic-fill/pat-hearts.mp3",
+    "text": "Hearts!"
+  },
+  {
+    "id": "mf-pat-zigzag",
+    "file": "/audio/magic-fill/pat-zigzag.mp3",
+    "text": "Zigzags!"
+  },
+  {
+    "id": "mf-pat-glitter",
+    "file": "/audio/magic-fill/pat-glitter.mp3",
+    "text": "Glitter!"
+  },
+  {
+    "id": "mf-pat-rainbow",
+    "file": "/audio/magic-fill/pat-rainbow.mp3",
+    "text": "Rainbow!"
+  }
+]

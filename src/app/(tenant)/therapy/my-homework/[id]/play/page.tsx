@@ -179,7 +179,7 @@ export default function HomeworkPlayPage() {
 
       {playable.kind === "playlab" ? (
         <div className="relative h-[70vh] overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <GamePlayer gameId={playable.gameId} />
+          <GamePlayer gameId={playable.gameId} exitTo="/therapy/my-homework" />
         </div>
       ) : (
         <iframe

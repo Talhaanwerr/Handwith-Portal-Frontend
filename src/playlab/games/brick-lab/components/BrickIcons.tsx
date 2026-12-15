@@ -1,12 +1,12 @@
-import { BRICK_H, drawOrder, type Brick, type View } from "@games/brick-lab/engine/geometry";
-import { BrickArt, BrickDefs, PlateArt } from "@games/brick-lab/engine/BrickArt";
+import { BRICK_H, drawOrder, type Brick, type View } from "@shared/kits/bricks/geometry";
+import { BrickArt, BrickDefs, PlateArt } from "@shared/kits/bricks/BrickArt";
 import {
   HERO_HOUSE,
   HERO_PATTERN,
   HERO_SPELL,
   HERO_TOWER,
   STEP_MODELS,
-} from "@games/brick-lab/constants/models";
+} from "@shared/kits/bricks/constants/models";
 
 /**
  * The Library cards for the five brick games — each its own model, drawn by

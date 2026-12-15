@@ -15,17 +15,17 @@
  * Answers are DERIVED from the data (the step's parts, the missing spot's
  * kind) — never stored twice — and `checkRounds()` proves every round can be
  * finished and is fair. The module plumbing is Count & Match's, imported from
- * `@games/number-groups/constants/kit`.
+ * `@shared/kits/ng/constants/kit`.
  */
 
-import type { PictureId } from "@games/blend-read/components/PictureArt";
+import type { PictureId } from "@shared/art/PictureArt";
 import {
   ROUND_COUNT,
   distinct,
   roundChecker,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
+} from "@shared/kits/ng/constants/kit";
 import { unit } from "@shared/utils/hash";
 import {
   ALL_SPOTS,

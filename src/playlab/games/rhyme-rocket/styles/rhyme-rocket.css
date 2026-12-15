@@ -66,6 +66,12 @@
 .rrk-planet-slot--2 {
   animation-delay: -2.5s;
 }
+/* a wrong planet stays crossed out */
+.rrk-planet-slot.is-wrong {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: default;
+}
 @keyframes rrk-bob {
   0%,
   100% {

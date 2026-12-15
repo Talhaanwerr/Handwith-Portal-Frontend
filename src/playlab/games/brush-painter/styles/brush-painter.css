@@ -1,0 +1,22 @@
+/**
+ * Brush Painter — the paint-studio kit's board (picture + pots) with the
+ * brush over it. Only the lesson cards' brush is its own.
+ */
+
+/* the brush lying across a lesson card's animal */
+.bp-mini-brush {
+  position: absolute;
+  top: 6cqh;
+  right: 8cqw;
+  width: 13cqh;
+  height: 40cqh;
+  transform: rotate(32deg);
+  transform-origin: 50% 97%;
+  filter: drop-shadow(0.6cqh 1cqh 0.6cqh rgba(40, 30, 60, 0.25));
+}
+.bp-mini-brush > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

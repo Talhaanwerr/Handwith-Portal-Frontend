@@ -9,14 +9,14 @@ import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { useHandAt } from "@games/shadow-match/components/useHandAt";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import { clipFor, type Word } from "@games/rhyme-or-not/constants/words";
-import { slideBack } from "@games/rhyme-match/utils/slideBack";
-import { RyhWorld } from "@games/rhyme-families/components/RyhWorld";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { useHandAt } from "@shared/hooks/useHandAt";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import { clipFor, type Word } from "@shared/art/rhyme/words";
+import { slideBack } from "@shared/utils/slideBack";
+import { RyhWorld } from "@shared/worlds/RyhWorld";
 import { HouseArt } from "@games/rhyme-families/components/HouseArt";
 import { ROOF, ROUNDS, WHICH, homeOf } from "@games/rhyme-families/constants/rounds";
 
@@ -36,6 +36,9 @@ export function HousesRound({ round, title, onDone, onMiss, onHome, onExitPortal
   /** Between a right drop and the next picture coming up. */
   const [waiting, setWaiting] = useState(false);
   const [hint, setHint] = useState(false);
+  /** Houses this picture was wrongly taken to: dimmed, and a drop there again
+   *  is not a second miss. Cleared when the next picture comes. */
+  const [wrong, setWrong] = useState<readonly number[]>([]);
   /** The picture whose word and "Which house?" have been said: the hand
    *  waits for it, so its "Watch carefully!" never cuts the word off. */
   const [ready, setReady] = useState(-1);
@@ -95,6 +98,7 @@ export function HousesRound({ round, title, onDone, onMiss, onHome, onExitPortal
       setIdx(idx + 1);
       setWaiting(true);
       setHint(false);
+      setWrong([]);
       playStarPop();
       burst(targets.current.get(h));
       void playSequenceChecked([clipFor(word), clipFor(r.houses[h])], 150).then(() => {
@@ -124,7 +128,7 @@ export function HousesRound({ round, title, onDone, onMiss, onHome, onExitPortal
         void playClip(clipFor(w));
         return;
       }
-      if (target === null) {
+      if (target === null || wrong.includes(target)) {
         slideBack(stageRef.current, pieceRef.current, info);
         return;
       }
@@ -137,6 +141,7 @@ export function HousesRound({ round, title, onDone, onMiss, onHome, onExitPortal
       void playClip(TRY);
       slideBack(stageRef.current, pieceRef.current, info);
       setHint(true);
+      setWrong((x) => [...x, target]);
       onMiss();
     },
   });
@@ -152,6 +157,13 @@ export function HousesRound({ round, title, onDone, onMiss, onHome, onExitPortal
   }, []);
 
   const hear = useCallback((w: Word) => void playClip(clipFor(w)), []);
+
+  /** Each house's guests, made once per picture put away (not per render —
+   *  a new array every render would defeat the houses' memo). */
+  const guests = useMemo(
+    () => r.houses.map((_, i) => r.pictures.slice(0, idx).filter((w) => homeOf(r, w) === i)),
+    [idx, r]
+  );
 
   const live = !solved && !waiting && idx < r.pictures.length;
   const idle = useIdleHand(ready === idx && live && dragging === null, `${idx}-${hint}`);
@@ -198,8 +210,9 @@ export function HousesRound({ round, title, onDone, onMiss, onHome, onExitPortal
               key={`${round}-${h}`}
               index={i}
               word={h}
-              guests={r.pictures.slice(0, idx).filter((w) => homeOf(r, w) === i)}
-              lit={over === i}
+              guests={guests[i]}
+              lit={over === i && !wrong.includes(i)}
+              spent={wrong.includes(i)}
               glow={hint && i === home}
               onTap={hear}
               register={register}
@@ -237,6 +250,7 @@ const House = memo(function House({
   word,
   guests,
   lit,
+  spent,
   glow,
   onTap,
   register,
@@ -245,6 +259,8 @@ const House = memo(function House({
   word: Word;
   guests: readonly Word[];
   lit: boolean;
+  /** The picture on the path was wrongly taken here already. */
+  spent: boolean;
   glow: boolean;
   onTap: (w: Word) => void;
   register: (i: number, el: HTMLElement | null) => void;
@@ -258,7 +274,9 @@ const House = memo(function House({
     <button
       ref={ref}
       type="button"
-      className={`ryh-house ${lit ? "is-lit" : ""} ${glow ? "is-hint" : ""}`}
+      className={`ryh-house ${lit ? "is-lit" : ""} ${glow ? "is-hint" : ""} ${
+        spent ? "is-wrong" : ""
+      }`}
       style={cssVars({ "--ryh-roof": ROOF[word] ?? "#F2734B" })}
       onClick={() => onTap(word)}
       aria-label={`The ${word} house`}

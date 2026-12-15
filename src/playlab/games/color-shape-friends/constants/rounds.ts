@@ -20,7 +20,7 @@
 
 import { unit } from "@shared/utils/hash";
 import { clipText } from "@shared/audio/voice";
-import type { HueId, ShapeId } from "@games/shape-match/constants/shapes";
+import type { HueId, ShapeId } from "@shared/art/shapes/shapes";
 
 /* ── The modules ─────────────────────────────────────────────────────────── */
 

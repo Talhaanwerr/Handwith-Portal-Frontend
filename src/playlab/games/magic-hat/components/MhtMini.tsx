@@ -1,6 +1,6 @@
 "use client";
 
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { HatArt } from "@games/magic-hat/components/HatArt";
 import type { ModuleId } from "@games/magic-hat/constants/rounds";
 

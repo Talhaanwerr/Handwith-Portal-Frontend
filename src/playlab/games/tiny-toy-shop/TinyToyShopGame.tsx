@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useState, type ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useTinyToyShopStore } from "@games/tiny-toy-shop/store/tinyToyShopStore";
-import { MODULES, VOICE, type ModuleId } from "@games/tiny-toy-shop/constants/rounds";
-import { StreetBackdrop } from "@games/tiny-toy-shop/components/ShopParts";
+import { MODULES, VOICE, type ModuleId } from "@shared/art/tiny-toy-shop/rounds";
+import { StreetBackdrop } from "@shared/art/ShopParts";
 import { ModuleMini } from "@games/tiny-toy-shop/components/TysMinis";
 import { PickRound } from "@games/tiny-toy-shop/components/PickRound";
 import { AddRound } from "@games/tiny-toy-shop/components/AddRound";
@@ -22,7 +22,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * Sesame Street. Two modules of four rounds: Pick the Toys (tap the toys the
  * customer wants into the basket) and Add Them Up (two little groups, tap the
  * total). The shell, stage chrome, celebrations and store are Count & Match's
- * (`@games/number-groups`).
+ * (`@shared/kits/ng`).
  */
 export function TinyToyShopGame() {
   const store = useTinyToyShopStore();

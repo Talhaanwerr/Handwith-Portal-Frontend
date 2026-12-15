@@ -163,6 +163,29 @@
   margin-inline: auto;
 }
 
+/** The level's chrome row between the two pinned pills: kept clear of both
+ *  corners, so the letter and its stars never sit under Back or Back to
+ *  Games. On a narrow phone the stars wrap below the letter. */
+.oab-topbar--pills {
+  max-width: none;
+  min-height: 68px;
+  padding: 16px clamp(96px, 26vw, 152px) 8px;
+}
+
+/** "Back to Games" on the level — placed by the shared `.pl-exit-pill`
+ *  (top-right); this is only its paint, matching the white Back pill. */
+.oab-leave {
+  padding: 0.5em 1.1em;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--color-ocean);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
 /** The play column: everything between the chrome and the bottom of the
  *  screen. Each stage fills it absolutely, so switching stage never reflows
  *  the page.

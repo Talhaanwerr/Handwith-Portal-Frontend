@@ -23,7 +23,7 @@ import {
   roundChecker,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
+} from "@shared/kits/ng/constants/kit";
 
 export type ModuleId = "each" | "candles";
 export const MODULE_IDS: readonly ModuleId[] = ["each", "candles"];

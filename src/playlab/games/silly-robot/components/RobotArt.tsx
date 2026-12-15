@@ -3,7 +3,7 @@
 import { memo, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
-import { DotFace } from "@games/pond-numbers/components/PondArt";
+import { DotFace } from "@shared/art/PondArt";
 import { DOT_CARD, DOT_SCREEN, type PartId } from "@games/silly-robot/constants/rounds";
 
 /**

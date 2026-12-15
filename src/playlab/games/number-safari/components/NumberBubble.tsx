@@ -15,6 +15,8 @@ interface NumberBubbleProps {
   lit?: boolean;
   /** Already placed: the space stays, the number is gone. */
   used?: boolean;
+  /** Tried and wrong this level: crossed out, and it cannot be tapped again. */
+  crossed?: boolean;
   /** Faint while the ghost under the finger is the one that moves. */
   dragging?: boolean;
   onPointerDown?: (e: React.PointerEvent<HTMLButtonElement>) => void;
@@ -32,7 +34,7 @@ interface NumberBubbleProps {
  * design rests on.
  */
 export const NumberBubble = forwardRef<HTMLButtonElement, NumberBubbleProps>(function NumberBubble(
-  { value, tone, selected, wrong, lit, used, dragging, onPointerDown, onClick, ariaLabel },
+  { value, tone, selected, wrong, lit, used, crossed, dragging, onPointerDown, onClick, ariaLabel },
   ref
 ) {
   const state = [
@@ -42,6 +44,7 @@ export const NumberBubble = forwardRef<HTMLButtonElement, NumberBubbleProps>(fun
     selected ? "ns-bubble--selected" : "",
     lit ? "ns-bubble--lit" : "",
     used ? "ns-bubble--used" : "",
+    crossed ? "ns-bubble--crossed" : "",
     dragging ? "ns-bubble--dragging" : "",
   ].join(" ");
 
@@ -56,8 +59,9 @@ export const NumberBubble = forwardRef<HTMLButtonElement, NumberBubbleProps>(fun
       transition={wrong ? { duration: 0.42 } : { type: "spring", stiffness: 320, damping: 18 }}
       onPointerDown={onPointerDown}
       onClick={onClick}
-      disabled={used}
-      aria-label={ariaLabel}
+      disabled={used || crossed}
+      aria-disabled={used || crossed || undefined}
+      aria-label={crossed ? `${ariaLabel} (already tried)` : ariaLabel}
       aria-pressed={selected}
     >
       <span className="ns-bubble-glyph font-rounded font-black">{used ? "" : value}</span>

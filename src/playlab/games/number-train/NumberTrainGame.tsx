@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useNumberTrainStore } from "@games/number-train/store/numberTrainStore";
 import { MODULES, VOICE, type ModuleId } from "@games/number-train/constants/rounds";
 import { TrainWorld, ModuleMini } from "@games/number-train/components/TrainArt";
@@ -18,7 +18,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * NUMBER TRAIN — number order 1 to 5 on a train in the garden. Two modules:
  * Build the Train (drag the carriages on in order) and Missing Carriage (fill
  * the one gap). Shell, stage, celebrations and store come from
- * `@games/number-groups`, like Number Hunt.
+ * `@shared/kits/ng`, like Number Hunt.
  */
 export function NumberTrainGame() {
   const store = useNumberTrainStore();

@@ -20,7 +20,18 @@
  * cruel near-miss.
  */
 
+import { unit } from "@shared/utils/hash";
+
 export const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+/** `items` in a mixed order fixed by `seed` — the stand-in for a shuffle at
+ *  render, which must never use Math.random (the same seed, the same order). */
+export function seededOrder<T>(items: readonly T[], seed: number): T[] {
+  return items
+    .map((item, i) => ({ item, k: unit(seed * 131 + i * 7 + 1) }))
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.item);
+}
 
 /** Index of a letter in the alphabet — the one place that lookup is spelled. */
 export function letterIndex(letter: string): number {

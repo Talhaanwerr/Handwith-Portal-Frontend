@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Teacher } from "@shared/art/Teacher";
+import { Picture } from "@shared/art/PictureArt";
 import { Backdrop } from "@games/on-off/components/OoArt";
 import { ROUND_COUNT, type BackdropId } from "@games/on-off/constants/scenes";
 

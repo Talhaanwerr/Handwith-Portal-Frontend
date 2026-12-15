@@ -5,8 +5,8 @@ import { motion } from "framer-motion";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { CandyScene, Bee } from "@games/letter-treats/components/CandyScene";
-import { Sparkle, CANDY } from "@games/letter-treats/components/candy-world/CandyArt";
+import { CandyScene, Bee } from "@shared/worlds/CandyScene";
+import { Sparkle, CANDY } from "@shared/art/candy/CandyArt";
 
 /** The one line this screen says. Its text is read from the manifest so the
  *  words on screen and the words in the air can never differ. */

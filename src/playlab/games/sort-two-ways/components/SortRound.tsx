@@ -22,10 +22,10 @@ import {
   playStarPop,
   playThudSound,
 } from "@shared/audio/sfx";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Playroom } from "@games/jigsaw-fun/components/JfStage";
-import { PieceBurst, RoundCheer } from "@games/jigsaw-fun/components/Cheer";
+import { Picture } from "@shared/art/PictureArt";
+import { Teacher } from "@shared/art/Teacher";
+import { Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { PieceBurst, RoundCheer } from "@shared/kits/puzzles/components/Cheer";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
 import {
   BOARDS,

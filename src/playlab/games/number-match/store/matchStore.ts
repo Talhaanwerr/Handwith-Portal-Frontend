@@ -2,7 +2,8 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { TOTAL_ROUNDS } from "@games/number-match/constants/rounds";
+import { asRecord, wholeNumber } from "@shared/utils/persisted";
+import { TOTAL_ROUNDS } from "@shared/art/numbers/matchRounds";
 
 export type MatchScreen = "home" | "play" | "final";
 
@@ -43,6 +44,11 @@ export const useMatchStore = create<MatchState>()(
       // the screen is session flow, not progress: a refresh re-enters through
       // the start screen, exactly like every other game in the portal
       partialize: (s) => ({ done: s.done }),
+      // a saved count that is not a whole number of rounds is dropped
+      merge: (persisted, current) => ({
+        ...current,
+        done: wholeNumber(asRecord(persisted)?.done, 0, TOTAL_ROUNDS, 0),
+      }),
     }
   )
 );

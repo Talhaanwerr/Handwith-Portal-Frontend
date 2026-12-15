@@ -3,7 +3,7 @@
  * every game's CSS loads on every play page, so nothing here is bare).
  *
  * The root, the screens, the chrome (teacher, star trail, pills) and the
- * cross are Count & Match's (`ng-`, number-groups.css); the cove is Pirate
+ * cross are Count & Match's (`ng-`, ng.css (shared/kits/ng)); the cove is Pirate
  * Match's (`pm-`, `pp-`). Only the beach, the layered chest, the toys and
  * the picture cards are styled here. Sized in container units of the shared
  * `.ng-root`; portrait at the bottom.

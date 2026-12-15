@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ANCHOR_ART, getLetterWord, objectPhotoPath } from "@games/space-letters/constants/vocab";
+import { ANCHOR_ART, getLetterWord, objectPhotoPath } from "@shared/art/spaceVocab";
 
 /**
  * The object beside the puzzle — a real photo where one exists, the pastel

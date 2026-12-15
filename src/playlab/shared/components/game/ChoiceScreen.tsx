@@ -32,6 +32,9 @@ export interface ChoiceScreenProps<T extends string> {
   backdrop?: ReactNode;
   /** Back pill tone — the game's identity. */
   tone: NavTone;
+  /** The pill's words: "Back" (default), or "Back to Games" when this
+   *  screen is a lesson's home and the pill leaves the game. */
+  backLabel?: string;
   backAriaLabel: string;
   onBack: () => void;
   onPick: (value: T) => void;
@@ -61,6 +64,7 @@ export function ChoiceScreen<T extends string>({
   subtitle,
   backdrop,
   tone,
+  backLabel = "Back",
   backAriaLabel,
   onBack,
   onPick,
@@ -74,7 +78,7 @@ export function ChoiceScreen<T extends string>({
       {backdrop}
 
       <NavPillButton
-        label="Back"
+        label={backLabel}
         ariaLabel={backAriaLabel}
         tone={tone}
         surface="strong"

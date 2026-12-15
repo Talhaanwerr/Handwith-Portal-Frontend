@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useAuthStore } from "@/store/auth-store";
+import { useLibraryAuthStore } from "@/features/library/auth-store";
 
 export type LibraryAuthMode = "anonymous" | "portal" | "library";
 
@@ -34,7 +35,12 @@ export function LibraryProvider({
 }) {
   const portalUser = useAuthStore((s) => s.user);
   const hasPortalSession = portalUser !== null;
-  const hasLibrarySession = readHasLibrarySessionCookie();
+  const libraryUser = useLibraryAuthStore((s) => s.user);
+  // Library login/logout write or clear the cookie and then change the store user,
+  // so read the cookie again whenever that user changes. Without this, a soft
+  // navigation after login kept the header in its signed-out state until a reload.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const hasLibrarySession = useMemo(() => readHasLibrarySessionCookie(), [libraryUser]);
 
   const value = useMemo<LibraryContextValue>(() => {
     let authMode: LibraryAuthMode = "anonymous";

@@ -6,8 +6,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText, stopVoice } from "@shared/audio/voice";
 import {
@@ -15,6 +16,7 @@ import {
   type CsfScreen,
 } from "@games/color-shape-friends/store/colorShapeFriendsStore";
 import {
+  MODULES,
   PICK_CLIP,
   SORTER_BOARDS,
   TAP_ROUNDS,
@@ -22,7 +24,7 @@ import {
   roundCount,
   starsFor,
 } from "@games/color-shape-friends/constants/rounds";
-import { Playroom } from "@games/color-shape-friends/components/Playroom";
+import { Playroom } from "@shared/worlds/Playroom";
 import { Hud } from "@games/color-shape-friends/components/Hud";
 import { HomeScreen } from "@games/color-shape-friends/components/HomeScreen";
 import { TapRound } from "@games/color-shape-friends/components/TapRound";
@@ -37,10 +39,6 @@ function toBucket(screen: CsfScreen): "menu" | "play" {
 
 /** Cross-fading screens, per GAME_DEV.md: never `mode="wait"`; the screen on
  *  its way out takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 const HOME_PROMPT = clipText(PICK_CLIP);
 
@@ -71,19 +69,27 @@ export function ColorShapeFriendsGame() {
   const begin = useColorShapeFriendsStore((s) => s.begin);
   const addMiss = useColorShapeFriendsStore((s) => s.addMiss);
   const nextRound = useColorShapeFriendsStore((s) => s.nextRound);
+  /** Opened as ONE LESSON (Colours, Shapes or the Sorter): the title screen
+   *  shows only that module's card, which (after the card) starts it; every
+   *  Back inside it comes home to that title. */
+  const lessonKey = useGameLesson();
+  const lesson = MODULES.find((m) => m.id === lessonKey)?.id;
 
   const handlePop = useCallback(
     (bucket: string) => {
       if (bucket === "menu") goHome();
+      // forward into a lesson's play: its own module again
+      else if (lesson) begin(lesson);
     },
-    [goHome]
+    [goHome, begin, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: () => goHome(), // always enter through the title screen
+    // always enter through the title screen — a lesson too
+    onEnter: goHome,
     silentScreen: "home",
   });
 
@@ -103,12 +109,16 @@ export function ColorShapeFriendsGame() {
 
         <AnimatePresence initial={false}>
           {screen === "home" && (
-            <motion.div key="home" className="csf-screen-wrap" {...SCREEN}>
-              <HomeScreen best={best} onPick={begin} />
+            <motion.div key="home" className="csf-screen-wrap" {...SCREEN_TRANSITION}>
+              <HomeScreen best={best} only={lesson} onPick={begin} />
             </motion.div>
           )}
           {screen === "play" && (
-            <motion.div key={`${active}-${round}`} className="csf-screen-wrap" {...SCREEN}>
+            <motion.div
+              key={`${active}-${round}`}
+              className="csf-screen-wrap"
+              {...SCREEN_TRANSITION}
+            >
               {tapRound && active !== "sorter" && (
                 <TapRound module={active} round={tapRound} onMiss={addMiss} onSolved={nextRound} />
               )}
@@ -116,12 +126,12 @@ export function ColorShapeFriendsGame() {
             </motion.div>
           )}
           {screen === "complete" && (
-            <motion.div key="complete" className="csf-screen-wrap" {...SCREEN}>
+            <motion.div key="complete" className="csf-screen-wrap" {...SCREEN_TRANSITION}>
               <CompleteScreen
                 module={active}
                 stars={starsFor(misses)}
                 onAgain={() => begin(active)}
-                onChoose={goHome}
+                onChoose={lesson ? undefined : goHome}
                 onExitPortal={exitPortal}
               />
             </motion.div>
@@ -149,7 +159,7 @@ export function ColorShapeFriendsGame() {
           <>
             <NavPillButton
               label="Back"
-              ariaLabel="Back to choosing a game"
+              ariaLabel={lesson ? "Back to the title screen" : "Back to choosing a game"}
               tone="kitchen"
               surface="strong"
               pinned

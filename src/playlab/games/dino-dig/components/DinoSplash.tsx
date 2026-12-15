@@ -11,6 +11,8 @@ import { CAST, FossilRing } from "@games/dino-dig/components/DinoArt";
 import type { DinoMode } from "@games/dino-dig/store/dinoStore";
 
 interface DinoSplashProps {
+  /** Opened as one lesson: only that mode's button (the lesson's Play). */
+  only?: DinoMode;
   onPick: (mode: DinoMode) => void;
   onExitPortal?: () => void;
 }
@@ -26,7 +28,7 @@ interface DinoSplashProps {
  * No auto-played intro clip here: with two modes there is no honest single
  * line to speak, and each mode announces itself the moment it opens instead.
  */
-export function DinoSplash({ onPick, onExitPortal }: DinoSplashProps) {
+export function DinoSplash({ only, onPick, onExitPortal }: DinoSplashProps) {
   useEffect(() => {
     // warm the clips both modes open with
     preloadClips(["hunt-find-a", "instr-put-letters-in-order", "letter-a"]);
@@ -109,26 +111,30 @@ export function DinoSplash({ onPick, onExitPortal }: DinoSplashProps) {
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.35 }}
           >
-            <Button
-              size="xl"
-              onClick={() => {
-                playClickSound();
-                onPick("feed");
-              }}
-              aria-label="Play Feed the Dinos — tap the letter each dino asks for"
-            >
-              Feed the Dinos
-            </Button>
-            <Button
-              size="xl"
-              onClick={() => {
-                playClickSound();
-                onPick("stones");
-              }}
-              aria-label="Play River Crossing — build the letter bridge"
-            >
-              River Crossing
-            </Button>
+            {only !== "stones" && (
+              <Button
+                size="xl"
+                onClick={() => {
+                  playClickSound();
+                  onPick("feed");
+                }}
+                aria-label="Play Feed the Dinos — tap the letter each dino asks for"
+              >
+                Feed the Dinos
+              </Button>
+            )}
+            {only !== "feed" && (
+              <Button
+                size="xl"
+                onClick={() => {
+                  playClickSound();
+                  onPick("stones");
+                }}
+                aria-label="Play River Crossing — build the letter bridge"
+              >
+                River Crossing
+              </Button>
+            )}
           </motion.div>
         </div>
       </div>

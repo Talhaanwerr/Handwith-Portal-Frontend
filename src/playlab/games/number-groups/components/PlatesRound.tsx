@@ -5,15 +5,15 @@ import { motion } from "framer-motion";
 import { playIncorrectSound } from "@shared/audio/sfx";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { PlateArt } from "@games/sesame-activities/components/SesameArt";
-import { VOCAB_ART } from "@games/letter-treats/components/candy-world/VocabArt";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { ParkWorld } from "@games/number-groups/components/NgWorlds";
-import { sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
+import { CrossMark } from "@shared/art/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { PlateArt } from "@shared/art/SesameArt";
+import { VOCAB_ART } from "@shared/art/candy/VocabArt";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { ParkWorld } from "@shared/worlds/NgWorlds";
+import { sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import { PLATE_ROUNDS, plateAnswer, type Fruit } from "@games/number-groups/constants/rounds";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 
 const FRUIT_NAMES: Record<Fruit, [string, string]> = {
   apple: ["apple", "apples"],

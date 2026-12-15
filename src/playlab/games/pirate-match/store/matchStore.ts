@@ -4,6 +4,22 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { buildRun, advanceRun, type LetterRun, type RunIntent } from "@shared/utils/progression";
 import { ALPHA, type MatchDifficulty } from "@games/pirate-match/constants/rounds";
+import { asRecord, oneOf } from "@shared/utils/persisted";
+
+const DIFFICULTIES: readonly MatchDifficulty[] = ["easy", "hard"];
+
+interface LettersDone {
+  done: string[];
+  doneLower: string[];
+}
+
+/** A saved letter list, keeping only real A–Z letters, once each. */
+function savedLetters(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((l): l is string => typeof l === "string"))].filter((l) =>
+    ALPHA.includes(l)
+  );
+}
 
 export type LetterCase = "upper" | "lower";
 export type MatchScreen = "splash" | "case" | "difficulty" | "start" | "level" | "complete";
@@ -24,8 +40,12 @@ interface MatchState {
   difficulty: MatchDifficulty;
   currentLetter: string;
   run: LetterRun | null;
+  /** The letters done in the difficulty being played. Easy and Hard are
+   *  separate lessons, so each keeps its own pair of lists (`byDifficulty`)
+   *  and switching swaps them in. */
   done: string[];
   doneLower: string[];
+  byDifficulty: Partial<Record<MatchDifficulty, LettersDone>>;
   setScreen: (s: MatchScreen) => void;
   setCase: (c: LetterCase) => void;
   setDifficulty: (d: MatchDifficulty) => void;
@@ -46,9 +66,23 @@ export const useMatchStore = create<MatchState>()(
       run: null,
       done: [],
       doneLower: [],
+      byDifficulty: {},
       setScreen: (screen) => set({ screen }),
       setCase: (letterCase) => set({ letterCase }),
-      setDifficulty: (difficulty) => set({ difficulty }),
+      setDifficulty: (difficulty) =>
+        set((s) => {
+          if (difficulty === s.difficulty) return {};
+          const byDifficulty = {
+            ...s.byDifficulty,
+            [s.difficulty]: { done: s.done, doneLower: s.doneLower },
+          };
+          return {
+            difficulty,
+            byDifficulty,
+            done: byDifficulty[difficulty]?.done ?? [],
+            doneLower: byDifficulty[difficulty]?.doneLower ?? [],
+          };
+        }),
 
       beginRun: (startAt, intent) =>
         set((s) => {
@@ -88,9 +122,42 @@ export const useMatchStore = create<MatchState>()(
       partialize: (s) => ({
         done: s.done,
         doneLower: s.doneLower,
+        byDifficulty: {
+          ...s.byDifficulty,
+          [s.difficulty]: { done: s.done, doneLower: s.doneLower },
+        },
         letterCase: s.letterCase,
         difficulty: s.difficulty,
       }),
+      // What comes back is checked field by field. Saves from before
+      // byDifficulty carry their one pair of lists over as the saved
+      // difficulty's.
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        const difficulty = oneOf(saved?.difficulty, DIFFICULTIES, "easy");
+        const savedBy = asRecord(saved?.byDifficulty);
+        const byDifficulty: Partial<Record<MatchDifficulty, LettersDone>> = {};
+        for (const d of DIFFICULTIES) {
+          const one = asRecord(savedBy?.[d]);
+          if (one)
+            byDifficulty[d] = {
+              done: savedLetters(one.done),
+              doneLower: savedLetters(one.doneLower),
+            };
+        }
+        const live = byDifficulty[difficulty] ?? {
+          done: savedLetters(saved?.done),
+          doneLower: savedLetters(saved?.doneLower),
+        };
+        return {
+          ...current,
+          letterCase: oneOf(saved?.letterCase, ["upper", "lower"] as const, "upper"),
+          difficulty,
+          byDifficulty,
+          done: live.done,
+          doneLower: live.doneLower,
+        };
+      },
     }
   )
 );

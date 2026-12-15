@@ -1,12 +1,12 @@
 "use client";
 
 import { memo } from "react";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { ShapeGlyph } from "@games/shape-match/components/ShapeArt";
-import type { HueId } from "@games/shape-match/constants/shapes";
-import { Gumdrop, Peppermint } from "@games/letter-treats/components/candy-world/CandyArt";
-import { PALETTE } from "@games/letter-treats/components/candy-world/CandyDefs";
-import { VOCAB_ART } from "@games/letter-treats/components/candy-world/VocabArt";
+import { Picture } from "@shared/art/PictureArt";
+import { ShapeGlyph } from "@shared/art/shapes/ShapeArt";
+import type { HueId } from "@shared/art/shapes/shapes";
+import { Gumdrop, Peppermint } from "@shared/art/candy/CandyArt";
+import { PALETTE } from "@shared/art/candy/CandyDefs";
+import { VOCAB_ART } from "@shared/art/candy/VocabArt";
 import type { Colour, Thing } from "@games/sort-two-ways/constants/boards";
 
 /**

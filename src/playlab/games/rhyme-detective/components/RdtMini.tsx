@@ -1,6 +1,6 @@
 "use client";
 
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import type { ModuleId } from "@games/rhyme-detective/constants/rounds";
 
 /** Rhyme Detective in miniature for its home card: the case file's cat, and

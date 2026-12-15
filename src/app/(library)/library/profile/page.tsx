@@ -11,10 +11,33 @@ import { libraryAuthApi, type LibraryMeUser } from "@/features/library/auth-api"
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { libraryTokenManager } from "@/lib/library-token";
 import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
-import { Loader2 } from "lucide-react";
+import { useActiveChild } from "@/features/library/active-child";
+import { Avatar } from "@/features/library/profile/Avatar";
+import { initialOf } from "@/features/library/profile/format";
+import {
+  libButton,
+  libCard,
+  libChip,
+  libEyebrow,
+  libLink,
+  libPlanChip,
+} from "@/features/library/theme";
+import { cn } from "@/lib/utils";
+import {
+  Check,
+  KeyRound,
+  Loader2,
+  Mail,
+  MailCheck,
+  Star,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 
 export default function LibraryProfileAccountPage() {
   const { authMode } = useLibrary();
+  const { kids } = useActiveChild(authMode !== "anonymous");
   const portalUser = useAuthStore((s) => s.user);
   const libraryUser = useLibraryAuthStore((s) => s.user);
   const setSession = useLibraryAuthStore((s) => s.setSession);
@@ -39,9 +62,9 @@ export default function LibraryProfileAccountPage() {
 
   if (authMode === "anonymous") {
     return (
-      <div className="space-y-3 rounded-xl border border-stone-200 bg-white p-6">
-        <p className="text-stone-700">Sign in to view your account.</p>
-        <Link href={ROUTES.LIBRARY_LOGIN} className="text-sm font-medium text-stone-900 underline">
+      <div className={cn(libCard, "space-y-3 p-6")}>
+        <p className="text-lib-ink/75">Sign in to view your account.</p>
+        <Link href={ROUTES.LIBRARY_LOGIN} className={libLink}>
           Log in
         </Link>
       </div>
@@ -50,7 +73,7 @@ export default function LibraryProfileAccountPage() {
 
   if (authMode === "library" && meQuery.isLoading && !libraryUser) {
     return (
-      <div className="flex items-center gap-2 text-stone-500">
+      <div className="text-lib-ink/60 flex items-center gap-2">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading account…
       </div>
     );
@@ -69,69 +92,122 @@ export default function LibraryProfileAccountPage() {
       ? (meFromApi as LibraryMeUser).childCount
       : null;
 
+  const shownChildCount = childCount ?? kids.length;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-serif text-3xl text-stone-900">Account</h1>
-        <p className="mt-1 text-stone-600">Your library parent profile details.</p>
-      </div>
-      <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-6">
-        <h2 className="text-base font-semibold text-stone-900">Details</h2>
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="text-xs tracking-wide text-stone-400 uppercase">Name</dt>
-            <dd className="mt-1 text-stone-900">
-              {[firstName, lastName].filter(Boolean).join(" ") || "—"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs tracking-wide text-stone-400 uppercase">Email</dt>
-            <dd className="mt-1 text-stone-900">{email}</dd>
-          </div>
-          <div>
-            <dt className="text-xs tracking-wide text-stone-400 uppercase">Sign-in</dt>
-            <dd className="mt-1 text-stone-900">
-              {authMode === "portal" ? "Therapy center (portal)" : "Library account"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs tracking-wide text-stone-400 uppercase">Email status</dt>
-            <dd className="mt-1 text-stone-900">{verified ? "Verified" : "Not verified"}</dd>
-          </div>
-          {authMode === "library" && childCount !== null ? (
-            <div>
-              <dt className="text-xs tracking-wide text-stone-400 uppercase">Children</dt>
-              <dd className="mt-1 text-stone-900">
-                {childCount}{" "}
+    <div className="space-y-4">
+      <h1 className="sr-only">Account</h1>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section aria-labelledby="about-you" className={cn(libCard, "p-5")}>
+          <h2 id="about-you" className="font-heading text-lib-ink mb-2 text-lg font-semibold">
+            About you
+          </h2>
+          <dl className="divide-lib-ink/5 divide-y-2">
+            <Row
+              icon={UserRound}
+              label="Name"
+              value={[firstName, lastName].filter(Boolean).join(" ") || "—"}
+            />
+            <Row icon={Mail} label="Email" value={email} />
+            <Row
+              icon={KeyRound}
+              label="Sign-in"
+              value={authMode === "portal" ? "Therapy centre account (portal)" : "Library account"}
+            />
+          </dl>
+        </section>
+
+        <section aria-labelledby="account-status" className={cn(libCard, "p-5")}>
+          <h2 id="account-status" className="font-heading text-lib-ink mb-2 text-lg font-semibold">
+            Account status
+          </h2>
+          <dl className="divide-lib-ink/5 divide-y-2">
+            <Row
+              icon={MailCheck}
+              label="Email status"
+              value={verified ? "Verified" : "Not verified yet"}
+              extra={
+                verified ? (
+                  <span className={cn(libChip, "border-lib-ink bg-lib-neon text-lib-ink border-2")}>
+                    <Check aria-hidden className="h-3 w-3" />
+                    Done
+                  </span>
+                ) : (
+                  <span className={cn(libChip, "bg-lib-orange-soft text-lib-ink normal-case")}>
+                    Check your inbox
+                  </span>
+                )
+              }
+            />
+            <Row
+              icon={UsersRound}
+              label="Children"
+              value={`${shownChildCount} ${shownChildCount === 1 ? "profile" : "profiles"}`}
+              extra={
                 <Link
                   href={ROUTES.LIBRARY_CHILDREN}
-                  className="ml-2 text-sm text-stone-600 underline hover:text-stone-900"
+                  aria-label="Manage children"
+                  className="flex -space-x-1.5"
                 >
-                  Manage
+                  {kids.slice(0, 4).map((kid, i) => (
+                    <Avatar
+                      key={kid.id}
+                      label={initialOf(kid.name)}
+                      tint={i}
+                      size="sm"
+                      className="ring-2 ring-white"
+                    />
+                  ))}
                 </Link>
-              </dd>
-            </div>
-          ) : null}
-          <div>
-            <dt className="text-xs tracking-wide text-stone-400 uppercase">Current plan</dt>
-            <dd className="mt-1">
-              <span
-                className={
-                  tier === "PREMIUM" ? "font-medium text-amber-800" : "font-medium text-emerald-800"
-                }
-              >
-                {tier === "PREMIUM" ? "Premium" : "Free"}
-              </span>
-              <Link
-                href={ROUTES.LIBRARY_PROFILE_PLAN}
-                className="ml-2 text-sm text-stone-600 underline hover:text-stone-900"
-              >
-                View plan
-              </Link>
-            </dd>
-          </div>
-        </dl>
-      </section>
+              }
+            />
+            <Row
+              icon={Star}
+              label="Current plan"
+              value={tier === "PREMIUM" ? "Premium" : "Free"}
+              chip={libPlanChip[tier === "PREMIUM" ? "PREMIUM" : "FREE"]}
+              extra={
+                <Link
+                  href={ROUTES.LIBRARY_PROFILE_PLAN}
+                  className={libButton("secondary", "sm", "h-8 px-3.5 text-xs")}
+                >
+                  View plan
+                </Link>
+              }
+            />
+          </dl>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Row({
+  icon: Icon,
+  label,
+  value,
+  extra,
+  chip,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  extra?: React.ReactNode;
+  /** Shows the value as a coloured chip (the plan). */
+  chip?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <span className="bg-lib-violet-soft text-lib-violet grid h-10 w-10 flex-none place-items-center rounded-full">
+        <Icon aria-hidden className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <dt className={libEyebrow}>{label}</dt>
+        <dd className="text-lib-ink mt-0.5 truncate text-sm font-semibold">
+          {chip ? <span className={cn(libChip, chip, "text-xs")}>{value}</span> : value}
+        </dd>
+      </div>
+      {extra}
     </div>
   );
 }

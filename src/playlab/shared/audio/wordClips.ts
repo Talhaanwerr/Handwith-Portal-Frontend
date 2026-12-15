@@ -190,6 +190,7 @@ const WORD_CLIPS: Readonly<Record<string, string>> = {
   sky: "word-sky",
   small: "word-small",
   snake: "name-snake",
+  shirt: "word-shirt",
   sock: "word-sock",
   soup: "name-soup",
   spoon: "blend-word-level3-spoon",

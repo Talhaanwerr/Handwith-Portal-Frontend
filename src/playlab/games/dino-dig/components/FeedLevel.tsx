@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
@@ -11,23 +10,28 @@ import { useScheduler } from "@shared/hooks/useScheduler";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
 import { playClickSound, playCorrectSound, playIncorrectSound, playChime } from "@shared/audio/sfx";
 import { playClip, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
-import { shuffle } from "@shared/utils/random";
 import { toRootPoint } from "@shared/utils/pointer";
 import {
   ALPHABET,
+  seededOrder,
   FEED_TOTAL,
   FEED_DECOY_OFFSETS,
   decoysFor,
 } from "@games/dino-dig/constants/rounds";
 import { DinoBackdrop } from "@games/dino-dig/components/DinoBackdrop";
-import { displayLetter, type LetterCase } from "@games/dino-dig/store/dinoStore";
+import { displayLetter, useDinoStore, type LetterCase } from "@games/dino-dig/store/dinoStore";
 import { CAST, LetterStone, type DinoMood } from "@games/dino-dig/components/DinoArt";
 
 interface FeedLevelProps {
   /** BIG or small letters — display only; data stays canonical uppercase. */
   letterCase: LetterCase;
+  /** Which feed session of this visit — seeds the menu's mix. */
+  run: number;
   onComplete: (letters: string[]) => void;
 }
+
+/** How long a correct stone flies into the mouth (s). */
+const FLIGHT_S = 0.35;
 
 /** Chomp beat before the next dino steps up to ask. */
 const NEXT_AFTER_MS = 1100;
@@ -43,10 +47,10 @@ const NEXT_AFTER_MS = 1100;
  * seven cast members steps up. Ten letters, shuffled fresh each session, no
  * repeats, no fail state — a wrong stone just wobbles and stays.
  */
-export function FeedLevel({ letterCase, onComplete }: FeedLevelProps) {
+export function FeedLevel({ letterCase, run, onComplete }: FeedLevelProps) {
   /** The letter as the child sees it. */
   const show = (l: string) => displayLetter(l, letterCase);
-  const router = useRouter();
+  const setScreen = useDinoStore((s) => s.setScreen);
   const [fed, setFed] = useState(0);
   const [locked, setLocked] = useState(false);
   const [wrongLetter, setWrongLetter] = useState<string | null>(null);
@@ -72,18 +76,22 @@ export function FeedLevel({ letterCase, onComplete }: FeedLevelProps) {
   const confirmRef = useRef<Promise<void>>(Promise.resolve());
   useStopVoiceOnLeave();
 
-  /** This session's menu: ten letters, shuffled once per mount, no repeats. */
-  const menu = useMemo(() => shuffle([...ALPHABET]).slice(0, FEED_TOTAL), []);
+  /** This session's menu: ten letters, mixed per session, no repeats. */
+  const menu = useMemo(() => seededOrder(ALPHABET, run + 1).slice(0, FEED_TOTAL), [run]);
   const servingIndex = Math.min(fed, FEED_TOTAL - 1);
   const target = menu[servingIndex];
   const feeder = CAST[servingIndex % CAST.length];
   const Feeder = feeder.Art;
   const findClip = `hunt-find-${target.toLowerCase()}`;
 
-  /** Four stones: the answer plus three far-away decoys, shuffled. */
+  /** Four stones: the answer plus three far-away decoys, in a mixed order. */
   const candidates = useMemo(
-    () => shuffle([target, ...decoysFor(target, FEED_DECOY_OFFSETS)]),
-    [target]
+    () =>
+      seededOrder(
+        [target, ...decoysFor(target, FEED_DECOY_OFFSETS)],
+        run * 41 + servingIndex + 1000
+      ),
+    [target, run, servingIndex]
   );
 
   // Each serving announces itself: "Find the letter X!"
@@ -152,6 +160,9 @@ export function FeedLevel({ letterCase, onComplete }: FeedLevelProps) {
         const from = toRootPoint(rootRef.current, r.left + r.width / 2, r.top + r.height / 2);
         const to = toRootPoint(rootRef.current, d.left + d.width / 2, d.top + d.height * 0.55);
         setFlying({ letter, fx: from.x, fy: from.y, tx: to.x, ty: to.y });
+        // land on a timer too, in case the flight never reports done;
+        // swallow() itself makes sure a serving is eaten only once
+        schedule(() => swallow(letter), FLIGHT_S * 1000 + 150);
       } else {
         swallow(letter); // ref unavailable — swallow instantly rather than stall
       }
@@ -176,7 +187,9 @@ export function FeedLevel({ letterCase, onComplete }: FeedLevelProps) {
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to the splash (router.back() did nothing in a fresh
+            // tab) — the game's mode picker, or the lesson's home
+            setScreen("splash");
           }}
         />
         <div className="shadow-soft flex min-h-[44px] items-center rounded-full bg-white/85 px-4">
@@ -232,7 +245,9 @@ export function FeedLevel({ letterCase, onComplete }: FeedLevelProps) {
           </div>
         </motion.button>
 
-        <AnimatePresence mode="wait">
+        {/* popLayout, not mode="wait": the old bubble leaves out of flow
+            while the next one pops in */}
+        <AnimatePresence mode="popLayout">
           {!celebrating && (
             <motion.div
               key={`${servingIndex}-bubble`}
@@ -286,10 +301,10 @@ export function FeedLevel({ letterCase, onComplete }: FeedLevelProps) {
           lands — sound with the visual, not with the tap. */}
       {flying && (
         <motion.div
-          className="pointer-events-none absolute z-40"
-          initial={{ left: flying.fx, top: flying.fy }}
-          animate={{ left: flying.tx, top: flying.ty }}
-          transition={{ duration: 0.35, ease: [0.2, 0.8, 0.3, 1] }}
+          className="pointer-events-none absolute top-0 left-0 z-40"
+          initial={{ x: flying.fx, y: flying.fy }}
+          animate={{ x: flying.tx, y: flying.ty }}
+          transition={{ duration: FLIGHT_S, ease: [0.2, 0.8, 0.3, 1] }}
           onAnimationComplete={() => swallow(flying.letter)}
           aria-hidden="true"
         >

@@ -1,50 +1,65 @@
 "use client";
 
-import {
-  createContext,
-  createElement,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
-
-/** How long a child may sit without touching before the teaching hand shows
- *  them the next move. One number for every drag game in PlayLab. */
-export const IDLE_HAND_MS = 7000;
-/** The same wait on a child's FIRST play (inside `<FirstPlayHand on>`): the
- *  hand shows the move almost at once, before the child has to get stuck. */
-export const FIRST_PLAY_HAND_MS = 1800;
-
-const FirstPlay = createContext(false);
+import { Fragment, createElement, useEffect, useState, type ReactNode } from "react";
 
 /**
- * The automatic hand for a first play: every idle hand inside an `on`
- * provider fires after FIRST_PLAY_HAND_MS instead of IDLE_HAND_MS, so the
- * very first round demonstrates each move by itself. Games wrap their first
- * round in it (the NgShell kit does it for `guided` games); outside it the
- * hand keeps its normal 7 s wait.
+ * WHEN THE TEACHING HAND SHOWS — one rule for every game in PlayLab:
+ *
+ *   • the FIRST hint of a game (or lesson) shows at once, one time only —
+ *     the child sees the very first move demonstrated straight away;
+ *   • every hint after that waits until the child has not touched the
+ *     screen for IDLE_HAND_MS (10 s).
+ *
+ * "A game" is one mount of it: `useGameSession` calls `resetHandSession()`
+ * when a game opens, so every game and every lesson gets its one instant
+ * hint. Games that time a hand themselves use `handDelay()` for the wait and
+ * call `markHandShown()` when their hand appears.
  */
-export function FirstPlayHand({ on, children }: { on: boolean; children: ReactNode }) {
-  return createElement(FirstPlay.Provider, { value: on }, children);
+export const IDLE_HAND_MS = 10_000;
+
+let shownThisSession = false;
+
+/** A game has just opened: its first hint shows at once again. */
+export function resetHandSession(): void {
+  shownThisSession = false;
+}
+
+/** How long to wait before showing a hint now: 0 for the game's very first
+ *  hint, IDLE_HAND_MS for every one after it. */
+export function handDelay(): number {
+  return shownThisSession ? IDLE_HAND_MS : 0;
+}
+
+/** A hint is on screen: every later one waits the full idle time. */
+export function markHandShown(): void {
+  shownThisSession = true;
 }
 
 /**
- * The idle teaching hand's clock, shared by every drag game.
+ * Kept for the games that wrap their first round in it; the instant first
+ * hint is now the rule for every game, so it only passes its children on.
+ */
+export function FirstPlayHand({ children }: { on?: boolean; children: ReactNode }) {
+  return createElement(Fragment, null, children);
+}
+
+/**
+ * The idle teaching hand's clock, shared by every drag and tap game.
  *
- * Returns true once the child has not touched the screen for `ms` while
- * `armed` (the board is waiting for a move — not mid-drag, not celebrating).
- * Any touch anywhere hides the hand again and restarts the clock, and so does
- * a change of `resetKey` (pass the round or the number of pieces placed, so
- * the clock starts over after every move). The game decides WHAT the hand
- * demonstrates — usually the next unplaced piece to its target — and mounts
- * the shared `TeachingHand` while this is true:
+ * Returns true once the board is waiting for a move (`armed`) and the wait is
+ * over: at once for the game's first hint, after IDLE_HAND_MS without a touch
+ * for every later one. Any touch anywhere hides the hand again and restarts
+ * the clock, and so does a change of `resetKey` (pass the round or the number
+ * of pieces placed, so the clock starts over after every move). The game
+ * decides WHAT the hand demonstrates and mounts the shared `TeachingHand`
+ * while this is true:
  *
  *   const idle = useIdleHand(phase === "play" && !dragging, placed.size);
  *   {idle && next && <TeachingHand fx={…} fy={…} tx={…} ty={…} />}
+ *
+ * The third argument is ignored: every game follows the same rule.
  */
-export function useIdleHand(armed: boolean, resetKey?: unknown, ms: number = IDLE_HAND_MS) {
-  const delay = useContext(FirstPlay) ? Math.min(ms, FIRST_PLAY_HAND_MS) : ms;
+export function useIdleHand(armed: boolean, resetKey?: unknown, _ms?: number) {
   const [touches, setTouches] = useState(0);
   // Which wait the timer last fired for. A touch or a new resetKey starts a
   // new wait, so a hand fired for an older one simply stops matching — no
@@ -60,9 +75,12 @@ export function useIdleHand(armed: boolean, resetKey?: unknown, ms: number = IDL
 
   useEffect(() => {
     if (!armed) return;
-    const t = setTimeout(() => setFiredFor(wait), delay);
+    const t = setTimeout(() => {
+      markHandShown();
+      setFiredFor(wait);
+    }, handDelay());
     return () => clearTimeout(t);
-  }, [armed, wait, delay]);
+  }, [armed, wait]);
 
   return armed && firedFor === wait;
 }

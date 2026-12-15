@@ -32,7 +32,9 @@ const contentSecurityPolicy = [
   "font-src 'self' data: https://fonts.gstatic.com",
   isProd ? "script-src 'self' 'unsafe-inline'" : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  `connect-src 'self'${apiConnectOrigin() ? ` ${apiConnectOrigin()}` : ""}${isProd ? "" : " ws: wss:"}`,
+  // game music is built in memory as a blob: WAV and played through <audio>
+  "media-src 'self' blob: data:",
+  `connect-src 'self' blob:${apiConnectOrigin() ? ` ${apiConnectOrigin()}` : ""}${isProd ? "" : " ws: wss:"}`,
 ].join("; ");
 
 const nextConfig: NextConfig = {

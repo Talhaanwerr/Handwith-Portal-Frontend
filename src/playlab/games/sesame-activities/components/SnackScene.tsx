@@ -8,14 +8,8 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { cssVars } from "@shared/styles/cssVars";
 import { playClickSound, playCorrectSound, playStarPop, playThudSound } from "@shared/audio/sfx";
 import { clipText, playClip } from "@shared/audio/voice";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import {
-  BoArt,
-  CrossMark,
-  PlateArt,
-  RubyArt,
-  WindowArt,
-} from "@games/sesame-activities/components/SesameArt";
+import { Picture } from "@shared/art/PictureArt";
+import { BoArt, CrossMark, PlateArt, RubyArt, WindowArt } from "@shared/art/SesameArt";
 import { CheerPop, SceneHud, type RoundProps } from "@games/sesame-activities/components/SceneHud";
 import {
   PAL_NAMES,
@@ -24,7 +18,7 @@ import {
   snackClip,
   snackWrongClip,
   snackYumClip,
-} from "@games/sesame-activities/constants/content";
+} from "@shared/art/sesame-activities/content";
 
 const ADVANCE_MS = 1500;
 const FLY_MS = 620;

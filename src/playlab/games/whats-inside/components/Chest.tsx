@@ -2,7 +2,7 @@
 
 import { memo, useId, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { P } from "@shared/components/pirate/palette";
+import { P } from "@shared/worlds/pirate/palette";
 
 /**
  * A TREASURE CHEST THAT HOLDS A TOY — the Pirate theme's `TreasureChest`

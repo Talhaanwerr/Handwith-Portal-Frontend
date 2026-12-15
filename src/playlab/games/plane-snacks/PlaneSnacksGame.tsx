@@ -1,10 +1,10 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import { createModuleStore } from "@games/number-groups/store/createModuleStore";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { CabinWorld } from "@games/plane-seats/components/CabinWorld";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { CabinWorld } from "@shared/kits/plane/components/CabinWorld";
 import { MODULES, MODULE_IDS, VOICE, type ModuleId } from "@games/plane-snacks/constants/rounds";
 import { ModuleMini } from "@games/plane-snacks/components/SnackMinis";
 import { SnackRound } from "@games/plane-snacks/components/SnackRound";

@@ -8,6 +8,7 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSafariStore, type SafariScreen } from "@games/number-safari/store/numberSafariStore";
 import { RUNS, runLength, starsFor, type Difficulty } from "@games/number-safari/constants/levels";
@@ -51,17 +52,25 @@ export function NumberSafariGame() {
   const { screen, difficulty, levelIndex, misses, best, setScreen, beginRun, nextLevel, addMiss } =
     useSafariStore();
 
+  /** Opened as ONE LESSON (one safari): it opens on the title like the whole
+   *  game, and the title's Play (after the card) goes straight into it. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey && lessonKey in RUNS ? (lessonKey as Difficulty) : undefined;
+
   const total = runLength(difficulty);
   const levels = RUNS[difficulty];
   const level = levels[Math.min(levelIndex, total - 1)];
 
   const handlePop = useCallback(
     (bucket: string) => {
-      if (bucket === "menu") setScreen("splash");
+      // a lesson has no safari picker: its title is its home
+      if (lesson && (bucket === "menu" || bucket === "pick")) setScreen("splash");
+      else if (lesson && difficulty !== lesson) beginRun(lesson);
+      else if (bucket === "menu") setScreen("splash");
       else if (bucket === "pick") setScreen("pick");
       else if (bucket === "play") setScreen(levelIndex >= total ? "complete" : "play");
     },
-    [setScreen, levelIndex, total]
+    [setScreen, beginRun, difficulty, levelIndex, total, lesson]
   );
 
   useGameSession({
@@ -92,7 +101,10 @@ export function NumberSafariGame() {
           <AnimatePresence mode="sync" initial={false}>
             {screen === "splash" && (
               <motion.div key="splash" className="ns-screen" {...SLIDE}>
-                <SplashScreen onStart={() => setScreen("pick")} onExitPortal={exitPortal} />
+                <SplashScreen
+                  onStart={() => (lesson ? gate(() => pick(lesson), lesson) : setScreen("pick"))}
+                  onExitPortal={exitPortal}
+                />
               </motion.div>
             )}
 
@@ -128,7 +140,7 @@ export function NumberSafariGame() {
                   difficulty={difficulty}
                   stars={Math.max(starsFor(misses), best[difficulty] ?? 0)}
                   onAgain={() => pick(difficulty)}
-                  onChoose={() => setScreen("pick")}
+                  onChoose={lesson ? undefined : () => setScreen("pick")}
                   onExitPortal={exitPortal}
                 />
               </motion.div>
@@ -141,18 +153,18 @@ export function NumberSafariGame() {
             presses the one button that says where it goes. */}
         {screen === "play" && (
           <>
-            {/* Back goes home to the safari picker from ANY level — stepping
-                back one level at a time read to children as the game going
-                backwards, not as a way out */}
+            {/* Back goes home to the safari picker (a lesson's title) from ANY
+                level — stepping back one level at a time read to children as
+                the game going backwards, not as a way out */}
             <NavPillButton
               label="Back"
-              ariaLabel="Back to choosing a safari"
+              ariaLabel={lesson ? "Back to the Number Safari title" : "Back to choosing a safari"}
               tone="jungle"
               surface="strong"
               pinned
               onClick={() => {
                 playClickSound();
-                setScreen("pick");
+                setScreen(lesson ? "splash" : "pick");
               }}
             />
             <button

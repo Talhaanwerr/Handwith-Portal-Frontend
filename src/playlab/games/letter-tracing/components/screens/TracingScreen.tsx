@@ -2,10 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, useAnimate, AnimatePresence } from "framer-motion";
-import {
-  TracingCanvas,
-  type TracingPhase,
-} from "@games/letter-tracing/components/tracing/TracingCanvas";
+import { TracingCanvas, type TracingPhase } from "@shared/kits/tracing/components/TracingCanvas";
 import { CelebrationSparkles } from "@shared/components/animations/Sparkles";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { StarRow } from "@shared/components/ui/StarRow";
@@ -16,8 +13,7 @@ import {
   type AnchorMode,
 } from "@games/letter-tracing/components/ui/AnchorWordCard";
 import { useAudio } from "@games/letter-tracing/hooks/useAudio";
-import { stopVoice } from "@shared/audio/voice";
-import type { LetterDefinition, PracticeMode } from "@games/letter-tracing/types";
+import type { LetterDefinition, PracticeMode } from "@shared/kits/tracing/types";
 
 interface TracingScreenProps {
   letter: LetterDefinition;
@@ -94,7 +90,7 @@ export function TracingScreen({ letter, mode, onComplete, onHome }: TracingScree
   //  1. React StrictMode mounts every component twice in development. The old
   //     code guarded with a `hasAutoPlayed` ref so the second mount would not
   //     replay — but refs SURVIVE that remount while the cleanup still ran,
-  //     and useAudio's cleanup calls stopVoice(). So the first mount's "A" was
+  //     and useAudio's cleanup stopped the voice. So the first mount's "A" was
   //     killed mid-word and the second mount refused to start over: the child
   //     heard only "apple". The guard is gone; the effect is now idempotent
   //     the way an effect should be — cleanup stops the voice, the re-run
@@ -142,10 +138,11 @@ export function TracingScreen({ letter, mode, onComplete, onHome }: TracingScree
     // settles). Comfortably longer than the longest real intro.
     const failsafe = setTimeout(finishIntro, 9000);
 
+    // stopping on leave is useAudio's (useStopVoiceOnLeave): screens cross-fade, so
+    // a plain stopVoice() here cut off the next screen's first line
     return () => {
       cancelled = true;
       clearTimeout(failsafe);
-      stopVoice();
     };
   }, [letter.letter, speakLetterIntro, sayWatchMe]);
 
@@ -378,17 +375,21 @@ export function TracingScreen({ letter, mode, onComplete, onHome }: TracingScree
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.2 }}
       >
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={caption}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            className="font-rounded text-plum/60 text-center text-sm font-semibold md:text-base"
-          >
-            {caption}
-          </motion.p>
-        </AnimatePresence>
+        {/* old and new caption cross-fade in the same grid cell (no
+            mode="wait", which can strand a leaving caption) */}
+        <div className="grid w-full place-items-center">
+          <AnimatePresence>
+            <motion.p
+              key={caption}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              className="font-rounded text-plum/60 col-start-1 row-start-1 text-center text-sm font-semibold md:text-base"
+            >
+              {caption}
+            </motion.p>
+          </AnimatePresence>
+        </div>
       </motion.div>
     </div>
   );

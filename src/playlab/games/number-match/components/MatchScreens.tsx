@@ -2,13 +2,8 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import {
-  ROUNDS_PER_PAGE,
-  STICKERS,
-  TOTAL_ROUNDS,
-  pageOf,
-} from "@games/number-match/constants/rounds";
-import { Sticker, ThingArt } from "@games/number-match/components/MatchArt";
+import { ROUNDS_PER_PAGE, STICKERS, TOTAL_ROUNDS, pageOf } from "@shared/art/numbers/matchRounds";
+import { Sticker, ThingArt } from "@shared/art/numbers/MatchArt";
 import { Pal } from "@games/number-match/components/Pal";
 import { BookPage } from "@games/number-match/components/StickerBook";
 import { Button } from "@shared/components/ui/Button";

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ANCHOR_ART } from "@games/letter-tracing/components/illustrations/AnchorArt";
-import { getLetterWord } from "@games/letter-tracing/constants/phonics";
+import { ANCHOR_ART } from "@shared/kits/tracing/components/AnchorArt";
+import { getLetterWord } from "@shared/kits/tracing/constants/phonics";
 
 export type AnchorMode = "hidden" | "hero" | "docked";
 

@@ -6,8 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { libraryAuthApi } from "@/features/library/auth-api";
 import { ApiError } from "@/lib/api-error";
 import { ROUTES } from "@/constants";
-import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle2, AlertCircle, Mail } from "lucide-react";
+import { AuthPanelHead } from "@/features/library/components/AuthPanelHead";
+import { cn } from "@/lib/utils";
+import { libButton, libLink, libPanel } from "@/features/library/theme";
 
 type Status = "pending" | "verifying" | "success" | "error";
 
@@ -100,8 +102,8 @@ function VerifyEmailContent() {
   if (status === "verifying") {
     return (
       <div className="flex flex-col items-center gap-4 py-6 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-stone-700" />
-        <p className="text-sm text-stone-500">Verifying your email…</p>
+        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+        <p className="text-lib-ink/60 text-sm font-semibold">Verifying your email…</p>
       </div>
     );
   }
@@ -109,16 +111,24 @@ function VerifyEmailContent() {
   if (status === "pending") {
     return (
       <div className="flex flex-col items-center gap-4 py-4 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
-          <Mail className="h-6 w-6 text-amber-700" />
-        </div>
-        <h2 className="text-lg font-semibold text-stone-900">Check your email</h2>
-        <p className="text-sm text-stone-500">
-          We sent a verification link. Open it to activate your library account, then sign in to add
-          a child profile.
-        </p>
-        {resendMessage && <p className="text-sm text-stone-600">{resendMessage}</p>}
-        <Button variant="outline" disabled={isResending} onClick={handleResend}>
+        <AuthPanelHead
+          as="h2"
+          icon={<Mail className="h-6 w-6" />}
+          tone="orange"
+          title="Check your email"
+          lead="We sent a verification link. Open it to activate your library account, then sign in to add a child profile."
+        />
+        {resendMessage && (
+          <p className="bg-lib-cream text-lib-ink rounded-2xl px-4 py-2.5 text-sm font-semibold">
+            {resendMessage}
+          </p>
+        )}
+        <button
+          type="button"
+          className={libButton("secondary", "md")}
+          disabled={isResending}
+          onClick={handleResend}
+        >
           {isResending ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -127,10 +137,13 @@ function VerifyEmailContent() {
           ) : (
             "Resend verification email"
           )}
-        </Button>
-        <Link href={ROUTES.LIBRARY_LOGIN} className="text-sm text-stone-500 hover:text-stone-800">
-          Already verified? Log in
-        </Link>
+        </button>
+        <p className="text-lib-ink/65 text-sm">
+          Already verified?{" "}
+          <Link href={ROUTES.LIBRARY_LOGIN} className={libLink}>
+            Log in
+          </Link>
+        </p>
       </div>
     );
   }
@@ -138,15 +151,15 @@ function VerifyEmailContent() {
   if (status === "success") {
     return (
       <div className="flex flex-col items-center gap-4 py-4 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
-          <CheckCircle2 className="h-6 w-6 text-green-600" />
-        </div>
-        <h2 className="text-lg font-semibold text-stone-900">Email verified!</h2>
-        <p className="text-sm text-stone-500">
-          Sign in to continue, then you can add a child profile and start playing.
-        </p>
-        <Link href={ROUTES.LIBRARY_LOGIN}>
-          <Button className="mt-2">Sign in</Button>
+        <AuthPanelHead
+          as="h2"
+          icon={<CheckCircle2 className="h-6 w-6" />}
+          tone="neon"
+          title="Email verified!"
+          lead="Sign in to continue, then you can add a child profile and start playing."
+        />
+        <Link href={ROUTES.LIBRARY_LOGIN} className={libButton("primary", "lg", "mt-1 px-8")}>
+          Sign in
         </Link>
       </div>
     );
@@ -154,13 +167,15 @@ function VerifyEmailContent() {
 
   return (
     <div className="flex flex-col items-center gap-4 py-4 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-        <AlertCircle className="h-6 w-6 text-red-600" />
-      </div>
-      <h2 className="text-lg font-semibold text-stone-900">Verification failed</h2>
-      <p className="text-sm text-stone-500">{errorMessage}</p>
-      <Link href={ROUTES.LIBRARY_LOGIN}>
-        <Button variant="outline">Back to log in</Button>
+      <AuthPanelHead
+        as="h2"
+        icon={<AlertCircle className="h-6 w-6" />}
+        tone="white"
+        title="Verification failed"
+        lead={errorMessage}
+      />
+      <Link href={ROUTES.LIBRARY_LOGIN} className={libButton("secondary", "md")}>
+        Back to log in
       </Link>
     </div>
   );
@@ -168,11 +183,11 @@ function VerifyEmailContent() {
 
 export default function LibraryVerifyEmailPage() {
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-8">
+    <div className={cn(libPanel, "mx-auto max-w-md p-7 sm:p-8")}>
       <Suspense
         fallback={
           <div className="flex justify-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin text-stone-700" />
+            <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
           </div>
         }
       >

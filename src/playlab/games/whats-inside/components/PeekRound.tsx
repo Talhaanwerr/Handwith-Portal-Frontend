@@ -8,12 +8,12 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import type { RootPoint } from "@shared/utils/pointer";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { Picture } from "@shared/art/PictureArt";
+import { CrossMark } from "@shared/art/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { Chest, Sparkles } from "@games/whats-inside/components/Chest";
 import { CoveWorld } from "@games/whats-inside/components/WsiWorld";
 import {

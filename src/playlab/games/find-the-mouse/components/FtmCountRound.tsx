@@ -4,11 +4,12 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { playCorrectSound, playIncorrectSound, playKnockSound } from "@shared/audio/sfx";
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
+import { CrossMark } from "@shared/art/CrossMark";
 import { Burrow, type HeadState } from "@games/find-the-mouse/components/Burrow";
 import { FtmStage } from "@games/find-the-mouse/components/FtmStage";
 import { BURROWS, COUNT_MAX, countRound } from "@games/find-the-mouse/constants/scene";
-import { shake } from "@games/find-the-mouse/utils/shake";
+import { shake } from "@shared/utils/shake";
+import { wait } from "@shared/utils/wait";
 
 const READY_MS = 700;
 const SOLVED_MS = 1700;
@@ -19,8 +20,6 @@ const NUMBER_CLIPS = ["number-1", "number-2", "number-3", "number-4", "number-5"
 /** The round's prompt; the first round also says how to count. */
 const FIRST_LINES = ["mouse-how-many", "mouse-tap-each"];
 const LINES = ["mouse-how-many"];
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 interface FtmCountRoundProps {
   round: number;

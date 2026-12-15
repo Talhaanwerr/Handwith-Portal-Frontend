@@ -1,7 +1,7 @@
 "use client";
 
 import { cssVars } from "@shared/styles/cssVars";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { EngineArt } from "@games/rhyme-train/components/TrainArt";
 import { PAINT, type ModuleId } from "@games/rhyme-train/constants/rounds";
 

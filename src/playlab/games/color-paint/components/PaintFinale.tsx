@@ -7,9 +7,9 @@ import { CelebrationSparkles } from "@shared/components/animations/Sparkles";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { playCelebrationSound } from "@shared/audio/sfx";
 import { playClip, clipText, stopVoice } from "@shared/audio/voice";
-import { CandyScene, Bee } from "@games/letter-treats/components/CandyScene";
+import { CandyScene, Bee } from "@shared/worlds/CandyScene";
 import { ACTIVITIES, ART_BOX } from "@games/color-paint/constants/activities";
-import { PAINT_COLORS, RAINBOW_ORDER, OUTLINE_INK } from "@games/color-paint/constants/colors";
+import { PAINT_COLORS, RAINBOW_ORDER, OUTLINE_INK } from "@shared/art/paintColors";
 import { ObjectOutline } from "@games/color-paint/components/ObjectOutline";
 
 /** The finale's own cheer — the one that says what just happened. */

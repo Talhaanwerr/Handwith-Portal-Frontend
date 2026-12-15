@@ -1,6 +1,6 @@
-import type { Brick, BrickKind } from "@games/brick-lab/engine/geometry";
-import { fits, occupancy, type Plate } from "@games/brick-lab/engine/world";
-import { B, STEP_MODELS } from "./models";
+import type { Brick, BrickKind } from "@shared/kits/bricks/geometry";
+import { fits, occupancy, type Plate } from "@shared/kits/bricks/world";
+import { B, STEP_MODELS } from "@shared/kits/bricks/constants/models";
 
 /**
  * COPY THE DESIGN — the guided Brick Lab activity. The child picks a design,

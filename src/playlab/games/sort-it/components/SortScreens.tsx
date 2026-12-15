@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { BigSmallPal } from "@games/sort-it/components/BigSmallPal";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { Confetti } from "@shared/components/game/Confetti";
@@ -9,7 +9,7 @@ import { FloatingClouds } from "@shared/components/animations/FloatingClouds";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
-import { MODULES, TOTAL_ACTIVITIES, type Rule } from "@games/sort-it/constants/activities";
+import { MODULES, type Rule } from "@games/sort-it/constants/activities";
 
 /**
  * The way in. The title screen shows the game itself — two boards with a thing
@@ -153,9 +153,12 @@ export function ModuleScreen({
  *  ways on. No stars here — a sorting round cannot be failed, so a score would
  *  be inventing a judgement the activity never makes. */
 export function AllDone({
+  boards,
   onAgain,
   onExitPortal,
 }: {
+  /** How many boards the module just finished had. */
+  boards: number;
   onAgain: () => void;
   onExitPortal: () => void;
 }) {
@@ -172,7 +175,7 @@ export function AllDone({
       >
         <h2 className="so-done-title font-rounded font-black">All sorted!</h2>
         <p className="so-done-line font-rounded font-bold">
-          {TOTAL_ACTIVITIES} boards, every thing in its place
+          {boards} boards, every thing in its place
         </p>
         <div className="so-done-buttons">
           <button

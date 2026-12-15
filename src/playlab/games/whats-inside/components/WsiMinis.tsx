@@ -1,6 +1,6 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { Chest } from "@games/whats-inside/components/Chest";
 import { OPEN_LID, PEEKS, PEEK_LIDS, type ModuleId } from "@games/whats-inside/constants/rounds";
 

@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { asRecord } from "@shared/utils/persisted";
 import { MODULES, ROUNDS_PER_MODULE, TOTAL_MODULES } from "@games/shape-match/constants/modules";
 
 export type ShapeScreen = "home" | "play" | "done";
@@ -62,6 +63,15 @@ export const useShapeStore = create<ShapeState>()(
       // which pictures are made is progress; where the child is right now is
       // session flow, and a refresh re-enters through the start screen
       partialize: (state) => ({ finished: state.finished }),
+      // a saved tick only counts if it names a module that still exists
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted)?.finished;
+        const ids = new Set(MODULES.map((m) => m.id));
+        const finished = Array.isArray(saved)
+          ? [...new Set(saved.filter((id): id is string => typeof id === "string" && ids.has(id)))]
+          : [];
+        return { ...current, finished };
+      },
     }
   )
 );

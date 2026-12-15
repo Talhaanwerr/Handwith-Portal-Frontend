@@ -1,0 +1,57 @@
+[
+  {
+    "id": "pn-welcome",
+    "file": "/audio/paint-number/welcome.mp3",
+    "text": "Welcome to Paint by Number!"
+  },
+  {
+    "id": "pn-done",
+    "file": "/audio/paint-number/done.mp3",
+    "text": "You painted it all!"
+  },
+  {
+    "id": "pn-mode-dots",
+    "file": "/audio/paint-number/mode-dots.mp3",
+    "text": "Match the dot! Paint each part with the colour of its dot."
+  },
+  {
+    "id": "pn-mode-numbers",
+    "file": "/audio/paint-number/mode-numbers.mp3",
+    "text": "Numbers one to five! Find the number, then paint."
+  },
+  {
+    "id": "pn-mode-mosaic",
+    "file": "/audio/paint-number/mode-mosaic.mp3",
+    "text": "Numbers one to ten! Find the hidden picture."
+  },
+  {
+    "id": "pn-tap-dots",
+    "file": "/audio/paint-number/tap-dots.mp3",
+    "text": "Pick the colour of a dot. Then tap that part!"
+  },
+  {
+    "id": "pn-tap-numbers",
+    "file": "/audio/paint-number/tap-numbers.mp3",
+    "text": "Pick a number. Then tap the part with that number!"
+  },
+  {
+    "id": "pn-tap-mosaic",
+    "file": "/audio/paint-number/tap-mosaic.mp3",
+    "text": "Pick a number. Then tap a square with that number!"
+  },
+  {
+    "id": "pn-try-dot",
+    "file": "/audio/paint-number/try-dot.mp3",
+    "text": "Oops! Look at the dot."
+  },
+  {
+    "id": "pn-try-number",
+    "file": "/audio/paint-number/try-number.mp3",
+    "text": "Oops! Look at the number."
+  },
+  {
+    "id": "pn-pick-first",
+    "file": "/audio/paint-number/pick-first.mp3",
+    "text": "First pick a paint pot!"
+  }
+]

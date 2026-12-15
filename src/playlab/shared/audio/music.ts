@@ -219,6 +219,7 @@ export function stopMusic(): void {
 /** Voice narration ducking — lowers music under speech, restores after. */
 export function duckMusic(on: boolean): void {
   ducked = on;
-  if (!track || !track.playing()) return;
+  // stopped (or fading out to stop): never fade it back up
+  if (!track || !started || !track.playing()) return;
   track.fade(track.volume(), on ? DUCKED_VOLUME : MUSIC_VOLUME, 180);
 }

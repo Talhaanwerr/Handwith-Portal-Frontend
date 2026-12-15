@@ -9,7 +9,7 @@ import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { playPickUpSound, playSnapSound } from "@shared/audio/sfx";
 import type { RootPoint } from "@shared/utils/pointer";
-import { centreIn } from "@games/number-groups/components/NgKit";
+import { centreIn } from "@shared/kits/ng/components/NgKit";
 
 /** How long a sock takes to settle onto its peg, or to glide home. */
 const SNAP_MS = 240;

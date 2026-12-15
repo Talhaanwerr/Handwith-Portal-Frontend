@@ -5,6 +5,7 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
 import { useDinoStore, type LetterCase } from "@games/dino-dig/store/dinoStore";
 import { DinoBackdrop } from "@games/dino-dig/components/DinoBackdrop";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
  * BIG LETTERS / small letters — the same two-plate case picker Space ABC and
@@ -18,6 +19,8 @@ import { DinoBackdrop } from "@games/dino-dig/components/DinoBackdrop";
 export function DinoCaseSelect() {
   const { mode, setScreen, pickCase } = useDinoStore();
 
+  /** One lesson of the game: Back goes to the lesson's home, the splash. */
+  const inLesson = !!useGameLesson();
   const pick = (c: LetterCase) => {
     playClickSound();
     pickCase(c);
@@ -34,7 +37,7 @@ export function DinoCaseSelect() {
 
       <NavPillButton
         label="Back"
-        ariaLabel="Back to the game picker"
+        ariaLabel={inLesson ? "Back to the start" : "Back to the game picker"}
         tone="dino"
         surface="strong"
         pinned

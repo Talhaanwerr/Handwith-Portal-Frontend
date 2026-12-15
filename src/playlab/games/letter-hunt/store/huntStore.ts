@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import type { PlayMode } from "@shared/types/game";
+import { asRecord, wholeNumber, oneOf } from "@shared/utils/persisted";
 import {
   buildRun,
   jumpRunTo,
@@ -64,6 +65,14 @@ interface HuntState {
  *  component so the store never pulls React code into its module graph. */
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
+/** A saved list of completed letters, keeping only real A–Z letters once. */
+function savedLetters(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((l): l is string => typeof l === "string"))].filter((l) =>
+    LETTERS.includes(l)
+  );
+}
+
 export const useHuntStore = create<HuntState>()(
   persist(
     (set, get) => ({
@@ -122,6 +131,18 @@ export const useHuntStore = create<HuntState>()(
     }),
     {
       name: "letter-hunt-progress",
+      // what comes back is checked: the level indexes LETTERS with
+      // currentIndex, and a bad saved index crashed it
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        return {
+          ...current,
+          currentIndex: wholeNumber(saved?.currentIndex, 0, LETTERS.length - 1, 0),
+          completed: savedLetters(saved?.completed),
+          completedLower: savedLetters(saved?.completedLower),
+          letterCase: oneOf(saved?.letterCase, ["upper", "lower"] as const, "upper"),
+        };
+      },
       partialize: (s) => ({
         currentIndex: s.currentIndex,
         completed: s.completed,

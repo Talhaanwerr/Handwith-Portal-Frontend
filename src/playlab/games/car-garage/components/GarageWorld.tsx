@@ -1,9 +1,9 @@
 "use client";
 
 import { memo, useId } from "react";
-import { C } from "@shared/components/construction/palette";
-import { DirtGround, SiteSky, ToolShed } from "@shared/components/construction/SiteWorld";
-import { ToolBox, TrafficCone } from "@shared/components/construction/SiteMaterials";
+import { C } from "@shared/worlds/construction/palette";
+import { DirtGround, SiteSky, ToolShed } from "@shared/worlds/construction/SiteWorld";
+import { ToolBox, TrafficCone } from "@shared/worlds/construction/SiteMaterials";
 
 /**
  * THE GARAGE YARD — composed from the shared construction theme and drawn

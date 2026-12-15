@@ -8,8 +8,8 @@ import {
   TOTAL_ROUNDS,
   pageOf,
   type Thing,
-} from "@games/number-match/constants/rounds";
-import { Sticker, ThingArt } from "@games/number-match/components/MatchArt";
+} from "@shared/art/numbers/matchRounds";
+import { Sticker, ThingArt } from "@shared/art/numbers/MatchArt";
 import { Pal } from "@games/number-match/components/Pal";
 import { CelebrationMotif } from "@shared/components/game/CelebrationMotif";
 import { Confetti } from "@shared/components/game/Confetti";

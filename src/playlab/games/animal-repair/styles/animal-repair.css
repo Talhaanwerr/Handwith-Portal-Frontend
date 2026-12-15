@@ -2,7 +2,7 @@
  * Silly Animal Repair Shop — class prefix `arp-` (grepped clear across
  * src/playlab; every game's CSS loads on every play page, so nothing here is
  * bare). The root, screens, chrome, carried pieces and cross are Count &
- * Match's (`ng-`, number-groups.css); the room is Number Hunt's (`nh-csf`).
+ * Match's (`ng-`, ng.css (shared/kits/ng)); the room is Number Hunt's (`nh-csf`).
  * Sized in container units of the shared `.ng-root`; portrait at the bottom.
  */
 

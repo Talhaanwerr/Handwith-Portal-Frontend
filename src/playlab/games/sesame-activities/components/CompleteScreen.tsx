@@ -7,9 +7,9 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playCelebrationSound } from "@shared/audio/sfx";
 import { cheerFor } from "@shared/audio/cheers";
 import { clipText, playClip, sayAfter } from "@shared/audio/voice";
-import { BirdArt } from "@games/sesame-activities/components/SesameArt";
+import { BirdArt } from "@shared/art/SesameArt";
 import { StreetWorld } from "@games/sesame-activities/components/HomeScreen";
-import { MODULES, ROUNDS, type ModuleId } from "@games/sesame-activities/constants/content";
+import { MODULES, ROUNDS, type ModuleId } from "@shared/art/sesame-activities/content";
 
 /** The finish: back on the street, confetti, and the white star card — the
  *  cheer (shared `cheerFor()` rotation), the stars this run earned, and
@@ -24,7 +24,8 @@ export function CompleteScreen({
   moduleId: ModuleId;
   stars: number;
   onPlayAgain: () => void;
-  onChoose: () => void;
+  /** Back to the two games (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }) {
   const cheer = cheerFor(stars + 1);
@@ -72,9 +73,11 @@ export function CompleteScreen({
             >
               Play again
             </button>
-            <button className="sa-done-btn font-rounded font-black" onClick={onChoose}>
-              Choose another
-            </button>
+            {onChoose && (
+              <button className="sa-done-btn font-rounded font-black" onClick={onChoose}>
+                Choose another
+              </button>
+            )}
             <button className="sa-done-btn font-rounded font-black" onClick={onExitPortal}>
               Back to Games
             </button>

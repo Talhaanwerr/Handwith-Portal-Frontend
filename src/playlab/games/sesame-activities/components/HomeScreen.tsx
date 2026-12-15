@@ -7,21 +7,14 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import {
-  BirdArt,
-  BoArt,
-  GlossyBall,
-  PlateArt,
-  RubyArt,
-  StreetArt,
-} from "@games/sesame-activities/components/SesameArt";
+import { Picture } from "@shared/art/PictureArt";
+import { BirdArt, BoArt, GlossyBall, PlateArt, RubyArt, StreetArt } from "@shared/art/SesameArt";
 import {
   MODULE_IDS,
   MODULES,
   WELCOME_CLIP,
   type ModuleId,
-} from "@games/sesame-activities/constants/content";
+} from "@shared/art/sesame-activities/content";
 
 /** The pals' street: sky, sun, drifting clouds, a row of townhouses with
  *  trees and a lamppost, and the pavement. The home screen and the finish
@@ -79,9 +72,12 @@ function CardArt({ id }: { id: ModuleId }) {
 export function HomeScreen({
   best,
   onPick,
+  only,
 }: {
   best: Record<ModuleId, number>;
   onPick: (id: ModuleId) => void;
+  /** Opened as one lesson: only that module's card (the lesson's Play). */
+  only?: ModuleId;
 }) {
   useSayOnEnter([WELCOME_CLIP]);
   const { gate } = useHowToPlay();
@@ -116,7 +112,7 @@ export function HomeScreen({
         </motion.div>
 
         <div className="sa-cards">
-          {MODULE_IDS.map((id, i) => (
+          {MODULE_IDS.filter((id) => !only || id === only).map((id, i) => (
             <motion.button
               key={id}
               className={`sa-card sa-card--${id}`}

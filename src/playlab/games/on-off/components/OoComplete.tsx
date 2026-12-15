@@ -6,9 +6,9 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { FinaleRain, useFinaleCheer } from "@games/jigsaw-fun/components/Cheer";
+import { Teacher } from "@shared/art/Teacher";
+import { Picture } from "@shared/art/PictureArt";
+import { FinaleRain, useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
 import { Backdrop } from "@games/on-off/components/OoArt";
 import { SCENES, starsFor } from "@games/on-off/constants/scenes";
 

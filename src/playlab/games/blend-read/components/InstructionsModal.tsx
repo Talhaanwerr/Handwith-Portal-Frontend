@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { playClickSound } from "@shared/audio/sfx";
-import { playSequence } from "@shared/audio/voice";
+import { clipText, playSequence } from "@shared/audio/voice";
 import { useEffect } from "react";
 
 interface InstructionsModalProps {
@@ -54,13 +54,9 @@ export function InstructionsModal({ onClose }: InstructionsModalProps) {
         transition={{ type: "spring", stiffness: 220, damping: 20 }}
       >
         <h2 className="br-modal-title font-rounded font-black">Instructions</h2>
-        <p className="br-modal-text font-rounded font-bold">
-          Sound out the word at the top of the screen, then select the picture that matches the
-          word.
-        </p>
+        <p className="br-modal-text font-rounded font-bold">{clipText("blend-instructions")}</p>
         <p className="br-modal-hint font-rounded font-bold">
-          Hint: Click on the letter (or sound button beneath it) to hear the sound that the letter
-          makes!
+          {clipText("blend-instructions-hint")}
         </p>
       </motion.div>
     </motion.div>

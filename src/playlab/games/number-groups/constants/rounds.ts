@@ -14,7 +14,7 @@
  * (Find the Number and Group Boxes are Number Hunt's, in `@games/number-hunt`.)
  */
 
-import type { Thing } from "@games/number-match/constants/rounds";
+import type { Thing } from "@shared/art/numbers/matchRounds";
 import {
   ROUND_COUNT,
   distinct,
@@ -23,7 +23,7 @@ import {
   shuffled,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
+} from "@shared/kits/ng/constants/kit";
 
 export type ModuleId = "plates" | "cards";
 export const MODULE_IDS: readonly ModuleId[] = ["plates", "cards"];

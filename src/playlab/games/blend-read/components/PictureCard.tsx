@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Picture, type PictureId } from "@games/blend-read/components/PictureArt";
+import { Picture, type PictureId } from "@shared/art/PictureArt";
 
 export type CardState = "idle" | "wrong" | "correct";
 

@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { MODULES, boardsFor } from "@games/cvc-match/constants/words";
+import { MODULES, boardsFor } from "@shared/art/cvc-match/words";
 import { asRecord, numberMap } from "@shared/utils/persisted";
 
 /** Every board id this build has — the only keys a saved star count may use. */

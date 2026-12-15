@@ -73,6 +73,167 @@
   --ring: 224.3 76.3% 48%;
 }
 
+/* ─── Library type ─────────────────────────────────────────────────────────────
+   font-display (game names, header), font-heading (titles, buttons), body text.
+   The real families come from next/font in features/library/fonts.ts, set on
+   .library-type; these defaults only make Tailwind generate the utilities. */
+@theme {
+  --font-display: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Fredoka", ui-rounded, ui-sans-serif, sans-serif;
+}
+
+.library-type {
+  --font-display: var(--font-lib-display), "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-lib-heading), "Fredoka", ui-rounded, ui-sans-serif, sans-serif;
+  --font-sans: var(--font-lib-body), "Nunito", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Inner library pages wear the landing's type: Titan One display, Be Vietnam Pro text,
+   and page titles as big display lines (as on Browse). */
+.lib-landing {
+  --font-display:
+    var(--lp-body), system-ui, sans-serif; /* Titan One is for h1 only: small text in it reads too heavy */
+  --font-heading: var(--lp-body), system-ui, sans-serif;
+  --font-sans: var(--lp-body), system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+.lib-landing main h1 {
+  font-family: var(--lp-display), system-ui, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+}
+/* Be Vietnam Pro runs heavy: keep inner pages calmer (800/900 read as shouting) */
+.lib-landing main :is(h2, h3) {
+  font-weight: 600;
+}
+.lib-landing main :is(.font-extrabold, .font-black) {
+  font-weight: 600;
+}
+.lib-landing main .font-bold {
+  font-weight: 600;
+}
+
+/* ─── Library colours ──────────────────────────────────────────────────────────
+   The landing page's three brightest colours, one job each, with its ink and cream:
+   - violet: actions and "you are here" (buttons, links, active nav and tabs, progress);
+   - orange: the frame and Premium (word mark tag, footer, profile band, Premium chip);
+   - neon lime: highlights and wins (title marker, Free chip, finished), ink text only.
+   Colour stays on the UI; game pictures and videos keep their own. Class strings
+   that use these live in features/library/theme.ts. */
+@theme {
+  --color-lib-ink: #1b2547;
+  --color-lib-cream: #f6f6ee;
+  /* the page background: the landing orange (apricot, sky, navy and sage were tried Dec 8) */
+  --color-lib-canvas: #ff7017;
+  --color-lib-violet: #573aff;
+  --color-lib-violet-deep: #4326e0;
+  --color-lib-violet-soft: #eceaff;
+  --color-lib-orange: #ff7017;
+  --color-lib-orange-soft: #ffe9d9;
+  --color-lib-neon: #c6ff1a;
+  --color-lib-neon-soft: #efffbf;
+}
+
+/* ─── Orange canvas ────────────────────────────────────────────────────────────
+   Library pages sit on the landing orange (chosen Dec 8 over navy, sky and sage). The shell's
+   root carries `lib-page`. Orange takes ink text only, so text straight on the canvas (or on an
+   orange chip) is firmed up: faded ink such as text-lib-ink/55 becomes full ink, and violet
+   text becomes ink, since violet on orange is 2.2:1; violet links also get an underline.
+   Inside white, cream, the soft tints and the solid violet/ink pieces nothing changes. Dialogs
+   and sheets render outside <main>, so they are untouched. */
+.lib-page
+  main
+  :is([class*="text-lib-ink/"], [class~="text-lib-violet"]):not(
+    :is(
+      [class~="bg-white"],
+      [class~="bg-white/90"],
+      [class~="bg-white/95"],
+      [class~="bg-lib-cream"],
+      [class~="bg-lib-neon"],
+      [class~="bg-lib-violet-soft"],
+      [class~="bg-lib-orange-soft"],
+      [class~="bg-lib-neon-soft"],
+      [class~="bg-lib-violet"],
+      [class~="bg-lib-violet-deep"],
+      [class~="bg-lib-ink"],
+      [class~="bg-lib-ink/50"],
+      [class~="bg-lib-ink/60"],
+      [class~="bg-lib-ink/80"]
+    ),
+    :is(
+        [class~="bg-white"],
+        [class~="bg-white/90"],
+        [class~="bg-white/95"],
+        [class~="bg-lib-cream"],
+        [class~="bg-lib-neon"],
+        [class~="bg-lib-violet-soft"],
+        [class~="bg-lib-orange-soft"],
+        [class~="bg-lib-neon-soft"],
+        [class~="bg-lib-violet"],
+        [class~="bg-lib-violet-deep"],
+        [class~="bg-lib-ink"],
+        [class~="bg-lib-ink/50"],
+        [class~="bg-lib-ink/60"],
+        [class~="bg-lib-ink/80"]
+      )
+      *
+  ) {
+  color: var(--color-lib-ink);
+}
+.lib-page
+  main
+  a[class~="text-lib-violet"]:not(
+    :is(
+        [class~="bg-white"],
+        [class~="bg-white/90"],
+        [class~="bg-white/95"],
+        [class~="bg-lib-cream"],
+        [class~="bg-lib-neon"],
+        [class~="bg-lib-violet-soft"],
+        [class~="bg-lib-orange-soft"],
+        [class~="bg-lib-neon-soft"],
+        [class~="bg-lib-violet"],
+        [class~="bg-lib-violet-deep"],
+        [class~="bg-lib-ink"],
+        [class~="bg-lib-ink/50"],
+        [class~="bg-lib-ink/60"],
+        [class~="bg-lib-ink/80"]
+      )
+      *
+  ) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* dashed "add" and "nothing here yet" boxes on the canvas: a faint ink dash disappears on
+   orange, so the dash is drawn firmer (hover keeps its own violet edge) */
+.lib-page
+  main
+  [class~="border-dashed"]:not(:hover):not(
+    :is(
+        [class~="bg-white"],
+        [class~="bg-white/90"],
+        [class~="bg-white/95"],
+        [class~="bg-lib-cream"],
+        [class~="bg-lib-neon"],
+        [class~="bg-lib-violet-soft"],
+        [class~="bg-lib-orange-soft"],
+        [class~="bg-lib-neon-soft"],
+        [class~="bg-lib-violet"],
+        [class~="bg-lib-violet-deep"],
+        [class~="bg-lib-ink"],
+        [class~="bg-lib-ink/50"],
+        [class~="bg-lib-ink/60"],
+        [class~="bg-lib-ink/80"]
+      )
+      *
+  ) {
+  border-color: rgb(27 37 71 / 0.6);
+}
+
 /* ─── PlayLab design tokens ────────────────────────────────────────────────────
    Kept in a separate @theme block so they never collide with the portal theme.
    Colors follow the --color-* namespace so Tailwind generates bg-*, text-* etc. */

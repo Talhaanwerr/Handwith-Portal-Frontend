@@ -1,0 +1,52 @@
+[
+  {
+    "id": "bgs-welcome",
+    "file": "/audio/big-small/welcome.mp3",
+    "text": "Big and Small!"
+  },
+  {
+    "id": "bgs-done",
+    "file": "/audio/big-small/done.mp3",
+    "text": "You know big and small!"
+  },
+  {
+    "id": "bgs-mode-animals",
+    "file": "/audio/big-small/mode-animals.mp3",
+    "text": "Big animals and small animals!"
+  },
+  {
+    "id": "bgs-mode-food",
+    "file": "/audio/big-small/mode-food.mp3",
+    "text": "Big food and small food!"
+  },
+  {
+    "id": "bgs-mode-toys",
+    "file": "/audio/big-small/mode-toys.mp3",
+    "text": "Big toys and small toys!"
+  },
+  {
+    "id": "bgs-watch",
+    "file": "/audio/big-small/watch.mp3",
+    "text": "Look! Big and small."
+  },
+  {
+    "id": "bgs-big",
+    "file": "/audio/big-small/big.mp3",
+    "text": "Big!"
+  },
+  {
+    "id": "bgs-small",
+    "file": "/audio/big-small/small.mp3",
+    "text": "Small!"
+  },
+  {
+    "id": "bgs-ask-big",
+    "file": "/audio/big-small/ask-big.mp3",
+    "text": "Tap the big one!"
+  },
+  {
+    "id": "bgs-ask-small",
+    "file": "/audio/big-small/ask-small.mp3",
+    "text": "Tap the small one!"
+  }
+]

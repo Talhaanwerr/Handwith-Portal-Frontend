@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ClassroomScene } from "@games/blend-read/components/ClassroomScene";
+import { ClassroomScene } from "@shared/worlds/ClassroomScene";
 import { Confetti } from "@shared/components/game/Confetti";
 import { playClickSound, playCelebrationSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";

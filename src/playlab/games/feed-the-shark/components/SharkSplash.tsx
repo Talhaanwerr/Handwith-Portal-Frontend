@@ -5,9 +5,10 @@ import { motion } from "framer-motion";
 import { Button } from "@shared/components/ui/Button";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip, preloadClips, stopVoice } from "@shared/audio/voice";
-import { FriendlyShark, LetterFish } from "@games/feed-the-shark/components/SharkArt";
-import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
+import { FriendlyShark, LetterFish } from "@shared/art/SharkArt";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useSharkStore } from "@games/feed-the-shark/store/sharkStore";
 
 interface SharkSplashProps {
@@ -19,6 +20,8 @@ interface SharkSplashProps {
 
 export function SharkSplash({ onStart, onExitPortal, hasProgress }: SharkSplashProps) {
   const { mode, setMode } = useSharkStore();
+  /** One lesson is one mode: the switch is not offered. */
+  const inLesson = useGameLesson() !== undefined;
   // Narration on entry — the same delayed-clip pattern as the other games'
   // home screens, with stopVoice cleanup so leaving never leaves it talking.
   useEffect(() => {
@@ -109,7 +112,7 @@ export function SharkSplash({ onStart, onExitPortal, hasProgress }: SharkSplashP
 
           {/* Game mode — one fish at a time, or both fish together */}
           <motion.div
-            className="shadow-soft relative z-10 flex rounded-full bg-white/80 p-1"
+            className={`shadow-soft relative z-10 ${inLesson ? "hidden" : "flex"} rounded-full bg-white/80 p-1`}
             role="group"
             aria-label="Game mode"
             initial={{ y: 12, opacity: 0 }}

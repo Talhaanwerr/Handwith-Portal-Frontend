@@ -7,11 +7,11 @@ import { clipText, playClip, playSequence, sayAfter } from "@shared/audio/voice"
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { useFillDrag, type Seats } from "@games/birthday-party/hooks/useFillDrag";
-import { useHandAt, type HandPath } from "@games/birthday-party/hooks/useHandAt";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { useFillDrag, type Seats } from "@shared/hooks/useFillDrag";
+import { useHandAt, type HandPath } from "@shared/hooks/useHandBetween";
 import {
   FLIGHT_S,
   FuelBar,
@@ -19,7 +19,7 @@ import {
   RocketOnPad,
   SpaceWorld,
   type Flight,
-} from "@games/rocket-countdown/components/RocketParts";
+} from "@shared/worlds/RocketParts";
 import { BLAST, StarStreak, flightTo } from "@games/rocket-countdown/components/CountRound";
 import { COUNTDOWN, FUEL_ROUNDS, TANK } from "@games/rocket-countdown/constants/rounds";
 

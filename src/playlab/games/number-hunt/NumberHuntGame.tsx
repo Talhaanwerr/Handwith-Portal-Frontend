@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useNumberHuntStore } from "@games/number-hunt/store/numberHuntStore";
 import { MODULES, VOICE, type ModuleId } from "@games/number-hunt/constants/rounds";
 import { RoomWorld } from "@games/number-hunt/components/NhWorlds";
@@ -23,7 +23,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  *
  * Count & Match's sibling: the shell, the stage chrome, the title and star
  * screens, the celebrations, the drag and the store all come from
- * `@games/number-groups`; this folder holds only Number Hunt's own modules,
+ * `@shared/kits/ng`; this folder holds only Number Hunt's own modules,
  * worlds and art.
  */
 export function NumberHuntGame() {

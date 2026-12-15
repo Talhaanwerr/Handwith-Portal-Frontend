@@ -87,11 +87,19 @@
   border-radius: 999px;
   background: linear-gradient(90deg, #7ad063, #34a93f);
 }
-/** A little wooden rule that slides along the front of the fill. Positioned
- *  by `left` and centred on itself by margin — never by a transform, which
- *  Framer is already using for the slide. */
+/** The full width of the bar row, slid along by transform: its x in % is a
+ *  % of the row, so the ruler inside it (at its left edge) rides the front
+ *  of the fill without animating `left`. */
+.so-progress-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/** A little wooden rule that slides along the front of the fill. Centred on
+ *  its point by margin; the track around it does the sliding. */
 .so-progress-ruler {
   position: absolute;
+  left: 0;
   top: 50%;
   width: clamp(26px, 5.4vmin, 54px);
   height: clamp(13px, 2.7vmin, 27px);
@@ -556,6 +564,19 @@
    Two boards side by side IS the comparison, so the columns never stack; the
    teacher steps out instead, since at this width he would stand on the pile
    of things waiting to be sorted. */
+/* Too narrow for the bar to sit BETWEEN the two pills (100% − 340px went
+   negative on a 320px phone held upright): it drops to its own line below
+   them, full width, and the boards start below it. */
+@media (max-width: 520px) {
+  .so-progress {
+    top: 68px;
+    width: calc(100% - 32px);
+  }
+  .so-play {
+    padding-top: 120px;
+  }
+}
+
 @media (max-width: 720px), (orientation: portrait) {
   .so-pal {
     width: clamp(52px, 16vw, 110px);

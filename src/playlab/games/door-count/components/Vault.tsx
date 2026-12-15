@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Key, VaultDoor } from "@games/door-count/components/DoorArt";
-import { LEVELS_PER_CORRIDOR } from "@games/door-count/constants/levels";
+import { Key, VaultDoor } from "@shared/art/DoorArt";
+import { LEVELS_PER_CORRIDOR } from "@shared/art/door-count/levels";
 import { Ripple } from "@shared/components/game/Ripple";
 import { cssVars } from "@shared/styles/cssVars";
 
@@ -121,10 +121,12 @@ export function FlyingKey({ flight, onArrive }: { flight: KeyFlight; onArrive: (
     <>
       <motion.span
         className="dc-flying-key"
-        initial={{ left: fromX, top: fromY, scale: 0.3, rotate: -40, opacity: 0 }}
+        // pinned to the corner and moved by transform only, never left/top
+        style={{ left: 0, top: 0 }}
+        initial={{ x: fromX, y: fromY, scale: 0.3, rotate: -40, opacity: 0 }}
         animate={{
-          left: [fromX, midX, midX, toX],
-          top: [fromY, midY, midY, toY],
+          x: [fromX, midX, midX, toX],
+          y: [fromY, midY, midY, toY],
           scale: [0.3, 4.6, 4.6, 0.5],
           rotate: [-40, 0, 360, 640],
           opacity: [0, 1, 1, 1],

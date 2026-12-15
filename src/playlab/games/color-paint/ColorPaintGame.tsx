@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { stopVoice } from "@shared/audio/voice";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -15,6 +15,8 @@ import { PaintSplash } from "@games/color-paint/components/PaintSplash";
 import { PaintIntro } from "@games/color-paint/components/PaintIntro";
 import { PaintLevel } from "@games/color-paint/components/PaintLevel";
 import { PaintFinale } from "@games/color-paint/components/PaintFinale";
+
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
 /**
  * History step for a screen. The seven objects all collapse into "play", so
@@ -68,14 +70,14 @@ export function ColorPaintGame() {
 
   return (
     <GameStage>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
-            <PaintSplash onPlay={() => gate(() => setScreen("intro"))} />
+          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+            <PaintSplash onPlay={() => gate(() => setScreen("intro"))} onExitPortal={exitPortal} />
           </motion.div>
         )}
         {screen === "intro" && (
-          <motion.div key="intro" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="intro" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <PaintIntro onStart={() => setScreen("level")} onExitPortal={exitPortal} />
           </motion.div>
         )}
@@ -85,7 +87,7 @@ export function ColorPaintGame() {
           <motion.div
             key={`level-${activity.id}`}
             className="absolute inset-0"
-            {...PAGE_TRANSITION}
+            {...SCREEN_TRANSITION}
           >
             <PaintLevel
               activity={activity}
@@ -97,7 +99,7 @@ export function ColorPaintGame() {
           </motion.div>
         )}
         {screen === "finale" && (
-          <motion.div key="finale" className="absolute inset-0" {...PAGE_TRANSITION}>
+          <motion.div key="finale" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <PaintFinale onPlayAgain={restart} onExitPortal={exitPortal} />
           </motion.div>
         )}

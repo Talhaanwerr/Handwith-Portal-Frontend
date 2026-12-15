@@ -5,10 +5,10 @@ import { cheerFor } from "@shared/audio/cheers";
 import { clipText } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { cssVars } from "@shared/styles/cssVars";
-import { cheerSeed } from "@games/jigsaw-fun/constants/levels";
-import type { PuzzleRoundProps } from "@games/jigsaw-fun/components/PuzzleShell";
-import { PuzzleStage, TrayPiece } from "@games/jigsaw-fun/components/PuzzleStage";
-import { usePuzzleBoard } from "@games/jigsaw-fun/hooks/usePuzzleBoard";
+import { cheerSeed } from "@shared/kits/puzzles/constants/levels";
+import type { PuzzleRoundProps } from "@shared/kits/puzzles/components/PuzzleShell";
+import { PuzzleStage, TrayPiece } from "@shared/kits/puzzles/components/PuzzleStage";
+import { usePuzzleBoard } from "@shared/kits/puzzles/hooks/usePuzzleBoard";
 import { Studio } from "@games/tangram-town/components/Studio";
 import { FigureSvg, TanPiece } from "@games/tangram-town/components/TangramArt";
 import {

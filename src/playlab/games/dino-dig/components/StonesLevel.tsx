@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
 import { AlphabetStrip } from "@games/dino-dig/components/AlphabetStrip";
-import { displayLetter, type LetterCase } from "@games/dino-dig/store/dinoStore";
+import { displayLetter, useDinoStore, type LetterCase } from "@games/dino-dig/store/dinoStore";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useAfterVoice } from "@shared/hooks/useAfterVoice";
@@ -15,7 +14,6 @@ import { cssVars } from "@shared/styles/cssVars";
 import { playClickSound, playCorrectSound, playIncorrectSound, playChime } from "@shared/audio/sfx";
 import { playClip, playSequence, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { shuffle } from "@shared/utils/random";
 import { findDropTarget, registerTarget, toRootPoint } from "@shared/utils/pointer";
 import {
   STONE_GROUPS,
@@ -23,8 +21,10 @@ import {
   PLACED_BEFORE,
   STONE_DECOY_OFFSETS,
   decoysFor,
+  seededOrder,
 } from "@games/dino-dig/constants/rounds";
 import { DinoBackdrop } from "@games/dino-dig/components/DinoBackdrop";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { CAST, LetterStone } from "@games/dino-dig/components/DinoArt";
 
 interface StonesLevelProps {
@@ -39,6 +39,8 @@ interface StonesLevelProps {
 const DROP_SLOP_PX = 30;
 /** The dino's hop across the finished bridge. */
 const HOP_MS = 1700;
+/** How long a correct stone flies into the gap (s). */
+const FLIGHT_S = 0.3;
 
 /** Praise for a crossing, from the ONE shared rotation — seeded by the
  *  crossing index so the seven crossings never repeat back-to-back. This used
@@ -63,7 +65,9 @@ const cheerForCrossing = (crossing: number) => cheerFor(crossing);
 export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLevelProps) {
   /** The letter as the child sees it. */
   const show = (l: string) => displayLetter(l, letterCase);
-  const router = useRouter();
+  const setScreen = useDinoStore((s) => s.setScreen);
+  /** Opened as one lesson: Back goes to the lesson's home, the splash. */
+  const inLesson = useGameLesson() !== undefined;
   const group = STONE_GROUPS[crossing];
   const crosser = CAST[crossing % CAST.length];
   const Crosser = crosser.Art;
@@ -100,10 +104,14 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
   /** The letter the gap is waiting for; null once the bridge is complete. */
   const next = placedCount < group.length ? group[placedCount] : null;
 
-  /** Three floating stones: the answer plus two far-away decoys, shuffled. */
+  /** Three floating stones: the answer plus two far-away decoys, in a mixed
+   *  order fixed per letter (never Math.random at render). */
   const candidates = useMemo(
-    () => (next ? shuffle([next, ...decoysFor(next, STONE_DECOY_OFFSETS)]) : []),
-    [next]
+    () =>
+      next
+        ? seededOrder([next, ...decoysFor(next, STONE_DECOY_OFFSETS)], crossing * 7 + placedCount)
+        : [],
+    [next, crossing, placedCount]
   );
 
   // Each gap announces its letter; the very first also explains the game.
@@ -140,12 +148,19 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
   );
 
   // ── Drag engine — pointer events, so mouse/touch/stylus are one path ──────
+  // The ghost follows the finger with no React render per move: the
+  // position goes straight into its CSS variables. State changes only when
+  // the gap's glow turns on or off, and when the drag starts and ends.
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const movedRef = useRef(false);
+
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, letter: string) => {
       if (walking || celebrating || drag || flying || !next) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
+      movedRef.current = false;
       setDrag({ letter, x: p.x, y: p.y });
     },
     [walking, celebrating, drag, flying, next, toRoot]
@@ -155,7 +170,9 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const p = toRoot(e.clientX, e.clientY);
-      setDrag((d) => (d ? { ...d, x: p.x, y: p.y } : d));
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 6) movedRef.current = true;
+      ghostRef.current?.style.setProperty("--pl-x", `${p.x}px`);
+      ghostRef.current?.style.setProperty("--pl-y", `${p.y}px`);
       const over = findDropTarget(
         targetRefs.current,
         e.clientX,
@@ -200,6 +217,10 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
       const letter = drag.letter;
       setDrag(null);
       setHoverGap(false);
+      // a tap (no real movement) is not a drop
+      const moved = movedRef.current;
+      movedRef.current = false;
+      if (!moved) return;
       const over = findDropTarget(
         targetRefs.current,
         e.clientX,
@@ -216,6 +237,9 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
         if (el && rootRect) {
           const r = el.getBoundingClientRect();
           const p = toRoot(e.clientX, e.clientY);
+          // land on a timer too, in case the flight never reports done;
+          // land() itself makes sure a stone lands only once
+          schedule(() => land(letter), FLIGHT_S * 1000 + 150);
           setFlying({
             letter,
             fx: p.x,
@@ -265,7 +289,9 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
           onClick={() => {
             playClickSound();
             stopVoice();
-            router.back();
+            // straight to River Crossing's own start screen (router.back()
+            // did nothing in a fresh tab) — a lesson's home is the splash
+            setScreen(inLesson ? "splash" : "stones-start");
           }}
         />
         <div className="shadow-soft flex min-h-[44px] items-center rounded-full bg-white/85 px-4">
@@ -373,15 +399,24 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
             })}
 
             {/* the hop across the finished bridge */}
+            {/* The outer layer is exactly as wide as the bridge, so moving it
+                by x: -10% → 94% (a transform) puts the dino where animating
+                `left` did, without a layout per frame. */}
             {walking && (
               <motion.div
-                className="dd-crosser pointer-events-none absolute bottom-1/4"
-                initial={{ left: "-10%" }}
-                animate={{ left: "94%", y: [0, -12, 0, -12, 0, -12, 0, -12, 0] }}
+                className="pointer-events-none absolute inset-x-0 bottom-1/4"
+                initial={{ x: "-10%" }}
+                animate={{ x: "94%" }}
                 transition={{ duration: HOP_MS / 1000, ease: "linear" }}
                 aria-hidden="true"
               >
-                <Crosser mood="cheer" />
+                <motion.div
+                  className="dd-crosser"
+                  animate={{ y: [0, -12, 0, -12, 0, -12, 0, -12, 0] }}
+                  transition={{ duration: HOP_MS / 1000, ease: "linear" }}
+                >
+                  <Crosser mood="cheer" />
+                </motion.div>
               </motion.div>
             )}
           </div>
@@ -434,10 +469,10 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
           gap, then land() fires on arrival. */}
       {flying && (
         <motion.div
-          className="pointer-events-none absolute z-40"
-          initial={{ left: flying.fx, top: flying.fy }}
-          animate={{ left: flying.tx, top: flying.ty }}
-          transition={{ duration: 0.3, ease: [0.2, 0.8, 0.3, 1] }}
+          className="pointer-events-none absolute top-0 left-0 z-40"
+          initial={{ x: flying.fx, y: flying.fy }}
+          animate={{ x: flying.tx, y: flying.ty }}
+          transition={{ duration: FLIGHT_S, ease: [0.2, 0.8, 0.3, 1] }}
           onAnimationComplete={() => land(flying.letter)}
           aria-hidden="true"
         >
@@ -456,6 +491,7 @@ export function StonesLevel({ crossing, letterCase, onCrossingDone }: StonesLeve
       {/* Drag ghost — root-relative absolute, never position:fixed. */}
       {drag && (
         <div
+          ref={ghostRef}
           className="dd-ghost pl-at pointer-events-none absolute z-40"
           style={cssVars({ "--pl-x": `${drag.x}px`, "--pl-y": `${drag.y}px` })}
           aria-hidden="true"

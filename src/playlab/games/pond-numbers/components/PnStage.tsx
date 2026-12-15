@@ -3,10 +3,10 @@
 import type { ReactNode } from "react";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { Pond } from "@games/pond-numbers/components/PondArt";
-import { ROUND_COUNT } from "@games/pond-numbers/constants/rounds";
+import { Teacher } from "@shared/art/Teacher";
+import { Picture } from "@shared/art/PictureArt";
+import { Pond } from "@shared/art/PondArt";
+import { ROUND_COUNT } from "@shared/art/pond-numbers/rounds";
 
 /**
  * The frame every round plays in — identical for both modules, so the child

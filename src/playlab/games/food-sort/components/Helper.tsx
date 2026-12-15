@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { FoodArt } from "@games/food-sort/components/FoodArt";
 
 interface HelperProps {

@@ -1,8 +1,8 @@
 "use client";
 
 import { fluentSrc } from "@shared/constants/fluent3d";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import type { ModuleId } from "@games/rhyme-or-not/constants/rounds";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import type { ModuleId } from "@shared/art/rhyme/rounds";
 
 /** Rhyme Time in miniature for its home card: a cat and a hat, and a thumbs-up. */
 export function ModuleMini({ id }: { id: ModuleId }) {

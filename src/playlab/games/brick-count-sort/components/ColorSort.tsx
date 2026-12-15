@@ -2,13 +2,13 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import type { PlayApi } from "@games/brick-lab/engine/BrickShell";
-import { LooseBrick } from "@games/brick-lab/engine/BrickArt";
-import { RoundWin } from "@games/brick-lab/engine/RoundWin";
-import { RoundDots } from "@games/brick-lab/engine/RoundDots";
-import { snapBuzz } from "@games/brick-lab/engine/feel";
-import { COLORS, shade, type BrickColor } from "@games/brick-lab/engine/geometry";
-import { FACTORY_ROUNDS } from "@games/brick-lab/constants/models";
+import type { PlayApi } from "@shared/kits/bricks/BrickShell";
+import { LooseBrick } from "@shared/kits/bricks/BrickArt";
+import { RoundWin } from "@shared/kits/bricks/RoundWin";
+import { RoundDots } from "@shared/kits/bricks/RoundDots";
+import { snapBuzz } from "@shared/kits/bricks/feel";
+import { COLORS, shade, type BrickColor } from "@shared/kits/bricks/geometry";
+import { FACTORY_ROUNDS } from "@shared/kits/bricks/constants/models";
 import { useDragDrop } from "@shared/hooks/useDragDrop";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
@@ -41,6 +41,12 @@ export function ColorSort({ api }: { api: PlayApi }) {
   const root = useRef<HTMLDivElement>(null);
   const brickEl = useRef<HTMLButtonElement>(null);
   const targets = useRef(new Map<BrickColor, HTMLElement>());
+  /** One stable callback for every crate, so the memoised crates do not all
+   *  re-render (and re-register) whenever the board does. */
+  const registerCrate = useCallback((c: BrickColor, el: HTMLElement | null) => {
+    if (el) targets.current.set(c, el);
+    else targets.current.delete(c);
+  }, []);
   const { thenAfter } = useAfterVoice();
 
   // Each brick is named as it rolls in.
@@ -181,10 +187,7 @@ export function ColorSort({ api }: { api: PlayApi }) {
             color={c}
             items={filled[c] ?? []}
             lit={over === c}
-            register={(el) => {
-              if (el) targets.current.set(c, el);
-              else targets.current.delete(c);
-            }}
+            register={registerCrate}
           />
         ))}
       </div>
@@ -211,12 +214,13 @@ const Crate = memo(function Crate({
   color: BrickColor;
   items: readonly Item[];
   lit: boolean;
-  register: (el: HTMLElement | null) => void;
+  /** Stable across renders, so the memo holds; the crate passes its colour. */
+  register: (color: BrickColor, el: HTMLElement | null) => void;
 }) {
   const hex = COLORS[color].hex;
   return (
     <div
-      ref={register}
+      ref={(el) => register(color, el)}
       className={`bk-crate ${lit ? "bk-crate--lit" : ""}`}
       aria-label={`${COLORS[color].name} crate, ${items.length} bricks`}
     >

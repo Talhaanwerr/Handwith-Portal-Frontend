@@ -4,8 +4,8 @@ import { forwardRef, memo, useCallback, useEffect, useRef, type RefObject } from
 import { motion, useAnimationControls } from "framer-motion";
 import { playCelebrationSound } from "@shared/audio/sfx";
 import { useScheduler } from "@shared/hooks/useScheduler";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { CrossMark } from "@shared/art/CrossMark";
 import { Carriage, Engine } from "@games/number-train/components/TrainArt";
 
 /** How long the train takes to chug off the right edge. */

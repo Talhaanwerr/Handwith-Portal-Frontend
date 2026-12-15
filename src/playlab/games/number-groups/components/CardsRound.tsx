@@ -3,16 +3,16 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Chip, Socket, ThingArt } from "@games/number-match/components/MatchArt";
-import { thingName, type Thing } from "@games/number-match/constants/rounds";
-import { GroupFace } from "@games/number-groups/components/GroupFace";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { PlayroomWorld } from "@games/number-groups/components/NgWorlds";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import { useMatchDrag } from "@games/number-groups/hooks/useMatchDrag";
-import { ROUND_COUNT } from "@games/number-groups/constants/kit";
+import { Chip, Socket, ThingArt } from "@shared/art/numbers/MatchArt";
+import { thingName, type Thing } from "@shared/art/numbers/matchRounds";
+import { GroupFace } from "@shared/kits/ng/components/GroupFace";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { PlayroomWorld } from "@shared/worlds/NgWorlds";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import { useMatchDrag } from "@shared/kits/ng/hooks/useMatchDrag";
+import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
 import { CARD_ROUNDS, cardTray } from "@games/number-groups/constants/rounds";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 
 /** The round's ask — said on arrival and shown in the teacher's bubble. */
 const ASK = "count-match-numbers";

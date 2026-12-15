@@ -27,6 +27,14 @@ export function useScheduler(): (fn: () => void, ms: number) => void {
   }, []);
 
   return useCallback((fn: () => void, ms: number) => {
-    timers.current.push(setTimeout(fn, ms));
+    // a timer that has fired leaves the list, so it never grows for the life
+    // of a long screen
+    const id = setTimeout(() => {
+      const list = timers.current;
+      const i = list.indexOf(id);
+      if (i >= 0) list.splice(i, 1);
+      fn();
+    }, ms);
+    timers.current.push(id);
   }, []);
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Penguin } from "@shared/components/arctic/ArcticAnimals";
-import { animalPhoto } from "@games/blend-read/components/PictureArt";
+import { Penguin } from "@shared/worlds/arctic/ArcticAnimals";
+import { animalPhoto } from "@shared/art/PictureArt";
 
 /**
  * THE TEN PICTURES, drawn.

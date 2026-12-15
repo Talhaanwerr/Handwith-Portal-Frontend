@@ -1,7 +1,7 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { Thing as CountingThing } from "@games/counting-numbers/components/CountingArt";
+import { Picture } from "@shared/art/PictureArt";
+import { Thing as CountingThing } from "@shared/art/counting/CountingArt";
 import type { Theme } from "@games/number-safari/constants/levels";
 
 /**

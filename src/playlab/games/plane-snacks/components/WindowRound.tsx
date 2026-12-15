@@ -6,11 +6,11 @@ import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { Thing } from "@games/number-groups/components/SumParts";
-import { CabinWorld } from "@games/plane-seats/components/CabinWorld";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { Thing } from "@shared/kits/ng/components/SumParts";
+import { CabinWorld } from "@shared/kits/plane/components/CabinWorld";
 import {
   BigWindow,
   ChoiceCard,

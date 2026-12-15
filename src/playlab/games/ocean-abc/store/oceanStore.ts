@@ -10,6 +10,7 @@ import {
   type RunIntent,
 } from "@shared/utils/progression";
 import type { PopMode } from "@games/ocean-abc/constants/pop";
+import { asRecord, oneOf } from "@shared/utils/persisted";
 
 export type LetterCase = "upper" | "lower";
 export type OceanScreen = "splash" | "mode" | "modules" | "popMode" | "grid" | "level" | "complete";
@@ -39,6 +40,49 @@ export function stagesFor(module: OceanModule): readonly Stage[] {
  *  one progression implementation serves both modes. */
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
+/**
+ * Whose "letters done" a game is keeping. Bubble Pop's two endings are two
+ * separate lessons (five pops, or unlimited), so each keeps its own list;
+ * the voyage and its build / trace modules keep the one they always shared.
+ */
+type Track = "main" | "pop-five" | "pop-unlimited";
+const TRACKS: readonly Track[] = ["main", "pop-five", "pop-unlimited"];
+const trackOf = (s: { module: OceanModule; popMode: PopMode }): Track =>
+  s.module === "pop" ? (s.popMode === "unlimited" ? "pop-unlimited" : "pop-five") : "main";
+
+interface TrackProgress {
+  done: string[];
+  doneLower: string[];
+}
+
+/** A saved letter list, keeping only real A–Z letters, once each. */
+function savedLetters(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((l): l is string => typeof l === "string"))].filter((l) =>
+    ALPHA.includes(l)
+  );
+}
+
+/**
+ * The fields that change when a module / pop-mode pick moves the game onto
+ * another track: the lists being left are filed under their track, and the
+ * new track's lists come out.
+ */
+function switchTrack(
+  s: OceanState,
+  next: { module: OceanModule; popMode: PopMode }
+): Partial<OceanState> {
+  const from = trackOf(s);
+  const to = trackOf(next);
+  if (from === to) return {};
+  const tracks = { ...s.tracks, [from]: { done: s.done, doneLower: s.doneLower } };
+  return {
+    tracks,
+    done: tracks[to]?.done ?? [],
+    doneLower: tracks[to]?.doneLower ?? [],
+  };
+}
+
 interface OceanState {
   screen: OceanScreen;
   letterCase: LetterCase;
@@ -54,6 +98,8 @@ interface OceanState {
    *  each case earns its own finale (the pattern jungle-spy established). */
   done: string[];
   doneLower: string[];
+  /** Every track's lists, as last left — the live ones are done/doneLower. */
+  tracks: Partial<Record<Track, TrackProgress>>;
   setScreen: (s: OceanScreen) => void;
   setCase: (c: LetterCase) => void;
   setStage: (s: Stage) => void;
@@ -81,11 +127,18 @@ export const useOceanStore = create<OceanState>()(
       run: null,
       done: [],
       doneLower: [],
+      tracks: {},
       setScreen: (screen) => set({ screen }),
       setCase: (letterCase) => set({ letterCase }),
       setStage: (stage) => set({ stage }),
-      setModule: (module) => set({ module, stage: stagesFor(module)[0] }),
-      setPopMode: (popMode) => set({ popMode }),
+      setModule: (module) =>
+        set((s) => ({
+          module,
+          stage: stagesFor(module)[0],
+          ...switchTrack(s, { module, popMode: s.popMode }),
+        })),
+      setPopMode: (popMode) =>
+        set((s) => ({ popMode, ...switchTrack(s, { module: s.module, popMode }) })),
 
       nextStage: () => {
         const active = stagesFor(get().module);
@@ -141,10 +194,43 @@ export const useOceanStore = create<OceanState>()(
       partialize: (s) => ({
         done: s.done,
         doneLower: s.doneLower,
+        tracks: { ...s.tracks, [trackOf(s)]: { done: s.done, doneLower: s.doneLower } },
         letterCase: s.letterCase,
         module: s.module,
         popMode: s.popMode,
       }),
+      // What comes back is checked field by field. Saves from before tracks
+      // carry their one pair of lists over as the saved track's.
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        const savedModule = oneOf(
+          saved?.module,
+          ["combined", "build", "pop", "trace"] as const,
+          "combined"
+        );
+        const popMode = oneOf(saved?.popMode, ["five", "unlimited"] as const, "five");
+        const savedTracks = asRecord(saved?.tracks);
+        const tracks: Partial<Record<Track, TrackProgress>> = {};
+        for (const t of TRACKS) {
+          const one = asRecord(savedTracks?.[t]);
+          if (one)
+            tracks[t] = { done: savedLetters(one.done), doneLower: savedLetters(one.doneLower) };
+        }
+        const live = tracks[trackOf({ module: savedModule, popMode })] ?? {
+          done: savedLetters(saved?.done),
+          doneLower: savedLetters(saved?.doneLower),
+        };
+        return {
+          ...current,
+          letterCase: oneOf(saved?.letterCase, ["upper", "lower"] as const, "upper"),
+          module: savedModule,
+          stage: stagesFor(savedModule)[0],
+          popMode,
+          tracks,
+          done: live.done,
+          doneLower: live.doneLower,
+        };
+      },
     }
   )
 );

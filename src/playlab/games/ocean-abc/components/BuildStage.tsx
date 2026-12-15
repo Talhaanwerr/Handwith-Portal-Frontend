@@ -12,6 +12,7 @@ import {
 import { pieceGeometry, layoutForGlyph, type JigsawLayout } from "@shared/utils/letterJigsaw";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { registerTarget, toRootPoint } from "@shared/utils/pointer";
 import { StarRow } from "@shared/components/ui/StarRow";
@@ -71,9 +72,13 @@ export function BuildStage({ shown, rootRef, onComplete }: BuildStageProps) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const [flying, setFlying] = useState<FlyState | null>(null);
   const [snapReady, setSnapReady] = useState(false);
-  const [hint, setHint] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
-  const hintDismissedRef = useRef(false);
-  const hintCycleRef = useRef(0);
+  const [hint, setHint] = useState<{
+    fx: number;
+    fy: number;
+    tx: number;
+    ty: number;
+    key: number;
+  } | null>(null);
   const doneRef = useRef(false);
 
   const assemblyRef = useRef<HTMLDivElement>(null);
@@ -97,40 +102,40 @@ export function BuildStage({ shown, rootRef, onComplete }: BuildStageProps) {
     return dist <= Math.max(SNAP_MIN_PX, board.width * SNAP_RATIO);
   }, []);
 
-  // Ghost hand, cycling the pieces still to place. Dismissed for good the
-  // moment the child drags anything for real.
+  // Ghost hand on the next piece still to place. The shared clock
+  // (useIdleHand) decides WHEN: at once for the game's first hint, then
+  // after 10 s with no touch, every time the board waits for a move. Any
+  // touch hides it and restarts the clock, and so does every seated piece
+  // (resetKey = pieces placed). Measured in an animation frame when it shows,
+  // never during render.
+  const complete = placed.length >= pieces.length;
+  const idle = useIdleHand(!complete && !drag && !flying, placed.length);
   useEffect(() => {
-    if (hintDismissedRef.current) return;
-    const remaining = pieces.filter((p) => !placed.includes(p));
-    // Nothing to hint once every piece is placed. Deliberately NO setHint(null)
-    // here: the hint's render is already gated on completion, and clearing
-    // state synchronously in an effect body is what react-hooks/set-state-in-
-    // effect rejects (it forces an immediate re-render).
-    if (remaining.length === 0) return;
-    const piece = remaining[hintCycleRef.current % remaining.length];
-    const t = setTimeout(
-      () => {
-        if (hintDismissedRef.current) return;
-        const from = carrierRefs.current.get(piece);
-        const to = targetRefs.current.get(piece);
-        if (!from || !to) return;
-        const f = from.getBoundingClientRect();
-        const g = to.getBoundingClientRect();
-        const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
-        const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
-        setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
-        hintCycleRef.current += 1;
-      },
-      hintCycleRef.current === 0 ? 1800 : 3200
-    );
-    return () => clearTimeout(t);
-  }, [placed, pieces, toRoot]);
+    // found here, not during render: a method call on `pieces` in the render
+    // body made the React Compiler treat the layout as mutable
+    const nextPiece = pieces.find((p) => !placed.includes(p));
+    if (!idle || !nextPiece) return;
+    const measure = () => {
+      const from = carrierRefs.current.get(nextPiece);
+      const to = targetRefs.current.get(nextPiece);
+      if (!from || !to) return;
+      const f = from.getBoundingClientRect();
+      const g = to.getBoundingClientRect();
+      const a = toRoot(f.left + f.width / 2, f.top + f.height / 2);
+      const b = toRoot(g.left + g.width / 2, g.top + g.height / 2);
+      setHint({ fx: a.x, fy: a.y, tx: b.x, ty: b.y, key: placed.length });
+    };
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [idle, pieces, placed, toRoot]);
 
   const startDrag = useCallback(
     (e: React.PointerEvent<HTMLElement>, piece: PieceKey) => {
       if (drag || flying || placed.includes(piece)) return;
-      hintDismissedRef.current = true;
-      setHint(null);
       e.currentTarget.setPointerCapture(e.pointerId);
       playClickSound();
       const p = toRoot(e.clientX, e.clientY);
@@ -206,8 +211,6 @@ export function BuildStage({ shown, rootRef, onComplete }: BuildStageProps) {
     },
     [drag, land, rootRef, toRoot, isNearOwnPlace]
   );
-
-  const complete = placed.length >= pieces.length;
 
   return (
     <div
@@ -327,8 +330,8 @@ export function BuildStage({ shown, rootRef, onComplete }: BuildStageProps) {
         </AnimatePresence>
       </div>
 
-      {hint && !drag && !flying && !complete && (
-        <TeachingHand fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
+      {idle && hint && hint.key === placed.length && (
+        <TeachingHand key={hint.key} fx={hint.fx} fy={hint.fy} tx={hint.tx} ty={hint.ty} />
       )}
 
       {/* the seat: a short settle from where it was let go into its place */}

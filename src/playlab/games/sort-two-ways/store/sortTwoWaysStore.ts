@@ -39,12 +39,15 @@ export const useSortTwoWaysStore = create<StwState>()(
       setScreen: (screen) => set({ screen }),
       toHome: () => set({ screen: "home", board: 0, misses: 0 }),
       start: (module) => set({ module, board: 0, misses: 0, screen: "play" }),
+      // only a board being played can move on: a leaving board's late timer
+      // (after Back, or browser Back) must not push the home screen onwards
       advance: () =>
         set((s) => {
+          if (s.screen !== "play") return {};
           const next = s.board + 1;
           return next >= BOARDS ? { board: next, screen: "complete" as const } : { board: next };
         }),
-      miss: () => set((s) => ({ misses: s.misses + 1 })),
+      miss: () => set((s) => (s.screen === "play" ? { misses: s.misses + 1 } : {})),
       restart: () => set({ board: 0, misses: 0, screen: "play" }),
       record: (m, stars) =>
         set((s) => ({ best: { ...s.best, [m]: Math.max(s.best[m] ?? 0, stars) } })),

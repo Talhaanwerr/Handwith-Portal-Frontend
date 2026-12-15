@@ -1,12 +1,12 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { harderThan, type Level } from "@games/jigsaw-fun/constants/levels";
+import { Picture } from "@shared/art/PictureArt";
+import { harderThan, type Level } from "@shared/kits/puzzles/constants/levels";
 import { useJigsawFunStore } from "@games/jigsaw-fun/store/jigsawFunStore";
-import { PuzzleShell, type PuzzleVoice } from "@games/jigsaw-fun/components/PuzzleShell";
-import type { PuzzleCard } from "@games/jigsaw-fun/components/PuzzleHome";
-import type { PuzzleFinale } from "@games/jigsaw-fun/components/PuzzleComplete";
-import { Playroom } from "@games/jigsaw-fun/components/JfStage";
+import { PuzzleShell, type PuzzleVoice } from "@shared/kits/puzzles/components/PuzzleShell";
+import type { PuzzleCard } from "@shared/kits/puzzles/components/PuzzleHome";
+import type { PuzzleFinale } from "@shared/kits/puzzles/components/PuzzleComplete";
+import { Playroom } from "@shared/kits/puzzles/components/JfStage";
 import { JfLevels } from "@games/jigsaw-fun/components/JfLevels";
 import { JigsawRound } from "@games/jigsaw-fun/components/JigsawRound";
 import { JigsawBoard } from "@games/jigsaw-fun/components/JigsawArt";
@@ -17,7 +17,7 @@ import {
   sceneOf,
   starsFor,
   type ModuleId,
-} from "@games/jigsaw-fun/constants/jigsaw";
+} from "@shared/kits/puzzles/constants/jigsaw";
 
 const pieceCount = (level: Level) => gridOf(level).cols * gridOf(level).rows;
 const allIn = (level: Level) => Array.from({ length: pieceCount(level) }, () => true);

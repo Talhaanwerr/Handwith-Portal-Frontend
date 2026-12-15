@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -13,6 +13,8 @@ import { useQuizStore, type QuizScreen } from "@games/word-quiz/store/quizStore"
 import { TOTAL_QUESTIONS, scoreOf } from "@games/word-quiz/constants/questions";
 import { QuestionScreen } from "@games/word-quiz/components/QuestionScreen";
 import { ReviewScreen, SplashScreen } from "@games/word-quiz/components/QuizScreens";
+
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
 /** Coarse history buckets, so Back walks the game the way a child walked in. */
 function toBucket(screen: QuizScreen): "menu" | "play" {
@@ -68,15 +70,15 @@ export function WordQuizGame() {
   return (
     <GameStage>
       <div className="wq-root">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen best={best} onStart={() => gate(start)} onExitPortal={exitPortal} />
             </motion.div>
           )}
 
           {screen === "play" && index < TOTAL_QUESTIONS && (
-            <motion.div key="play" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="play" className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* one mounted screen for all ten questions: the reference swaps
                   the picture and the words, it does not rebuild the board */}
               <QuestionScreen
@@ -89,7 +91,7 @@ export function WordQuizGame() {
           )}
 
           {screen === "review" && (
-            <motion.div key="review" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="review" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ReviewScreen
                 answers={answers}
                 score={score}

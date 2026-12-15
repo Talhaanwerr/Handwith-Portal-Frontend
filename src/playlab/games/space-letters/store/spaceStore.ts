@@ -9,6 +9,7 @@ import {
   type LetterRun,
   type RunIntent,
 } from "@shared/utils/progression";
+import { asRecord, oneOf } from "@shared/utils/persisted";
 
 export type LetterCase = "upper" | "lower";
 export type SpaceScreen = "splash" | "mode" | "grid" | "level" | "complete";
@@ -17,6 +18,14 @@ export type SpaceScreen = "splash" | "mode" | "grid" | "level" | "complete";
  *  DISPLAY case changes — exactly as jungle-spy keeps its two cases. That
  *  way one progression implementation serves both modes. */
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+/** A saved built-list, keeping only real A–Z letters, once each. */
+function savedLetters(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((l): l is string => typeof l === "string"))].filter((l) =>
+    ALPHA.includes(l)
+  );
+}
 
 interface SpaceState {
   screen: SpaceScreen;
@@ -104,6 +113,15 @@ export const useSpaceStore = create<SpaceState>()(
       name: "space-letters-progress",
       // screen/currentLetter/run are session flow, not progress
       partialize: (s) => ({ built: s.built, builtLower: s.builtLower, letterCase: s.letterCase }),
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        return {
+          ...current,
+          built: savedLetters(saved?.built),
+          builtLower: savedLetters(saved?.builtLower),
+          letterCase: oneOf(saved?.letterCase, ["upper", "lower"] as const, "upper"),
+        };
+      },
     }
   )
 );

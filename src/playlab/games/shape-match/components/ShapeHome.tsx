@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@shared/components/ui/Button";
 import { playClickSound } from "@shared/audio/sfx";
-import { playClip } from "@shared/audio/voice";
+import { clipText, playClip } from "@shared/audio/voice";
 import { MODULES } from "@games/shape-match/constants/modules";
 import { SCENES } from "@games/shape-match/constants/scenes";
 import { ScenePicture } from "@games/shape-match/components/SceneArt";
-import { Tick } from "@games/shape-match/components/ShapeArt";
+import { Tick } from "@shared/art/shapes/ShapeArt";
 import { Leo } from "@games/shape-match/components/Leo";
 
 /**
@@ -27,15 +27,31 @@ import { Leo } from "@games/shape-match/components/Leo";
  *  card, so it never shifts under the same picture. */
 const TILT = [-2, 1.6, -1.4, 2, 1.4, -2, 2.4, -1.6];
 
+/** "Start again" wipes every tick, so it takes two taps: the first arms it
+ *  for this long, and only a second tap inside it really starts over. */
+const RESET_ARM_MS = 4000;
+
 interface HomeProps {
   /** Module ids already finished. */
   finished: readonly string[];
   onOpen: (index: number) => void;
   onReset: () => void;
+  /** Opened as ONE LESSON: only this module's picture is on the shelf (it is
+   *  the Play button), and there is no "Start again". */
+  only?: number;
 }
 
-export function ShapeHome({ finished, onOpen, onReset }: HomeProps) {
+export function ShapeHome({ finished, onOpen, onReset, only }: HomeProps) {
+  const shelf = only === undefined ? MODULES : MODULES.slice(only, only + 1);
   const made = MODULES.filter((module) => finished.includes(module.id)).length;
+  /** The first tap on "Start again" landed; a second one wipes the ticks. */
+  const [armed, setArmed] = useState(false);
+
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), RESET_ARM_MS);
+    return () => clearTimeout(t);
+  }, [armed]);
 
   /** Leo says hello — and, to a child who has made something already, asks
    *  which one is next. */
@@ -51,11 +67,15 @@ export function ShapeHome({ finished, onOpen, onReset }: HomeProps) {
         animate={{ y: "0%", opacity: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 190, damping: 14 }}
       >
-        Pick a picture!
+        {clipText("leo-home")}
       </motion.h1>
 
-      <div className="sm-picker">
-        {MODULES.map((module, i) => {
+      <div
+        className="sm-picker"
+        style={only === undefined ? undefined : { gridTemplateColumns: "var(--sm-card)" }}
+      >
+        {shelf.map((module, at) => {
+          const i = only ?? at;
           const done = finished.includes(module.id);
           return (
             <motion.button
@@ -96,23 +116,30 @@ export function ShapeHome({ finished, onOpen, onReset }: HomeProps) {
         })}
       </div>
 
-      {made > 0 && (
+      {made > 0 && only === undefined && (
         <div className="sm-buttons">
           <Button
             size="sm"
             variant="secondary"
-            aria-label="Start again with every picture empty"
+            aria-label={
+              armed ? "Tap again to empty every picture" : "Start again with every picture empty"
+            }
             onClick={() => {
               playClickSound();
+              if (!armed) {
+                setArmed(true);
+                return;
+              }
+              setArmed(false);
               onReset();
             }}
           >
-            Start again
+            {armed ? "Tap again to start over" : "Start again"}
           </Button>
         </div>
       )}
 
-      <Leo mood="wave" say={made > 0 ? "Which one now?" : "Play with me!"} />
+      <Leo mood="wave" say={made > 0 ? clipText("leo-home-again") : "Play with me!"} />
     </div>
   );
 }

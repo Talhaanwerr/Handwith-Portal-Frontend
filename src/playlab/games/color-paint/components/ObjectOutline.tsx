@@ -3,7 +3,7 @@ import {
   OUTLINE_WIDTH,
   type PaintActivity,
 } from "@games/color-paint/constants/activities";
-import { OUTLINE_INK, PAINT_COLORS } from "@games/color-paint/constants/colors";
+import { OUTLINE_INK, PAINT_COLORS } from "@shared/art/paintColors";
 
 interface ObjectOutlineProps {
   activity: PaintActivity;

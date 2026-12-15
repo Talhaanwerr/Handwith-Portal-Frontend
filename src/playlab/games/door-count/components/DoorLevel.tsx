@@ -10,10 +10,11 @@ import {
   paintFor,
   type DoorLevel as Level,
   type ModuleId,
-} from "@games/door-count/constants/levels";
-import { Door, DustMotes } from "@games/door-count/components/DoorArt";
+} from "@shared/art/door-count/levels";
+import { Door, DustMotes } from "@shared/art/DoorArt";
 import { Confetti } from "@shared/components/game/Confetti";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
+import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { registerTarget, toRootPoint, type RootPoint } from "@shared/utils/pointer";
 import { playCorrectSound, playDoorOpenSound, playKnockSound } from "@shared/audio/sfx";
@@ -21,14 +22,15 @@ import { sayAfter } from "@shared/audio/voice";
 
 /** How long a wrong answer shakes its head before it can be tried again. */
 const SHAKE_MS = 460;
-/** The doors arrive, the things drop in, the narrator asks the question, and
- *  THEN the hand shows what to do. On a module's first door that is two lines
- *  of narration first — the module announcing itself, then the question — and
- *  the hand's own line is queued behind them, so it can never talk over the
- *  question it is answering however long the question takes. */
-const HAND_AFTER_MS = 5400;
 /** How long the narrator waits before asking, so the doors have arrived. */
 const ASK_AFTER_MS = 400;
+/** The hand's own line (a module's first door) is queued after the question
+ *  and the module announcing itself, so it can never talk over the question
+ *  it is answering however long the question takes. */
+const HAND_LINE_AFTER_MS = ASK_AFTER_MS + 50;
+/** The doors have finished sliding up into place: a hand shown sooner than
+ *  this is put on its door again once they have. */
+const DOORS_SETTLED_MS = 800;
 
 /** The narrator's line for this door's sign — one recorded clip per question,
  *  named the way the manifest has named them since the game was built. */
@@ -75,8 +77,8 @@ export function DoorLevel({ level, moduleId, index, locked, onCorrect }: DoorLev
   const [wrong, setWrong] = useState<number | null>(null);
   const schedule = useScheduler();
 
-  /** The ghost hand showing the very first round how it is played, and
-   *  whether the child has already touched something. */
+  /** Where the ghost hand goes, and whether the child has already touched a
+   *  door. */
   const [hand, setHand] = useState<{ fx: number; fy: number; tx: number; ty: number } | null>(null);
   const [touched, setTouched] = useState(false);
 
@@ -87,12 +89,12 @@ export function DoorLevel({ level, moduleId, index, locked, onCorrect }: DoorLev
   const answer = useMemo(() => answerFor(level), [level]);
 
   /**
-   * THE FIRST ROUND OF A MODULE TEACHES ITSELF.
+   * THE DOOR TEACHES ITSELF.
    *
-   * Nobody explains this game to a three-year-old, so on the first door the
-   * portal's ghost hand reaches in and does it once: straight onto the door
-   * that answers the question. It comes in from below and to the right, the
-   * way a real hand would, and loops until the child touches anything.
+   * Nobody explains this game to a three-year-old, so the portal's ghost hand
+   * reaches in: straight onto the door that answers the question. It comes in
+   * from below and to the right, the way a real hand would, and loops until
+   * the child touches anything.
    */
   /** THE SIGN IS READ ALOUD, once the doors have arrived — after the module
    *  has announced itself, if this is its first door. Queued, never cut. */
@@ -104,30 +106,44 @@ export function DoorLevel({ level, moduleId, index, locked, onCorrect }: DoorLev
     return () => clearTimeout(t);
   }, [level, index, moduleId]);
 
+  // The hand's clock is the shared one (useIdleHand): at once for the game's
+  // first hint, then after 10 s with no touch, every time this door is still
+  // waiting for its answer. Any touch hides it and restarts the clock.
+  const idle = useIdleHand(!solved && !locked, `${moduleId}#${index}`);
   useEffect(() => {
-    if (index !== 0 || touched) return;
-    const t = setTimeout(() => {
+    if (!idle) return;
+    // where the hand goes: from below and to the right, onto the answer
+    const place = () => {
       const el = doorRefs.current.get(answer);
       const box = el?.getBoundingClientRect();
       if (!box) return;
       const to = toRootPoint(rootRef.current, box.left + box.width / 2, box.top + box.height / 2);
-      setHand({
-        fx: to.x + box.width * 0.8,
-        fy: to.y + box.height * 0.6,
-        tx: to.x,
-        ty: to.y,
-      });
-      void sayAfter("door-demo-door");
-    }, HAND_AFTER_MS);
-    return () => clearTimeout(t);
-  }, [index, touched, answer]);
+      setHand({ fx: to.x + box.width * 0.8, fy: to.y + box.height * 0.6, tx: to.x, ty: to.y });
+    };
+    const raf = requestAnimationFrame(place);
+    // a hand shown while the doors are still sliding up is put on its door
+    // again once they have arrived
+    const settle = setTimeout(place, DOORS_SETTLED_MS);
+    window.addEventListener("resize", place);
+    // a module's first door says what the hand is doing, until the child
+    // has touched a door themselves
+    const say =
+      index === 0 && !touched
+        ? setTimeout(() => void sayAfter("door-demo-door"), HAND_LINE_AFTER_MS)
+        : undefined;
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(settle);
+      clearTimeout(say);
+      window.removeEventListener("resize", place);
+    };
+  }, [idle, index, touched, answer]);
 
   const pick = useCallback(
     (label: number) => {
       if (solved || locked) return;
-      // the child is playing now: the teaching hand has done its job
+      // the child is playing now: the hand's line is not said again
       setTouched(true);
-      setHand(null);
       if (!isCorrect(level, label)) {
         // a knuckle on wood, not a buzzer: this door is simply not the one
         playKnockSound();
@@ -195,8 +211,9 @@ export function DoorLevel({ level, moduleId, index, locked, onCorrect }: DoorLev
         })}
       </div>
 
-      {/* the first round of a module shows how it is played */}
-      {hand && !solved && <TeachingHand {...hand} />}
+      {/* the hand shows how it is played: at once the first time, then
+          whenever the child has not touched for 10 s */}
+      {idle && hand && <TeachingHand {...hand} />}
 
       {solved && <Confetti count={38} />}
     </div>

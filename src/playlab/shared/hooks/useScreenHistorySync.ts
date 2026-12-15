@@ -37,7 +37,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 export function useScreenHistorySync(
   step: string,
   onPop: (step: string) => void,
-  paramName = "step"
+  paramName = "step",
+  /** Ignore the `?step=` the page arrived with (a lesson, which always starts
+   *  again): the first sync then replaces that stale entry with the real
+   *  step. Back / forward within the visit still work as usual. */
+  ignoreArrivalStep = false
 ): void {
   const router = useRouter();
   const pathname = usePathname();
@@ -45,11 +49,15 @@ export function useScreenHistorySync(
   const fromUrl = useRef(false);
   const lastSynced = useRef<string | null>(null);
   const mounted = useRef(false);
+  const arrived = useRef(false);
 
   // Browser back/forward (or any external URL change) → sync game state to
   // match, WITHOUT pushing another entry (that would fight the browser).
   useEffect(() => {
     const urlStep = searchParams.get(paramName);
+    const first = !arrived.current;
+    arrived.current = true;
+    if (first && ignoreArrivalStep) return;
     if (urlStep && urlStep !== lastSynced.current) {
       fromUrl.current = true;
       lastSynced.current = urlStep;

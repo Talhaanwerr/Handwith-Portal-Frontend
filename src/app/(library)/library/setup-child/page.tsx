@@ -7,10 +7,10 @@ import { libraryApi, INTEREST_OPTIONS } from "@/features/library/api";
 import { ApiError } from "@/lib/api-error";
 import { ROUTES } from "@/constants";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { libButton, libCard, libEyebrow, libFormLabels, libInput } from "@/features/library/theme";
 
 export default function LibrarySetupChildPage() {
   const router = useRouter();
@@ -47,12 +47,26 @@ export default function LibrarySetupChildPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 rounded-2xl border border-stone-200 bg-white p-8">
-      <div className="space-y-1 text-center">
-        <p className="text-xs font-medium tracking-wide text-stone-500 uppercase">
-          Step {step} of 3
-        </p>
-        <h1 className="font-serif text-2xl text-stone-900">Set up a child profile</h1>
+    <div className={cn(libCard, "text-lib-ink mx-auto max-w-lg space-y-6 p-6 sm:p-8")}>
+      <div className="space-y-2 text-center">
+        <p className={libEyebrow}>Step {step} of 3</p>
+        {/* three steps as dots: done and current in violet */}
+        <div aria-hidden className="flex justify-center gap-1.5">
+          {[1, 2, 3].map((n) => (
+            <span
+              key={n}
+              className={cn(
+                "h-2 rounded-full transition-all",
+                n === step
+                  ? "bg-lib-violet w-8"
+                  : n < step
+                    ? "bg-lib-violet w-2"
+                    : "bg-lib-ink/15 w-2"
+              )}
+            />
+          ))}
+        </div>
+        <h1 className="font-heading text-lib-ink text-2xl font-semibold">Set up a child profile</h1>
       </div>
 
       {error && (
@@ -65,27 +79,38 @@ export default function LibrarySetupChildPage() {
       )}
 
       {step === 1 && (
-        <div className="space-y-4">
-          <p className="text-sm text-stone-600">Child name and date of birth.</p>
+        <div className={cn("space-y-4", libFormLabels)}>
+          <p className="text-lib-ink/65 text-sm">Child name and date of birth.</p>
           <FormField label="Child name" required>
-            <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+            <Input
+              className={libInput}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="off"
+            />
           </FormField>
           <FormField label="Date of birth">
             <Input
+              className={libInput}
               type="date"
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
             />
           </FormField>
-          <Button className="w-full" disabled={!canContinueStep1} onClick={() => setStep(2)}>
+          <button
+            type="button"
+            className={libButton("primary", "md", "w-full")}
+            disabled={!canContinueStep1}
+            onClick={() => setStep(2)}
+          >
             Continue
-          </Button>
+          </button>
         </div>
       )}
 
       {step === 2 && (
         <div className="space-y-4">
-          <p className="text-sm text-stone-600">Pick the areas that matter most (optional).</p>
+          <p className="text-lib-ink/65 text-sm">Pick the areas that matter most (optional).</p>
           <div className="flex flex-wrap gap-2">
             {INTEREST_OPTIONS.map((label) => {
               const selected = interests.includes(label);
@@ -94,11 +119,12 @@ export default function LibrarySetupChildPage() {
                   key={label}
                   type="button"
                   onClick={() => toggleInterest(label)}
+                  aria-pressed={selected}
                   className={cn(
-                    "rounded-md border px-3 py-1.5 text-sm transition-colors",
+                    "rounded-full border-2 px-3.5 py-1.5 text-sm font-semibold transition-colors",
                     selected
-                      ? "border-stone-900 bg-stone-900 text-white"
-                      : "border-stone-200 bg-white text-stone-700 hover:border-stone-400"
+                      ? "border-lib-violet bg-lib-violet text-white"
+                      : "border-lib-ink/15 text-lib-ink hover:border-lib-ink/40 bg-white"
                   )}
                 >
                   {label}
@@ -106,33 +132,46 @@ export default function LibrarySetupChildPage() {
               );
             })}
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              className={libButton("secondary", "md", "flex-1")}
+              onClick={() => setStep(1)}
+            >
               Back
-            </Button>
-            <Button className="flex-1" onClick={() => setStep(3)}>
+            </button>
+            <button
+              type="button"
+              className={libButton("primary", "md", "flex-1")}
+              onClick={() => setStep(3)}
+            >
               Continue
-            </Button>
+            </button>
           </div>
         </div>
       )}
 
       {step === 3 && (
         <div className="space-y-4 text-center">
-          <p className="text-sm text-stone-600">
-            Ready to save <span className="font-medium text-stone-900">{name.trim()}</span>
+          <p className="text-lib-ink/65 text-sm">
+            Ready to save <span className="text-lib-ink font-bold">{name.trim()}</span>
             {interests.length > 0 ? ` · ${interests.join(", ")}` : ""}.
           </p>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="flex-1"
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              className={libButton("secondary", "md", "flex-1")}
               onClick={() => setStep(2)}
               disabled={isSaving}
             >
               Back
-            </Button>
-            <Button className="flex-1" onClick={handleFinish} disabled={isSaving}>
+            </button>
+            <button
+              type="button"
+              className={libButton("primary", "md", "flex-1")}
+              onClick={handleFinish}
+              disabled={isSaving}
+            >
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -141,11 +180,11 @@ export default function LibrarySetupChildPage() {
               ) : (
                 "Finish"
               )}
-            </Button>
+            </button>
           </div>
           <Link
             href={ROUTES.LIBRARY_DASHBOARD}
-            className="block text-sm text-stone-500 hover:text-stone-800"
+            className="text-lib-ink/60 hover:text-lib-violet block text-sm font-semibold"
           >
             Skip for now
           </Link>

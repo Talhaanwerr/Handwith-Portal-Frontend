@@ -12,10 +12,10 @@
  * Answers are DERIVED from the data, never stored twice, and `checkRounds()`
  * proves every round has its answers and no two rounds repeat. The module
  * plumbing (rounds per module, stars, tray shuffle, check helpers) is Count &
- * Match's, imported from `@games/number-groups/constants/kit`.
+ * Match's, imported from `@shared/kits/ng/constants/kit`.
  */
 
-import type { PictureId } from "@games/blend-read/components/PictureArt";
+import type { PictureId } from "@shared/art/PictureArt";
 import {
   ROUND_COUNT,
   distinct,
@@ -24,7 +24,7 @@ import {
   shuffled,
   type GameVoice,
   type ModuleInfo,
-} from "@games/number-groups/constants/kit";
+} from "@shared/kits/ng/constants/kit";
 
 export type ModuleId = "find" | "boxes";
 export const MODULE_IDS: readonly ModuleId[] = ["find", "boxes"];

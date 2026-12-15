@@ -23,4 +23,7 @@ export interface GameMeta {
    * without being offered to children yet.
    */
   hidden?: boolean;
+  /** Set on a LESSON of a split game (see constants/gameLessons.ts): the id
+   *  of the game it is part of. Lessons stay off the PlayLab shelf. */
+  lessonOf?: string;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Picture } from "@shared/art/PictureArt";
 import { QuantityCard } from "@games/number-hunt/components/QuantityCard";
 import type { ModuleId } from "@games/number-hunt/constants/rounds";
 

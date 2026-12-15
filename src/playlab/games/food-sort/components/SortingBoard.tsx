@@ -13,8 +13,8 @@ import {
 } from "@games/food-sort/constants/activities";
 import { FoodArt } from "@games/food-sort/components/FoodArt";
 import { Helper } from "@games/food-sort/components/Helper";
-import { Plate } from "@games/counting-numbers/components/CountingArt";
-import { Picture } from "@games/blend-read/components/PictureArt";
+import { Plate } from "@shared/art/counting/CountingArt";
+import { Picture } from "@shared/art/PictureArt";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
 import { Burst } from "@shared/components/game/Burst";
@@ -22,6 +22,7 @@ import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { FigureBreak } from "@shared/components/game/FigureBreak";
 import { useDragDrop, type DropInfo } from "@shared/hooks/useDragDrop";
 import { useScheduler } from "@shared/hooks/useScheduler";
+import { handDelay, markHandShown } from "@shared/hooks/useIdleHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { registerTarget, toRootPoint } from "@shared/utils/pointer";
 import { cheerFor } from "@shared/audio/cheers";
@@ -39,8 +40,12 @@ import {
 /** The whole place is the target — a preschooler aims at a plate, not at
  *  the silhouette inside it. */
 const DROP_SLOP_PX = 28;
-/** Nothing placed for this long and the hand shows the next move. */
-const IDLE_HINT_MS = 7000;
+/** The page transition and the table's entrance are over by now: a hand
+ *  shown sooner is measured again then. */
+const SETTLED_MS = 900;
+/** The first demonstration's "watch carefully" is queued behind the table's
+ *  spoken intro (said 450 ms in), never over it. */
+const WATCH_AFTER_MS = 500;
 /** How long the dimmed celebration holds the finished board. */
 const BREAK_MS = 2400;
 /** The chef's taste of an apple, before the celebration. */
@@ -64,7 +69,7 @@ interface SortingBoardProps {
   activity: Activity;
   index: number;
   total: number;
-  /** The first board: the hand shows the first move at once. */
+  /** The first board: its first demonstration says "watch carefully". */
   first: boolean;
   onNext: () => void;
   onBack: () => void;
@@ -89,9 +94,8 @@ interface Hand {
  *   the last one in → the board dims, the chef cheers ON TOP of the finished
  *     board (it stays visible underneath), then Next
  *
- * The hand is the only instruction: it shows the first move straight away on
- * the first board, and comes back to show the next move whenever the child
- * has been still for a while.
+ * The hand is the only instruction: the game's first hint shows the first
+ * move straight away, and every later one comes after 10 s without a move.
  */
 export function SortingBoard({
   activity,
@@ -199,14 +203,15 @@ export function SortingBoard({
 
   /* ── The hand ─────────────────────────────────────────────────────────── */
 
-  /** Measure the next move: the first thing still loose, to its place. */
+  /** Measure the next move: the first thing still loose, to its place.
+   *  True when the hand was put up. */
   const showNextMove = useCallback(() => {
     const item = loose.find((i) => !filled.has(i.id));
-    if (!item) return;
+    if (!item) return false;
     const home = homeOf(activity, item.id);
     const from = looseRefs.current.get(item.id);
     const to = home ? binRefs.current.get(home.id) : undefined;
-    if (!from || !to) return;
+    if (!from || !to) return false;
     const centre = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       return toRootPoint(rootRef.current, r.left + r.width / 2, r.top + r.height / 2);
@@ -214,21 +219,35 @@ export function SortingBoard({
     const a = centre(from);
     const b = centre(to);
     setHand({ fx: a.x, fy: a.y, tx: b.x, ty: b.y });
+    return true;
   }, [activity, loose, filled]);
 
-  // re-armed by every placement; at once on a first board nobody has touched
+  // re-armed by every placement and every pick-up: at once for the game's
+  // first hint, after 10 s for every later one
   useEffect(() => {
     if (complete || dragging) return;
     const soon = first && !touched && filled.size === 0;
-    const t = setTimeout(
-      () => {
-        showNextMove();
-        // the first demonstration comes with the portal's own recorded line
-        if (soon) void playClip("instr-watch-carefully");
-      },
-      soon ? 900 : IDLE_HINT_MS
-    );
-    return () => clearTimeout(t);
+    const wait = handDelay();
+    let shown = false;
+    const timers = [
+      setTimeout(() => {
+        shown = showNextMove();
+        if (shown) markHandShown();
+      }, wait),
+      // measured again once the table has finished arriving
+      setTimeout(
+        () => {
+          if (shown) showNextMove();
+        },
+        Math.max(wait, SETTLED_MS)
+      ),
+    ];
+    // the first demonstration comes with the portal's own recorded line
+    if (soon)
+      timers.push(
+        setTimeout(() => void sayAfter("instr-watch-carefully"), Math.max(wait, WATCH_AFTER_MS))
+      );
+    return () => timers.forEach(clearTimeout);
   }, [complete, dragging, first, touched, filled.size, showNextMove]);
 
   // a rotated screen moves everything; the hand is measured again

@@ -1,8 +1,8 @@
 "use client";
 
 import { memo } from "react";
-import { Picture } from "@games/blend-read/components/PictureArt";
-import { C } from "@shared/components/construction/palette";
+import { Picture } from "@shared/art/PictureArt";
+import { C } from "@shared/worlds/construction/palette";
 import type { OddThing } from "@games/car-garage/constants/rounds";
 
 /**

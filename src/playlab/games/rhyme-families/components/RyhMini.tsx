@@ -1,7 +1,7 @@
 "use client";
 
 import { cssVars } from "@shared/styles/cssVars";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { HouseArt } from "@games/rhyme-families/components/HouseArt";
 import { ROOF, type ModuleId } from "@games/rhyme-families/constants/rounds";
 

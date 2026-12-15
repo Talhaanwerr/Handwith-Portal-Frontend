@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pkb-welcome",
+    "file": "/audio/peek-a-boo/welcome.mp3",
+    "text": "Peek-a-Boo!"
+  },
+  {
+    "id": "pkb-done",
+    "file": "/audio/peek-a-boo/done.mp3",
+    "text": "You found everyone!"
+  },
+  {
+    "id": "pkb-mode-garden",
+    "file": "/audio/peek-a-boo/mode-garden.mp3",
+    "text": "Who is hiding in the garden?"
+  },
+  {
+    "id": "pkb-mode-home",
+    "file": "/audio/peek-a-boo/mode-home.mp3",
+    "text": "Who is hiding at home?"
+  },
+  {
+    "id": "pkb-mode-farm",
+    "file": "/audio/peek-a-boo/mode-farm.mp3",
+    "text": "Who is hiding on the farm?"
+  },
+  {
+    "id": "pkb-watch",
+    "file": "/audio/peek-a-boo/watch.mp3",
+    "text": "Watch where they hide!"
+  },
+  {
+    "id": "pkb-ask",
+    "file": "/audio/peek-a-boo/ask.mp3",
+    "text": "Where is it hiding?"
+  }
+]

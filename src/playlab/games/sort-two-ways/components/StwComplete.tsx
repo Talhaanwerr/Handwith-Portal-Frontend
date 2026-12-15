@@ -6,9 +6,9 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { Teacher } from "@games/door-count/components/Teacher";
-import { FinaleRain, useFinaleCheer } from "@games/jigsaw-fun/components/Cheer";
-import { Playroom } from "@games/jigsaw-fun/components/JfStage";
+import { Teacher } from "@shared/art/Teacher";
+import { FinaleRain, useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
+import { Playroom } from "@shared/kits/puzzles/components/JfStage";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
 import {
   MODULE_IDS,
@@ -37,7 +37,8 @@ export function StwComplete({
   module: ModuleId;
   misses: number;
   onPlayAgain: () => void;
-  onChoose: () => void;
+  /** Back to the three sorts (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
   onRecord: (m: ModuleId, stars: number) => void;
 }) {
@@ -122,13 +123,15 @@ export function StwComplete({
             >
               Play again
             </button>
-            <button
-              type="button"
-              className="stw-done-btn font-rounded font-black"
-              onClick={go(onChoose)}
-            >
-              Another game
-            </button>
+            {onChoose && (
+              <button
+                type="button"
+                className="stw-done-btn font-rounded font-black"
+                onClick={go(onChoose)}
+              >
+                Another game
+              </button>
+            )}
             <button
               type="button"
               className="stw-done-btn font-rounded font-black"

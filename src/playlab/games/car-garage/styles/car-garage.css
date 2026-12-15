@@ -1,7 +1,7 @@
 /**
  * Build-a-Car Garage — class prefix `bcg-` (grepped clear across
  * src/playlab). The root, screens, chrome, star trail, carried pieces and the
- * cross are Count & Match's (`ng-`, number-groups.css); the yard is the
+ * cross are Count & Match's (`ng-`, ng.css (shared/kits/ng)); the yard is the
  * shared construction theme's (`pl-art`, `ac-fill`). The car's motion rules
  * live here too, so The Messy Car Wash (which draws the same `CarArt`) gets
  * them for free. Sized in container units of `.ng-root`; portrait at the end.

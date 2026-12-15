@@ -1,7 +1,7 @@
 /**
  * Fix the Silly Robot — class prefix `srb-` (grepped clear across
  * src/playlab). The root, screens, chrome, tray pieces and cross are Count &
- * Match's (`ng-`, number-groups.css); the site is Word Site's (`cv-`); the
+ * Match's (`ng-`, ng.css (shared/kits/ng)); the site is Word Site's (`cv-`); the
  * dot faces are Pond Numbers' (`pn-`), restyled here under `srb-` wrappers.
  * Sized in container units of the shared `.ng-root`; portrait at the bottom.
  */

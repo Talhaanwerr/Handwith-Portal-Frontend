@@ -1,4 +1,4 @@
-import { wordSrc } from "@games/rhyme-or-not/constants/words";
+import { wordSrc } from "@shared/art/rhyme/words";
 
 const DOTS: readonly (readonly [number, number])[] = [
   [8, 10],

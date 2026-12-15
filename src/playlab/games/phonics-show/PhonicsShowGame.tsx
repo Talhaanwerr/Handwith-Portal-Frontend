@@ -5,24 +5,21 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { FirstPlayHand } from "@shared/hooks/useIdleHand";
-import { useShowStore, type ShowScreen } from "@games/phonics-show/store/showStore";
-import {
-  QUESTIONS,
-  TOTAL_QUESTIONS,
-  answerOf,
-  starsFor,
-} from "@games/phonics-show/constants/questions";
+import { useShowStore, type ShowScreen } from "@shared/kits/show/store/showStore";
+import { QUESTIONS, TOTAL_QUESTIONS, answerOf, starsFor } from "@shared/art/phonics-show/questions";
 import { QuestionScreen } from "@games/phonics-show/components/QuestionScreen";
-import { ShowDone, ShowSplash } from "@games/phonics-show/components/ShowScreens";
+import { ShowDone, ShowSplash } from "@shared/kits/show/components/ShowScreens";
 
 /** The show's first three questions on the title screen; six pictures rain at the end. */
 const SHOWCASE = QUESTIONS.slice(0, 3).map((q) => ({ word: q.word, letter: answerOf(q) }));
 const RAIN = QUESTIONS.slice(0, 6).map((q) => q.word);
+
+/** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
 /** Coarse history buckets, so Back walks the game the way a child walked in. */
 function toBucket(screen: ShowScreen): "menu" | "play" {
@@ -70,9 +67,9 @@ export function PhonicsShowGame() {
   return (
     <GameStage>
       <div className="pgs-root">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {screen === "splash" && (
-            <motion.div key="splash" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ShowSplash
                 title="Phonics Game Show"
                 level="Level 2 Phonics"
@@ -86,7 +83,7 @@ export function PhonicsShowGame() {
           )}
 
           {screen === "play" && index < TOTAL_QUESTIONS && (
-            <motion.div key="play" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="play" className="absolute inset-0" {...SCREEN_TRANSITION}>
               {/* the run's first question shows the teaching hand by itself */}
               <FirstPlayHand on={index === 0}>
                 <QuestionScreen
@@ -100,7 +97,7 @@ export function PhonicsShowGame() {
           )}
 
           {screen === "done" && (
-            <motion.div key="done" className="absolute inset-0" {...PAGE_TRANSITION}>
+            <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ShowDone
                 rain={RAIN}
                 firstTry={firstTry}

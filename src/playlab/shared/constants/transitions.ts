@@ -12,3 +12,12 @@ export const PAGE_TRANSITION = {
   exit: { opacity: 0, scale: 1.02, y: -8 },
   transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
 } as const;
+
+/**
+ * PAGE_TRANSITION for a screen router whose screens cross-fade (GAME_DEV: no
+ * `mode="wait"`): the leaving screen takes no taps while it fades.
+ */
+export const SCREEN_TRANSITION = {
+  ...PAGE_TRANSITION,
+  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
+};

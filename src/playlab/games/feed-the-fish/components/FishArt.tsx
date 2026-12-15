@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { F, Shade, Spec } from "@games/letter-treats/components/candy-world/CandyDefs";
+import { F, Shade, Spec } from "@shared/art/candy/CandyDefs";
 import { FISH_PAINT, type FishHue } from "@games/feed-the-fish/constants/rounds";
 
 /**

@@ -5,7 +5,7 @@
  * Only Number Hunt's own modules, worlds and miniatures live here. The root,
  * the screens, the chrome (teacher, star trail, pills), the carried pieces and
  * tray, GroupFace, the title screen and the star card are Count & Match's,
- * shared from @games/number-groups and styled in number-groups.css (`ng-`).
+ * shared from @shared/kits/ng and styled in ng.css (shared/kits/ng) (`ng-`).
  * Sized in container units of the shared `.ng-root`; portrait at the bottom.
  */
 

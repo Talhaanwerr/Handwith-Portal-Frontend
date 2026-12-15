@@ -7,16 +7,16 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
-import { Picture, type PictureId } from "@games/blend-read/components/PictureArt";
-import { CrossMark } from "@games/math-maze/components/CrossMark";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import { ROUND_COUNT } from "@games/number-groups/constants/kit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { Picture, type PictureId } from "@shared/art/PictureArt";
+import { CrossMark } from "@shared/art/CrossMark";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { ClassroomWorld } from "@games/shadow-match/components/ShmWorld";
 import { Shadow } from "@games/shadow-match/components/Shadow";
-import { useHandAt } from "@games/shadow-match/components/useHandAt";
+import { useHandAt } from "@shared/hooks/useHandAt";
 import { SIZE_ROUNDS, sizeAnswer } from "@games/shadow-match/constants/rounds";
 
 const WRONG = "shm-long-wrong";
@@ -37,7 +37,6 @@ export function BigSmallRound({ round, title, onDone, onMiss, onHome, onExitPort
   const r = SIZE_ROUNDS[round];
   const answer = sizeAnswer(r);
   const ask = ASK[r.ask].say;
-  const yes = ASK[r.ask].say;
   const stageRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const refRef = useRef<HTMLDivElement>(null);
@@ -69,7 +68,8 @@ export function BigSmallRound({ round, title, onDone, onMiss, onHome, onExitPort
         setRight(true);
         burst(spots.current[i]);
         playStarPop();
-        void sayAfter(yes);
+        // the right shadow: its word ("big" / "small") once more
+        void sayAfter(ask);
         finish(boardRef.current);
         return;
       }
@@ -79,7 +79,7 @@ export function BigSmallRound({ round, title, onDone, onMiss, onHome, onExitPort
       shake(refRef.current);
       onMiss();
     },
-    [answer, burst, finish, isSolved, onMiss, wrong, yes]
+    [answer, ask, burst, finish, isSolved, onMiss, wrong]
   );
 
   const register = useCallback((i: number, el: HTMLButtonElement | null) => {

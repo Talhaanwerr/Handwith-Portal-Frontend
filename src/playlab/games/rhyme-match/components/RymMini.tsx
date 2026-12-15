@@ -1,6 +1,6 @@
 "use client";
 
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import type { ModuleId } from "@games/rhyme-match/constants/rounds";
 
 /** Rhyme Match in miniature for its home card: the pad with a dog and a frog

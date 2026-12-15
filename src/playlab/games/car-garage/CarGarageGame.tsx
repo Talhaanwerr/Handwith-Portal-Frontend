@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { NgShell } from "@games/number-groups/components/NgShell";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgShell } from "@shared/kits/ng/components/NgShell";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useCarGarageStore } from "@games/car-garage/store/carGarageStore";
 import { MODULES, VOICE, type ModuleId } from "@games/car-garage/constants/rounds";
 import { GarageWorld } from "@games/car-garage/components/GarageWorld";
@@ -23,7 +23,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * lost, among things that could never go on a car). The car is drawn here
  * from separate parts (`components/CarArt`) and shared with The Messy Car
  * Wash. Shell, stage, celebrations and store are Count & Match's, from
- * `@games/number-groups`, in its guided layout: every screen centred, the
+ * `@shared/kits/ng`, in its guided layout: every screen centred, the
  * line being said in the thin bar at the top, and the teaching hand showing
  * each move by itself on the first round.
  */

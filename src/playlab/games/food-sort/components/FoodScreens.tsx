@@ -139,7 +139,8 @@ export function AllDone({
   label: string;
   tables: number;
   onAgain: () => void;
-  onChoose: () => void;
+  /** Back to the modules (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }) {
   return (
@@ -167,16 +168,18 @@ export function AllDone({
           >
             Play again
           </button>
-          <button
-            type="button"
-            className="sf-leave-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onChoose();
-            }}
-          >
-            Another module
-          </button>
+          {onChoose && (
+            <button
+              type="button"
+              className="sf-leave-btn font-rounded font-black"
+              onClick={() => {
+                playClickSound();
+                onChoose();
+              }}
+            >
+              Another module
+            </button>
+          )}
           <button
             type="button"
             className="sf-leave-btn font-rounded font-black"

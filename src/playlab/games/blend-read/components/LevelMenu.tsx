@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useEffect } from "react";
-import { ClassroomScene } from "@games/blend-read/components/ClassroomScene";
+import { ClassroomScene } from "@shared/worlds/ClassroomScene";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";

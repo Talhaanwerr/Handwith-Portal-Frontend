@@ -1,70 +1,81 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  ChartColumn,
+  Clock,
+  LayoutGrid,
+  Star,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 
-export const PROFILE_SUB_NAV = [
-  { href: ROUTES.LIBRARY_DASHBOARD, label: "Dashboard" },
-  { href: ROUTES.LIBRARY_HISTORY, label: "History" },
-  { href: ROUTES.LIBRARY_REPORT, label: "Report" },
-  { href: ROUTES.LIBRARY_CHILDREN, label: "Children" },
-  { href: ROUTES.LIBRARY_PROFILE, label: "Account", match: "exact" as const },
-  { href: ROUTES.LIBRARY_PROFILE_PLAN, label: "Plan" },
-] as const;
+type ProfileTab = { href: string; label: string; icon: LucideIcon; match?: "exact" };
 
-function isActive(pathname: string, href: string, match?: "exact") {
-  if (match === "exact") {
-    return pathname === href || pathname === `${href}/`;
-  }
-  if (href === ROUTES.LIBRARY_PROFILE_PLAN) {
-    return pathname.startsWith(ROUTES.LIBRARY_PROFILE_PLAN);
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
+/** The six profile tabs, in order. The header menus list the same ones. */
+export const PROFILE_TABS: readonly ProfileTab[] = [
+  { href: ROUTES.LIBRARY_DASHBOARD, label: "Dashboard", icon: LayoutGrid },
+  { href: ROUTES.LIBRARY_HISTORY, label: "History", icon: Clock },
+  { href: ROUTES.LIBRARY_REPORT, label: "Report", icon: ChartColumn },
+  { href: ROUTES.LIBRARY_CHILDREN, label: "Children", icon: UsersRound },
+  { href: ROUTES.LIBRARY_PROFILE, label: "Account", icon: UserRound, match: "exact" },
+  { href: ROUTES.LIBRARY_PROFILE_PLAN, label: "Plan", icon: Star },
+];
+
+export function isProfileTabActive(pathname: string, tab: ProfileTab): boolean {
+  if (tab.match === "exact") return pathname === tab.href || pathname === `${tab.href}/`;
+  // adding a child is part of the Children tab
+  if (tab.href === ROUTES.LIBRARY_CHILDREN && pathname.startsWith(ROUTES.LIBRARY_SETUP_CHILD))
+    return true;
+  return pathname === tab.href || pathname.startsWith(`${tab.href}/`);
 }
 
-type Props = {
-  onLogout: () => void;
-  loggingOut?: boolean;
-};
-
-/**
- * Profile area sub-nav — links keep existing dashboard/history/report/children routes.
- */
-export function ProfileSubNav({ onLogout, loggingOut }: Props) {
+/** Style B tab row: icon + label, the current tab underlined in violet. Scrolls sideways on phones. */
+export function ProfileTabs({ className }: { className?: string }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // on a phone the row is wider than the screen: bring the current tab into view
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+    const left =
+      current.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    nav.scrollLeft = left - (nav.clientWidth - current.offsetWidth) / 2;
+  }, [pathname]);
 
   return (
     <nav
+      ref={navRef}
       aria-label="Profile"
-      className="flex flex-wrap gap-1 border-b border-stone-200 pb-3 sm:flex-col sm:gap-0.5 sm:border-r sm:border-b-0 sm:pr-6 sm:pb-0"
+      className={cn("flex [scrollbar-width:none] gap-1 overflow-x-auto", className)}
     >
-      {PROFILE_SUB_NAV.map((item) => {
-        const active = isActive(pathname, item.href, "match" in item ? item.match : undefined);
+      {PROFILE_TABS.map((tab) => {
+        const on = isProfileTabActive(pathname, tab);
+        const Icon = tab.icon;
         return (
           <Link
-            key={item.href + item.label}
-            href={item.href}
+            key={tab.href}
+            href={tab.href}
+            aria-current={on ? "page" : undefined}
             className={cn(
-              "rounded-md px-3 py-2 text-sm transition-colors",
-              active
-                ? "bg-stone-900 font-medium text-white"
-                : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+              "font-display flex flex-none items-center gap-2 border-b-4 px-3 pt-3.5 pb-3 text-[15px] font-semibold whitespace-nowrap transition-colors",
+              on
+                ? "border-lib-violet text-lib-violet"
+                : "text-lib-ink/60 hover:border-lib-ink/15 hover:text-lib-ink border-transparent"
             )}
           >
-            {item.label}
+            <Icon aria-hidden className="h-4 w-4" />
+            {tab.label}
           </Link>
         );
       })}
-      <button
-        type="button"
-        onClick={onLogout}
-        disabled={loggingOut}
-        className="rounded-md px-3 py-2 text-left text-sm text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:opacity-50 sm:mt-2"
-      >
-        {loggingOut ? "Signing out…" : "Log out"}
-      </button>
     </nav>
   );
 }

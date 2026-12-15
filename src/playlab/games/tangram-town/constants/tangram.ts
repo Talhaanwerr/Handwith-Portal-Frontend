@@ -1,5 +1,5 @@
 import { unit } from "@shared/utils/hash";
-import { LEVELS, type Level, type Verdict } from "@games/jigsaw-fun/constants/levels";
+import { LEVELS, type Level, type Verdict } from "@shared/kits/puzzles/constants/levels";
 
 /**
  * Tangram Town — the data.

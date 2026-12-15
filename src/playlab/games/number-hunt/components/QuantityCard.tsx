@@ -1,9 +1,9 @@
 "use client";
 
 import { memo } from "react";
-import { Item } from "@games/door-count/components/DoorArt";
-import { DotFace } from "@games/pond-numbers/components/PondArt";
-import { GroupFace } from "@games/number-groups/components/GroupFace";
+import { Item } from "@shared/art/DoorArt";
+import { DotFace } from "@shared/art/PondArt";
+import { GroupFace } from "@shared/kits/ng/components/GroupFace";
 import { DOT_PURPLE, type GroupLook } from "@games/number-hunt/constants/rounds";
 
 /**

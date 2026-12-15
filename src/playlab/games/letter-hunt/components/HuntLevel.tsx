@@ -17,6 +17,7 @@ import { StarRow } from "@shared/components/ui/StarRow";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
 import { useElementSize } from "@shared/hooks/useElementSize";
+import { useScheduler } from "@shared/hooks/useScheduler";
 import { scatter } from "@shared/utils/scatter";
 import { cssVars } from "@shared/styles/cssVars";
 import { playClip, playSequence, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
@@ -354,6 +355,9 @@ export function HuntLevel() {
    *  letter praised differently on every visit, and it drew from a private
    *  four-item list that had drifted out of the shared pool. */
   const cheerId = cheerFor(target);
+  /** Round timers that die with the screen — Home mid-flight must not credit
+   *  a star or rebuild a board on a level that is gone. */
+  const schedule = useScheduler();
   if (sessionKey !== roundKey) {
     setSessionKey(roundKey);
     setPhase("intro");
@@ -417,7 +421,7 @@ export function HuntLevel() {
       if (i === 0) setIntroStep(1); // letter pops as its name is spoken
       if (i === 2) setIntroStep(2); // prompt caption as the question is asked
     }).then(() => {
-      if (!cancelled) setTimeout(() => !cancelled && setPhase("find"), 300);
+      if (!cancelled) schedule(() => !cancelled && setPhase("find"), 300);
     });
     return () => {
       cancelled = true;
@@ -460,7 +464,7 @@ export function HuntLevel() {
 
         // The star is only credited once it has ARRIVED — that is what makes
         // the flight read as the star being delivered into the row.
-        setTimeout(() => {
+        schedule(() => {
           setStarFlight(null);
           setCycles(done);
           if (done >= cyclesTarget) {
@@ -476,10 +480,10 @@ export function HuntLevel() {
       } else {
         playIncorrectSound();
         setShakeId(c.id);
-        setTimeout(() => setShakeId(null), 500);
+        schedule(() => setShakeId(null), 500);
       }
     },
-    [phase, target, markCompleted, cycles, cyclesTarget, cards, rootRef, playSize]
+    [phase, target, markCompleted, cycles, cyclesTarget, cards, rootRef, playSize, schedule]
   );
 
   /** On to the next letter — by the celebration's own timer. */
@@ -567,14 +571,16 @@ export function HuntLevel() {
           meant the solver had nothing to work with until after the intro. */}
       <div ref={playRef} className="relative z-10 flex w-full flex-1 flex-col">
         {/* ── INTRODUCTION: Penny + the notebook ── */}
-        <AnimatePresence mode="wait">
+        {/* intro and find cross-fade (no mode="wait"): both fill the
+            measured area, and the leaving intro takes no taps */}
+        <AnimatePresence>
           {phase === "intro" && (
             <motion.div
               key="intro"
-              className="relative z-10 flex h-full w-full items-center justify-center gap-2 sm:gap-6"
+              className="absolute inset-0 z-10 flex items-center justify-center gap-2 sm:gap-6"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, y: -12 }}
+              exit={{ opacity: 0, y: -12, pointerEvents: "none" }}
             >
               <motion.div
                 className="hunt-penny-intro"
@@ -635,7 +641,7 @@ export function HuntLevel() {
               // is why the letters looked clustered in the middle while the
               // decorative letter field behind them filled the screen. Uncapped,
               // the cards spread across the viewport like the animals do.
-              className="relative z-10 h-full w-full"
+              className="absolute inset-0 z-10"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >

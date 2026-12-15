@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { SiteScene } from "@games/cvc-match/components/SiteScene";
+import { SiteScene } from "@shared/worlds/SiteScene";
 
 /** Word Site's building site, calm: sky, clouds and dirt. Nothing moves. */
 export const SiteWorld = memo(function SiteWorld() {

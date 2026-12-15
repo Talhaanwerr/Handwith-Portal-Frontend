@@ -17,7 +17,8 @@ import { playClip } from "@shared/audio/voice";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useScheduler } from "@shared/hooks/useScheduler";
-import { SpaceScene } from "@games/space-letters/components/SpaceScene";
+import { SpaceScene } from "@shared/worlds/SpaceScene";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
  * The backdrop every screen sits on, in three layers:
@@ -121,17 +122,35 @@ export function SpaceSplash({ onExitPortal }: { onExitPortal?: () => void }) {
  */
 export function SpaceModeSelect({ onExitPortal = () => {} }: { onExitPortal?: () => void }) {
   const { setCase, setScreen } = useSpaceStore();
+  /** One lesson is one letter size: only that plate is shown, and it is the
+   *  lesson's Play — the How to Play card first, then the lesson's board. */
+  const lesson = useGameLesson();
+  const { gate } = useHowToPlay();
 
   const pick = (c: LetterCase) => {
     playClickSound();
-    setCase(c);
-    setScreen("grid");
+    const start = () => {
+      setCase(c);
+      setScreen("grid");
+    };
+    if (lesson) gate(start);
+    else start();
   };
 
   const options: { c: LetterCase; title: string; preview: string; aria: string }[] = [
-    { c: "upper", title: "UPPERCASE", preview: "ABC", aria: "Play with uppercase letters" },
-    { c: "lower", title: "lowercase", preview: "abc", aria: "Play with lowercase letters" },
-  ];
+    {
+      c: "upper" as const,
+      title: "UPPERCASE",
+      preview: "ABC",
+      aria: "Play with uppercase letters",
+    },
+    {
+      c: "lower" as const,
+      title: "lowercase",
+      preview: "abc",
+      aria: "Play with lowercase letters",
+    },
+  ].filter((o) => !lesson || o.c === lesson);
 
   return (
     // Backdrop and pinned pill live on the non-scrolling shell; only the
@@ -141,9 +160,11 @@ export function SpaceModeSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
     <div className="spl-screen pl-screen-shell">
       <SpaceBackdrop />
 
+      {/* In a lesson this screen is the lesson's home, so its pill is the
+          "Back to Games" every home screen has; it leaves the same way. */}
       <NavPillButton
-        label="Back"
-        ariaLabel="Back to all games"
+        label={lesson ? "Back to Games" : "Back"}
+        ariaLabel={lesson ? "Back to the game portal" : "Back to all games"}
         tone="space"
         surface="strong"
         pinned
@@ -192,7 +213,12 @@ export function SpaceModeSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
 export function SpaceGrid() {
   const store = useSpaceStore();
   const { letterCase, setScreen, beginRun, jumpTo } = store;
-  const { gate } = useHowToPlay();
+  const { gate: gateCard } = useHowToPlay();
+  /** One lesson is one letter size: Back returns to the lesson's home (the
+   *  size choice), and play starts straight away — the How to Play card was
+   *  already shown from that home's Play. */
+  const inLesson = !!useGameLesson();
+  const gate = (start: () => void) => (inLesson ? start() : gateCard(start));
   const built = builtFor(store, letterCase);
 
   useEffect(() => {

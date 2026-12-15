@@ -9,8 +9,9 @@ import { playCorrectSound, playIncorrectSound, playStarPop } from "@shared/audio
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { PnStage } from "@games/pond-numbers/components/PnStage";
 import { NumberTiles } from "@games/pond-numbers/components/NumberTiles";
-import { CardBack, DotFace } from "@games/pond-numbers/components/PondArt";
-import { DOT_COLORS, flashMs, quickDots } from "@games/pond-numbers/constants/rounds";
+import { CardBack, DotFace } from "@shared/art/PondArt";
+import { DOT_COLORS, flashMs, quickDots } from "@shared/art/pond-numbers/rounds";
+import { wait } from "@shared/utils/wait";
 
 const READY_MS = 900;
 const PEEK_MS = 1000;
@@ -20,7 +21,7 @@ export const SAY_MS = 450;
 /** A child who has not tapped a number for this long hears the nudge, once. */
 export const IDLE_MS = 7000;
 
-export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+export { wait } from "@shared/utils/wait";
 
 /** The recorded number clips (public/audio/numbers/N.mp3), indexed value-1. */
 export const NUMBER_CLIPS = [

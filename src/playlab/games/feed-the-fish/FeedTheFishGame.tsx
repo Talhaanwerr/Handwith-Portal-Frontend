@@ -9,14 +9,15 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { clipText } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { LeavePill } from "@games/jigsaw-fun/components/JfStage";
-import { FinaleRain, useFinaleCheer } from "@games/jigsaw-fun/components/Cheer";
-import { CandyDefs } from "@games/letter-treats/components/candy-world/CandyDefs";
+import { LeavePill } from "@shared/kits/puzzles/components/JfStage";
+import { FinaleRain, useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
 import { FishArt } from "@games/feed-the-fish/components/FishArt";
 import { FeedRound, FtfWorld } from "@games/feed-the-fish/components/FeedRound";
 import {
@@ -28,10 +29,6 @@ import {
 } from "@games/feed-the-fish/constants/rounds";
 
 /** GAME_DEV: no `mode="wait"`; the leaving screen takes no taps. */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 type Screen = "pick" | "play" | "done";
 
@@ -63,16 +60,23 @@ const CAST: readonly FishHue[] = ["yellow", "pink", "orange", "green"];
  */
 export function FeedTheFishGame() {
   const router = useRouter();
+  /** Opened as ONE LESSON (Feed Everyone or Feed the Colour Fish): the home
+   *  shows only its card, which (after the How to Play card) starts it, and
+   *  every way back comes home to it. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "everyone" || lessonKey === "colour" ? lessonKey : undefined;
   const [screen, setScreen] = useState<Screen>("pick");
-  const [mod, setMod] = useState<ModuleId>("everyone");
+  const [mod, setMod] = useState<ModuleId>(lesson ?? "everyone");
   const [run, setRun] = useState(0);
   const exit = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const toPick = useCallback(() => setScreen("pick"), []);
   const { gate } = useHowToPlay();
 
   useGameSession({
     screen,
     step: screen === "pick" ? "menu" : "play",
-    onHistoryPop: (step) => setScreen(step === "menu" ? "pick" : "play"),
+    onHistoryPop: (step) => (step === "menu" ? toPick() : setScreen("play")),
+    // a lesson opens on the home too
     onEnter: () => setScreen("pick"),
     silentScreen: "pick",
   });
@@ -84,8 +88,9 @@ export function FeedTheFishGame() {
         <CandyDefs />
         <AnimatePresence>
           {screen === "pick" && (
-            <motion.div key="pick" className="ftf-layer" {...SCREEN}>
+            <motion.div key="pick" className="ftf-layer" {...SCREEN_TRANSITION}>
               <Pick
+                only={lesson}
                 onPick={(m) =>
                   gate(() => {
                     setMod(m);
@@ -98,24 +103,24 @@ export function FeedTheFishGame() {
             </motion.div>
           )}
           {screen === "play" && (
-            <motion.div key={`play-${run}`} className="ftf-layer" {...SCREEN}>
+            <motion.div key={`play-${run}`} className="ftf-layer" {...SCREEN_TRANSITION}>
               <FeedRound info={MODULES[mod]} onDone={() => setScreen("done")} />
               <NavPillButton
                 label="Back"
-                ariaLabel="Back to choosing a game"
+                ariaLabel={lesson ? "Back to the Feed the Fish home" : "Back to choosing a game"}
                 tone="ocean"
                 surface="strong"
                 pinned
                 onClick={() => {
                   playClickSound();
-                  setScreen("pick");
+                  toPick();
                 }}
               />
               <LeavePill className="ftf-leave" onExit={exit} />
             </motion.div>
           )}
           {screen === "done" && (
-            <motion.div key="done" className="ftf-layer" {...SCREEN}>
+            <motion.div key="done" className="ftf-layer" {...SCREEN_TRANSITION}>
               <Done
                 seed={run}
                 onAgain={() => {
@@ -123,8 +128,9 @@ export function FeedTheFishGame() {
                   setRun((r) => r + 1);
                   setScreen("play");
                 }}
-                onHome={() => setScreen("pick")}
+                onHome={toPick}
                 onExit={exit}
+                inLesson={lesson !== undefined}
               />
             </motion.div>
           )}
@@ -134,18 +140,27 @@ export function FeedTheFishGame() {
   );
 }
 
-function Pick({ onPick, onExit }: { onPick: (m: ModuleId) => void; onExit: () => void }) {
+function Pick({
+  only,
+  onPick,
+  onExit,
+}: {
+  /** Opened as ONE LESSON: only that module's card — the lesson's Play. */
+  only?: ModuleId;
+  onPick: (m: ModuleId) => void;
+  onExit: () => void;
+}) {
   useSayOnEnter([WELCOME_CLIP]);
   return (
     <ChoiceScreen
       title="Feed the Fish"
-      subtitle="Pick a game!"
+      subtitle={only ? undefined : "Pick a game!"}
       backdrop={<FtfWorld />}
       tone="ocean"
       backAriaLabel="Back to the game portal"
       onBack={onExit}
       onPick={onPick}
-      options={OPTIONS}
+      options={only ? OPTIONS.filter((o) => o.value === only) : OPTIONS}
     />
   );
 }
@@ -155,11 +170,14 @@ function Done({
   onAgain,
   onHome,
   onExit,
+  inLesson,
 }: {
   seed: number;
   onAgain: () => void;
   onHome: () => void;
   onExit: () => void;
+  /** Opened as one lesson: Back and Home go to the lesson's own home. */
+  inLesson: boolean;
 }) {
   const cheer = cheerFor(seed + 1);
   useFinaleCheer(cheer, DONE_CLIP);
@@ -178,7 +196,7 @@ function Done({
       <FinaleRain cast={cast} />
       <NavPillButton
         label="Back"
-        ariaLabel="Back to choosing a game"
+        ariaLabel={inLesson ? "Back to the Feed the Fish home" : "Back to choosing a game"}
         tone="ocean"
         surface="strong"
         pinned
@@ -214,6 +232,7 @@ function Done({
             <button
               type="button"
               className="ftf-card-btn font-rounded font-black"
+              aria-label={inLesson ? "Back to the Feed the Fish home" : undefined}
               onClick={() => {
                 playClickSound();
                 onHome();

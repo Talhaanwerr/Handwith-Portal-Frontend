@@ -8,15 +8,16 @@ import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { fluentSrc } from "@shared/constants/fluent3d";
-import { shake } from "@games/find-the-mouse/utils/shake";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { useQuietHand } from "@games/rhyme-rocket/components/useQuietHand";
-import { RynWorld } from "@games/rhyme-or-not/components/RynWorld";
-import { RhymePic } from "@games/rhyme-or-not/components/RhymePic";
-import { clipFor, rhymes, type Word } from "@games/rhyme-or-not/constants/words";
-import { ASK, ROUNDS, SAY_NO, SAY_YES } from "@games/rhyme-or-not/constants/rounds";
+import { shake } from "@shared/utils/shake";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { useQuietHand } from "@shared/hooks/useQuietHand";
+import { RynWorld } from "@shared/worlds/RynWorld";
+import { RhymePic } from "@shared/art/rhyme/RhymePic";
+import { clipFor, rhymes, type Word } from "@shared/art/rhyme/words";
+import { ASK, ROUNDS, SAY_NO, SAY_YES } from "@shared/art/rhyme/rounds";
+import { wait } from "@shared/utils/wait";
 
 const TRY = "instr-try-again";
 /** A breath between the first word and the second picture. */
@@ -27,8 +28,6 @@ const ARM_CAP_MS = 2000;
 /** a: the first picture is out and said · b: the second too · ask: "Do they
  *  rhyme?" and the thumbs wait · right: answered, the pair said again. */
 type Phase = "a" | "b" | "ask" | "right";
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * RHYME TIME — one round: four pairs. The first picture stands up on the
@@ -112,13 +111,15 @@ export function YesNoRound({ round, title, onDone, onMiss, onHome, onExitPortal 
         void sayAfter(clipFor(x))
           .then(() => wait(BEAT_MS))
           .then(() => {
-            if (!live || phaseRef.current === "right") return;
+            // answered already, or a wrong answer cut the words short
+            if (!live || phaseRef.current === "right" || phaseRef.current === "ask") return;
             setPhase("b");
             return sayAfter(clipFor(y));
           })
           .then(() => {
-            // answered already (round one may answer while the words come)
-            if (!live || phaseRef.current === "right") return;
+            // answered already (round one may answer while the words come) —
+            // or a wrong answer did, and "Try again!" must not be talked over
+            if (!live || phaseRef.current === "right" || phaseRef.current === "ask") return;
             setPhase("ask");
             return sayAfter(ASK);
           })
@@ -138,7 +139,8 @@ export function YesNoRound({ round, title, onDone, onMiss, onHome, onExitPortal 
   const answer = useCallback(
     (saidYes: boolean) => {
       const open = phase === "ask" || (early && phase === "b");
-      if (!open || isSolved()) return;
+      // the wrong thumb, once tapped, stays out: no second miss for it
+      if (!open || isSolved() || (wrong && saidYes !== yes)) return;
       // an answer during the words cuts them off and counts
       if (phase !== "ask") stopVoice();
       if (saidYes !== yes) {
@@ -146,6 +148,9 @@ export function YesNoRound({ round, title, onDone, onMiss, onHome, onExitPortal 
         void playClip(TRY);
         shake(saidYes ? yesRef.current : noRef.current);
         setWrong(true);
+        // a wrong answer during the words: the question is open now, and the
+        // opening's chain stays quiet (see its `"ask"` checks)
+        if (phase !== "ask") setPhase("ask");
         onMiss();
         return;
       }
@@ -177,6 +182,7 @@ export function YesNoRound({ round, title, onDone, onMiss, onHome, onExitPortal 
       phase,
       schedule,
       setPhase,
+      wrong,
       yes,
     ]
   );
@@ -239,8 +245,10 @@ export function YesNoRound({ round, title, onDone, onMiss, onHome, onExitPortal 
           <button
             ref={yesRef}
             type="button"
-            className={`ryn-btn ryn-btn--yes ${wrong && yes ? "is-hint" : ""}`}
-            disabled={!live}
+            className={`ryn-btn ryn-btn--yes ${wrong && yes ? "is-hint" : ""} ${
+              wrong && !yes ? "is-wrong" : ""
+            }`}
+            disabled={!live || (wrong && !yes)}
             onClick={() => answer(true)}
             aria-label="Yes, they rhyme"
           >
@@ -250,8 +258,10 @@ export function YesNoRound({ round, title, onDone, onMiss, onHome, onExitPortal 
           <button
             ref={noRef}
             type="button"
-            className={`ryn-btn ryn-btn--no ${wrong && !yes ? "is-hint" : ""}`}
-            disabled={!live}
+            className={`ryn-btn ryn-btn--no ${wrong && !yes ? "is-hint" : ""} ${
+              wrong && yes ? "is-wrong" : ""
+            }`}
+            disabled={!live || (wrong && yes)}
             onClick={() => answer(false)}
             aria-label="No, they don't rhyme"
           >
@@ -296,11 +306,15 @@ const Card = memo(function Card({
 });
 
 /** The big thumb (Fluent's thumbs-up; turned over for no). */
+const THUMB_SRC = fluentSrc("thumb");
+
 function Thumb({ down = false }: { down?: boolean }) {
+  // no picture on file: the word on the button carries it (never an empty src)
+  if (!THUMB_SRC) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={fluentSrc("thumb") ?? ""}
+      src={THUMB_SRC}
       alt=""
       className={`ryn-thumb ${down ? "ryn-thumb--down" : ""}`}
       draggable={false}

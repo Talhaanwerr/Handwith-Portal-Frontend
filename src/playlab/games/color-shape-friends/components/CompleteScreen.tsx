@@ -14,7 +14,8 @@ interface CompleteScreenProps {
   module: ModuleId;
   stars: number;
   onAgain: () => void;
-  onChoose: () => void;
+  /** Back to the three games (left out when the game is one lesson). */
+  onChoose?: () => void;
   onExitPortal: () => void;
 }
 
@@ -89,17 +90,19 @@ export function CompleteScreen({
           >
             Play again
           </button>
-          <button
-            type="button"
-            className="csf-done-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onChoose();
-            }}
-            aria-label="Choose another game"
-          >
-            Choose another
-          </button>
+          {onChoose && (
+            <button
+              type="button"
+              className="csf-done-btn font-rounded font-black"
+              onClick={() => {
+                playClickSound();
+                onChoose();
+              }}
+              aria-label="Choose another game"
+            >
+              Choose another
+            </button>
+          )}
           <button
             type="button"
             className="csf-done-btn font-rounded font-black"

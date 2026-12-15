@@ -71,23 +71,34 @@
 }
 
 /* ── The falling snow (Snowfall component) ──
-   Positioned by pl-at (--pl-x), sized and timed by --ac-* vars; the loop
-   animates top only, so no transform ever fights the vars. */
+   Positioned across by pl-at (--pl-x), sized and timed by --ac-* vars. Each
+   flake is a tall, invisible strip the height of the scene with the flake
+   drawn at its foot; the loop slides the strip down by its own height, so
+   only a transform moves (GAME_DEV: no animating `top`). */
 
-.ac-flake {
+.ac-flake.pl-at {
   position: absolute;
   top: -3%;
+  height: 106%;
   width: calc(9px * var(--ac-s, 1));
-  height: calc(9px * var(--ac-s, 1));
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffffff, #d8eaf6);
+  pointer-events: none;
   opacity: 0.85;
   animation: ac-fall var(--ac-dur, 12s) linear var(--ac-delay, 0s) infinite;
+}
+.ac-flake.pl-at::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #d8eaf6);
 }
 
 @keyframes ac-fall {
   0% {
-    top: -3%;
+    transform: translateY(-100%);
     opacity: 0;
   }
   8% {
@@ -97,7 +108,7 @@
     opacity: 0.85;
   }
   100% {
-    top: 103%;
+    transform: translateY(0);
     opacity: 0;
   }
 }

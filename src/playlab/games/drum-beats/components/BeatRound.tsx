@@ -6,11 +6,11 @@ import { playThudSound } from "@shared/audio/sfx";
 import { clipText, playSequence } from "@shared/audio/voice";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
-import { StreetBackdrop } from "@games/tiny-toy-shop/components/ShopParts";
-import { SumStrip, Thing } from "@games/number-groups/components/SumParts";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { StreetBackdrop } from "@shared/art/ShopParts";
+import { SumStrip, Thing } from "@shared/kits/ng/components/SumParts";
 import {
   DOTS,
   ROUNDS,

@@ -3,8 +3,8 @@
 import { memo, type ReactElement } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
-import { VOCAB_ART } from "@games/letter-treats/components/candy-world/VocabArt";
-import { BirdArt, BoArt, RubyArt } from "@games/sesame-activities/components/SesameArt";
+import { VOCAB_ART } from "@shared/art/candy/VocabArt";
+import { BirdArt, BoArt, RubyArt } from "@shared/art/SesameArt";
 import type { FriendId, GuestId } from "@games/birthday-party/constants/rounds";
 
 /**

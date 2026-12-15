@@ -6,8 +6,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
-import { PAGE_TRANSITION } from "@shared/constants/transitions";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { stopVoice } from "@shared/audio/voice";
 import {
@@ -30,10 +31,6 @@ function toBucket(screen: SesameScreen): "menu" | "play" {
  * — see GAME_DEV.md "Be wary of": a second screen change while one screen is
  * still leaving could otherwise strand the old screen on show for good.
  */
-const SCREEN = {
-  ...PAGE_TRANSITION,
-  exit: { ...PAGE_TRANSITION.exit, pointerEvents: "none" as const },
-};
 
 /**
  * PLAY STREET PALS — two calm modules, each ONE activity played for six
@@ -59,16 +56,22 @@ export function SesameActivitiesGame() {
   const miss = useSesameActivitiesStore((s) => s.miss);
   const next = useSesameActivitiesStore((s) => s.next);
 
+  /** Opened as ONE LESSON (Colour Match or Snacks): it opens on the home,
+   *  which shows only that module's card (its Play → How to Play card), and
+   *  Back from play returns to that home. */
+  const lessonKey = useGameLesson();
+  const lesson = lessonKey === "colours" || lessonKey === "snack" ? lessonKey : undefined;
+
   const handlePop = useCallback(
-    (bucket: string) => (bucket === "menu" ? goHome() : start(moduleId)),
-    [goHome, start, moduleId]
+    (bucket: string) => (bucket !== "menu" ? start(lesson ?? moduleId) : goHome()),
+    [goHome, start, moduleId, lesson]
   );
 
   useGameSession({
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: goHome,
+    onEnter: () => goHome(),
   });
 
   const exitPortal = useCallback(() => {
@@ -82,6 +85,8 @@ export function SesameActivitiesGame() {
     goHome();
   }, [goHome]);
 
+  /** At home the one pill is "Back to Games" (two pills that both leave
+   *  would be one too many). */
   const atHome = screen === "home";
   const playKey = `${moduleId}-play`;
 
@@ -90,18 +95,18 @@ export function SesameActivitiesGame() {
       <div className="sa-root">
         <AnimatePresence>
           {screen === "home" && (
-            <motion.div key="home" className="absolute inset-0" {...SCREEN}>
-              <HomeScreen best={best} onPick={start} />
+            <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <HomeScreen best={best} onPick={start} only={lesson} />
             </motion.div>
           )}
           {screen === "play" && (
-            <motion.div key={playKey} className="absolute inset-0" {...SCREEN}>
+            <motion.div key={playKey} className="absolute inset-0" {...SCREEN_TRANSITION}>
               {moduleId === "colours" && <ColourScene round={round} onMiss={miss} onNext={next} />}
               {moduleId === "snack" && <SnackScene round={round} onMiss={miss} onNext={next} />}
             </motion.div>
           )}
           {screen === "complete" && (
-            <motion.div key="complete" className="absolute inset-0" {...SCREEN}>
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <CompleteScreen
                 moduleId={moduleId}
                 stars={lastStars}
@@ -109,7 +114,7 @@ export function SesameActivitiesGame() {
                   playClickSound();
                   replay();
                 }}
-                onChoose={backHome}
+                onChoose={lesson ? undefined : backHome}
                 onExitPortal={exitPortal}
               />
             </motion.div>
@@ -118,14 +123,15 @@ export function SesameActivitiesGame() {
 
         {/* Pinned pills only — never CornerControls' ✕/pause. Home is the
             game's home, so its one pill leaves for the portal; in a module,
-            Back goes home and Back to Games sits top-right. */}
+            Back goes home and Back to Games sits top-right (a lesson's home
+            shows only its own module). */}
         <NavPillButton
           label={atHome ? "Back to Games" : "Back"}
           ariaLabel={atHome ? "Back to the game portal" : "Back to the Play Street Pals games"}
           tone="plum"
           surface="strong"
           pinned
-          onClick={atHome ? exitPortal : backHome}
+          onClick={screen === "home" ? exitPortal : backHome}
         />
         {screen === "play" && (
           <button

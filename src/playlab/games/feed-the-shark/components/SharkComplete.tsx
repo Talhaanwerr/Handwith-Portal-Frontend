@@ -8,8 +8,8 @@ import { useElementSize } from "@shared/hooks/useElementSize";
 import { playCelebrationSound } from "@shared/audio/sfx";
 import { playClip, clipText, stopVoice } from "@shared/audio/voice";
 import { LETTERS } from "@games/feed-the-shark/constants/letters";
-import { FriendlyShark } from "@games/feed-the-shark/components/SharkArt";
-import { OceanBackdrop, BubbleStream } from "@games/feed-the-shark/components/OceanBackdrop";
+import { FriendlyShark } from "@shared/art/SharkArt";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
 
 interface SharkCompleteProps {
   onPlayAgain: () => void;

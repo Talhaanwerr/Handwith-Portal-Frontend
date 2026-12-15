@@ -23,7 +23,6 @@ interface SafariState {
   setScreen: (s: SafariScreen) => void;
   /** Start a run from the top. */
   beginRun: (d: Difficulty) => void;
-  goTo: (index: number) => void;
   /** Next level, or the finish line. */
   nextLevel: () => void;
   addMiss: () => void;
@@ -42,14 +41,11 @@ export const useSafariStore = create<SafariState>()(
 
       beginRun: (difficulty) => set({ difficulty, levelIndex: 0, misses: 0, screen: "play" }),
 
-      goTo: (index) =>
-        set((s) => ({
-          levelIndex: Math.max(0, Math.min(index, runLength(s.difficulty) - 1)),
-          screen: "play",
-        })),
-
+      // only a level being played moves on: a leaving level's late timer
+      // (after Back, or browser Back) must not push the picker onwards
       nextLevel: () =>
         set((s) => {
+          if (s.screen !== "play") return {};
           const next = s.levelIndex + 1;
           if (next < runLength(s.difficulty)) return { levelIndex: next };
           // the run is over: bank the stars if they beat what is there
@@ -62,7 +58,7 @@ export const useSafariStore = create<SafariState>()(
           };
         }),
 
-      addMiss: () => set((s) => ({ misses: s.misses + 1 })),
+      addMiss: () => set((s) => (s.screen === "play" ? { misses: s.misses + 1 } : {})),
     }),
     {
       name: "number-safari-progress",

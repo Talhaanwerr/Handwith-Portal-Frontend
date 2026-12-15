@@ -7,15 +7,15 @@ import { clipText, playClip, playSequence, sayAfter } from "@shared/audio/voice"
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { NgStage } from "@games/number-groups/components/NgStage";
-import { centreIn, sayNumber, useRoundCelebration } from "@games/number-groups/components/NgKit";
-import type { RoundProps } from "@games/number-groups/components/roundProps";
+import { NgStage } from "@shared/kits/ng/components/NgStage";
+import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { PartyWorld } from "@games/birthday-party/components/BdcWorld";
 import { CakeArt, Candle, CandleStick } from "@games/birthday-party/components/PartyArt";
-import { GuideProvider } from "@games/number-groups/components/NgGuide";
+import { GuideProvider } from "@shared/kits/ng/components/NgGuide";
 import { CandleGuestContext, CandleGuide } from "@games/birthday-party/components/PartyGuide";
-import { useFillDrag, type Seats } from "@games/birthday-party/hooks/useFillDrag";
-import { useHandAt, type HandPath } from "@games/birthday-party/hooks/useHandAt";
+import { useFillDrag, type Seats } from "@shared/hooks/useFillDrag";
+import { useHandAt, type HandPath } from "@shared/hooks/useHandBetween";
 import { CANDLE_ROUNDS, spotOrder } from "@games/birthday-party/constants/rounds";
 
 const I_AM = "bdc-i-am";

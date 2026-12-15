@@ -10,6 +10,7 @@ import {
   type RunIntent,
 } from "@shared/utils/progression";
 import { JUNGLE_ANIMALS } from "@games/jungle-spy/constants/animals";
+import { asRecord, oneOf } from "@shared/utils/persisted";
 
 export type LetterCase = "upper" | "lower";
 export type JungleScreen = "splash" | "grid" | "level" | "complete";
@@ -52,6 +53,14 @@ interface JungleState {
 
 /** Canonical letter order for this game — the animals' letters, in sequence. */
 const ALPHA = JUNGLE_ANIMALS.map((a) => a.letter);
+
+/** A saved found-list, keeping only letters this game has, once each. */
+function savedLetters(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((l): l is string => typeof l === "string"))].filter((l) =>
+    ALPHA.includes(l)
+  );
+}
 
 export const useJungleStore = create<JungleState>()(
   persist(
@@ -109,6 +118,15 @@ export const useJungleStore = create<JungleState>()(
       name: "jungle-spy-progress",
       // screen/currentLetter are session flow, not progress
       partialize: (s) => ({ found: s.found, foundLower: s.foundLower, letterCase: s.letterCase }),
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        return {
+          ...current,
+          found: savedLetters(saved?.found),
+          foundLower: savedLetters(saved?.foundLower),
+          letterCase: oneOf(saved?.letterCase, ["upper", "lower"] as const, "upper"),
+        };
+      },
     }
   )
 );

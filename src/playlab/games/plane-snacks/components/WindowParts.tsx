@@ -2,7 +2,7 @@
 
 import { memo, useEffect, type CSSProperties, type ReactNode, type Ref } from "react";
 import { motion, useAnimationControls } from "framer-motion";
-import { Thing } from "@games/number-groups/components/SumParts";
+import { Thing } from "@shared/kits/ng/components/SumParts";
 
 /**
  * The pieces of Window Spy: the one big aeroplane window (a chunky cream

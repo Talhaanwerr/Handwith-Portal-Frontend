@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { TOTAL_CROSSINGS } from "@games/dino-dig/constants/rounds";
+import { asRecord, oneOf, wholeNumber } from "@shared/utils/persisted";
 
 /** "case-select" — BIG or small letters, right after picking a mode.
  *  "stones-start" — River Crossing's own doorway: Start from A, and Continue
@@ -27,6 +28,9 @@ interface DinoState {
   stonesRoundLower: number;
   /** The letters served in the just-finished feed session (finale tiles). */
   feedLetters: string[];
+  /** Feed sessions started this visit — seeds each session's menu, so every
+   *  session gets a new mix without Math.random at render. Not saved. */
+  feedRun: number;
   setScreen: (s: DinoScreen) => void;
   /** Splash mode pick — the tap that also unlocks audio. Both modes go to
    *  the case choice next. */
@@ -52,12 +56,14 @@ export const useDinoStore = create<DinoState>()(
       stonesRound: 0,
       stonesRoundLower: 0,
       feedLetters: [],
+      feedRun: 0,
       setScreen: (screen) => set({ screen }),
       startMode: (mode) => set({ mode, screen: "case-select" }),
       pickCase: (letterCase) =>
         set((s) => ({
           letterCase,
           screen: s.mode === "stones" ? "stones-start" : "play",
+          feedRun: s.mode === "feed" ? s.feedRun + 1 : s.feedRun,
         })),
       startStonesFresh: () =>
         set((s) => ({
@@ -75,6 +81,9 @@ export const useDinoStore = create<DinoState>()(
       completeFeed: (feedLetters) => set({ feedLetters, screen: "complete" }),
       crossingDone: () =>
         set((s) => {
+          // only a crossing being played moves on: a late timer from a level
+          // that was left must not push the menu forwards
+          if (s.screen !== "play") return {};
           const key = s.letterCase === "lower" ? "stonesRoundLower" : "stonesRound";
           const next = s[key] + 1;
           return next >= TOTAL_CROSSINGS ? { [key]: next, screen: "complete" } : { [key]: next };
@@ -84,7 +93,7 @@ export const useDinoStore = create<DinoState>()(
           screen: "play",
           ...(s.mode === "stones"
             ? { [s.letterCase === "lower" ? "stonesRoundLower" : "stonesRound"]: 0 }
-            : null),
+            : { feedRun: s.feedRun + 1 }),
         })),
     }),
     {
@@ -96,6 +105,17 @@ export const useDinoStore = create<DinoState>()(
         stonesRoundLower: s.stonesRoundLower,
         letterCase: s.letterCase,
       }),
+      // what comes back is checked: a crossing outside 0–TOTAL_CROSSINGS
+      // would index STONE_GROUPS with nothing
+      merge: (persisted, current) => {
+        const saved = asRecord(persisted);
+        return {
+          ...current,
+          stonesRound: wholeNumber(saved?.stonesRound, 0, TOTAL_CROSSINGS, 0),
+          stonesRoundLower: wholeNumber(saved?.stonesRoundLower, 0, TOTAL_CROSSINGS, 0),
+          letterCase: oneOf(saved?.letterCase, ["upper", "lower"] as const, "upper"),
+        };
+      },
     }
   )
 );

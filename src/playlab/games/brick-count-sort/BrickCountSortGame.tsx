@@ -1,7 +1,7 @@
 "use client";
 
-import { BrickShell, type ShellModule } from "@games/brick-lab/engine/BrickShell";
-import { HERO_FACTORY, HERO_PLATE, HERO_TOWER } from "@games/brick-lab/constants/models";
+import { BrickShell, type ShellModule } from "@shared/kits/bricks/BrickShell";
+import { HERO_FACTORY, HERO_PLATE, HERO_TOWER } from "@shared/kits/bricks/constants/models";
 import { ColorSort } from "@games/brick-count-sort/components/ColorSort";
 import { NumberTower } from "@games/brick-count-sort/components/NumberTower";
 

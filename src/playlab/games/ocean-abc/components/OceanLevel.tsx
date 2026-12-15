@@ -9,7 +9,7 @@ import { OceanWorld } from "@games/ocean-abc/components/OceanScreens";
 import { BuildStage } from "@games/ocean-abc/components/BuildStage";
 import { PopStage } from "@games/ocean-abc/components/PopStage";
 import { TraceStage } from "@games/ocean-abc/components/TraceStage";
-import { materialFor } from "@games/ocean-abc/constants/materials";
+import { materialFor } from "@shared/art/oceanMaterials";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
@@ -24,6 +24,7 @@ import { cssVars } from "@shared/styles/cssVars";
 import { playClickSound, playFanfare } from "@shared/audio/sfx";
 import { playClip, playSequence, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
+import { PORTAL_ROUTE } from "@shared/constants/routes";
 
 /** One spoken line per stage, all from clips that already exist.
  *
@@ -147,10 +148,10 @@ export function OceanLevel() {
     const t = setTimeout(() => {
       void playSequence([`letter-${key}`, STAGE_CLIP[stage] ?? "instr-your-turn"], 280);
     }, 350);
-    return () => {
-      clearTimeout(t);
-      stopVoice();
-    };
+    // stopping on leave is useStopVoiceOnLeave's job: letters cross-fade, so
+    // a plain stopVoice() here cut off the next letter's first line (a new
+    // stage's own line stops the last one as it starts)
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLetter, letterCase, stage]);
 
@@ -202,19 +203,35 @@ export function OceanLevel() {
     >
       <OceanWorld />
 
-      {/* chrome: back · the letter · which stage */}
-      <div className="oab-topbar relative z-20 flex w-full shrink-0 items-center justify-between gap-2 px-4 py-3">
-        <NavPillButton
-          label="Letters"
-          ariaLabel="Back to the letter map"
-          tone="ocean"
-          surface="strong"
-          onClick={() => {
-            playClickSound();
-            stopVoice();
-            router.back();
-          }}
-        />
+      {/* chrome: the pinned pills own the top corners — Back to the letter
+          map (a lesson opens on that map too) and Back to Games — with the
+          letter and which stage between them */}
+      <NavPillButton
+        label="Letters"
+        ariaLabel="Back to the letter map"
+        tone="ocean"
+        surface="strong"
+        pinned
+        onClick={() => {
+          playClickSound();
+          stopVoice();
+          // straight to the map: router.back() did nothing in a fresh tab
+          setScreen("grid");
+        }}
+      />
+      <button
+        type="button"
+        className="oab-leave pl-exit-pill font-rounded font-black"
+        onClick={() => {
+          playClickSound();
+          stopVoice();
+          router.push(PORTAL_ROUTE);
+        }}
+        aria-label="Back to the game portal"
+      >
+        Back to Games
+      </button>
+      <div className="oab-topbar oab-topbar--pills relative z-10 flex w-full shrink-0 flex-wrap items-center justify-center gap-2">
         <div className="oab-pill flex items-center gap-2 rounded-full px-4 py-2">
           <span className="font-rounded text-ocean text-2xl font-black">{shown}</span>
         </div>
@@ -226,7 +243,7 @@ export function OceanLevel() {
             track. The LAST star actually fills: while celebrating, the whole
             row is earned (it used to advance to the next letter before the
             final star ever showed). */}
-        {activeStages.length > 1 ? (
+        {activeStages.length > 1 && (
           <div className="oab-pill flex items-center rounded-full px-3 py-2" role="status">
             <StarRow
               earned={celebrating ? activeStages.length : stageIndex}
@@ -234,22 +251,21 @@ export function OceanLevel() {
               size={18}
             />
           </div>
-        ) : (
-          // keeps the letter pill centred between Back and this corner
-          <div className="min-h-[44px] w-[84px]" aria-hidden="true" />
         )}
       </div>
 
       {/* the stage itself — one letter, three beats, one scene */}
       <div ref={dragRootRef} className="oab-arena relative z-10">
-        <AnimatePresence mode="wait">
+        {/* stages cross-fade (no mode="wait"); each fills the arena, and a
+            leaving stage takes no taps */}
+        <AnimatePresence>
           {stage === "build" && (
             <motion.div
               key={`build-${currentLetter}-${letterCase}`}
               className="absolute inset-0"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, pointerEvents: "none" }}
               transition={{ duration: 0.28 }}
             >
               <BuildStage shown={shown} rootRef={dragRootRef} onComplete={handleStageDone} />
@@ -261,7 +277,7 @@ export function OceanLevel() {
               className="absolute inset-0"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, pointerEvents: "none" }}
               transition={{ duration: 0.28 }}
             >
               {/* Unlimited is only offered for the standalone Pop module. In
@@ -281,7 +297,7 @@ export function OceanLevel() {
               className="absolute inset-0"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, pointerEvents: "none" }}
               transition={{ duration: 0.28 }}
             >
               <TraceStage

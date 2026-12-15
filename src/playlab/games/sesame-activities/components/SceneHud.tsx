@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
-import { ROUNDS } from "@games/sesame-activities/constants/content";
+import { ROUNDS } from "@shared/art/sesame-activities/content";
 
 /** What every module's scene gets from the root: which round (0-based), and
  *  who to tell about a wrong tap and a solved round. */
