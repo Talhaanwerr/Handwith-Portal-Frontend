@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { libraryApi } from "../../api";
 import { CATEGORY_LABELS, labelOrRaw } from "../../labels";
@@ -17,6 +16,7 @@ import { TagStrip } from "./TagStrip";
 import { LessonPath } from "./LessonPath";
 import { MoreLikeThis } from "./MoreLikeThis";
 import { libButton } from "../../theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 export function useGameTitle(id: string | undefined) {
   return useQuery({
@@ -66,7 +66,7 @@ export function GameTitleView({ id }: { id: string }) {
   if (titleQuery.isLoading) {
     return (
       <div className="text-lib-ink/60 flex min-h-[60vh] items-center justify-center gap-2 font-semibold">
-        <Loader2 className="text-lib-violet h-5 w-5 animate-spin" /> Loading...
+        <LoadingBlocks />
       </div>
     );
   }
@@ -86,9 +86,9 @@ export function GameTitleView({ id }: { id: string }) {
     <div className="space-y-6 sm:space-y-8">
       <nav
         aria-label="Breadcrumb"
-        className="text-lib-ink/55 flex flex-wrap items-center gap-2 text-sm font-semibold"
+        className="text-lib-ink/70 flex flex-wrap items-center gap-2 text-sm font-semibold"
       >
-        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-violet">
+        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-orange-ink">
           Games
         </Link>
         <span aria-hidden>/</span>
@@ -114,7 +114,7 @@ export function GameTitleView({ id }: { id: string }) {
       <TagStrip groups={view.groups} />
 
       {view.lessons.length === 0 ? (
-        <p className="border-lib-ink/20 text-lib-ink/60 rounded-3xl border-2 border-dashed bg-white/60 py-12 text-center">
+        <p className="border-lib-lilac-deep text-lib-ink/75 bg-lib-lilac rounded-3xl border-2 border-dashed py-12 text-center">
           No lessons available yet.
         </p>
       ) : (

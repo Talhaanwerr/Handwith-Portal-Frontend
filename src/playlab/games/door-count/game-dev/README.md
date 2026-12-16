@@ -83,7 +83,7 @@ There is no `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 home ──tap a module door (gate → card)──► play: door 0 … 11 ──► final ──Play again──► play (door 0)
  ▲                                          │  after doors 3 and 7: CorridorClear overlay (3 s)
  └──────────── Back pill ───────────────────┘
-home ── Back pill ──► router.push(PORTAL_ROUTE)
+home ── Back pill ──► router.replace(PORTAL_ROUTE)
 ```
 
 - `DoorScreen = "home" | "play" | "final"` (`doorStore.ts:7`).

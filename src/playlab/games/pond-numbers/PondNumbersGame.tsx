@@ -32,7 +32,7 @@ export function PondNumbersGame() {
   const { screen, module, round, misses, setScreen, toHome, start, advance, miss, restart } =
     usePondNumbersStore();
 
-  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   /** Opened as ONE LESSON (Quick Look or One More): the pond's home shows
    *  only its card, which (after the How to Play card) starts it; every way
    *  back comes home to that title. */

@@ -194,7 +194,7 @@ For one table (`SortingBoard`):
    switches to `done`. `FoodSortGame` keys the play screen by the new `activity.id`, so the next
    table mounts clean.
 7. Done: `AllDone` (no voice line). Play again → `begin(moduleId)`; Another module → `pick`
-   (hidden in a lesson); Back to Games → `router.push(PORTAL_ROUTE)`.
+   (hidden in a lesson); Back to Games → `router.replace(PORTAL_ROUTE)`.
 
 Saved: only `finished` (shown on the picker as "Colours · 2 / 4").
 

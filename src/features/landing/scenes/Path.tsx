@@ -26,7 +26,7 @@ const STEPS = [
     n: 3,
     title: "You see them grow",
     text: "Time played, stars earned and skills growing, all in one simple view.",
-    bg: C.navy,
+    bg: C.orange,
     fg: C.white,
   },
 ] as const;
@@ -48,7 +48,7 @@ function StepsBody() {
   return (
     <div className="relative mx-auto max-w-6xl px-5 pt-[clamp(90px,12vh,130px)] pb-[clamp(150px,18vw,240px)]">
       <div className="text-center">
-        <p className="lp-eyebrow" style={{ color: C.red }}>
+        <p className="lp-eyebrow" style={{ color: C.violet }}>
           How it works
         </p>
         <h2 className="lp-display mt-3 text-[clamp(2.8rem,7.5vw,6.5rem)]">Pick. Play. Grow.</h2>
@@ -147,7 +147,7 @@ function Playing() {
           key={k}
           aria-hidden
           className="lp-display absolute text-3xl"
-          style={{ left: `${20 + k * 28}%`, top: "-8%", color: C.red }}
+          style={{ left: `${20 + k * 28}%`, top: "-8%", color: C.violet }}
           animate={{ y: [10, -24, -36], opacity: [0, 1, 0], scale: [0.4, 1.2, 0.8] }}
           transition={{ duration: 2.4, repeat: Infinity, delay: 1 + k * 0.15 }}
         >
@@ -170,7 +170,7 @@ function Growing() {
           <motion.span
             key={i}
             className="block flex-1 rounded-md"
-            style={{ background: i === 5 ? C.red : C.glacier }}
+            style={{ background: i === 5 ? C.violet : C.glacier }}
             initial={{ height: 6 }}
             whileInView={{ height: b * 1.4 }}
             viewport={{ amount: 0.6 }}

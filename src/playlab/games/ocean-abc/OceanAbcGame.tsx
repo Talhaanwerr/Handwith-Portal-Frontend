@@ -88,7 +88,7 @@ export function OceanAbcGame() {
       <AnimatePresence>
         {screen === "splash" && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <OceanSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <OceanSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "mode" && (
@@ -103,7 +103,7 @@ export function OceanAbcGame() {
         )}
         {screen === "modules" && (
           <motion.div key="modules" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <OceanModules onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <OceanModules onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "grid" && (
@@ -128,7 +128,7 @@ export function OceanAbcGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <OceanComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <OceanComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
       </AnimatePresence>

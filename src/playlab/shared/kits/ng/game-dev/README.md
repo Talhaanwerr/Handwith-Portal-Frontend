@@ -321,7 +321,7 @@ What the kit does; each game fills in its own board (see the game docs).
 8. **End.** After the last round `advance()` sets `screen = "complete"`. `NgComplete` computes
    `starsFor(misses)`, calls `onRecord` (`store.record`) in an effect, and
    `useFinaleCheer(cheerFor(cheerSeed), voice.done)` says the cheer, plays the celebration SFX, then the game's line.
-9. **Leaving.** The Back pill → `toHome()`; Back to Games → `router.push(PORTAL_ROUTE)`. A round
+9. **Leaving.** The Back pill → `toHome()`; Back to Games → `router.replace(PORTAL_ROUTE)`. A round
    unmounting stops the voice only if no newer round has mounted (`useStopVoiceOnLeave`), and
    cancels its timers (`useScheduler`) and pending cheer frame.
 

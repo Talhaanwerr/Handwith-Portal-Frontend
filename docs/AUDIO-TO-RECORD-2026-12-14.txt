@@ -1,0 +1,99 @@
+TO RECORD - 14 Dec 2026
+Three new games: Look & Compare, Measure It! and Sort & Spot.
+One line per recording. The browser voice reads these until they are recorded.
+File names are in each game's NEW-CLIPS.json (public/audio/<game>/<name>.mp3).
+88 lines in all.
+
+LOOK & COMPARE (Zara) (26)
+Welcome to Look and Compare! I'm Zara.
+You looked so carefully! Great comparing!
+Large and small! Find the large one and the small one.
+Same and different! Find the one that is just the same.
+Long and short! Find the long one and the short one.
+Look! One is large, and one is small.
+Look! Same means just alike. Different means not alike.
+Look! One is long, and one is short.
+Large!
+Small!
+Largest!
+Smallest!
+Same!
+Different!
+Long!
+Short!
+Longest!
+Shortest!
+Tap the large one!
+Tap the largest one!
+Tap the smallest one!
+Tap the one that is just the same!
+Tap the long one!
+Tap the short one!
+Tap the longest one!
+Tap the shortest one!
+
+MEASURE IT! (Ayaan) (35)
+Welcome to Measure It! I'm Ayaan.
+You measured everything! Great job!
+Tall and short! Find the tall one and the short one.
+Heavy and light! Find which one is heavier.
+Let's measure with blocks! Count how many blocks long.
+Measuring tools! Find the right tool.
+Look! One is tall, and one is short.
+Look! The heavy one goes down. The light one goes up.
+Let's count the blocks under the pencil.
+These are measuring tools.
+Tall!
+Short!
+Tallest!
+Shortest!
+Heavy!
+Light!
+Heavier!
+Lighter!
+Tap the tall one!
+Tap the short one!
+Tap the tallest one!
+Tap the shortest one!
+Which one is heavier? Tap it!
+Which one is lighter? Tap it!
+How many blocks long is it?
+Three blocks long!
+Ruler!
+Scale!
+Clock!
+Thermometer!
+Which tool tells us how long something is?
+Which tool tells us how heavy something is?
+Which tool tells us the time?
+Which tool tells us how hot or cold it is?
+Which tool tells us how tall something is?
+
+SORT & SPOT (Mei) (27)
+Welcome to Sort and Spot! I'm Mei.
+You sorted everything! Well done!
+Sort by kind! Put each thing in its group.
+Sort by type! Look closely at each one.
+Sort by colour! Put each thing in the box of its colour.
+Which one doesn't belong? Find the odd one out!
+Animals
+Food
+Toys
+Clothes
+Things that go
+Fruit
+Drinks
+Sea animals
+Farm animals
+In the sky
+On the water
+On your head
+On your hands
+Red
+Yellow
+Green
+Blue
+Which one is not blue?
+Which one is not an animal?
+Which one is not food?
+Which one is not something we wear?

@@ -35,7 +35,7 @@ function GameNotice({
         <button
           type="button"
           // read at click time: the page that opened the game sets it
-          onClick={() => router.push(PORTAL_ROUTE)}
+          onClick={() => router.replace(PORTAL_ROUTE)}
           className="min-h-12 rounded-full bg-slate-100 px-6 text-lg font-bold text-slate-700"
         >
           Back to Games

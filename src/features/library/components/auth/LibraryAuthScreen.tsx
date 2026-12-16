@@ -49,7 +49,7 @@ export function LibraryAuthScreen() {
       title="Welcome back"
       words={["Welcome", "back,", "friend!"]}
       sub="Your child's games and progress are right where you left them."
-      tone="#573AFF"
+      tone="#2B5FD9"
       onSwitch={onSwitch}
     >
       <LoginForm />

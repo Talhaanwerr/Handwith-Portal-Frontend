@@ -240,6 +240,32 @@ export const HOW_TO_PLAY: Readonly<Record<string, HowToPlayEntry>> = {
       sparkle: ["Dip the brush in any colour.", "Paint the animal with glittery paint!"],
     },
   },
+  "look-compare": {
+    default: ["Look at the pictures.", "Tap the one Zara asks for."],
+    modules: {
+      large: ["Look at the sizes.", "Tap the large one, the largest or the smallest."],
+      same: ["Look at the picture at the top.", "Tap the one below that is just the same."],
+      long: ["Look at how long each one is.", "Tap the long one, the longest or the shortest."],
+    },
+  },
+  "measure-it": {
+    default: ["Look and listen to Ayaan.", "Tap the right one."],
+    modules: {
+      tall: ["Look at how tall each one is.", "Tap the tall one, the tallest or the shortest."],
+      heavy: ["Look at the two things on the scale.", "Tap the heavier one or the lighter one."],
+      blocks: ["Count the blocks under it.", "Tap the number that says how long it is."],
+      tools: ["Listen to the question.", "Tap the tool that measures it."],
+    },
+  },
+  "sort-spot": {
+    default: ["Look at the things.", "Put each one where it belongs."],
+    modules: {
+      kind: ["Drag each thing into its group.", "Animals with animals, food with food!"],
+      type: ["Drag each thing into its group.", "Look closely: which kind is it?"],
+      colour: ["Drag each thing into the box of its colour."],
+      odd: ["Three things go together.", "Tap the one that does not belong."],
+    },
+  },
   "mix-paint": {
     default: [
       "Dip the brush in each paint and dab it on the palette.",
@@ -967,6 +993,9 @@ export const GATED_GAMES: ReadonlySet<string> = new Set<string>([
   "brush-painter",
   "mix-paint",
   "brush-strokes",
+  "sort-spot",
+  "measure-it",
+  "look-compare",
   "colours-emergency",
   "colours-road",
   "colours-sea",
@@ -1094,6 +1123,9 @@ export const LESSON_HOME_GAMES: ReadonlySet<string> = new Set<string>([
   "birthday-party",
   "brush-painter",
   "brush-strokes",
+  "sort-spot",
+  "measure-it",
+  "look-compare",
   "burj-lift",
   "burj-towers",
   "car-garage",

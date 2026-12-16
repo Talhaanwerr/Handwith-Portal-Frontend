@@ -22,7 +22,15 @@ import { useActiveChild } from "@/features/library/active-child";
 import { downloadMonthlyReportPdf } from "@/features/library/MonthlyReportPdf";
 import { LessonThumb } from "@/features/library/components/LessonThumb";
 import { formatTotal } from "@/features/library/profile/format";
-import { libButton, libCard, libChip, libEyebrow } from "@/features/library/theme";
+import {
+  libChip,
+  libEyebrow,
+  libGlanceCard,
+  libSoftButton,
+  libSoftCard,
+  libSoftTitle,
+} from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 /**
  * Style B report: ‹ month ›, the encouragement line, three headline numbers with
@@ -33,7 +41,8 @@ import { libButton, libCard, libChip, libEyebrow } from "@/features/library/them
 /** Categorical slots in fixed order (validated for colour-blind separation). */
 const SKILL_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"] as const;
 
-const card = libCard;
+/** Notes, empty states and sections are white cards on the lilac wash (Dec 15). */
+const card = libSoftCard;
 
 function monthValue(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -60,14 +69,14 @@ function splitTitle(title: string): { lesson: string; game: string | null } {
 
 function Delta({ value, text }: { value: number; text: string }) {
   if (value === 0)
-    return <span className="text-lib-ink/50 text-xs font-semibold">Same as {text}</span>;
+    return <span className="text-lib-ink/75 text-xs font-semibold">Same as {text}</span>;
   const up = value > 0;
   const Icon = up ? ArrowUp : ArrowDown;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-extrabold whitespace-nowrap",
-        up ? "bg-lib-neon text-lib-ink" : "bg-lib-ink/5 text-lib-ink/70"
+        "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-[700] whitespace-nowrap",
+        up ? "bg-lib-neon text-lib-ink" : "text-lib-ink/80 bg-white/80"
       )}
     >
       <Icon aria-hidden className="h-3 w-3" />
@@ -76,6 +85,7 @@ function Delta({ value, text }: { value: number; text: string }) {
   );
 }
 
+/** One of the three numbers on the lilac card, thin lines between them (as on the Dashboard). */
 function Headline({
   label,
   value,
@@ -86,12 +96,12 @@ function Headline({
   extra: React.ReactNode;
 }) {
   return (
-    <div className={cn(card, "px-4 py-4")}>
-      <div className="flex items-start justify-between gap-2">
+    <div className="border-lib-glance-line min-w-0 py-3 first:pt-0 last:pb-0 sm:px-5 sm:py-0 sm:first:pl-0 [&+&]:border-t sm:[&+&]:border-t-0 sm:[&+&]:border-l">
+      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
         <p className={libEyebrow}>{label}</p>
         {extra}
       </div>
-      <p className="font-display text-lib-ink mt-1.5 truncate text-3xl font-extrabold tabular-nums">
+      <p className="text-lib-ink mt-1.5 truncate text-[28px] leading-none font-[800] tracking-[-0.03em] [font-stretch:104%] tabular-nums sm:mt-2.5 sm:text-[38px]">
         {value}
       </p>
     </div>
@@ -101,7 +111,7 @@ function Headline({
 function SkillRing({ skills }: { skills: { skill: string; percent: number; seconds: number }[] }) {
   if (skills.length === 0) {
     return (
-      <p className="text-lib-ink/60 py-10 text-center text-sm">No skill-tagged play this month.</p>
+      <p className="text-lib-ink/75 py-10 text-center text-sm">No skill-tagged play this month.</p>
     );
   }
   // past six areas, the rest fold into "Other" so no colour is ever repeated
@@ -109,21 +119,19 @@ function SkillRing({ skills }: { skills: { skill: string; percent: number; secon
     skills.length > SKILL_COLORS.length
       ? [
           ...skills.slice(0, SKILL_COLORS.length - 1),
-          skills
-            .slice(SKILL_COLORS.length - 1)
-            .reduce(
-              (o, s) => ({
-                skill: "Other",
-                percent: o.percent + s.percent,
-                seconds: o.seconds + s.seconds,
-              }),
-              { skill: "Other", percent: 0, seconds: 0 }
-            ),
+          skills.slice(SKILL_COLORS.length - 1).reduce(
+            (o, s) => ({
+              skill: "Other",
+              percent: o.percent + s.percent,
+              seconds: o.seconds + s.seconds,
+            }),
+            { skill: "Other", percent: 0, seconds: 0 }
+          ),
         ]
       : skills;
   return (
     <div className="flex flex-col items-center gap-5 sm:flex-row">
-      <div className="relative h-40 w-40 flex-none">
+      <div className="relative h-32 w-32 flex-none sm:h-40 sm:w-40">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -134,7 +142,7 @@ function SkillRing({ skills }: { skills: { skill: string; percent: number; secon
               outerRadius="100%"
               startAngle={90}
               endAngle={-270}
-              stroke="#ffffff"
+              stroke="var(--color-lib-track)"
               strokeWidth={2}
               isAnimationActive={false}
             >
@@ -149,7 +157,8 @@ function SkillRing({ skills }: { skills: { skill: string; percent: number; secon
               ]}
               contentStyle={{
                 borderRadius: 14,
-                border: "2px solid #1b2547",
+                border: "none",
+                boxShadow: "0 4px 16px rgba(60,40,140,0.14)",
                 fontSize: 12,
                 color: "#1b2547",
               }}
@@ -157,10 +166,8 @@ function SkillRing({ skills }: { skills: { skill: string; percent: number; secon
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-          <span className="font-display text-lib-ink text-2xl leading-none font-extrabold">
-            {skills.length}
-          </span>
-          <span className="text-lib-ink/60 text-[11px]">
+          <span className="text-lib-ink text-2xl leading-none font-[800]">{skills.length}</span>
+          <span className="text-lib-ink/75 text-[11px]">
             skill {skills.length === 1 ? "area" : "areas"}
           </span>
         </div>
@@ -174,8 +181,8 @@ function SkillRing({ skills }: { skills: { skill: string; percent: number; secon
               style={{ background: SKILL_COLORS[i] }}
             />
             <span className="text-lib-ink flex-1 truncate">{s.skill}</span>
-            <span className="text-lib-ink/60 text-xs tabular-nums">{formatTotal(s.seconds)}</span>
-            <span className="text-lib-ink w-10 text-right font-bold tabular-nums">
+            <span className="text-lib-ink/75 text-xs tabular-nums">{formatTotal(s.seconds)}</span>
+            <span className="text-lib-ink w-10 text-right font-[700] tabular-nums">
               {s.percent}%
             </span>
           </li>
@@ -190,16 +197,16 @@ type Top = NonNullable<ChildMonthlyReportPayload["report"]>["topGames"][number];
 function Podium({ top }: { top: Top[] }) {
   if (top.length === 0)
     return (
-      <p className="text-lib-ink/60 py-10 text-center text-sm">No lessons played this month.</p>
+      <p className="text-lib-ink/75 py-10 text-center text-sm">No lessons played this month.</p>
     );
   // 2nd, 1st, 3rd from left to right
   const order = [top[1], top[0], top[2]];
-  const heights = ["h-14", "h-20", "h-10"];
-  // the podium steps wear the three brights: violet for first, orange second, neon third
+  const heights = ["h-10 sm:h-14", "h-14 sm:h-20", "h-8 sm:h-10"];
+  // the podium steps in three lilacs, deepest for first
   const tones: Record<number, string> = {
-    1: "bg-lib-violet text-white",
-    2: "bg-lib-orange text-lib-ink",
-    3: "bg-lib-neon text-lib-ink",
+    1: "bg-lib-fill text-lib-ink",
+    2: "bg-lib-glance text-lib-ink",
+    3: "bg-lib-wash text-lib-ink",
   };
   const ranks = [2, 1, 3];
   return (
@@ -215,17 +222,17 @@ function Podium({ top }: { top: Top[] }) {
               thumbnailUrl={g.thumbnailUrl}
               className="aspect-[4/3] w-full max-w-28 rounded-xl"
             />
-            <p className="text-lib-ink mt-1.5 line-clamp-2 text-xs font-bold">
+            <p className="text-lib-ink mt-1.5 line-clamp-2 text-[13px] font-[600]">
               {splitTitle(g.title).lesson}
             </p>
-            <p className="text-lib-ink/60 truncate text-[11px]">
+            <p className="text-lib-ink/75 truncate text-[11px]">
               {[splitTitle(g.title).game, `${g.plays} ${g.plays === 1 ? "play" : "plays"}`]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
             <div
               className={cn(
-                "border-lib-ink font-display mt-2 grid w-full place-items-center rounded-t-xl border-2 border-b-0 text-xl font-extrabold",
+                "mt-2 grid w-full place-items-center rounded-t-xl text-lg font-[800] sm:text-xl",
                 heights[i],
                 tones[ranks[i]]
               )}
@@ -276,17 +283,17 @@ export function MonthlyReportPanel() {
   if (kidsLoading) {
     return (
       <div className="flex justify-center py-16">
-        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+        <LoadingBlocks />
       </div>
     );
   }
 
   if (!active) {
     return (
-      <div className="border-lib-ink/20 rounded-3xl border-2 border-dashed bg-white px-6 py-12 text-center">
-        <p className="font-heading text-lib-ink text-xl font-semibold">No child yet</p>
-        <p className="text-lib-ink/65 mt-1 text-sm">Add a child to see their monthly report.</p>
-        <Link href={ROUTES.LIBRARY_SETUP_CHILD} className={libButton("primary", "md", "mt-5")}>
+      <div className={cn(libSoftCard, "px-6 py-12 text-center")}>
+        <p className={libSoftTitle}>No child yet</p>
+        <p className="text-lib-ink/75 mt-1 text-sm">Add a child to see their monthly report.</p>
+        <Link href={ROUTES.LIBRARY_SETUP_CHILD} className={libSoftButton("primary", "md", "mt-5")}>
           Add a child
         </Link>
       </div>
@@ -302,12 +309,12 @@ export function MonthlyReportPanel() {
             type="button"
             onClick={() => setMonth((m) => shiftMonth(m, -1))}
             aria-label="Previous month"
-            className={libButton("secondary", "sm", "w-9 px-0")}
+            className={libSoftButton("secondary", "sm", "hover:bg-lib-glance w-9 bg-white px-0")}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <h2
-            className="font-heading text-lib-ink min-w-44 text-center text-2xl font-semibold"
+            className="text-lib-ink min-w-36 text-center text-xl font-[700]! tracking-[-0.01em] sm:min-w-44 sm:text-2xl"
             aria-live="polite"
           >
             {payload?.monthLabel ?? monthName(month)}
@@ -317,7 +324,7 @@ export function MonthlyReportPanel() {
             onClick={() => setMonth((m) => shiftMonth(m, 1))}
             disabled={month >= thisMonth}
             aria-label="Next month"
-            className={libButton("secondary", "sm", "w-9 px-0")}
+            className={libSoftButton("secondary", "sm", "hover:bg-lib-glance w-9 bg-white px-0")}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -327,7 +334,7 @@ export function MonthlyReportPanel() {
             type="button"
             onClick={onDownload}
             disabled={downloading}
-            className={libButton("secondary", "sm")}
+            className={libSoftButton("secondary", "sm", "hover:bg-lib-glance bg-white")}
           >
             {downloading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -347,48 +354,54 @@ export function MonthlyReportPanel() {
 
       {reportQuery.isLoading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+          <LoadingBlocks />
         </div>
       ) : reportQuery.isError || !payload ? (
         <p className={cn(card, "text-lib-ink px-4 py-6 text-center text-sm font-semibold")}>
           Could not load this report. Try again in a moment.
         </p>
       ) : payload.premiumRequired ? (
-        <div className={cn(card, "flex flex-col items-center px-6 py-12 text-center")}>
-          <span className="border-lib-ink bg-lib-orange text-lib-ink grid h-14 w-14 place-items-center rounded-full border-2 shadow-[0_3px_0_#1b2547]">
+        <div
+          className={cn(
+            libSoftCard,
+            "flex flex-col items-center px-5 py-8 text-center sm:px-6 sm:py-12"
+          )}
+        >
+          <span className="bg-lib-glance text-lib-ink grid h-14 w-14 place-items-center rounded-full">
             <Lock className="h-5 w-5" />
           </span>
-          <p className="font-heading text-lib-ink mt-4 text-xl font-semibold">
-            Monthly reports are part of Premium
-          </p>
-          <p className="text-lib-ink/65 mt-1 max-w-md text-sm">
+          <p className={cn(libSoftTitle, "mt-4")}>Monthly reports are part of Premium</p>
+          <p className="text-lib-ink/75 mt-1 max-w-md text-sm">
             {payload.upgradeHint ||
-              "Premium shows each month's sessions, skill areas and top lessons, with a PDF to keep."}
+              "Premium shows each month's plays, skill areas and top lessons, with a PDF to keep."}
           </p>
-          <Link href={ROUTES.LIBRARY_PROFILE_PLAN} className={libButton("primary", "md", "mt-5")}>
+          <Link
+            href={ROUTES.LIBRARY_PROFILE_PLAN}
+            className={libSoftButton("primary", "md", "mt-5")}
+          >
             Compare plans
           </Link>
         </div>
       ) : !report ? (
-        <p className={cn(card, "text-lib-ink/60 px-4 py-8 text-center text-sm")}>
+        <p className={cn(card, "text-lib-ink/75 px-4 py-8 text-center text-sm")}>
           No report for this month.
         </p>
       ) : (
         <>
-          {/* neon, the "win" colour: an orange panel would vanish into the orange page */}
           <section
             aria-label="This month"
-            className="border-lib-ink bg-lib-neon text-lib-ink rounded-3xl border-2 px-5 py-4 shadow-[0_4px_0_#1b2547] sm:px-6 sm:py-5"
+            className={cn(libSoftCard, "text-lib-ink px-4 py-4 sm:px-6 sm:py-5")}
           >
-            <p className={cn(libEyebrow, "text-lib-ink/75")}>{payload.child.name}&apos;s month</p>
-            <p className="font-heading mt-1 text-xl leading-snug font-semibold sm:text-2xl">
+            <p className={libEyebrow}>{payload.child.name}&apos;s month</p>
+            <p className="mt-1 text-base leading-snug font-[600] sm:text-[22px]">
               {report.encouragement}
             </p>
           </section>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          {/* "plays", the word the Dashboard and History use, each with its window */}
+          <div className={cn(libGlanceCard, "grid p-4 sm:grid-cols-3 sm:p-6")}>
             <Headline
-              label="Sessions"
+              label="Plays this month"
               value={String(report.totalSessions)}
               extra={
                 <Delta
@@ -402,7 +415,7 @@ export function MonthlyReportPanel() {
               }
             />
             <Headline
-              label="Total time"
+              label="Time this month"
               value={formatTotal(report.totalTimeSecs)}
               extra={
                 <Delta
@@ -420,7 +433,7 @@ export function MonthlyReportPanel() {
               value={report.mostImprovedArea ?? "—"}
               extra={
                 report.mostImprovedArea ? (
-                  <span className={cn(libChip, "bg-lib-violet-soft text-lib-violet normal-case")}>
+                  <span className={cn(libChip, "text-lib-ink bg-white normal-case")}>
                     biggest gain
                   </span>
                 ) : null
@@ -428,15 +441,13 @@ export function MonthlyReportPanel() {
             />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <section aria-label="Skill areas" className={cn(card, "p-5")}>
-              <h3 className="font-heading text-lib-ink mb-4 text-lg font-semibold">Skill areas</h3>
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
+            <section aria-label="Skill areas" className={cn(libSoftCard, "p-4 sm:p-6")}>
+              <h3 className={cn(libSoftTitle, "mb-3 sm:mb-4")}>Skill areas</h3>
               <SkillRing skills={report.skillBreakdown} />
             </section>
-            <section aria-label="Top 3 lessons" className={cn(card, "p-5")}>
-              <h3 className="font-heading text-lib-ink mb-4 text-lg font-semibold">
-                Top 3 lessons
-              </h3>
+            <section aria-label="Top 3 lessons" className={cn(libSoftCard, "p-4 sm:p-6")}>
+              <h3 className={cn(libSoftTitle, "mb-3 sm:mb-4")}>Top 3 lessons</h3>
               <Podium top={report.topGames.slice(0, 3)} />
             </section>
           </div>

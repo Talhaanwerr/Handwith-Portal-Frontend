@@ -103,7 +103,7 @@ export function PuzzleShell<M extends string>({
   const { screen, module, level, misses, best, setScreen, toHome, choose, play, miss, finish } =
     store;
 
-  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   /** Opened as ONE LESSON (one picture): the home shows only that picture,
    *  and tapping it opens the "How to Play" card before its levels. Back
    *  comes home to that picture, as in the whole game. */

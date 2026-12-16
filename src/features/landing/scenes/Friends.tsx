@@ -46,7 +46,7 @@ const img = (n: string) => `/landing/characters/${n.toLowerCase()}.png`;
 
 export function Friends() {
   return (
-    <Scene id="friends" height={4} next="games" edge="dome" pinOnPhone={false}>
+    <Scene id="friends" height={4} next="steps" edge="dome" pinOnPhone={false}>
       {(p, pinned) =>
         pinned ? (
           <FriendsStage p={p} />
@@ -101,7 +101,7 @@ function FriendsStage({ p }: { p: MotionValue<number> }) {
   const s = skillOf(f.skill);
 
   return (
-    <div className="relative isolate flex h-full flex-col items-center justify-start gap-[2vh] px-[5vw] pt-[13vh] pb-[var(--lp-edge)]">
+    <div className="relative isolate flex h-full flex-col items-center justify-start gap-[2vh] px-[5vw] pt-[calc(var(--lp-head)+3vh)] pb-[var(--lp-edge)]">
       {/* no sunlight wash at the top: it made the section lighter than the wave above it (a visible seam) */}
       <Playroom tint="rgba(255,255,255,0)" grid={false} />
       <Heading />

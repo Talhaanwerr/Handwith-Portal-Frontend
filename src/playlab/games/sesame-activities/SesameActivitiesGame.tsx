@@ -76,7 +76,7 @@ export function SesameActivitiesGame() {
 
   const exitPortal = useCallback(() => {
     playClickSound();
-    router.push(PORTAL_ROUTE);
+    router.replace(PORTAL_ROUTE);
   }, [router]);
 
   const backHome = useCallback(() => {

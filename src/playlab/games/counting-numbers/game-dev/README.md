@@ -85,7 +85,7 @@ There is no `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 title ──tap (gate → How to Play card)──► play: level 0 … level N-1 ──► final
   ▲                                        │   every 4th level: CelebrationBreak (2.3 s)
   └────────────── Back pill ───────────────┘   final ──tap──► play (resetProgress)
-title ── Back pill ──► router.push(PORTAL_ROUTE)
+title ── Back pill ──► router.replace(PORTAL_ROUTE)
 ```
 
 - `CountingScreen = "title" | "play" | "final"` (`countingStore.ts:7`).

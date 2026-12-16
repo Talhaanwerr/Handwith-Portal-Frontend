@@ -41,7 +41,7 @@ export function DoneRing({
           r={r}
           fill="none"
           strokeWidth={stroke}
-          className="stroke-lib-ink/10"
+          className="stroke-lib-track"
         />
         {known && value > 0 ? (
           <circle
@@ -53,7 +53,7 @@ export function DoneRing({
             strokeLinecap="round"
             strokeDasharray={c}
             strokeDashoffset={c * (1 - value / 100)}
-            className="stroke-lib-violet"
+            className="stroke-lib-fill"
           />
         ) : null}
       </svg>
@@ -88,10 +88,10 @@ export function ProgressBar({
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <span
-      className={cn("bg-lib-ink/10 block h-2 w-full overflow-hidden rounded-full", className)}
+      className={cn("bg-lib-track block h-2 w-full overflow-hidden rounded-full", className)}
       aria-hidden
     >
-      <span className="bg-lib-violet block h-full rounded-full" style={{ width: `${pct}%` }} />
+      <span className="bg-lib-fill block h-full rounded-full" style={{ width: `${pct}%` }} />
     </span>
   );
 }

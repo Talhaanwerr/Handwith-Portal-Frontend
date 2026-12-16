@@ -109,7 +109,7 @@ export function BlendReadGame() {
             <motion.div key="menu" className="br-screen-wrap" {...SCREEN_TRANSITION}>
               <LevelMenu
                 progress={progress}
-                onBack={() => router.push(PORTAL_ROUTE)}
+                onBack={() => router.replace(PORTAL_ROUTE)}
                 onPick={(id) => gate(() => openLevel(id), id)}
               />
             </motion.div>

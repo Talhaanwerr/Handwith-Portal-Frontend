@@ -72,7 +72,7 @@ export function SortItGame() {
 
   const exitPortal = useCallback(() => {
     playClickSound();
-    router.push(PORTAL_ROUTE);
+    router.replace(PORTAL_ROUTE);
   }, [router]);
 
   const pick = useCallback((r: Rule) => gate(() => beginModule(r), r), [beginModule, gate]);

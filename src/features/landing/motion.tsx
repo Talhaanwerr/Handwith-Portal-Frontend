@@ -230,12 +230,10 @@ export function TiltCard({
   children,
   className,
   max = 10,
-  lift = -8,
 }: {
   children: ReactNode;
   className?: string;
   max?: number;
-  lift?: number;
 }) {
   const ok = useMotionOK();
   const rx = useMotionValue(0);
@@ -260,7 +258,7 @@ export function TiltCard({
     <motion.div
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      whileHover={ok ? { y: lift, scale: 1.02 } : undefined}
+      whileHover={ok ? { scale: 1.02 } : undefined}
       transition={SPRING_SOFT}
       style={{
         rotateX: srx,

@@ -86,7 +86,7 @@ splash ──(2.1 s or tap)──> home ──(Start / Continue / tile)──> [
   home, mode-select → `"menu"`. `handlePop`: `"menu"` → home; `"play"` → `level` if a `run` exists,
   else home (a reload loses the run, which is session-only).
 - `onEnter`: in a lesson `setCase(lesson)`; always `setScreen("splash")`.
-- Every exit goes through `router.push(PORTAL_ROUTE)`; the level's own pill is "Home" (to home), and
+- Every exit goes through `router.replace(PORTAL_ROUTE)`; the level's own pill is "Home" (to home), and
   the level has no Back to Games pill.
 
 ### 4.2 State

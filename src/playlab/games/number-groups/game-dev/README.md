@@ -226,7 +226,7 @@ a mini number card with `GroupFace` of 3 flowers and a big `Chip` 3.
 6. **Next** — `onDone` → NgShell `roundDone` → `advance()`; the next round mounts.
 7. **End** — after round 4, `NgComplete`: `starsFor(misses)`, `record(module, stars)` (saved
    through `persist`), the finale cheer and `count-done`.
-8. **Leaving** — Back pill → `toHome()`; Back to Games → `router.push(PORTAL_ROUTE)`;
+8. **Leaving** — Back pill → `toHome()`; Back to Games → `router.replace(PORTAL_ROUTE)`;
    `useStopVoiceOnLeave` (in the celebration hook) cuts the narrator when a round leaves.
 
 ## 6. Lessons (split games only)

@@ -11,6 +11,8 @@ type Props = {
   /** 1-based place of this lesson in its game, when known */
   lessonNumber: number | null;
   lessonCount: number;
+  /** The lesson's plan: its "Lesson 1 of 9" chip is neon for Free, light blue for Premium. */
+  tier?: string;
   mode: PlayerMode;
   onMode: (mode: PlayerMode) => void;
   /** ✕: ends the lesson (its board shows). Left out while the board is up, so
@@ -25,14 +27,23 @@ type Props = {
  * smaller game. On a phone the bar is thinner, says "1 of 9" and the pill
  * shows icons only.
  */
-export function PlayerBar({ gameName, lessonNumber, lessonCount, mode, onMode, onLeave }: Props) {
+export function PlayerBar({
+  gameName,
+  lessonNumber,
+  lessonCount,
+  tier,
+  mode,
+  onMode,
+  onLeave,
+}: Props) {
   const short = useMediaQuery(SHORT_SCREEN);
   const smUp = useMediaQuery(SM_UP);
   const roomy = smUp && !short;
   return (
     <div
       className={cn(
-        "bg-lib-ink flex shrink-0 items-center gap-3 border-b-2 border-white/10 text-white",
+        // the site header's lilac → light blue, so the player feels part of the library
+        "border-lib-ink text-lib-ink flex shrink-0 items-center gap-3 border-b-2 bg-[linear-gradient(100deg,var(--color-lib-lilac)_0%,var(--color-lib-sky)_100%)]",
         roomy ? "px-5" : "px-3"
       )}
       style={{ height: playerBarHeight(short, smUp) }}
@@ -42,7 +53,12 @@ export function PlayerBar({ gameName, lessonNumber, lessonCount, mode, onMode, o
           {gameName}
         </p>
         {lessonNumber !== null && (
-          <p className="bg-lib-neon text-lib-ink shrink-0 rounded-full px-2.5 py-0.5 text-xs font-extrabold">
+          <p
+            className={cn(
+              "border-lib-ink text-lib-ink shrink-0 rounded-full border-2 px-2.5 py-0.5 text-xs font-extrabold",
+              tier === "PREMIUM" ? "bg-lib-sky-deep" : "bg-lib-neon"
+            )}
+          >
             {roomy ? "Lesson " : ""}
             {lessonNumber} of {lessonCount}
           </p>
@@ -51,7 +67,7 @@ export function PlayerBar({ gameName, lessonNumber, lessonCount, mode, onMode, o
       <div
         role="group"
         aria-label="Player size"
-        className="flex shrink-0 rounded-full bg-white/10 p-1"
+        className="border-lib-ink/10 flex shrink-0 rounded-full border-2 bg-white/70 p-1"
       >
         <PillButton
           active={mode === "min"}
@@ -77,7 +93,7 @@ export function PlayerBar({ gameName, lessonNumber, lessonCount, mode, onMode, o
         aria-label="End the lesson"
         title="End the lesson"
         className={cn(
-          "hover:bg-lib-orange hover:text-lib-ink grid shrink-0 place-items-center rounded-full bg-white/10 transition",
+          "border-lib-ink text-lib-ink hover:bg-lib-lilac-deep grid shrink-0 place-items-center rounded-full border-2 bg-white transition",
           roomy ? "h-11 w-11" : "h-9 w-9",
           // keeps its place in the bar, so nothing shifts while the board is up
           !onLeave && "invisible"
@@ -111,7 +127,7 @@ function PillButton({
       className={cn(
         "flex items-center gap-2 rounded-full text-sm font-semibold transition",
         withLabel ? "h-9 px-3.5" : "h-8 px-2.5",
-        active ? "text-lib-ink bg-white" : "text-white/75 hover:text-white"
+        active ? "bg-lib-ink text-white" : "text-lib-ink/80 hover:text-lib-ink"
       )}
     >
       {children}

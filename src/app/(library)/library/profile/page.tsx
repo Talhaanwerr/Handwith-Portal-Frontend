@@ -15,12 +15,13 @@ import { useActiveChild } from "@/features/library/active-child";
 import { Avatar } from "@/features/library/profile/Avatar";
 import { initialOf } from "@/features/library/profile/format";
 import {
-  libButton,
-  libCard,
+  libSoftButton,
   libChip,
   libEyebrow,
   libLink,
   libPlanChip,
+  libSoftCard,
+  libSoftTitle,
 } from "@/features/library/theme";
 import { cn } from "@/lib/utils";
 import {
@@ -62,7 +63,7 @@ export default function LibraryProfileAccountPage() {
 
   if (authMode === "anonymous") {
     return (
-      <div className={cn(libCard, "space-y-3 p-6")}>
+      <div className={cn(libSoftCard, "space-y-3 p-6")}>
         <p className="text-lib-ink/75">Sign in to view your account.</p>
         <Link href={ROUTES.LIBRARY_LOGIN} className={libLink}>
           Log in
@@ -73,7 +74,7 @@ export default function LibraryProfileAccountPage() {
 
   if (authMode === "library" && meQuery.isLoading && !libraryUser) {
     return (
-      <div className="text-lib-ink/60 flex items-center gap-2">
+      <div className="text-lib-ink/70 flex items-center gap-2">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading account…
       </div>
     );
@@ -97,12 +98,12 @@ export default function LibraryProfileAccountPage() {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Account</h1>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section aria-labelledby="about-you" className={cn(libCard, "p-5")}>
-          <h2 id="about-you" className="font-heading text-lib-ink mb-2 text-lg font-semibold">
+      <div className="grid gap-3.5 sm:gap-5 lg:grid-cols-2">
+        <section aria-labelledby="about-you" className={cn(libSoftCard, "p-4 sm:p-6")}>
+          <h2 id="about-you" className={cn(libSoftTitle, "mb-1 sm:mb-2")}>
             About you
           </h2>
-          <dl className="divide-lib-ink/5 divide-y-2">
+          <dl className="divide-lib-track divide-y">
             <Row
               icon={UserRound}
               label="Name"
@@ -117,23 +118,23 @@ export default function LibraryProfileAccountPage() {
           </dl>
         </section>
 
-        <section aria-labelledby="account-status" className={cn(libCard, "p-5")}>
-          <h2 id="account-status" className="font-heading text-lib-ink mb-2 text-lg font-semibold">
+        <section aria-labelledby="account-status" className={cn(libSoftCard, "p-4 sm:p-6")}>
+          <h2 id="account-status" className={cn(libSoftTitle, "mb-1 sm:mb-2")}>
             Account status
           </h2>
-          <dl className="divide-lib-ink/5 divide-y-2">
+          <dl className="divide-lib-track divide-y">
             <Row
               icon={MailCheck}
               label="Email status"
               value={verified ? "Verified" : "Not verified yet"}
               extra={
                 verified ? (
-                  <span className={cn(libChip, "border-lib-ink bg-lib-neon text-lib-ink border-2")}>
+                  <span className={cn(libChip, "bg-lib-neon-soft text-lib-ink")}>
                     <Check aria-hidden className="h-3 w-3" />
                     Done
                   </span>
                 ) : (
-                  <span className={cn(libChip, "bg-lib-orange-soft text-lib-ink normal-case")}>
+                  <span className={cn(libChip, "text-lib-ink bg-lib-wash normal-case")}>
                     Check your inbox
                   </span>
                 )
@@ -169,7 +170,7 @@ export default function LibraryProfileAccountPage() {
               extra={
                 <Link
                   href={ROUTES.LIBRARY_PROFILE_PLAN}
-                  className={libButton("secondary", "sm", "h-8 px-3.5 text-xs")}
+                  className={libSoftButton("secondary", "sm", "h-8 px-3.5 text-xs")}
                 >
                   View plan
                 </Link>
@@ -197,13 +198,17 @@ function Row({
   chip?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 py-3">
-      <span className="bg-lib-violet-soft text-lib-violet grid h-10 w-10 flex-none place-items-center rounded-full">
+    <div className="flex items-center gap-3 py-2.5 sm:py-3">
+      <span
+        className={cn(
+          "text-lib-ink bg-lib-wash grid h-8 w-8 flex-none place-items-center rounded-full sm:h-10 sm:w-10"
+        )}
+      >
         <Icon aria-hidden className="h-4 w-4" />
       </span>
       <div className="min-w-0 flex-1">
         <dt className={libEyebrow}>{label}</dt>
-        <dd className="text-lib-ink mt-0.5 truncate text-sm font-semibold">
+        <dd className="text-lib-ink mt-0.5 truncate text-[15px] font-[600]">
           {chip ? <span className={cn(libChip, chip, "text-xs")}>{value}</span> : value}
         </dd>
       </div>

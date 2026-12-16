@@ -5,19 +5,18 @@ import { landingFonts } from "@/features/landing/fonts";
 import { Header } from "@/features/landing/parts";
 
 /**
- * The one library header — the landing page's floating pill — for every page
- * outside the landing story (which tints it per scene itself). White pill,
- * ink text, so it reads on the orange canvas and on the auth panels alike.
+ * The library header for pages outside the landing story: the same rounded white bar
+ * under a lilac notice strip that the landing shows (Dec 15), in the landing's fonts.
  */
 export function SiteHeader() {
   return (
     <div className={`lp ${landingFonts} !bg-transparent`}>
-      <Header look={{ bg: "#FFFFFF", fg: "#1B2547" }} />
+      <Header />
     </div>
   );
 }
 
-/** Room under the fixed header (announcement bar + pill) on normal pages. */
+/** Room under the fixed header (notice strip, gap, bar: 120px, 136px from md) plus a little air. */
 export function SiteHeaderSpacer() {
-  return <div aria-hidden className="h-[112px] shrink-0" />;
+  return <div aria-hidden className="h-[128px] shrink-0 md:h-[148px]" />;
 }

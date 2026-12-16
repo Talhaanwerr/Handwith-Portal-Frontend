@@ -32,7 +32,7 @@ function SkillsBody() {
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className="text-center"
       >
-        <p className="lp-eyebrow" style={{ color: "var(--lp-red)" }}>
+        <p className="lp-eyebrow" style={{ color: "var(--lp-violet)" }}>
           Building early skills
         </p>
         <h2 className="lp-display mt-3 text-[clamp(2.8rem,7vw,6rem)]">Six ways to grow.</h2>
@@ -91,7 +91,7 @@ function SkillTile({ skill, i, ok }: { skill: (typeof SKILLS)[number]; i: number
 
       <Link
         href={`${ROUTES.LIBRARY_BROWSE}?skill=${skill.id}`}
-        className="relative z-10 flex h-full flex-col rounded-[1.8rem] border-[3px] border-[var(--lp-ink)] bg-white p-7 shadow-[0_8px_0_var(--lp-ink)] transition-transform duration-300 hover:-translate-y-1.5"
+        className="relative z-10 flex h-full flex-col rounded-[1.8rem] border-[3px] border-[var(--lp-ink)] bg-white p-7 shadow-[0_8px_0_var(--lp-ink)] transition-transform duration-300 hover:shadow-[0_11px_0_var(--lp-ink)]"
       >
         <div className="flex items-start justify-between">
           <span

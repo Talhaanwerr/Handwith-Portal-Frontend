@@ -81,7 +81,7 @@ export function MagnetMatchGame() {
               groupIndex={groupIndex}
               onStart={() => gate(handleStart)}
               onStartFromA={() => gate(handleStartFromA)}
-              onExitPortal={() => router.push(PORTAL_ROUTE)}
+              onExitPortal={() => router.replace(PORTAL_ROUTE)}
             />
           </motion.div>
         )}
@@ -100,7 +100,7 @@ export function MagnetMatchGame() {
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <MagnetComplete
               onPlayAgain={handleStartFromA}
-              onExitPortal={() => router.push(PORTAL_ROUTE)}
+              onExitPortal={() => router.replace(PORTAL_ROUTE)}
             />
           </motion.div>
         )}

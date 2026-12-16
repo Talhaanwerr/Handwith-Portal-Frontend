@@ -16,7 +16,7 @@ import { HowToPlay } from "@shared/components/ui/HowToPlay";
 import { HowToPlayProvider } from "@shared/components/ui/HowToPlayGate";
 import { GATED_GAMES, LESSON_HOME_GAMES, howToPlayFor } from "@shared/constants/howToPlay";
 import { GAME_LESSON_BY_ID } from "@/constants/gameLessons";
-import { GameLessonProvider } from "@shared/lesson/GameLesson";
+import { GameLessonProvider, LibraryPageProvider } from "@shared/lesson/GameLesson";
 import { setPortalRoute } from "@shared/constants/routes";
 import { GameErrorBoundary, GameLoading, GameMissing } from "./GameFallbacks";
 
@@ -409,6 +409,15 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
       default: m.BrushStrokesGame,
     }))
   ),
+  "sort-spot": lazy(() =>
+    import("@games/sort-spot/SortSpotGame").then((m) => ({ default: m.SortSpotGame }))
+  ),
+  "measure-it": lazy(() =>
+    import("@games/measure-it/MeasureItGame").then((m) => ({ default: m.MeasureItGame }))
+  ),
+  "look-compare": lazy(() =>
+    import("@games/look-compare/LookCompareGame").then((m) => ({ default: m.LookCompareGame }))
+  ),
   "colours-sea": lazy(() =>
     import("@shared/kits/magic-colours/series").then((m) => ({ default: m.ColoursSeaGame }))
   ),
@@ -555,6 +564,9 @@ interface GamePlayerProps {
   /** Where the game's own "Back to Games" goes — the page it was opened
    *  from. Default: the admin Library (the admin preview). */
   exitTo?: string;
+  /** Played as a page of the Library: one browser-history entry for the whole
+   *  game, so Back leaves it for the page it came from (LibraryPageProvider). */
+  libraryPage?: boolean;
 }
 
 /**
@@ -569,7 +581,7 @@ interface GamePlayerProps {
  * music or narration starts behind it. Either way nothing starts until the
  * child presses Play.
  */
-export function GamePlayer({ gameId, className, exitTo }: GamePlayerProps) {
+export function GamePlayer({ gameId, className, exitTo, libraryPage = false }: GamePlayerProps) {
   // every game's "Back to Games" returns to the page that opened it
   useEffect(() => {
     setPortalRoute(exitTo);
@@ -606,13 +618,15 @@ export function GamePlayer({ gameId, className, exitTo }: GamePlayerProps) {
             shown={!!lesson && !lessonHome}
             lessonKey={lesson?.key}
           >
-            <GameLessonProvider lesson={lesson?.key}>
-              <GameErrorBoundary>
-                <Suspense fallback={<GameLoading />}>
-                  <Game />
-                </Suspense>
-              </GameErrorBoundary>
-            </GameLessonProvider>
+            <LibraryPageProvider on={libraryPage}>
+              <GameLessonProvider lesson={lesson?.key}>
+                <GameErrorBoundary>
+                  <Suspense fallback={<GameLoading />}>
+                    <Game />
+                  </Suspense>
+                </GameErrorBoundary>
+              </GameLessonProvider>
+            </LibraryPageProvider>
           </HowToPlayProvider>
         ) : (
           <HowToPlay gameTitle={title} steps={steps} onPlay={start} onClose={start} />

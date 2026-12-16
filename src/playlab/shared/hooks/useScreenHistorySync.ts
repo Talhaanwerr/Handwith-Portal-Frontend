@@ -38,9 +38,13 @@ export function useScreenHistorySync(
   step: string,
   onPop: (step: string) => void,
   paramName = "step",
-  /** Ignore the `?step=` the page arrived with (a lesson, which always starts
-   *  again): the first sync then replaces that stale entry with the real
-   *  step. Back / forward within the visit still work as usual. */
+  /** A lesson, or any game played as a page of the Library (useGameSession
+   *  decides): the whole game is ONE history entry. The `?step=` it
+   *  arrived with is ignored (a lesson always starts again) and every step
+   *  REPLACES the entry instead of pushing one, so the browser's Back leaves
+   *  the game for the page it was opened from, from any screen or round,
+   *  instead of walking back through old rounds (or past the start of the
+   *  tab). */
   ignoreArrivalStep = false
 ): void {
   const router = useRouter();
@@ -86,14 +90,26 @@ export function useScreenHistorySync(
     }
     lastSynced.current = step;
 
-    const params = new URLSearchParams(searchParams.toString());
+    // one entry: start from the live address, not this render's snapshot,
+    // which can still hold what the page just took out (e.g. Replay's ?done)
+    const params = new URLSearchParams(
+      ignoreArrivalStep ? window.location.search : searchParams.toString()
+    );
     params.set(paramName, step);
     const url = `${pathname}?${params.toString()}`;
 
     // The very first sync just establishes the initial URL — replace, so
     // entering a game doesn't cost an extra back-tap before you even reach
-    // the portal. Every step after that is a real forward navigation.
-    if (!mounted.current) {
+    // the portal. Every step after that is a real forward navigation, except
+    // in a lesson, which stays one entry (see `ignoreArrivalStep`).
+    if (ignoreArrivalStep) {
+      // One entry: a plain history update (Next.js syncs useSearchParams),
+      // not router.replace, which waits for the server: a Back pressed in that
+      // moment would get the game's address written onto the page Back
+      // landed on, and the game would open again there.
+      mounted.current = true;
+      window.history.replaceState(null, "", url);
+    } else if (!mounted.current) {
       mounted.current = true;
       router.replace(url, { scroll: false });
     } else {

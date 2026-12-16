@@ -6,7 +6,7 @@ import { prepareMusic, startMusic, stopMusic } from "@shared/audio/music";
 import { stopVoice } from "@shared/audio/voice";
 import { useScreenHistorySync } from "@shared/hooks/useScreenHistorySync";
 import { resetHandSession } from "@shared/hooks/useIdleHand";
-import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useGameLesson, useLibraryPage } from "@shared/lesson/GameLesson";
 
 interface GameSessionOptions {
   /** The game's current screen key — only used to decide when music starts. */
@@ -56,7 +56,11 @@ export function useGameSession({
    *  forward into it must start the lesson again rather than rebuild a screen
    *  from that stale state. */
   const inLesson = useGameLesson() !== undefined;
-  const lessonRef = useRef(inLesson);
+  // A game played as a page of the Library is treated the same way: one
+  // history entry that always starts again (see LibraryPageProvider).
+  const libraryPage = useLibraryPage();
+  const startsAgain = inLesson || libraryPage;
+  const lessonRef = useRef(startsAgain);
 
   useEffect(() => {
     initAudio();
@@ -94,5 +98,5 @@ export function useGameSession({
     []
   );
 
-  useScreenHistorySync(step, onHistoryPop, "step", inLesson);
+  useScreenHistorySync(step, onHistoryPop, "step", startsAgain);
 }

@@ -60,9 +60,9 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
   const lit = (k: StepKey) => step === "all" || step === k;
 
   return (
-    <div className="relative mx-auto grid h-full max-w-7xl items-center gap-8 px-5 pt-24 pb-10 md:grid-cols-[0.9fr_1.1fr] md:px-10">
+    <div className="relative mx-auto grid h-full max-w-7xl items-center gap-8 px-5 pt-24 pb-10 md:grid-cols-[0.9fr_1.1fr] md:px-10 md:pt-[calc(var(--lp-head)+24px)]">
       <div>
-        <p className="lp-eyebrow" style={{ color: C.red }}>
+        <p className="lp-eyebrow" style={{ color: C.violet }}>
           For parents
         </p>
         <h2 className="lp-display mt-2 text-[clamp(2.2rem,min(5vw,8vh),4.8rem)]">
@@ -77,7 +77,7 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
               className="flex gap-4 rounded-2xl p-3"
               style={{ background: lit(s.key) && step !== "all" ? C.white : "transparent" }}
             >
-              <span className="lp-display grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lp-navy)] text-xl text-white">
+              <span className="lp-display grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lp-orange)] text-xl text-white">
                 {i + 1}
               </span>
               <div>
@@ -148,10 +148,10 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                     </span>
                     <div>
                       <p className="font-extrabold">Aliya, 4</p>
-                      <p className="text-xs font-semibold opacity-60">This week</p>
+                      <p className="text-xs font-semibold opacity-75">This week</p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-[var(--lp-navy)] px-3 py-1 text-[11px] font-extrabold text-white">
+                  <span className="rounded-full bg-[var(--lp-orange)] px-3 py-1 text-[11px] font-extrabold text-white">
                     Sample
                   </span>
                 </div>
@@ -168,7 +168,7 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                         <div key={i} className="flex flex-1 flex-col items-center gap-1">
                           <motion.span
                             className="block w-full rounded-md"
-                            style={{ background: i === 5 ? C.navy : "#BFDCDB" }}
+                            style={{ background: i === 5 ? C.orange : "#BFDCDB" }}
                             animate={{ height: lit("time") ? m * 3.2 : m * 1.4 }}
                             transition={{
                               type: "spring",
@@ -192,7 +192,7 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                         <div key={r.id} className="flex items-center gap-2">
                           <GameCard id={r.id} className="h-8 w-8 shrink-0 !rounded-lg" />
                           <p className="flex-1 truncate text-xs font-extrabold">{r.name}</p>
-                          <p className="text-xs font-extrabold text-[var(--lp-red)]">
+                          <p className="text-xs font-extrabold text-[var(--lp-violet)]">
                             {"★".repeat(r.stars)}
                             <span className="opacity-25">{"★".repeat(3 - r.stars)}</span>
                           </p>
@@ -221,19 +221,16 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                 <Panel lit={lit("next")} className="mt-3">
                   <div className="flex items-center gap-4">
                     <div className="w-16 shrink-0">
-                      <Cover
-                        game={COVERS.find((c) => c.id === "pond-numbers") ?? COVERS[0]}
-                        wiggle={lit("next")}
-                      />
+                      <Cover game={COVERS.find((c) => c.id === "pond-numbers") ?? COVERS[0]} />
                     </div>
                     <div className="flex-1">
-                      <p className="text-xs font-extrabold opacity-60">Up next for Aliya</p>
+                      <p className="text-xs font-extrabold opacity-75">Up next for Aliya</p>
                       <p className="lp-display text-xl">Pond Numbers</p>
                       <p className="text-xs font-semibold opacity-70">
                         Numbers to 10 need a little more practice.
                       </p>
                     </div>
-                    <span className="rounded-full bg-[var(--lp-navy)] px-4 py-2 text-xs font-extrabold text-white">
+                    <span className="rounded-full bg-[var(--lp-orange)] px-4 py-2 text-xs font-extrabold text-white">
                       Play
                     </span>
                   </div>
@@ -265,7 +262,7 @@ function Panel({
     <motion.div
       animate={{ opacity: lit ? 1 : 0.32, scale: lit ? 1 : 0.985 }}
       transition={{ duration: 0.35 }}
-      className={`rounded-2xl bg-white p-3.5 ${lit ? "ring-[3px] ring-[var(--lp-navy)]" : ""} ${className}`}
+      className={`rounded-2xl bg-white p-3.5 ${lit ? "ring-[3px] ring-[var(--lp-orange)]" : ""} ${className}`}
     >
       {children}
     </motion.div>

@@ -65,12 +65,12 @@ export function JungleSpyGame() {
       <AnimatePresence>
         {screen === "splash" && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <JungleSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <JungleSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "grid" && (
           <motion.div key="grid" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <JungleGrid onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <JungleGrid onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "level" && (
@@ -80,7 +80,7 @@ export function JungleSpyGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <JungleComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <JungleComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
       </AnimatePresence>

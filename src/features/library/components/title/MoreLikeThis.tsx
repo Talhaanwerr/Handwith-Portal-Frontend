@@ -82,7 +82,7 @@ export function MoreLikeThis({ title }: { title: GameTitleDetail }) {
           <h2 className="font-heading text-lib-ink text-2xl font-semibold sm:text-3xl">
             More games like {title.name}
           </h2>
-          <p className="text-lib-ink/60 mt-1 text-sm">
+          <p className="text-lib-ink/70 mt-1 text-sm">
             Picked by the tags they share with this game
           </p>
         </div>
@@ -97,7 +97,7 @@ export function MoreLikeThis({ title }: { title: GameTitleDetail }) {
             href={`${ROUTES.LIBRARY_TITLE}/${game.id}`}
             className={cn(
               libCard,
-              "group hover:border-lib-ink block w-52 shrink-0 snap-start p-2 pb-3.5 transition hover:-translate-y-1 hover:shadow-[0_6px_0_#1b2547] sm:w-auto"
+              "group hover:border-lib-ink block w-52 shrink-0 snap-start p-2 pb-3.5 transition hover:shadow-[0_6px_0_#1b2547] sm:w-auto"
             )}
           >
             <div className="bg-lib-ink/5 relative aspect-[16/10] overflow-hidden rounded-2xl">
@@ -108,15 +108,15 @@ export function MoreLikeThis({ title }: { title: GameTitleDetail }) {
                 fallbackClassName="bg-lib-ink/5 text-4xl"
               />
             </div>
-            <p className="font-display text-lib-ink group-hover:text-lib-violet mt-2.5 truncate px-1 text-base font-semibold transition-colors">
+            <p className="font-display text-lib-ink group-hover:text-lib-orange-ink mt-2.5 truncate px-1 text-base font-semibold transition-colors">
               {game.name}
             </p>
-            <p className="text-lib-ink/60 px-1 text-xs">
+            <p className="text-lib-ink/70 px-1 text-xs">
               {game.categoryLabel || labelOrRaw(CATEGORY_LABELS, game.category)} ·{" "}
               {AGE_LABELS[game.ageRange] ?? game.ageRange}
             </p>
             {sharedTag && (
-              <span className="bg-lib-violet-soft text-lib-violet mt-2 ml-1 inline-block rounded-full px-2.5 py-1 text-[11px] font-bold">
+              <span className="border-lib-lilac-deep bg-lib-lilac text-lib-ink mt-2 ml-1 inline-block rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold">
                 Also {sharedTag}
               </span>
             )}

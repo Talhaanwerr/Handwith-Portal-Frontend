@@ -69,12 +69,12 @@ export function PirateMatchGame() {
       <AnimatePresence>
         {screen === "splash" && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <MatchSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <MatchSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "case" && (
           <motion.div key="case" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <MatchCaseSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <MatchCaseSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "difficulty" && (
@@ -105,7 +105,7 @@ export function PirateMatchGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <MatchComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <MatchComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
       </AnimatePresence>

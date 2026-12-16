@@ -1223,6 +1223,34 @@ const WHOLE_GAMES: readonly GameMeta[] = [
     route: "/play/brush-strokes",
     colors: { bg: "#EAF5FF", border: "#2F8FCB", text: "#0F4C75" },
   },
+  // ── Comparing, measuring and sorting (clay-kid guides) ─────────────────
+  {
+    id: "look-compare",
+    category: "cognitive",
+    title: "Look & Compare",
+    description: "Large and small, same and different, long and short",
+    glyph: "🔍",
+    route: "/play/look-compare",
+    colors: { bg: "#EAF4FF", border: "#3A8EDB", text: "#16466F" },
+  },
+  {
+    id: "measure-it",
+    category: "numbers",
+    title: "Measure It!",
+    description: "Tall and short, heavy and light, measuring with blocks and tools",
+    glyph: "📏",
+    route: "/play/measure-it",
+    colors: { bg: "#FFF1E6", border: "#E8742A", text: "#7A3A10" },
+  },
+  {
+    id: "sort-spot",
+    category: "cognitive",
+    title: "Sort & Spot",
+    description: "Sort by kind, by type and by colour, and spot the odd one out",
+    glyph: "🧺",
+    route: "/play/sort-spot",
+    colors: { bg: "#F3EEFF", border: "#8A63D2", text: "#3E2380" },
+  },
 ] as const;
 
 /**

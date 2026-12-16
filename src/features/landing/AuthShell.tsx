@@ -223,7 +223,9 @@ export function AuthShell({
         }
         const glow = m === "type" ? 0.25 : 0;
         ctx.fillStyle =
-          lift > 0.05 ? `rgba(198,255,26,${0.4 + lift * 0.6})` : `rgba(255,255,255,${0.16 + glow})`;
+          lift > 0.05
+            ? `rgba(123,224,168,${0.4 + lift * 0.6})`
+            : `rgba(255,255,255,${0.16 + glow})`;
         const s = 1.3 + lift * 2.2 + (m === "lock" ? 0.6 : 0);
         ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
       }
@@ -237,7 +239,7 @@ export function AuthShell({
               b = near[j],
               d = Math.hypot(a.x - b.x, a.y - b.y);
             if (d < 52) {
-              ctx.strokeStyle = `rgba(198,255,26,${(1 - d / 52) * 0.55})`;
+              ctx.strokeStyle = `rgba(123,224,168,${(1 - d / 52) * 0.55})`;
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(b.x, b.y);
@@ -274,7 +276,7 @@ export function AuthShell({
         <canvas ref={canvas} aria-hidden className="absolute inset-0 -z-10 h-full w-full" />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,rgba(87,58,255,.35),transparent_60%),radial-gradient(ellipse_at_85%_95%,rgba(255,112,23,.45),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,rgba(43,95,217,.4),transparent_60%),radial-gradient(ellipse_at_85%_95%,rgba(255,112,23,.45),transparent_55%)]"
         />
         {/* keyed: the other form's words fade in after a swap */}
         <div key={title} className="mt-[112px] lg:mt-[128px]">

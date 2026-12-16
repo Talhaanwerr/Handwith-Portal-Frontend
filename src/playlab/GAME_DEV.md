@@ -82,7 +82,7 @@ Root component **must**:
 - start with `"use client"`
 - wrap screens in `GameStage` from `@shared/components/game/GameStage`
 - call `useGameSession(...)` from `@shared/hooks/useGameSession`
-- send “back to library” through `PORTAL_ROUTE` from `@shared/constants/routes` (`router.push(PORTAL_ROUTE)`). Never hardcode `/super-admin/library` in random buttons
+- send “back to library” through `PORTAL_ROUTE` from `@shared/constants/routes` (`router.replace(PORTAL_ROUTE)`). Never hardcode `/super-admin/library` in random buttons
 - use `framer-motion` `PAGE_TRANSITION` from `@shared/constants/transitions` like the other games
 
 Export name examples already in the repo:

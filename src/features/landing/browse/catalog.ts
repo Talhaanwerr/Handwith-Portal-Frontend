@@ -1,23 +1,64 @@
 import { C } from "@/features/landing/palette";
 
-/** The backend's learning categories, in the landing page's colours. */
+/**
+ * The backend's learning categories. `color`/`fg` are the landing page's strong colours;
+ * `tint` and `deep` are the library's light colours (Dec 15),
+ * used by Browse for chips, book covers and their spines, always with ink text.
+ * Dec 15 round 2: light blue, lilac and neon, alternating.
+ */
 export const CATEGORIES: {
   id: string;
   label: string;
   icon: string;
   color: string;
   fg: string;
+  tint: string;
+  deep: string;
 }[] = [
-  { id: "NUMBERS", label: "Numbers", icon: "keycap_10", color: C.red, fg: C.white },
-  { id: "LITERACY", label: "Letters & Words", icon: "pen", color: C.neon, fg: C.ink },
-  { id: "THINKING_SKILLS", label: "Thinking", icon: "light_bulb", color: C.ink, fg: C.white },
-  { id: "CREATIVITY", label: "Creativity", icon: "paintbrush", color: C.red, fg: C.white },
+  {
+    id: "NUMBERS",
+    label: "Numbers",
+    icon: "keycap_10",
+    color: C.violet,
+    fg: C.white,
+    tint: "var(--color-lib-sky)",
+    deep: "var(--color-lib-sky-deep)",
+  },
+  {
+    id: "LITERACY",
+    label: "Letters & Words",
+    icon: "pen",
+    color: C.sun,
+    fg: C.ink,
+    tint: "var(--color-lib-lilac)",
+    deep: "var(--color-lib-lilac-deep)",
+  },
+  {
+    id: "THINKING_SKILLS",
+    label: "Thinking",
+    icon: "light_bulb",
+    color: C.ink,
+    fg: C.white,
+    tint: "var(--color-lib-neon-soft)",
+    deep: "var(--color-lib-neon)",
+  },
+  {
+    id: "CREATIVITY",
+    label: "Creativity",
+    icon: "paintbrush",
+    color: C.violet,
+    fg: C.white,
+    tint: "var(--color-lib-sky)",
+    deep: "var(--color-lib-sky-deep)",
+  },
   {
     id: "THE_WORLD_AROUND_ME",
     label: "Our World",
     icon: "globe_showing_europe-africa",
-    color: C.neon,
+    color: C.sun,
     fg: C.ink,
+    tint: "var(--color-lib-lilac)",
+    deep: "var(--color-lib-lilac-deep)",
   },
 ];
 
@@ -28,6 +69,8 @@ export const categoryOf = (id: string) =>
     icon: "game_die",
     color: C.ink,
     fg: C.white,
+    tint: "var(--color-lib-lilac)",
+    deep: "var(--color-lib-lilac-deep)",
   };
 
 export const AGES: { id: string; label: string }[] = [

@@ -1,0 +1,17 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   SORT & SPOT — Sort by Kind, Sort by Type, Sort by Colour, Which One
+   Doesn't Belong? (Mei). The sorting pages are Our World's (`owd-`), the
+   odd-one-out page the compare kit's (`cmp-`); this sheet adds the colour.
+   ───────────────────────────────────────────────────────────────────────── */
+.ssp-play--odd {
+  --cmp-accent: #f0a223;
+  --cmp-edge: #be7a0c;
+}
+
+/* Our World's two boxes span 84cqw, which reaches into Mei's corner; on a
+   wide screen they stay inside the middle 76cqw. */
+@container ng (orientation: landscape) {
+  .ssp-play .owd-bin {
+    width: min(36cqw, 70cqh);
+  }
+}

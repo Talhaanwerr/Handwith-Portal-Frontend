@@ -140,6 +140,11 @@ export const SHELF_TITLES: readonly ShelfTitle[] = [
       ...range("shadow-match", ["find", "size"]),
     ],
   },
+  {
+    title: "Measure It!",
+    category: "numbers",
+    ids: range("measure-it", ["tall", "heavy", "blocks", "tools"]),
+  },
   // ── Thinking Skills ──────────────────────────────────────────────────────
   {
     title: "Jigsaw Corner",
@@ -164,9 +169,19 @@ export const SHELF_TITLES: readonly ShelfTitle[] = [
     ],
   },
   {
+    title: "Sort & Spot",
+    category: "thinking",
+    ids: range("sort-spot", ["kind", "type", "colour", "odd"]),
+  },
+  {
     title: "Sort Two Ways",
     category: "thinking",
     ids: [...range("sort-two-ways", ["shapes", "animals", "sweets"]), "on-off"],
+  },
+  {
+    title: "Look & Compare",
+    category: "thinking",
+    ids: range("look-compare", ["large", "same", "long"]),
   },
   {
     title: "Look & Find",

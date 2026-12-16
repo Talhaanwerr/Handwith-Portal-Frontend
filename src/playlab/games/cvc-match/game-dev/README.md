@@ -211,7 +211,7 @@ CvcMatchGame (GameStage > .cv-root)
   picker; history `"pick"` maps to splash; `AllDone` Play again replays the same vowel; the
   star total counts only that vowel's boards.
 - Back to Games is the splash's pinned pill and the board's raw exit pill; both call
-  `router.push(PORTAL_ROUTE)`.
+  `router.replace(PORTAL_ROUTE)`.
 - Because the game is in `LESSON_HOME_GAMES`, GamePlayer does not show the card before
   mounting a lesson; the game's own Play does.
 

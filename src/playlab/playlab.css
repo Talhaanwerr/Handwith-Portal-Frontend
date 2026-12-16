@@ -62,6 +62,9 @@
 @import "./games/brush-painter/styles/brush-painter.css";
 @import "./games/mix-paint/styles/mix-paint.css";
 @import "./games/brush-strokes/styles/brush-strokes.css";
+@import "./games/sort-spot/styles/sort-spot.css";
+@import "./games/measure-it/styles/measure-it.css";
+@import "./games/look-compare/styles/look-compare.css";
 @import "./shared/kits/fruit-puzzles/styles/fruit-puzzles.css";
 @import "./games/rhyme-or-not/styles/rhyme-or-not.css";
 @import "./games/rhyme-match/styles/rhyme-match.css";
@@ -80,6 +83,7 @@
 @import "./shared/kits/sticker-studio/styles/sticker-studio.css";
 @import "./shared/kits/try-it/styles/try-it.css";
 @import "./shared/kits/tot-kit/styles/tot.css";
+@import "./shared/kits/compare/styles/compare.css";
 /* Math Maze */
 @import "./games/math-maze/styles/math-maze.css";
 /* Sorting Food */

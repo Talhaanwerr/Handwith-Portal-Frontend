@@ -3,12 +3,15 @@
   --lp-cream: #f6f6ee;
   --lp-glacier: #95cac8;
   --lp-glacier-deep: #5e9c9a;
-  --lp-teal: #4ba998;
+  --lp-blue: #5fa5f5;
   --lp-blush: #eca9c2;
-  --lp-navy: #ff7017;
-  --lp-neon: #c6ff1a;
-  --lp-red: #573aff;
+  --lp-orange: #ff7017;
+  --lp-sun: #7be0a8;
+  --lp-violet: #573aff;
   --lp-ink: #1b2547;
+  /* where the fixed header bar ends (notice strip + bar, set in parts.tsx Header):
+     held scenes keep their text below this line. Change both together. */
+  --lp-head: 120px;
   /* height of the shaped edge between scenes, and the safe zone above it */
   --lp-edge: clamp(64px, 10vw, 150px);
   background: var(--lp-cream);
@@ -16,14 +19,32 @@
   font-family: var(--lp-body), system-ui, sans-serif;
   overflow-x: clip;
 }
+@media (min-width: 768px) {
+  .lp {
+    --lp-head: 136px;
+  }
+}
 .lp-display {
   font-family: var(--lp-display), system-ui, sans-serif;
+  /* Titan One (one weight only). Dec 15: drawn about 8% smaller than before by pinning the
+     cap height (Titan's own is 0.71em) instead of editing every headline's size class, with
+     the line height and letter spacing set to match. */
+  font-weight: 400;
+  font-size-adjust: cap-height 0.65;
+  text-transform: uppercase;
+  line-height: 0.8;
+  letter-spacing: 0.03em;
+}
+/* the HANDWITH wordmark: the logo keeps Titan One */
+.lp-logo {
+  font-family: var(--lp-logo), system-ui, sans-serif;
+  font-weight: 400;
   text-transform: uppercase;
   line-height: 0.86;
   letter-spacing: 0.01em;
 }
 .lp-eyebrow {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -36,7 +57,7 @@
   gap: 0.6rem;
   border-radius: 999px;
   padding: 1rem 1.8rem;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
   line-height: 1;
   transition:
@@ -56,7 +77,7 @@
   box-shadow: 0 1px 0 var(--lp-ink);
 }
 .lp-btn--ink {
-  background: var(--lp-navy);
+  background: var(--lp-orange);
   color: #fff;
   box-shadow: 0 6px 0 var(--lp-ink);
 }
@@ -71,10 +92,18 @@
 .lp-btn--white:active {
   box-shadow: 0 1px 0 var(--lp-ink);
 }
+.lp-btn--orange {
+  background: var(--lp-orange);
+  color: var(--lp-ink);
+  box-shadow: 0 6px 0 var(--lp-ink);
+}
+.lp-btn--orange:active {
+  box-shadow: 0 1px 0 var(--lp-ink);
+}
 .lp-btn:focus-visible,
 .lp a:focus-visible,
 .lp button:focus-visible {
-  outline: 3px solid var(--lp-navy);
+  outline: 3px solid var(--lp-orange);
   outline-offset: 4px;
 }
 
@@ -218,13 +247,13 @@
   }
 }
 
-/* ─── Neon lime in the plain cream sections (skills, how it works, questions) ─── */
+/* ─── Sunshine yellow in the plain cream sections (skills, how it works, questions) ─── */
 :is(#scene-skills, #scene-steps, .lp-cream-neon) .lp-eyebrow {
   display: table; /* its own line, above the headline */
   margin: 0 auto 0.9rem;
   padding: 0.45em 1em;
   border-radius: 999px;
-  background: var(--lp-neon);
+  background: var(--lp-sun);
   color: var(--lp-ink) !important;
   box-shadow: 0 3px 0 var(--lp-ink);
 }
@@ -232,8 +261,8 @@
 :is(#scene-skills, #scene-steps, .lp-cream-neon) h2.lp-display {
   background: linear-gradient(
     transparent 62%,
-    var(--lp-neon) 62%,
-    var(--lp-neon) 92%,
+    var(--lp-sun) 62%,
+    var(--lp-sun) 92%,
     transparent 92%
   );
   -webkit-box-decoration-break: clone;
@@ -244,14 +273,14 @@
 :is(#scene-skills, #scene-steps) [class*="shadow-[0_8px_0_var(--lp-ink)]"],
 :is(#scene-skills, #scene-steps) [class*="shadow-[0_10px_0_var(--lp-ink)]"] {
   box-shadow:
-    0 10px 0 var(--lp-neon),
+    0 10px 0 var(--lp-sun),
     0 10px 0 3px var(--lp-ink) !important;
 }
 .lp-cream-neon details[open] summary {
   color: var(--lp-ink);
 }
 .lp-cream-neon details[open] {
-  background: color-mix(in srgb, var(--lp-neon) 35%, transparent);
+  background: color-mix(in srgb, var(--lp-sun) 35%, transparent);
   border-radius: 1rem;
   padding-inline: 1rem;
 }
@@ -287,6 +316,12 @@
   transform: scale(0);
 }
 
+/* ─── Sign up / log in (AuthShell): restored Dec 16 to the Dec 14 dark look ─────────
+   ink dot-field half, orange form half; the green is now the mint accent. */
+.lp-auth {
+  --lp-navy: #ff7017;
+  --lp-neon: #7be0a8;
+}
 /* sign up / log in form, in the landing's look */
 .lp-auth form label {
   font-weight: 800;
@@ -335,242 +370,6 @@
 .lp-auth a {
   font-weight: 800;
 }
-
-@keyframes lp-pop {
-  0% {
-    transform: translateX(-50%) scale(0.4) rotate(-8deg);
-    opacity: 0;
-  }
-  70% {
-    transform: translateX(-50%) scale(1.08) rotate(2deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(-50%) scale(1) rotate(0);
-  }
-}
-.lp-pop {
-  animation: lp-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
-  transform-origin: bottom center;
-}
-
-/* ── Games carousel: the centre card comes alive on hover (like Nex's clip) ── */
-.lp-play-card .lp-play-art {
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.lp-play-card.is-live {
-  box-shadow:
-    0 0 0 4px #fff,
-    0 24px 50px rgba(0, 0, 0, 0.35);
-}
-.lp-play-card.is-live .lp-play-art {
-  animation: lp-live-pan 6s ease-in-out infinite;
-}
-.lp-play-card.is-live .lp-play-art svg > * {
-  animation: lp-live-bob 1.6s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.lp-play-card.is-live .lp-play-art svg > *:nth-child(2n) {
-  animation-delay: -0.4s;
-  animation-duration: 1.9s;
-}
-.lp-play-card.is-live .lp-play-art svg > *:nth-child(3n) {
-  animation-delay: -0.9s;
-  animation-duration: 1.4s;
-}
-.lp-play-card.is-live .lp-play-art img {
-  animation: lp-live-pan 6s ease-in-out infinite;
-}
-@keyframes lp-live-pan {
-  0%,
-  100% {
-    transform: scale(1.04) translate(0, 0);
-  }
-  50% {
-    transform: scale(1.14) translate(-3%, -2%);
-  }
-}
-@keyframes lp-live-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0);
-  }
-  50% {
-    transform: translateY(-4%) rotate(-2deg);
-  }
-}
-.lp-live-sweep {
-  position: absolute;
-  inset: -20%;
-  background: linear-gradient(
-    110deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.55) 50%,
-    transparent 60%
-  );
-  animation: lp-live-sweep 2.4s ease-in-out infinite;
-}
-@keyframes lp-live-sweep {
-  0% {
-    transform: translateX(-70%);
-  }
-  60%,
-  100% {
-    transform: translateX(70%);
-  }
-}
-.lp-live-finger {
-  position: absolute;
-  left: 58%;
-  top: 52%;
-  width: 22%;
-  aspect-ratio: 1;
-  animation: lp-live-tap 1.8s cubic-bezier(0.5, 0, 0.3, 1) infinite;
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.3));
-}
-@keyframes lp-live-tap {
-  0% {
-    transform: translate(30%, 40%) rotate(-12deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  45% {
-    transform: translate(0, 0) rotate(-12deg) scale(1);
-  }
-  52% {
-    transform: translate(0, 0) rotate(-12deg) scale(0.86);
-  }
-  62% {
-    transform: translate(0, 0) rotate(-12deg) scale(1);
-  }
-  100% {
-    transform: translate(30%, 40%) rotate(-12deg);
-    opacity: 0;
-  }
-}
-.lp-live-ripple {
-  position: absolute;
-  left: 58%;
-  top: 52%;
-  width: 16%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 4px solid #fff;
-  transform: translate(-50%, -50%) scale(0);
-  animation: lp-live-ripple 1.8s ease-out infinite;
-}
-@keyframes lp-live-ripple {
-  0%,
-  50% {
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(3.2);
-    opacity: 0;
-  }
-}
-.lp-live-spark {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  background: #c6ff1a;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: lp-live-spark 1.8s ease-out infinite;
-}
-.lp-live-spark--0 {
-  left: 20%;
-  top: 22%;
-}
-.lp-live-spark--1 {
-  left: 78%;
-  top: 18%;
-  animation-delay: 0.3s;
-  background: #fff;
-}
-.lp-live-spark--2 {
-  left: 14%;
-  top: 64%;
-  animation-delay: 0.6s;
-}
-.lp-live-spark--3 {
-  left: 84%;
-  top: 60%;
-  animation-delay: 0.9s;
-  background: #fff;
-}
-.lp-live-spark--4 {
-  left: 46%;
-  top: 12%;
-  animation-delay: 1.2s;
-  background: #573aff;
-}
-.lp-live-spark--5 {
-  left: 70%;
-  top: 80%;
-  animation-delay: 1.5s;
-  background: #573aff;
-}
-@keyframes lp-live-spark {
-  0% {
-    transform: scale(0) rotate(0);
-  }
-  40% {
-    transform: scale(2.2) rotate(90deg);
-  }
-  100% {
-    transform: scale(0) rotate(180deg);
-  }
-}
-.lp-live-play {
-  position: absolute;
-  left: 50%;
-  bottom: 7%;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: #1b2547;
-  color: #fff;
-  font-weight: 900;
-  font-size: 14px;
-  padding: 7px 16px;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
-  animation: lp-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp-live *,
-  .lp-play-card.is-live * {
-    animation: none !important;
-  }
-}
-
-/* a finished poster fills its card edge to edge (no square crop, no band) */
-.lp-cover-art > .lp-card-art.lp-poster {
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  transform: none;
-}
-
-/* hover video on the centre carousel card fades in over the poster */
-.lp-clip {
-  animation: lp-clip-in 0.35s ease-out both;
-}
-@keyframes lp-clip-in {
-  from {
-    opacity: 0;
-    transform: scale(1.04);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ─── Sign in / sign up form: chunky landing inputs ─────────────────────── */
 .lp-auth-form label {
   font-weight: 800;
@@ -632,34 +431,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-
-/* auth intro (CSS, so it never sticks half-way) */
-@keyframes lp-a-up {
-  from {
-    transform: translateY(115%);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes lp-a-fade {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes lp-a-scan {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 .lp-auth [data-scan] {
   animation: lp-a-scan 0.9s cubic-bezier(0.87, 0, 0.13, 1) 0.1s both;
 }
@@ -703,7 +474,6 @@
 .lp-auth-form input {
   background: #fff !important;
 }
-
 /* log in <-> sign up swap: each half slides to the other side, then the next page opens in place */
 .lp-auth [data-field],
 .lp-auth [data-form] {
@@ -745,4 +515,141 @@
 }
 .lp-auth--still :is([data-card], [data-field] > div) {
   animation: lp-a-fade 0.2s ease-out both;
+}
+
+@keyframes lp-pop {
+  0% {
+    transform: translateX(-50%) scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+  70% {
+    transform: translateX(-50%) scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(1) rotate(0);
+  }
+}
+.lp-pop {
+  animation: lp-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  transform-origin: bottom center;
+}
+
+/* a finished poster fills its card edge to edge (no square crop, no band) */
+.lp-cover-art > .lp-card-art.lp-poster {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+}
+
+/* auth intro (CSS, so it never sticks half-way) */
+@keyframes lp-a-up {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lp-a-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-a-scan {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Dec 15: lighter type on the landing, browse, header and sign-in (Anek Latin). Tailwind's
+   heavy weights step down one notch inside .lp; the HANDWITH wordmark keeps its own. */
+.lp :is(.font-black) {
+  font-weight: 750;
+}
+.lp .font-extrabold {
+  font-weight: 650;
+}
+.lp .font-bold {
+  font-weight: 600;
+}
+
+/* ─── The site header's glass (parts.tsx Header, on every page) ───────────── */
+/* frosted glass, with a very faint wash of the accents drifting slowly across it */
+.lp-head-glass {
+  background:
+    linear-gradient(
+        110deg,
+        rgb(43 95 217 / 0.12) 0%,
+        rgb(255 112 23 / 0.09) 30%,
+        rgb(123 224 168 / 0.14) 55%,
+        rgb(43 95 217 / 0.12) 80%,
+        rgb(255 112 23 / 0.09) 100%
+      )
+      0% 50% / 300% 100%,
+    rgb(255 255 255 / 0.66);
+  border-color: rgb(255 255 255 / 0.75);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  animation: lp-head-drift 24s ease-in-out infinite alternate;
+}
+@keyframes lp-head-drift {
+  to {
+    background-position:
+      100% 50%,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-head-glass {
+    animation: none;
+  }
+}
+
+/* ─── Hero letters (hero/HeroCopy.tsx) ─────────────────────────────── */
+/* each letter can split into red and blue for a moment (--ca, in px, set by GSAP) */
+.hl-ch {
+  --ca: 0;
+  text-shadow:
+    calc(var(--ca) * -1px) 0 rgb(255 72 96 / 0.75),
+    calc(var(--ca) * 1px) 0 rgb(64 200 255 / 0.75);
+  will-change: transform;
+}
+
+/* the typing caret after the hero's last word: a mint bar that fades in and out */
+.hl-caret {
+  display: inline-block;
+  width: 0.09em;
+  height: 0.78em;
+  margin-left: 0.06em;
+  border-radius: 0.04em;
+  background: var(--lp-orange);
+  vertical-align: -0.04em;
+  animation: hl-caret 1.05s ease-in-out infinite;
+}
+@keyframes hl-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-caret {
+    animation: none;
+  }
 }

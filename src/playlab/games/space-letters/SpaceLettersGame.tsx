@@ -65,12 +65,12 @@ export function SpaceLettersGame() {
       <AnimatePresence>
         {screen === "splash" && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SpaceSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <SpaceSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "mode" && (
           <motion.div key="mode" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SpaceModeSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <SpaceModeSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "grid" && (
@@ -95,7 +95,7 @@ export function SpaceLettersGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SpaceComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <SpaceComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
       </AnimatePresence>

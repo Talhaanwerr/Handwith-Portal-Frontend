@@ -29,6 +29,7 @@ import { ROUTES } from "@/constants";
 import { C, SCENES, sceneOf, type SceneId } from "@/features/landing/palette";
 import { COVERS, skillOf, type CoverGame } from "@/features/landing/content";
 import { useMotionOK } from "@/features/landing/motion";
+import { scrollLock } from "@/features/landing/page-ready";
 import { useLibrary } from "@/providers/library-provider";
 import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { useQueryClient } from "@tanstack/react-query";
@@ -45,6 +46,10 @@ export function useLenis() {
   useEffect(() => {
     if (!ok) return;
     const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: { offset: 0 } });
+    // the loader may already be covering the page: hold the scroll until it lifts
+    scrollLock.stop = () => lenis.stop();
+    scrollLock.start = () => lenis.start();
+    if (scrollLock.locked) lenis.stop();
     // Nex's wiring: GSAP's ticker drives Lenis, and every Lenis scroll updates ScrollTrigger
     gsap.registerPlugin(ScrollTrigger);
     lenis.on("scroll", ScrollTrigger.update);
@@ -62,6 +67,7 @@ export function useLenis() {
       ro.disconnect();
       cancelAnimationFrame(raf);
       gsap.ticker.remove(tick);
+      scrollLock.stop = scrollLock.start = null;
       lenis.destroy();
     };
   }, [ok]);
@@ -70,21 +76,6 @@ export function useLenis() {
 /* ─── A game's art alone (square scene) ────────────────────────────────── */
 
 /** Games that have a finished poster in public/landing/posters (5:6, title painted in). */
-/** Games with a short hover video in public/landing/clips/{id}.mp4 (centre card plays it). */
-export const CLIPS = new Set<string>([
-  "colours-sea",
-  "rhyme-rocket",
-  "number-train",
-  "brick-lab",
-  "tiny-toy-shop",
-  "pond-numbers",
-  "try-it-float",
-  "jigsaw-fun",
-  "finish-song",
-  "tangram-town",
-  "sort-it",
-]);
-
 export const POSTERS = new Set(COVERS.map((c) => c.id));
 
 export function GameArt({ id, className = "" }: { id: string; className?: string }) {
@@ -134,7 +125,7 @@ export function Cover({
   game,
   className = "",
   style,
-  wiggle = true,
+  wiggle = false,
   seed = 0,
 }: {
   game: CoverGame;
@@ -390,13 +381,21 @@ const BROWSE_PATHS = [
 /** The session cookie has no change event; a sign-in or sign-out changes authMode, which re-renders. */
 const noSubscribe = () => () => {};
 
-export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
-  const active = useActiveScene();
-  // the landing pages tint the pill per scene; every other library page passes one fixed look
-  const scene = look ?? sceneOf(active);
+/**
+ * The site header, one layout on every library page and the landing: a notice strip across
+ * the top, then a rounded bar on the page's 6xl column, 64px tall on phones and 80px from md.
+ * The wordmark sits in the middle; the page links are on the left, the account links on the
+ * right (on phones the page links go, and members get a menu).
+ *
+ * One look everywhere (Dec 16, the user's ask): the landing and every Library page share the
+ * same bar, a frosted glass pane with a very faint wash of the accents (blue, orange, mint)
+ * drifting slowly across it (`lp-head-glass` in landing.css), under a light blue notice strip.
+ * Only the links change: signed out gets Home, Browse, Log in and Sign up; signed in gets
+ * Browse, Profile and Log out (a side menu on phones).
+ */
+export function Header() {
   const [bar, setBar] = useState(true);
-  // the page you are on is the filled pill (Browse covers its games and lessons);
-  // the others are plain, so Profile is no longer dark on Browse
+  // the page you are on is the filled pill (Browse covers its games and lessons)
   const pathname = usePathname() ?? "";
   const here = isProfileSectionPath(pathname)
     ? "profile"
@@ -406,9 +405,7 @@ export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
         ? "home"
         : null;
   const navPill = (on: boolean, extra = "") => ({
-    className: `rounded-full px-4 py-1.5 transition-colors ${on ? "" : "hover:bg-current/10"} ${extra}`,
-    // filled in the header's own ink, so it reads on every scene's tint
-    style: on ? { backgroundColor: scene.fg, color: scene.bg } : undefined,
+    className: `rounded-full px-5 py-2 text-[15px] transition-colors ${on ? "bg-[var(--lp-ink)] text-white" : "hover:bg-current/10"} ${extra}`,
     "aria-current": on ? ("page" as const) : undefined,
   });
   // same rule as the library header: member links only once signed in (verified library parent or portal parent)
@@ -443,13 +440,16 @@ export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
             initial={{ height: 0 }}
             animate={{ height: "auto" }}
             exit={{ height: 0 }}
-            className="overflow-hidden bg-[var(--lp-ink)] text-white"
+            className="overflow-hidden bg-[#ff7a1a] text-[var(--lp-ink)]"
           >
             <div className="flex items-center justify-center gap-4 px-4 py-2 text-sm font-semibold">
-              <span>New lessons every month, made with therapists</span>
+              <span>
+                New lessons every month
+                <span className="hidden sm:inline">, made with therapists</span>
+              </span>
               <Link
                 href={ROUTES.LIBRARY_BROWSE}
-                className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[var(--lp-ink)]"
+                className="rounded-full bg-[var(--lp-ink)] px-3 py-1 text-xs font-extrabold text-white"
               >
                 Have a look
               </Link>
@@ -465,80 +465,79 @@ export function Header({ look }: { look?: { bg: string; fg: string } } = {}) {
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.header
-        animate={{ backgroundColor: scene.bg, color: scene.fg }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="mx-auto mt-3 flex w-[min(92vw,760px)] items-center justify-between gap-3 rounded-full border-2 border-current/15 px-4 py-2 shadow-[0_10px_30px_rgba(27,37,71,.18)] backdrop-blur md:gap-6 md:px-7"
-      >
-        <Link
-          href={ROUTES.LIBRARY}
-          className="lp-display shrink-0 text-[1.2rem] min-[400px]:text-[1.4rem] md:text-[1.6rem]"
-          aria-label="Handwith home"
-        >
-          handwith
-        </Link>
-        <nav className="ml-auto hidden gap-1 text-sm font-extrabold md:flex">
-          {signedIn ? (
-            <Link href={ROUTES.LIBRARY_BROWSE} {...navPill(here === "browse")}>
-              Browse
-            </Link>
-          ) : (
-            <>
-              <Link href={ROUTES.LIBRARY} {...navPill(here === "home")}>
-                Home
-              </Link>
+      <header className="lp-head-glass relative mx-auto mt-3 w-[calc(100%-2rem)] max-w-6xl rounded-full border px-4 text-[var(--lp-ink)] shadow-[0_12px_30px_-14px_rgba(27,37,71,.35)] sm:w-[calc(100%-3rem)] md:px-7">
+        {/* three columns, so the wordmark stays in the middle whatever sits either side */}
+        <div className="relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 md:h-20">
+          <nav className="col-start-1 row-start-1 hidden gap-1 justify-self-start text-sm font-extrabold md:flex">
+            {signedIn ? (
               <Link href={ROUTES.LIBRARY_BROWSE} {...navPill(here === "browse")}>
                 Browse
               </Link>
-            </>
-          )}
-        </nav>
-        <div className="flex shrink-0 items-center gap-2.5 text-sm font-extrabold sm:gap-4">
-          {signedIn ? (
-            <>
-              <Link
-                href={ROUTES.LIBRARY_PROFILE}
-                {...navPill(here === "profile", "hidden md:inline")}
-              >
-                Profile
-              </Link>
-              {/* asks first, in a small confirm window under the button */}
-              <div className="hidden md:block">
-                <LogoutButton onLogout={signOut} loggingOut={leaving} />
-              </div>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-label="Open menu"
-                aria-expanded={menuOpen}
-                aria-haspopup="dialog"
-                className="-mr-1 grid h-9 w-9 place-items-center rounded-full bg-[var(--lp-ink)] text-white md:hidden"
-              >
-                <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" aria-hidden>
-                  <path
-                    d="M3 5.5h14M3 10h14M3 14.5h14"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </>
-          ) : (
-            <>
-              <Link href={ROUTES.LIBRARY_LOGIN} className="hidden sm:inline">
-                Log in
-              </Link>
-              <Link
-                href={ROUTES.LIBRARY_REGISTER}
-                className="rounded-full bg-[var(--lp-ink)] px-4 py-1.5 text-white"
-              >
-                Sign up
-              </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link href={ROUTES.LIBRARY} {...navPill(here === "home")}>
+                  Home
+                </Link>
+                <Link href={ROUTES.LIBRARY_BROWSE} {...navPill(here === "browse")}>
+                  Browse
+                </Link>
+              </>
+            )}
+          </nav>
+          <Link
+            href={ROUTES.LIBRARY}
+            className="lp-logo col-start-2 row-start-1 shrink-0 justify-self-center text-[1.35rem] min-[400px]:text-[1.5rem] md:text-[2rem]"
+            aria-label="Handwith home"
+          >
+            handwith
+          </Link>
+          <div className="col-start-3 row-start-1 flex shrink-0 items-center gap-2.5 justify-self-end text-sm font-extrabold sm:gap-4">
+            {signedIn ? (
+              <>
+                <Link
+                  href={ROUTES.LIBRARY_PROFILE}
+                  {...navPill(here === "profile", "hidden md:inline")}
+                >
+                  Profile
+                </Link>
+                {/* asks first, in a small confirm window under the button */}
+                <div className="hidden md:block">
+                  <LogoutButton onLogout={signOut} loggingOut={leaving} />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(true)}
+                  aria-label="Open menu"
+                  aria-expanded={menuOpen}
+                  aria-haspopup="dialog"
+                  className="-mr-1 grid h-9 w-9 place-items-center rounded-full bg-[var(--lp-ink)] text-white md:hidden"
+                >
+                  <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" aria-hidden>
+                    <path
+                      d="M3 5.5h14M3 10h14M3 14.5h14"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href={ROUTES.LIBRARY_LOGIN} className="hidden text-[15px] sm:inline">
+                  Log in
+                </Link>
+                <Link
+                  href={ROUTES.LIBRARY_REGISTER}
+                  className="text-lib-ink rounded-full bg-[var(--color-lib-violet)] px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors hover:bg-[var(--color-lib-violet-deep)] sm:px-5 sm:py-2.5 sm:text-[15px]"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
+          </div>
         </div>
-      </motion.header>
+      </header>
       {signedIn && (
         <MemberDrawer open={menuOpen} onClose={closeMenu} onLogout={signOut} loggingOut={leaving} />
       )}
@@ -613,7 +612,7 @@ export function ScrollLine() {
   return (
     <motion.div
       aria-hidden
-      className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-[var(--lp-red)]"
+      className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-[var(--lp-violet)]"
       style={{ scaleX }}
     />
   );
@@ -632,15 +631,15 @@ type Toy = {
 };
 const TOYS: Toy[] = [
   { x: 44, y: 6, s: 74, r: -14, d: 0, kind: "A", c: "#FF7017" },
-  { x: 86, y: 18, s: 64, r: 12, d: 0.6, kind: "star", c: "#FEBE00" },
+  { x: 86, y: 18, s: 64, r: 12, d: 0.6, kind: "star", c: "#7BE0A8" },
   { x: 4, y: 80, s: 70, r: 8, d: 1.1, kind: "block", c: "#573AFF" },
-  { x: 90, y: 66, s: 78, r: -10, d: 0.3, kind: "3", c: "#4BA998" },
+  { x: 90, y: 66, s: 78, r: -10, d: 0.3, kind: "3", c: "#5FA5F5" },
   { x: 70, y: 86, s: 52, r: 0, d: 1.4, kind: "ring", c: "#ECA9C2" },
   { x: 30, y: 88, s: 46, r: 16, d: 0.9, kind: "b", c: "#FF7017" },
-  { x: 82, y: 30, s: 40, r: -6, d: 1.8, kind: "ring", c: "#C6FF1A" },
+  { x: 82, y: 30, s: 40, r: -6, d: 1.8, kind: "ring", c: "#7BE0A8" },
   { x: 10, y: 46, s: 38, r: 20, d: 2.1, kind: "star", c: "#ECA9C2" },
   { x: 55, y: 12, s: 90, r: 0, d: 0.2, kind: "cloud", c: "#ffffff" },
-  { x: 94, y: 42, s: 34, r: -12, d: 1.6, kind: "block", c: "#FEBE00" },
+  { x: 94, y: 42, s: 34, r: -12, d: 1.6, kind: "block", c: "#7BE0A8" },
 ];
 
 function ToyShape({ kind, c }: { kind: Toy["kind"]; c: string }) {
@@ -854,17 +853,18 @@ export function Peek({
           {say}
         </div>
       )}
-      <div
-        data-peek
-        className="origin-bottom transition-transform duration-300 hover:-translate-y-3 hover:rotate-[-4deg]"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/landing/characters/${who}.png`}
-          alt=""
-          className="lp-float w-full drop-shadow-[0_14px_18px_rgba(27,37,71,.25)]"
-          style={{ animationDuration: "4.5s" }}
-        />
+      {/* the box under the pointer stays still and only the picture rises, so the hover never
+          flickers on and off at its edge */}
+      <div data-peek className="group">
+        <div className="origin-bottom transition-transform duration-300 group-hover:-translate-y-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/landing/characters/${who}.png`}
+            alt=""
+            className="lp-float w-full drop-shadow-[0_14px_18px_rgba(27,37,71,.25)]"
+            style={{ animationDuration: "4.5s" }}
+          />
+        </div>
       </div>
     </div>
   );
@@ -885,7 +885,7 @@ export function useHeadingFx() {
       ),
     ];
     const cleanups: (() => void)[] = [];
-    const COLORS = ["#FEBE00", "#C6FF1A", "#573AFF", "#FF7017", "#ECA9C2"];
+    const COLORS = ["#7BE0A8", "#5FA5F5", "#573AFF", "#FF7017", "#ECA9C2"];
     heads.forEach((h) => {
       if (h.dataset.fx) return;
       h.dataset.fx = "1";

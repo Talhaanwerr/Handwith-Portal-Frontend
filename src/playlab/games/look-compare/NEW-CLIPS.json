@@ -1,0 +1,132 @@
+[
+  {
+    "id": "lkc-welcome",
+    "file": "/audio/look-compare/welcome.mp3",
+    "text": "Welcome to Look and Compare! I'm Zara."
+  },
+  {
+    "id": "lkc-done",
+    "file": "/audio/look-compare/done.mp3",
+    "text": "You looked so carefully! Great comparing!"
+  },
+  {
+    "id": "lkc-mode-large",
+    "file": "/audio/look-compare/mode-large.mp3",
+    "text": "Large and small! Find the large one and the small one."
+  },
+  {
+    "id": "lkc-mode-same",
+    "file": "/audio/look-compare/mode-same.mp3",
+    "text": "Same and different! Find the one that is just the same."
+  },
+  {
+    "id": "lkc-mode-long",
+    "file": "/audio/look-compare/mode-long.mp3",
+    "text": "Long and short! Find the long one and the short one."
+  },
+  {
+    "id": "lkc-watch-large",
+    "file": "/audio/look-compare/watch-large.mp3",
+    "text": "Look! One is large, and one is small."
+  },
+  {
+    "id": "lkc-watch-same",
+    "file": "/audio/look-compare/watch-same.mp3",
+    "text": "Look! Same means just alike. Different means not alike."
+  },
+  {
+    "id": "lkc-watch-long",
+    "file": "/audio/look-compare/watch-long.mp3",
+    "text": "Look! One is long, and one is short."
+  },
+  {
+    "id": "lkc-large",
+    "file": "/audio/look-compare/large.mp3",
+    "text": "Large!"
+  },
+  {
+    "id": "lkc-small",
+    "file": "/audio/look-compare/small.mp3",
+    "text": "Small!"
+  },
+  {
+    "id": "lkc-largest",
+    "file": "/audio/look-compare/largest.mp3",
+    "text": "Largest!"
+  },
+  {
+    "id": "lkc-smallest",
+    "file": "/audio/look-compare/smallest.mp3",
+    "text": "Smallest!"
+  },
+  {
+    "id": "lkc-same",
+    "file": "/audio/look-compare/same.mp3",
+    "text": "Same!"
+  },
+  {
+    "id": "lkc-different",
+    "file": "/audio/look-compare/different.mp3",
+    "text": "Different!"
+  },
+  {
+    "id": "lkc-long",
+    "file": "/audio/look-compare/long.mp3",
+    "text": "Long!"
+  },
+  {
+    "id": "lkc-short",
+    "file": "/audio/look-compare/short.mp3",
+    "text": "Short!"
+  },
+  {
+    "id": "lkc-longest",
+    "file": "/audio/look-compare/longest.mp3",
+    "text": "Longest!"
+  },
+  {
+    "id": "lkc-shortest",
+    "file": "/audio/look-compare/shortest.mp3",
+    "text": "Shortest!"
+  },
+  {
+    "id": "lkc-ask-large",
+    "file": "/audio/look-compare/ask-large.mp3",
+    "text": "Tap the large one!"
+  },
+  {
+    "id": "lkc-ask-largest",
+    "file": "/audio/look-compare/ask-largest.mp3",
+    "text": "Tap the largest one!"
+  },
+  {
+    "id": "lkc-ask-smallest",
+    "file": "/audio/look-compare/ask-smallest.mp3",
+    "text": "Tap the smallest one!"
+  },
+  {
+    "id": "lkc-ask-same",
+    "file": "/audio/look-compare/ask-same.mp3",
+    "text": "Tap the one that is just the same!"
+  },
+  {
+    "id": "lkc-ask-long",
+    "file": "/audio/look-compare/ask-long.mp3",
+    "text": "Tap the long one!"
+  },
+  {
+    "id": "lkc-ask-short",
+    "file": "/audio/look-compare/ask-short.mp3",
+    "text": "Tap the short one!"
+  },
+  {
+    "id": "lkc-ask-longest",
+    "file": "/audio/look-compare/ask-longest.mp3",
+    "text": "Tap the longest one!"
+  },
+  {
+    "id": "lkc-ask-shortest",
+    "file": "/audio/look-compare/ask-shortest.mp3",
+    "text": "Tap the shortest one!"
+  }
+]

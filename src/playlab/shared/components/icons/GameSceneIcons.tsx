@@ -138,6 +138,23 @@ import {
   BrushStrokesZigzagsIcon,
 } from "@games/brush-strokes/components/BsMini";
 import {
+  SortSpotKindIcon,
+  SortSpotTypeIcon,
+  SortSpotColourIcon,
+  SortSpotOddIcon,
+} from "@games/sort-spot/components/SsMini";
+import {
+  MeasureItTallIcon,
+  MeasureItHeavyIcon,
+  MeasureItBlocksIcon,
+  MeasureItToolsIcon,
+} from "@games/measure-it/components/MiMini";
+import {
+  LookCompareLargeIcon,
+  LookCompareSameIcon,
+  LookCompareLongIcon,
+} from "@games/look-compare/components/LcMini";
+import {
   ColoursSeaIcon,
   ColoursSkyIcon,
   ColoursSpaceIcon,
@@ -304,6 +321,17 @@ const WHOLE_GAME_ICONS: Record<string, () => ReactNode> = {
   "brush-strokes-curves": BrushStrokesCurvesIcon,
   "brush-strokes-zigzags": BrushStrokesZigzagsIcon,
   "brush-strokes-circles": BrushStrokesCirclesIcon,
+  "sort-spot-kind": SortSpotKindIcon,
+  "sort-spot-type": SortSpotTypeIcon,
+  "sort-spot-colour": SortSpotColourIcon,
+  "sort-spot-odd": SortSpotOddIcon,
+  "measure-it-tall": MeasureItTallIcon,
+  "measure-it-heavy": MeasureItHeavyIcon,
+  "measure-it-blocks": MeasureItBlocksIcon,
+  "measure-it-tools": MeasureItToolsIcon,
+  "look-compare-large": LookCompareLargeIcon,
+  "look-compare-same": LookCompareSameIcon,
+  "look-compare-long": LookCompareLongIcon,
   "colours-sea": ColoursSeaIcon,
   "colours-sky": ColoursSkyIcon,
   "colours-space": ColoursSpaceIcon,

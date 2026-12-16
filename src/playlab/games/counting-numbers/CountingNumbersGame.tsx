@@ -175,7 +175,7 @@ export function CountingNumbersGame() {
           onClick={() => {
             playClickSound();
             setCheerer(null);
-            if (screen === "title") router.push(PORTAL_ROUTE);
+            if (screen === "title") router.replace(PORTAL_ROUTE);
             else setScreen("title");
           }}
         />

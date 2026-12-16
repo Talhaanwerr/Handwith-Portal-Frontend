@@ -1,21 +1,24 @@
-import { Be_Vietnam_Pro, Titan_One } from "next/font/google";
+import { Anek_Latin, Titan_One } from "next/font/google";
 
 /*
- * The landing page's type: Titan One for the giant ALL-CAPS display lines
- * (the free stand-in closest to Nex Playground's BD Karlo), Be Vietnam Pro for
- * everything you read.
+ * Library type (Dec 15): Anek Latin for all text on every page (variable weight plus its
+ * width axis). It replaced Be Vietnam Pro on the landing and Fredoka + Be Vietnam Pro on the
+ * inner pages; the landing's text runs a step lighter than before (weights in landing.css).
+ * Titan One stays for the landing's big ALL-CAPS headlines (.lp-display) and the HANDWITH
+ * wordmark (header, phone menu, footer).
  */
-const display = Titan_One({
+export const anek = Anek_Latin({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--lp-display",
+  axes: ["wdth"],
+  variable: "--font-anek",
   display: "swap",
 });
-const body = Be_Vietnam_Pro({
+const logo = Titan_One({
   subsets: ["latin"],
-  weight: ["400", "600", "800"],
-  variable: "--lp-body",
+  weight: "400",
+  variable: "--lp-logo",
   display: "swap",
 });
 
-export const landingFonts = `${display.variable} ${body.variable}`;
+/** `lp-fonts` (globals.css) points --lp-display at Titan One and --lp-body at Anek Latin. */
+export const landingFonts = `${anek.variable} ${logo.variable} lp-fonts`;

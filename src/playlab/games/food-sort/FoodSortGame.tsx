@@ -84,7 +84,7 @@ export function FoodSortGame() {
 
   const exitPortal = useCallback(() => {
     playClickSound();
-    router.push(PORTAL_ROUTE);
+    router.replace(PORTAL_ROUTE);
   }, [router]);
 
   const toPick = useCallback(() => setScreen("pick"), [setScreen]);

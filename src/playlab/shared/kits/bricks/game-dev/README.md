@@ -101,7 +101,7 @@ splash ──Play (gate → How to Play card)──▶ play ──api.finish()�
 - The play layer is keyed `play-${run}`, so every Play / Play again remounts the game's
   round component from scratch.
 - Screens cross-fade with `SCREEN_TRANSITION` inside one `AnimatePresence` (no `mode="wait"`).
-- The splash always has "Back to Games" (`router.push(PORTAL_ROUTE)`); play and done have the
+- The splash always has "Back to Games" (`router.replace(PORTAL_ROUTE)`); play and done have the
   "Back" pill (to this game's title) and `LeavePill` (to the portal).
 
 ### 4.2 State

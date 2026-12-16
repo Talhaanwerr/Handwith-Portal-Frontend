@@ -10375,6 +10375,534 @@
       "text": "Bubbles!",
       "speak": "Bubbles!",
       "speakUntilRecorded": true
+    },
+    "lkc-welcome": {
+      "file": "/audio/look-compare/welcome.mp3",
+      "text": "Welcome to Look and Compare! I'm Zara.",
+      "speak": "Welcome to Look and Compare! I'm Zara.",
+      "speakUntilRecorded": true
+    },
+    "lkc-done": {
+      "file": "/audio/look-compare/done.mp3",
+      "text": "You looked so carefully! Great comparing!",
+      "speak": "You looked so carefully! Great comparing!",
+      "speakUntilRecorded": true
+    },
+    "lkc-mode-large": {
+      "file": "/audio/look-compare/mode-large.mp3",
+      "text": "Large and small! Find the large one and the small one.",
+      "speak": "Large and small! Find the large one and the small one.",
+      "speakUntilRecorded": true
+    },
+    "lkc-mode-same": {
+      "file": "/audio/look-compare/mode-same.mp3",
+      "text": "Same and different! Find the one that is just the same.",
+      "speak": "Same and different! Find the one that is just the same.",
+      "speakUntilRecorded": true
+    },
+    "lkc-mode-long": {
+      "file": "/audio/look-compare/mode-long.mp3",
+      "text": "Long and short! Find the long one and the short one.",
+      "speak": "Long and short! Find the long one and the short one.",
+      "speakUntilRecorded": true
+    },
+    "lkc-watch-large": {
+      "file": "/audio/look-compare/watch-large.mp3",
+      "text": "Look! One is large, and one is small.",
+      "speak": "Look! One is large, and one is small.",
+      "speakUntilRecorded": true
+    },
+    "lkc-watch-same": {
+      "file": "/audio/look-compare/watch-same.mp3",
+      "text": "Look! Same means just alike. Different means not alike.",
+      "speak": "Look! Same means just alike. Different means not alike.",
+      "speakUntilRecorded": true
+    },
+    "lkc-watch-long": {
+      "file": "/audio/look-compare/watch-long.mp3",
+      "text": "Look! One is long, and one is short.",
+      "speak": "Look! One is long, and one is short.",
+      "speakUntilRecorded": true
+    },
+    "lkc-large": {
+      "file": "/audio/look-compare/large.mp3",
+      "text": "Large!",
+      "speak": "Large!",
+      "speakUntilRecorded": true
+    },
+    "lkc-small": {
+      "file": "/audio/look-compare/small.mp3",
+      "text": "Small!",
+      "speak": "Small!",
+      "speakUntilRecorded": true
+    },
+    "lkc-largest": {
+      "file": "/audio/look-compare/largest.mp3",
+      "text": "Largest!",
+      "speak": "Largest!",
+      "speakUntilRecorded": true
+    },
+    "lkc-smallest": {
+      "file": "/audio/look-compare/smallest.mp3",
+      "text": "Smallest!",
+      "speak": "Smallest!",
+      "speakUntilRecorded": true
+    },
+    "lkc-same": {
+      "file": "/audio/look-compare/same.mp3",
+      "text": "Same!",
+      "speak": "Same!",
+      "speakUntilRecorded": true
+    },
+    "lkc-different": {
+      "file": "/audio/look-compare/different.mp3",
+      "text": "Different!",
+      "speak": "Different!",
+      "speakUntilRecorded": true
+    },
+    "lkc-long": {
+      "file": "/audio/look-compare/long.mp3",
+      "text": "Long!",
+      "speak": "Long!",
+      "speakUntilRecorded": true
+    },
+    "lkc-short": {
+      "file": "/audio/look-compare/short.mp3",
+      "text": "Short!",
+      "speak": "Short!",
+      "speakUntilRecorded": true
+    },
+    "lkc-longest": {
+      "file": "/audio/look-compare/longest.mp3",
+      "text": "Longest!",
+      "speak": "Longest!",
+      "speakUntilRecorded": true
+    },
+    "lkc-shortest": {
+      "file": "/audio/look-compare/shortest.mp3",
+      "text": "Shortest!",
+      "speak": "Shortest!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-large": {
+      "file": "/audio/look-compare/ask-large.mp3",
+      "text": "Tap the large one!",
+      "speak": "Tap the large one!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-largest": {
+      "file": "/audio/look-compare/ask-largest.mp3",
+      "text": "Tap the largest one!",
+      "speak": "Tap the largest one!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-smallest": {
+      "file": "/audio/look-compare/ask-smallest.mp3",
+      "text": "Tap the smallest one!",
+      "speak": "Tap the smallest one!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-same": {
+      "file": "/audio/look-compare/ask-same.mp3",
+      "text": "Tap the one that is just the same!",
+      "speak": "Tap the one that is just the same!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-long": {
+      "file": "/audio/look-compare/ask-long.mp3",
+      "text": "Tap the long one!",
+      "speak": "Tap the long one!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-short": {
+      "file": "/audio/look-compare/ask-short.mp3",
+      "text": "Tap the short one!",
+      "speak": "Tap the short one!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-longest": {
+      "file": "/audio/look-compare/ask-longest.mp3",
+      "text": "Tap the longest one!",
+      "speak": "Tap the longest one!",
+      "speakUntilRecorded": true
+    },
+    "lkc-ask-shortest": {
+      "file": "/audio/look-compare/ask-shortest.mp3",
+      "text": "Tap the shortest one!",
+      "speak": "Tap the shortest one!",
+      "speakUntilRecorded": true
+    },
+    "msr-welcome": {
+      "file": "/audio/measure-it/welcome.mp3",
+      "text": "Welcome to Measure It! I'm Ayaan.",
+      "speak": "Welcome to Measure It! I'm Ayaan.",
+      "speakUntilRecorded": true
+    },
+    "msr-done": {
+      "file": "/audio/measure-it/done.mp3",
+      "text": "You measured everything! Great job!",
+      "speak": "You measured everything! Great job!",
+      "speakUntilRecorded": true
+    },
+    "msr-mode-tall": {
+      "file": "/audio/measure-it/mode-tall.mp3",
+      "text": "Tall and short! Find the tall one and the short one.",
+      "speak": "Tall and short! Find the tall one and the short one.",
+      "speakUntilRecorded": true
+    },
+    "msr-mode-heavy": {
+      "file": "/audio/measure-it/mode-heavy.mp3",
+      "text": "Heavy and light! Find which one is heavier.",
+      "speak": "Heavy and light! Find which one is heavier.",
+      "speakUntilRecorded": true
+    },
+    "msr-mode-blocks": {
+      "file": "/audio/measure-it/mode-blocks.mp3",
+      "text": "Let's measure with blocks! Count how many blocks long.",
+      "speak": "Let's measure with blocks! Count how many blocks long.",
+      "speakUntilRecorded": true
+    },
+    "msr-mode-tools": {
+      "file": "/audio/measure-it/mode-tools.mp3",
+      "text": "Measuring tools! Find the right tool.",
+      "speak": "Measuring tools! Find the right tool.",
+      "speakUntilRecorded": true
+    },
+    "msr-watch-tall": {
+      "file": "/audio/measure-it/watch-tall.mp3",
+      "text": "Look! One is tall, and one is short.",
+      "speak": "Look! One is tall, and one is short.",
+      "speakUntilRecorded": true
+    },
+    "msr-watch-heavy": {
+      "file": "/audio/measure-it/watch-heavy.mp3",
+      "text": "Look! The heavy one goes down. The light one goes up.",
+      "speak": "Look! The heavy one goes down. The light one goes up.",
+      "speakUntilRecorded": true
+    },
+    "msr-watch-blocks": {
+      "file": "/audio/measure-it/watch-blocks.mp3",
+      "text": "Let's count the blocks under the pencil.",
+      "speak": "Let's count the blocks under the pencil.",
+      "speakUntilRecorded": true
+    },
+    "msr-watch-tools": {
+      "file": "/audio/measure-it/watch-tools.mp3",
+      "text": "These are measuring tools.",
+      "speak": "These are measuring tools.",
+      "speakUntilRecorded": true
+    },
+    "msr-tall": {
+      "file": "/audio/measure-it/tall.mp3",
+      "text": "Tall!",
+      "speak": "Tall!",
+      "speakUntilRecorded": true
+    },
+    "msr-short": {
+      "file": "/audio/measure-it/short.mp3",
+      "text": "Short!",
+      "speak": "Short!",
+      "speakUntilRecorded": true
+    },
+    "msr-tallest": {
+      "file": "/audio/measure-it/tallest.mp3",
+      "text": "Tallest!",
+      "speak": "Tallest!",
+      "speakUntilRecorded": true
+    },
+    "msr-shortest": {
+      "file": "/audio/measure-it/shortest.mp3",
+      "text": "Shortest!",
+      "speak": "Shortest!",
+      "speakUntilRecorded": true
+    },
+    "msr-heavy": {
+      "file": "/audio/measure-it/heavy.mp3",
+      "text": "Heavy!",
+      "speak": "Heavy!",
+      "speakUntilRecorded": true
+    },
+    "msr-light": {
+      "file": "/audio/measure-it/light.mp3",
+      "text": "Light!",
+      "speak": "Light!",
+      "speakUntilRecorded": true
+    },
+    "msr-heavier": {
+      "file": "/audio/measure-it/heavier.mp3",
+      "text": "Heavier!",
+      "speak": "Heavier!",
+      "speakUntilRecorded": true
+    },
+    "msr-lighter": {
+      "file": "/audio/measure-it/lighter.mp3",
+      "text": "Lighter!",
+      "speak": "Lighter!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-tall": {
+      "file": "/audio/measure-it/ask-tall.mp3",
+      "text": "Tap the tall one!",
+      "speak": "Tap the tall one!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-short": {
+      "file": "/audio/measure-it/ask-short.mp3",
+      "text": "Tap the short one!",
+      "speak": "Tap the short one!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-tallest": {
+      "file": "/audio/measure-it/ask-tallest.mp3",
+      "text": "Tap the tallest one!",
+      "speak": "Tap the tallest one!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-shortest": {
+      "file": "/audio/measure-it/ask-shortest.mp3",
+      "text": "Tap the shortest one!",
+      "speak": "Tap the shortest one!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-heavier": {
+      "file": "/audio/measure-it/ask-heavier.mp3",
+      "text": "Which one is heavier? Tap it!",
+      "speak": "Which one is heavier? Tap it!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-lighter": {
+      "file": "/audio/measure-it/ask-lighter.mp3",
+      "text": "Which one is lighter? Tap it!",
+      "speak": "Which one is lighter? Tap it!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-blocks": {
+      "file": "/audio/measure-it/ask-blocks.mp3",
+      "text": "How many blocks long is it?",
+      "speak": "How many blocks long is it?",
+      "speakUntilRecorded": true
+    },
+    "msr-blocks-3": {
+      "file": "/audio/measure-it/blocks-3.mp3",
+      "text": "Three blocks long!",
+      "speak": "Three blocks long!",
+      "speakUntilRecorded": true
+    },
+    "msr-ruler": {
+      "file": "/audio/measure-it/ruler.mp3",
+      "text": "Ruler!",
+      "speak": "Ruler!",
+      "speakUntilRecorded": true
+    },
+    "msr-scale": {
+      "file": "/audio/measure-it/scale.mp3",
+      "text": "Scale!",
+      "speak": "Scale!",
+      "speakUntilRecorded": true
+    },
+    "msr-clock": {
+      "file": "/audio/measure-it/clock.mp3",
+      "text": "Clock!",
+      "speak": "Clock!",
+      "speakUntilRecorded": true
+    },
+    "msr-thermometer": {
+      "file": "/audio/measure-it/thermometer.mp3",
+      "text": "Thermometer!",
+      "speak": "Thermometer!",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-tool-long": {
+      "file": "/audio/measure-it/ask-tool-long.mp3",
+      "text": "Which tool tells us how long something is?",
+      "speak": "Which tool tells us how long something is?",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-tool-heavy": {
+      "file": "/audio/measure-it/ask-tool-heavy.mp3",
+      "text": "Which tool tells us how heavy something is?",
+      "speak": "Which tool tells us how heavy something is?",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-tool-time": {
+      "file": "/audio/measure-it/ask-tool-time.mp3",
+      "text": "Which tool tells us the time?",
+      "speak": "Which tool tells us the time?",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-tool-hot": {
+      "file": "/audio/measure-it/ask-tool-hot.mp3",
+      "text": "Which tool tells us how hot or cold it is?",
+      "speak": "Which tool tells us how hot or cold it is?",
+      "speakUntilRecorded": true
+    },
+    "msr-ask-tool-tall": {
+      "file": "/audio/measure-it/ask-tool-tall.mp3",
+      "text": "Which tool tells us how tall something is?",
+      "speak": "Which tool tells us how tall something is?",
+      "speakUntilRecorded": true
+    },
+    "ssp-welcome": {
+      "file": "/audio/sort-spot/welcome.mp3",
+      "text": "Welcome to Sort and Spot! I'm Mei.",
+      "speak": "Welcome to Sort and Spot! I'm Mei.",
+      "speakUntilRecorded": true
+    },
+    "ssp-done": {
+      "file": "/audio/sort-spot/done.mp3",
+      "text": "You sorted everything! Well done!",
+      "speak": "You sorted everything! Well done!",
+      "speakUntilRecorded": true
+    },
+    "ssp-mode-kind": {
+      "file": "/audio/sort-spot/mode-kind.mp3",
+      "text": "Sort by kind! Put each thing in its group.",
+      "speak": "Sort by kind! Put each thing in its group.",
+      "speakUntilRecorded": true
+    },
+    "ssp-mode-type": {
+      "file": "/audio/sort-spot/mode-type.mp3",
+      "text": "Sort by type! Look closely at each one.",
+      "speak": "Sort by type! Look closely at each one.",
+      "speakUntilRecorded": true
+    },
+    "ssp-mode-colour": {
+      "file": "/audio/sort-spot/mode-colour.mp3",
+      "text": "Sort by colour! Put each thing in the box of its colour.",
+      "speak": "Sort by colour! Put each thing in the box of its colour.",
+      "speakUntilRecorded": true
+    },
+    "ssp-mode-odd": {
+      "file": "/audio/sort-spot/mode-odd.mp3",
+      "text": "Which one doesn't belong? Find the odd one out!",
+      "speak": "Which one doesn't belong? Find the odd one out!",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-animals": {
+      "file": "/audio/sort-spot/place-animals.mp3",
+      "text": "Animals",
+      "speak": "Animals",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-food": {
+      "file": "/audio/sort-spot/place-food.mp3",
+      "text": "Food",
+      "speak": "Food",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-toys": {
+      "file": "/audio/sort-spot/place-toys.mp3",
+      "text": "Toys",
+      "speak": "Toys",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-clothes": {
+      "file": "/audio/sort-spot/place-clothes.mp3",
+      "text": "Clothes",
+      "speak": "Clothes",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-go": {
+      "file": "/audio/sort-spot/place-go.mp3",
+      "text": "Things that go",
+      "speak": "Things that go",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-fruit": {
+      "file": "/audio/sort-spot/place-fruit.mp3",
+      "text": "Fruit",
+      "speak": "Fruit",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-drinks": {
+      "file": "/audio/sort-spot/place-drinks.mp3",
+      "text": "Drinks",
+      "speak": "Drinks",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-sea": {
+      "file": "/audio/sort-spot/place-sea.mp3",
+      "text": "Sea animals",
+      "speak": "Sea animals",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-farm": {
+      "file": "/audio/sort-spot/place-farm.mp3",
+      "text": "Farm animals",
+      "speak": "Farm animals",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-sky": {
+      "file": "/audio/sort-spot/place-sky.mp3",
+      "text": "In the sky",
+      "speak": "In the sky",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-water": {
+      "file": "/audio/sort-spot/place-water.mp3",
+      "text": "On the water",
+      "speak": "On the water",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-head": {
+      "file": "/audio/sort-spot/place-head.mp3",
+      "text": "On your head",
+      "speak": "On your head",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-hands": {
+      "file": "/audio/sort-spot/place-hands.mp3",
+      "text": "On your hands",
+      "speak": "On your hands",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-red": {
+      "file": "/audio/sort-spot/place-red.mp3",
+      "text": "Red",
+      "speak": "Red",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-yellow": {
+      "file": "/audio/sort-spot/place-yellow.mp3",
+      "text": "Yellow",
+      "speak": "Yellow",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-green": {
+      "file": "/audio/sort-spot/place-green.mp3",
+      "text": "Green",
+      "speak": "Green",
+      "speakUntilRecorded": true
+    },
+    "ssp-place-blue": {
+      "file": "/audio/sort-spot/place-blue.mp3",
+      "text": "Blue",
+      "speak": "Blue",
+      "speakUntilRecorded": true
+    },
+    "ssp-odd-blue": {
+      "file": "/audio/sort-spot/odd-blue.mp3",
+      "text": "Which one is not blue?",
+      "speak": "Which one is not blue?",
+      "speakUntilRecorded": true
+    },
+    "ssp-odd-animal": {
+      "file": "/audio/sort-spot/odd-animal.mp3",
+      "text": "Which one is not an animal?",
+      "speak": "Which one is not an animal?",
+      "speakUntilRecorded": true
+    },
+    "ssp-odd-food": {
+      "file": "/audio/sort-spot/odd-food.mp3",
+      "text": "Which one is not food?",
+      "speak": "Which one is not food?",
+      "speakUntilRecorded": true
+    },
+    "ssp-odd-wear": {
+      "file": "/audio/sort-spot/odd-wear.mp3",
+      "text": "Which one is not something we wear?",
+      "speak": "Which one is not something we wear?",
+      "speakUntilRecorded": true
     }
   },
   "edgeVoice": {

@@ -55,10 +55,19 @@ export function LessonBoard({
 
   const stars = starsFor(score, completionPct);
   // the three numbers the backend saves; "—" until a game reports a score
+  // each number on its own deep tone, like the profile's "at a glance" tiles
   const figures = [
-    { value: score != null ? `${Math.round(score)}%` : "—", label: "score" },
-    { value: completionPct != null ? `${completionPct}%` : "—", label: "done" },
-    { value: formatClock(durationSecs), label: "time played" },
+    {
+      value: score != null ? `${Math.round(score)}%` : "—",
+      label: "score",
+      tile: "bg-lib-lilac-deep",
+    },
+    {
+      value: completionPct != null ? `${completionPct}%` : "—",
+      label: "done",
+      tile: "bg-lib-sky-deep",
+    },
+    { value: formatClock(durationSecs), label: "time played", tile: "bg-lib-neon" },
   ];
 
   return (
@@ -75,13 +84,14 @@ export function LessonBoard({
         role="dialog"
         aria-label="Lesson finished"
         className={cn(
-          "border-lib-ink bg-lib-violet relative w-full rounded-[2rem] border-2 p-3 shadow-[0_8px_0_#1b2547] transition duration-500 ease-out outline-none",
+          // the frame in the deep lilac → deep light blue (violet stays for buttons)
+          "border-lib-ink relative w-full rounded-[2rem] border-2 bg-[linear-gradient(135deg,var(--color-lib-lilac-deep),var(--color-lib-sky-deep))] p-3 shadow-[0_8px_0_#1b2547] transition duration-500 ease-out outline-none",
           compact ? "max-w-xl" : "max-w-md",
           up ? "translate-y-0 opacity-100" : "translate-y-[60vh] opacity-0"
         )}
       >
         <span
-          className="border-lib-ink bg-lib-orange absolute -top-4 left-1/2 h-10 w-32 -translate-x-1/2 rounded-xl border-2 shadow-[inset_0_-6px_0_rgba(0,0,0,0.15)]"
+          className="border-lib-ink bg-lib-neon absolute -top-4 left-1/2 h-10 w-32 -translate-x-1/2 rounded-xl border-2 shadow-[inset_0_-6px_0_rgba(0,0,0,0.15)]"
           aria-hidden
         />
         <div
@@ -110,7 +120,7 @@ export function LessonBoard({
                   key={n}
                   className={cn(
                     compact ? "h-7 w-7" : "h-12 w-12",
-                    n <= stars ? "fill-lib-neon text-lib-ink" : "fill-lib-ink/5 text-lib-ink/15"
+                    n <= stars ? "fill-lib-neon text-lib-ink" : "fill-lib-lilac text-lib-lilac-deep"
                   )}
                   aria-hidden
                 />
@@ -120,18 +130,17 @@ export function LessonBoard({
           </div>
 
           <div>
-            <dl
-              className={cn(
-                "divide-lib-ink/10 border-lib-ink/10 grid grid-cols-3 divide-x-2 border-y-2",
-                compact ? "mb-3" : "mt-5 mb-6"
-              )}
-            >
+            <dl className={cn("grid grid-cols-3 gap-2", compact ? "mb-3" : "mt-5 mb-6")}>
               {figures.map((f) => (
                 <div
                   key={f.label}
-                  className={cn("flex flex-col-reverse", compact ? "py-2" : "py-3.5")}
+                  className={cn(
+                    "border-lib-ink flex flex-col-reverse rounded-2xl border-2",
+                    f.tile,
+                    compact ? "py-2" : "py-3"
+                  )}
                 >
-                  <dt className="text-lib-ink/55 text-xs font-bold">{f.label}</dt>
+                  <dt className="text-lib-ink/80 text-xs font-bold">{f.label}</dt>
                   <dd
                     className={cn(
                       "font-heading text-lib-ink font-semibold",
@@ -216,8 +225,8 @@ function RoundButton({
           "border-lib-ink relative grid place-items-center rounded-full border-2 shadow-[0_4px_0_#1b2547] transition group-active:translate-y-1 group-active:shadow-none",
           dims,
           primary
-            ? "bg-lib-violet group-hover:bg-lib-violet-deep text-white"
-            : "text-lib-ink group-hover:bg-lib-cream bg-white"
+            ? "bg-lib-violet group-hover:bg-lib-violet-deep text-lib-ink"
+            : "text-lib-ink group-hover:bg-lib-lilac bg-white"
         )}
       >
         {children}

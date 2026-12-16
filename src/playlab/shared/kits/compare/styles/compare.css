@@ -1,0 +1,530 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   COMPARE KIT — what Look & Compare, Measure It! and Sort & Spot share:
+   the clay kid in the guide's corner, the tap-the-right-one page in its four
+   layouts, the watch page's words, the drawn things that are measured (long
+   things, towers, cubes, the balance scale) and the home-card minis. Every
+   class is `cmp-`; the frame, white card, wiggle and pulse are Our World's
+   (`owd-`). Sizes are the stage's (`ng` container: 1cqh = 1% of its height).
+   ───────────────────────────────────────────────────────────────────────── */
+.cmp-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── The kid in the guide's corner ────────────────────────────────────── */
+/* The cut-out is tall and narrow (about 1 : 2), so the corner is too. */
+.cmp-game .ng-root--guided .ng-teacher-slot {
+  left: 1cqw;
+  bottom: 2.5cqh;
+  width: min(21cqh, 10cqw);
+  height: min(42cqh, 20cqw);
+}
+.cmp-game .ng-teacher-slot .cmp-kid-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  user-select: none;
+  pointer-events: none;
+}
+.cmp-game .ng-teacher-slot .cmp-kid-shadow {
+  left: 12%;
+  width: 76%;
+}
+@container ng (orientation: portrait) {
+  .cmp-game .ng-root--guided .ng-teacher-slot {
+    left: 2cqw;
+    bottom: 2cqh;
+    width: min(11cqh, 20cqw);
+    height: min(22cqh, 40cqw);
+  }
+}
+
+/* ─── A page ───────────────────────────────────────────────────────────── */
+.cmp-play {
+  /* a choice card (two on a page: big; three; four), the target card, and
+     the unit a long thing or a tower is measured in */
+  --cmp-card: min(36cqh, 24cqw);
+  --cmp-target: min(26cqh, 18cqw);
+  --cmp-u: min(13cqh, 11cqw);
+  --cmp-glow: #ffd84a;
+}
+.cmp-play .owd-board {
+  gap: 4cqh;
+}
+.cmp-game .cmp-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* the same picture in another colour (Same & Different) */
+.cmp-game .cmp-pic.is-hued {
+  filter: hue-rotate(var(--cmp-hue)) saturate(1.15);
+}
+
+/* the choices, in one of four layouts */
+.cmp-choices {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.4cqw;
+}
+.cmp-choices--n3 {
+  --cmp-card: min(32cqh, 21cqw);
+}
+.cmp-choices--n4 {
+  --cmp-card: min(28cqh, 17cqw);
+}
+.cmp-choices--grid {
+  display: grid;
+  grid-template-columns: repeat(2, var(--cmp-card));
+  gap: 2.6cqh 3cqw;
+}
+.cmp-choices--floor {
+  align-items: flex-end;
+  gap: 5cqw;
+  padding: 0 4cqw;
+}
+/* the shelf every tall thing stands on */
+.cmp-choices--floor::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2.2cqh;
+  height: 2.6cqh;
+  border-radius: 1.3cqh;
+  background: #b7864c;
+  box-shadow: 0 1cqh 0 #8a5f30;
+}
+.cmp-choices--stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4cqh;
+}
+
+/* one choice */
+.cmp-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqh;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cmp-slot.is-still {
+  cursor: default;
+}
+.cmp-slot--row .cmp-thing,
+.cmp-slot--grid .cmp-thing {
+  width: var(--cmp-card);
+  height: var(--cmp-card);
+}
+.cmp-slot--floor {
+  justify-content: flex-end;
+  padding: 0 1cqw;
+}
+.cmp-slot--stack {
+  flex-direction: row;
+  gap: 2cqw;
+}
+/* a wrong one stays crossed out and cannot be tapped again */
+.cmp-slot.is-wrong {
+  pointer-events: none;
+  cursor: default;
+}
+.cmp-slot.is-wrong .cmp-thing {
+  opacity: 0.38;
+}
+
+.cmp-thing {
+  position: relative;
+  display: block;
+}
+.cmp-thing.is-named {
+  animation: cmp-named 0.9s ease-out;
+}
+@keyframes cmp-named {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-10%) scale(1.06);
+  }
+  65% {
+    transform: translateY(0) scale(0.98);
+  }
+}
+.cmp-thing.is-pulse {
+  animation: owd-pulse 1s ease-in-out infinite;
+}
+.cmp-thing.is-found .owd-card,
+.cmp-thing.is-found .cmp-bare {
+  box-shadow:
+    0 1.2cqh 0 #c9a26a,
+    0 0 0 1.1cqh var(--cmp-glow);
+}
+.cmp-thing.is-found .cmp-bare--floor,
+.cmp-thing.is-found .cmp-bare--scale {
+  box-shadow: none;
+  filter: drop-shadow(0 0 1.2cqh var(--cmp-glow)) drop-shadow(0 0 0.6cqh var(--cmp-glow));
+}
+
+/* a white card: the picture stands on its floor, centred */
+.cmp-card {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.cmp-sized {
+  display: block;
+  flex: none;
+  width: calc(var(--cmp-s, 1) * 100%);
+  height: calc(var(--cmp-s, 1) * 100%);
+}
+.cmp-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6%;
+  width: 100%;
+  height: 100%;
+}
+.cmp-pair .cmp-pic {
+  width: 47%;
+  height: 80%;
+}
+.cmp-target {
+  display: flex;
+  justify-content: center;
+}
+.cmp-card--target {
+  width: var(--cmp-target);
+  height: var(--cmp-target);
+  box-shadow:
+    0 1.2cqh 0 #c9a26a,
+    0 0 0 0.9cqh #ffffff,
+    0 0 0 1.6cqh var(--cmp-accent, #4caf6a);
+}
+
+/* the bare things: lying down (stack) or standing (floor) */
+.cmp-bare {
+  display: flex;
+  align-items: center;
+}
+.cmp-bare--stack {
+  /* a soft mat the length of the longest thing, left ends level */
+  width: calc(var(--cmp-u) * 5 + 3cqw);
+  padding: 1.2cqh 1.5cqw;
+  border-radius: 2.4cqh;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 1cqh 0 rgba(120, 80, 40, 0.3);
+}
+.cmp-bare--floor {
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.cmp-game .cmp-long {
+  display: block;
+  flex: none;
+  width: calc(var(--cmp-u) * var(--cmp-len));
+  height: var(--cmp-u);
+}
+.cmp-game .cmp-tower {
+  display: block;
+  flex: none;
+  width: var(--cmp-u);
+  height: calc(var(--cmp-u) * var(--cmp-len));
+}
+/* a picture standing on the shelf, `--cmp-len` units tall */
+.cmp-standing {
+  display: block;
+  width: calc(var(--cmp-u) * var(--cmp-len));
+  height: calc(var(--cmp-u) * var(--cmp-len));
+}
+.cmp-standing .cmp-pic {
+  object-position: bottom;
+}
+
+/* the word that comes up on the watch page */
+.cmp-word {
+  font-size: clamp(18px, min(7cqh, 4.4cqw), 48px);
+  line-height: 1;
+  color: #ffffff;
+  padding: 0.8cqh 2.4cqh;
+  border-radius: 999px;
+  background: var(--cmp-accent, #3a8edb);
+  box-shadow: 0 0.8cqh 0 var(--cmp-edge, #1f5c9c);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.cmp-word.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+/* on a row of cards the word hangs under its card, and over a thing standing
+   on the shelf: out of the flow, so a long word never pushes the row apart */
+.cmp-play--watch .cmp-slot--row,
+.cmp-play--watch .cmp-slot--floor,
+.cmp-play--watch .cmp-slot--measure {
+  position: relative;
+}
+.cmp-play--watch .cmp-slot--row > .cmp-word,
+.cmp-play--watch .cmp-slot--measure > .cmp-word,
+.cmp-play--watch .cmp-slot--floor > .cmp-word {
+  position: absolute;
+  left: 50%;
+  white-space: nowrap;
+  transform: translateX(-50%) scale(0.6);
+}
+.cmp-play--watch .cmp-slot--row > .cmp-word,
+.cmp-play--watch .cmp-slot--measure > .cmp-word {
+  top: calc(100% + 2.2cqh);
+}
+.cmp-play--watch .cmp-slot--floor > .cmp-word {
+  bottom: calc(100% + 1.4cqh);
+}
+.cmp-play--watch .cmp-slot > .cmp-word.is-on {
+  transform: translateX(-50%) scale(1);
+}
+.cmp-cast .cmp-pic,
+.cmp-cast svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── Cubes (measure with blocks) ──────────────────────────────────────── */
+.cmp-cubes {
+  display: flex;
+  width: calc(var(--cmp-u) * var(--cmp-len));
+  height: var(--cmp-u);
+}
+.cmp-cube {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  margin: 0 0.15cqw;
+  border-radius: 1.4cqh;
+  background: color-mix(in srgb, var(--cmp-cube) 55%, #ffffff);
+  box-shadow:
+    inset 0 -0.9cqh 0 color-mix(in srgb, var(--cmp-cube) 70%, #000000),
+    inset 0 0.7cqh 0 rgba(255, 255, 255, 0.45);
+  transition: background 0.25s ease;
+}
+.cmp-cube.is-lit {
+  background: var(--cmp-cube);
+}
+.cmp-cube-n {
+  font-size: calc(var(--cmp-u) * 0.5);
+  color: #ffffff;
+  text-shadow: 0 0.4cqh 0 rgba(0, 0, 0, 0.25);
+}
+
+/* ─── The balance scale ────────────────────────────────────────────────── */
+.cmp-game .cmp-scale-svg .cmp-beam,
+.cmp-game .cmp-scale-svg .cmp-pan {
+  transform-box: view-box;
+  transition: transform 0.9s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.cmp-game .cmp-scale-svg .cmp-beam {
+  transform-origin: 300px 112px;
+}
+.cmp-game .cmp-scale-svg.is-tilt-left .cmp-beam {
+  transform: rotate(-11deg);
+}
+.cmp-game .cmp-scale-svg.is-tilt-right .cmp-beam {
+  transform: rotate(11deg);
+}
+.cmp-game .cmp-scale-svg.is-tilt-left .cmp-pan--left,
+.cmp-game .cmp-scale-svg.is-tilt-right .cmp-pan--right {
+  transform: translateY(40px);
+}
+.cmp-game .cmp-scale-svg.is-tilt-left .cmp-pan--right,
+.cmp-game .cmp-scale-svg.is-tilt-right .cmp-pan--left {
+  transform: translateY(-40px);
+}
+
+/* ─── The balance (layout `scale`) ──────────────────────────────────────── */
+/* The balance is drawn edge to edge in a 3 : 2 box (ScaleArt's 600 × 400);
+   each thing stands on a pan: pans hang at 15 % and 85 % across, their rims
+   65.5 % down. When it tips, a pan moves 10 % of the box's height. */
+.cmp-choices--scale {
+  display: block;
+  width: var(--cmp-scale-w, min(93cqh, 80cqw));
+  aspect-ratio: 3 / 2;
+  container-type: size;
+}
+.cmp-scale-board {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+}
+.cmp-choices--scale .cmp-scale-svg,
+.cmp-scale-board .cmp-scale-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cmp-slot--scale {
+  position: absolute;
+  bottom: 34.5%;
+  left: calc(15% - 14cqw);
+  width: 28cqw;
+  justify-content: flex-end;
+  gap: 1.5cqh;
+}
+.cmp-slot--scale ~ .cmp-slot--scale {
+  left: calc(85% - 14cqw);
+}
+.cmp-slot--scale .cmp-thing {
+  width: 28cqw;
+  height: 28cqw;
+}
+.cmp-bare--scale {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.9s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.cmp-bare--scale .cmp-pic {
+  object-position: bottom;
+}
+.is-tilt-left > .cmp-slot--scale:first-of-type .cmp-bare--scale,
+.is-tilt-right > .cmp-slot--scale ~ .cmp-slot--scale .cmp-bare--scale {
+  transform: translateY(10cqh);
+}
+.is-tilt-left > .cmp-slot--scale ~ .cmp-slot--scale .cmp-bare--scale,
+.is-tilt-right > .cmp-slot--scale:first-of-type .cmp-bare--scale {
+  transform: translateY(-10cqh);
+}
+.cmp-slot--scale .cmp-word {
+  font-size: clamp(14px, 11cqh, 44px);
+}
+
+/* ─── Measuring with blocks ────────────────────────────────────────────── */
+.cmp-measure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8cqh;
+}
+.cmp-card--measure,
+.cmp-page--blocks .cmp-card--target {
+  width: auto;
+  height: auto;
+  padding: 2.4cqh;
+  border-radius: 3.4cqh;
+}
+/* a number tile */
+.cmp-num {
+  align-self: center;
+  font-size: calc(var(--cmp-card) * 0.56);
+  line-height: 1;
+  color: var(--cmp-edge, #1d6e6c);
+}
+
+/* ─── A lesson's home card ─────────────────────────────────────────────── */
+.cmp-mini {
+  position: absolute;
+  inset: 8% 10%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6cqw;
+}
+.cmp-mini--stack {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8cqh;
+  --cmp-u: min(22cqh, 16cqw);
+}
+.cmp-mini-pic {
+  display: block;
+  width: calc(var(--cmp-s, 1) * min(80cqh, 40cqw));
+  height: calc(var(--cmp-s, 1) * min(80cqh, 40cqw));
+}
+.cmp-mini .cmp-pic {
+  object-position: bottom;
+}
+.cmp-mini .cmp-long,
+.cmp-mini .cmp-tower,
+.cmp-mini .cmp-cubes {
+  --cmp-u: min(20cqh, 16cqw);
+}
+.cmp-mini--scale {
+  align-items: center;
+}
+.cmp-mini--scale .cmp-scale-board {
+  position: relative;
+  inset: auto;
+  width: min(100%, 120cqh);
+  aspect-ratio: 3 / 2;
+}
+
+/* ─── A short screen (a phone on its side) ─────────────────────────────── */
+@container ng (max-height: 520px) {
+  .cmp-play {
+    --cmp-card: min(36cqh, 22cqw);
+    --cmp-target: min(24cqh, 16cqw);
+    --cmp-u: min(12cqh, 10cqw);
+  }
+  .cmp-play .owd-board {
+    gap: 3cqh;
+  }
+  .cmp-choices--stack {
+    gap: 1.8cqh;
+  }
+}
+
+/* ─── Upright ──────────────────────────────────────────────────────────── */
+@container ng (orientation: portrait) {
+  .cmp-play {
+    --cmp-card: min(40cqw, 22cqh);
+    --cmp-target: min(30cqw, 16cqh);
+    --cmp-u: min(14cqw, 8cqh);
+  }
+  .cmp-choices {
+    gap: 3cqw;
+  }
+  .cmp-choices--n3,
+  .cmp-choices--n4 {
+    --cmp-card: min(34cqw, 18cqh);
+    display: grid;
+    grid-template-columns: repeat(2, var(--cmp-card));
+    gap: 2.4cqh 4cqw;
+  }
+  .cmp-choices--floor.cmp-choices--n3,
+  .cmp-choices--floor.cmp-choices--n4,
+  .cmp-choices--stack.cmp-choices--n3,
+  .cmp-choices--stack.cmp-choices--n4 {
+    display: flex;
+  }
+  .cmp-choices--floor {
+    gap: 3cqw;
+    padding: 0 2cqw;
+  }
+  .cmp-bare--stack {
+    width: calc(var(--cmp-u) * 5 + 4cqw);
+    padding: 1cqh 2cqw;
+  }
+}
