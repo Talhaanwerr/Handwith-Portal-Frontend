@@ -58,7 +58,7 @@ export function ColorPaintGame() {
 
   const exitPortal = useCallback(() => {
     stopVoice();
-    router.push(PORTAL_ROUTE);
+    router.replace(PORTAL_ROUTE);
   }, [router]);
 
   /** One object finished: the next one, or the rainbow. */

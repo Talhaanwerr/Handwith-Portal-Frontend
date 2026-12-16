@@ -163,7 +163,7 @@ export function EndlessHead({ rows }: { rows: [CoverGame[], CoverGame[], CoverGa
         <div className="relative z-[1] mt-9 flex flex-col items-center lg:mt-8">
           <span
             data-badge
-            className="lp-display rounded-full bg-[var(--lp-neon)] px-5 py-2 text-xl text-[var(--lp-ink)] lg:text-2xl"
+            className="lp-display rounded-full bg-[var(--lp-orange)] px-5 py-2 text-xl text-white lg:text-2xl"
           >
             Handwith Library
           </span>

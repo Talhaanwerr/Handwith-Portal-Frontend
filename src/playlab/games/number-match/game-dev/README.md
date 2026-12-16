@@ -83,7 +83,7 @@ home ──cover / Start (gate → card)──► play: round 0 … 11 ──►
  │  └─ New book (gate) ──► play (done = 0)      │  each win: cheer 1 s → StickerReward
  ▲                                              │  rounds 3, 7: then PageTurn (3 s)
  └──────────────── Back pill ───────────────────┘
-home ── Back pill ──► router.push(PORTAL_ROUTE)
+home ── Back pill ──► router.replace(PORTAL_ROUTE)
 ```
 
 - `MatchScreen = "home" | "play" | "final"` (`matchStore.ts:7`).

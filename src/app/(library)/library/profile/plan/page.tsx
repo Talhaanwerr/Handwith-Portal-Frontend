@@ -66,7 +66,7 @@ export default function LibraryProfilePlanPage() {
                     {plan.label}
                   </span>
                   {plan.id === yours ? (
-                    <span className="bg-lib-violet mx-auto mt-2 flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[700] whitespace-nowrap text-white sm:px-2.5 sm:text-[11px]">
+                    <span className="bg-lib-violet text-lib-ink mx-auto mt-2 flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[700] whitespace-nowrap sm:px-2.5 sm:text-[11px]">
                       <Check aria-hidden className="h-3 w-3" />
                       Your plan
                     </span>

@@ -35,6 +35,7 @@ import { parseLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { libraryTokenManager } from "@/lib/library-token";
 import { ApiError } from "@/lib/api-error";
 import { GAME_SCENE_ICONS } from "@shared/components/icons/GameSceneIcons";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 function readLibraryTierFromCookie(): "FREE" | "PREMIUM" | null {
   if (typeof document === "undefined") return null;
@@ -182,7 +183,7 @@ export default function LibraryGameDetailPage() {
   if (isLoading) {
     return (
       <div className="text-lib-ink/60 flex min-h-[60vh] items-center justify-center gap-2 font-semibold">
-        <Loader2 className="text-lib-violet h-5 w-5 animate-spin" /> Loading…
+        <LoadingBlocks />
       </div>
     );
   }
@@ -208,7 +209,7 @@ export default function LibraryGameDetailPage() {
     <article className="mx-auto max-w-3xl space-y-8">
       <Link
         href={ROUTES.LIBRARY_BROWSE}
-        className="text-lib-ink/60 hover:text-lib-violet inline-flex items-center gap-1.5 text-sm font-semibold"
+        className="text-lib-ink/60 hover:text-lib-orange-ink inline-flex items-center gap-1.5 text-sm font-semibold"
       >
         <ArrowLeft aria-hidden className="h-4 w-4" /> Browse
       </Link>

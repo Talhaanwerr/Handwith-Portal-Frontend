@@ -93,7 +93,7 @@ export function NgShell<Id extends string>({
   const { screen, module, round, misses, best } = store;
   const { setScreen, toHome, start, advance, miss, restart, record } = store;
 
-  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
 
   /** The break card is up (the next round waits behind it). */
   const [paused, setPaused] = useState(false);

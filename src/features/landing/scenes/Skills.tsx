@@ -91,7 +91,7 @@ function SkillTile({ skill, i, ok }: { skill: (typeof SKILLS)[number]; i: number
 
       <Link
         href={`${ROUTES.LIBRARY_BROWSE}?skill=${skill.id}`}
-        className="relative z-10 flex h-full flex-col rounded-[1.8rem] border-[3px] border-[var(--lp-ink)] bg-white p-7 shadow-[0_8px_0_var(--lp-ink)] transition-transform duration-300 hover:-translate-y-1.5"
+        className="relative z-10 flex h-full flex-col rounded-[1.8rem] border-[3px] border-[var(--lp-ink)] bg-white p-7 shadow-[0_8px_0_var(--lp-ink)] transition-transform duration-300 hover:shadow-[0_11px_0_var(--lp-ink)]"
       >
         <div className="flex items-start justify-between">
           <span

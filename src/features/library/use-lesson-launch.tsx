@@ -21,7 +21,8 @@ function readLibraryTierFromCookie(): "FREE" | "PREMIUM" | null {
 type LaunchOptions = {
   /** Play for this child without asking again (Replay / Next on the end board). */
   childId?: string | null;
-  /** Swap the current history entry instead of adding one (Replay). */
+  /** Swap the current history entry instead of adding one (Replay and Next on
+   *  the end board: the finished play must not stay behind the next page). */
   replace?: boolean;
 };
 
@@ -105,8 +106,10 @@ export function useLessonLaunch(): {
   const launch = useCallback(
     async (lesson: GameTitleLesson, options: LaunchOptions = {}) => {
       const lessonPage = `${ROUTES.LIBRARY_LESSON}/${lesson.id}`;
+      const openLessonPage = () =>
+        options.replace ? router.replace(lessonPage) : router.push(lessonPage);
       if (!canPlay(lesson.tier) || resolvePlayableFromLesson(lesson).kind === "unavailable") {
-        router.push(lessonPage);
+        openLessonPage();
         return;
       }
 
@@ -138,7 +141,7 @@ export function useLessonLaunch(): {
         if (kids.length === 0) {
           // the lesson page explains that a child profile is needed first
           setNavId(lesson.id);
-          startNav(() => router.push(lessonPage));
+          startNav(openLessonPage);
           return;
         }
         const chosen = kids.find((k) => k.id === useActiveChildStore.getState().childId);

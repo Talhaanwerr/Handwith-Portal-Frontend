@@ -82,7 +82,7 @@ splash ──Play (gate)──► intro ──Paint──► level 0 … 6 ─�
   │                       │  ▲               │                        │  Paint Again ──► level 0 (skips intro)
   │                       │  └── Back pill ──┘                        │
   └─ Back to Games        └─ Back to Games                            └─ Back to Games
-     (router.push(PORTAL_ROUTE))
+     (router.replace(PORTAL_ROUTE))
 ```
 
 - `PaintScreen = "splash" | "intro" | "level" | "finale"`.

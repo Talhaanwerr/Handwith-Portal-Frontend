@@ -95,7 +95,7 @@ export function ColorShapeFriendsGame() {
 
   const exitPortal = useCallback(() => {
     playClickSound();
-    router.push(PORTAL_ROUTE);
+    router.replace(PORTAL_ROUTE);
   }, [router]);
 
   const total = roundCount(active);

@@ -61,7 +61,7 @@ export function PhonicsShowGame() {
 
   const exitPortal = useCallback(() => {
     playClickSound();
-    router.push(PORTAL_ROUTE);
+    router.replace(PORTAL_ROUTE);
   }, [router]);
 
   return (

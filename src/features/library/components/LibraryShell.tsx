@@ -91,12 +91,12 @@ export function LibraryShell({ children }: { children: React.ReactNode }) {
 
   return (
     // lib-page: the orange-canvas text rules in globals.css hang off this class
-    // the profile tabs sit on a pale lilac wash so their white cards read without edges
+    // every page is white (Dec 16), the profile tabs included
     <div
       className={cn(
         "lib-page lib-landing text-lib-ink flex min-h-screen flex-col",
         landingFonts,
-        inProfileSection ? "bg-lib-wash" : "bg-lib-canvas"
+        "bg-lib-canvas"
       )}
     >
       <SiteHeader />

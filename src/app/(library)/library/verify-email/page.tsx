@@ -10,6 +10,7 @@ import { Loader2, CheckCircle2, AlertCircle, Mail } from "lucide-react";
 import { AuthPanelHead } from "@/features/library/components/AuthPanelHead";
 import { cn } from "@/lib/utils";
 import { libButton, libLink, libPanel } from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 type Status = "pending" | "verifying" | "success" | "error";
 
@@ -102,7 +103,7 @@ function VerifyEmailContent() {
   if (status === "verifying") {
     return (
       <div className="flex flex-col items-center gap-4 py-6 text-center">
-        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+        <LoadingBlocks />
         <p className="text-lib-ink/60 text-sm font-semibold">Verifying your email…</p>
       </div>
     );
@@ -187,7 +188,7 @@ export default function LibraryVerifyEmailPage() {
       <Suspense
         fallback={
           <div className="flex justify-center py-8">
-            <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+            <LoadingBlocks />
           </div>
         }
       >

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { libraryApi, type ChildProfile } from "@/features/library/api";
 import {
   fetchLibraryChildren,
@@ -18,6 +18,7 @@ import { ApiError } from "@/lib/api-error";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { libChip, libSoftButton, libSoftCard } from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 function bornLabel(dob: string | null): string {
   if (!dob) return "No birthday added";
@@ -93,7 +94,7 @@ export default function LibraryChildrenPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+          <LoadingBlocks />
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -133,7 +134,7 @@ export default function LibraryChildrenPage() {
                     </span>
                   ))}
                   {child.therapyChildId ? (
-                    <span className="text-lib-violet bg-lib-wash rounded-full px-2.5 py-0.5 text-[11px] font-[700]">
+                    <span className="text-lib-orange-ink bg-lib-wash rounded-full px-2.5 py-0.5 text-[11px] font-[700]">
                       Therapy-linked
                     </span>
                   ) : null}
@@ -196,7 +197,7 @@ export default function LibraryChildrenPage() {
                 onClick={() => setAdding(true)}
                 className="group border-lib-glance-line text-lib-ink/75 hover:border-lib-violet hover:text-lib-ink flex h-full min-h-40 w-full flex-col items-center justify-center rounded-[20px] border-2 border-dashed bg-white/60 px-4 py-5 text-center transition hover:bg-white sm:min-h-64 sm:px-5 sm:py-8"
               >
-                <span className="bg-lib-violet grid h-11 w-11 place-items-center rounded-full text-white sm:h-14 sm:w-14">
+                <span className="bg-lib-violet text-lib-ink grid h-11 w-11 place-items-center rounded-full sm:h-14 sm:w-14">
                   <Plus aria-hidden className="h-5 w-5 sm:h-6 sm:w-6" />
                 </span>
                 <span className="text-lib-ink mt-2.5 text-base font-[700] sm:mt-3 sm:text-lg">

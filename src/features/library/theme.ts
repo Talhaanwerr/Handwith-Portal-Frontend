@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
 
 /*
- * Library look (Dec 15): a white page, ink text, white cards, and three colours — the landing
- * neon, lilac and light blue (sky), tokens in globals.css — always with ink text on them.
- * Violet #573AFF is kept only for actions and "you are here". The older token names point at
- * the new set: orange = sky-deep (Premium), neon = neon (wins and Free).
+ * Library look (Dec 16, final): a white page, ink text, white cards, and two accents
+ * (tokens in globals.css): orange (the lead: actions with ink text, "you are here", tints,
+ * Premium, Streak) and mint (highlights, Free, wins). Orange text on white uses
+ * orange-ink. The token names are older than the colours: violet = orange,
+ * lilac / sky / orange = orange tints, neon = mint.
  * Buttons are the landing's chunky pills: a solid ink shadow that squashes on press.
  */
 
@@ -21,7 +22,7 @@ const BUTTON_SIZES: Record<ButtonSize, string> = {
 };
 
 const BUTTON_TONES: Record<ButtonTone, string> = {
-  primary: "border-2 border-lib-ink bg-lib-violet text-white hover:bg-lib-violet-deep",
+  primary: "border-2 border-lib-ink bg-lib-violet text-lib-ink hover:bg-lib-violet-deep",
   secondary: "border-2 border-lib-ink bg-white text-lib-ink hover:bg-lib-cream",
   ghost:
     "bg-transparent text-lib-ink shadow-none hover:bg-lib-ink/5 active:translate-y-0 active:shadow-none",
@@ -80,7 +81,7 @@ export const libMarker =
 
 /** Text link in the action colour. */
 export const libLink =
-  "font-semibold text-lib-violet underline-offset-4 hover:text-lib-violet-deep hover:underline";
+  "font-semibold text-lib-orange-ink underline-offset-4 hover:text-lib-orange-ink hover:underline";
 
 /** Text field look for the shared <Input>: tall, rounded, violet focus. Pass as className. */
 export const libInput =
@@ -120,7 +121,7 @@ export function libSoftButton(
         ? "h-12 px-7 text-base"
         : "h-11 px-6 text-[15px]",
     tone === "primary"
-      ? "bg-lib-violet hover:bg-lib-violet-deep text-white"
+      ? "bg-lib-violet hover:bg-lib-violet-deep text-lib-ink"
       : tone === "secondary"
         ? "bg-lib-wash text-lib-ink hover:bg-lib-lilac"
         : "text-lib-ink hover:bg-lib-wash bg-transparent",

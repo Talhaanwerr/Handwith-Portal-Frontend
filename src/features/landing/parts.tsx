@@ -29,12 +29,12 @@ import { ROUTES } from "@/constants";
 import { C, SCENES, sceneOf, type SceneId } from "@/features/landing/palette";
 import { COVERS, skillOf, type CoverGame } from "@/features/landing/content";
 import { useMotionOK } from "@/features/landing/motion";
+import { scrollLock } from "@/features/landing/page-ready";
 import { useLibrary } from "@/providers/library-provider";
 import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
 import { LogoutButton } from "@/features/library/profile/LogoutButton";
-import { HeaderField } from "@/features/landing/HeaderField";
 import { MemberDrawer } from "@/features/landing/MemberDrawer";
 import { isProfileSectionPath } from "@/features/library/components/ProfileSubNav";
 import { LIBRARY_CHILDREN_KEY, useActiveChildStore } from "@/features/library/active-child";
@@ -46,6 +46,10 @@ export function useLenis() {
   useEffect(() => {
     if (!ok) return;
     const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: { offset: 0 } });
+    // the loader may already be covering the page: hold the scroll until it lifts
+    scrollLock.stop = () => lenis.stop();
+    scrollLock.start = () => lenis.start();
+    if (scrollLock.locked) lenis.stop();
     // Nex's wiring: GSAP's ticker drives Lenis, and every Lenis scroll updates ScrollTrigger
     gsap.registerPlugin(ScrollTrigger);
     lenis.on("scroll", ScrollTrigger.update);
@@ -63,6 +67,7 @@ export function useLenis() {
       ro.disconnect();
       cancelAnimationFrame(raf);
       gsap.ticker.remove(tick);
+      scrollLock.stop = scrollLock.start = null;
       lenis.destroy();
     };
   }, [ok]);
@@ -71,21 +76,6 @@ export function useLenis() {
 /* ─── A game's art alone (square scene) ────────────────────────────────── */
 
 /** Games that have a finished poster in public/landing/posters (5:6, title painted in). */
-/** Games with a short hover video in public/landing/clips/{id}.mp4 (centre card plays it). */
-export const CLIPS = new Set<string>([
-  "colours-sea",
-  "rhyme-rocket",
-  "number-train",
-  "brick-lab",
-  "tiny-toy-shop",
-  "pond-numbers",
-  "try-it-float",
-  "jigsaw-fun",
-  "finish-song",
-  "tangram-town",
-  "sort-it",
-]);
-
 export const POSTERS = new Set(COVERS.map((c) => c.id));
 
 export function GameArt({ id, className = "" }: { id: string; className?: string }) {
@@ -135,7 +125,7 @@ export function Cover({
   game,
   className = "",
   style,
-  wiggle = true,
+  wiggle = false,
   seed = 0,
 }: {
   game: CoverGame;
@@ -371,7 +361,7 @@ function Edge({ to, kind }: { to: string; kind: EdgeKind }) {
         preserveAspectRatio="none"
         className="absolute inset-0 h-full w-full overflow-visible"
       >
-        <motion.path d={line} fill={C.neon} />
+        <motion.path d={line} fill={C.blush} />
         <motion.path d={main} fill={to} />
       </svg>
     </div>
@@ -392,11 +382,16 @@ const BROWSE_PATHS = [
 const noSubscribe = () => () => {};
 
 /**
- * The site header, the same on every library page and the landing (Dec 15): a lilac notice
- * strip across the top, then a rounded bar on the page's 6xl column, 64px tall on phones
- * and 80px from md, filled lilac to light blue and
- * a dot field that parts and wires up under the pointer (HeaderField). The wordmark sits in the middle; the page links are on the left,
- * the account links on the right (on phones the page links go, and members get a menu).
+ * The site header, one layout on every library page and the landing: a notice strip across
+ * the top, then a rounded bar on the page's 6xl column, 64px tall on phones and 80px from md.
+ * The wordmark sits in the middle; the page links are on the left, the account links on the
+ * right (on phones the page links go, and members get a menu).
+ *
+ * One look everywhere (Dec 16, the user's ask): the landing and every Library page share the
+ * same bar, a frosted glass pane with a very faint wash of the accents (blue, orange, mint)
+ * drifting slowly across it (`lp-head-glass` in landing.css), under a light blue notice strip.
+ * Only the links change: signed out gets Home, Browse, Log in and Sign up; signed in gets
+ * Browse, Profile and Log out (a side menu on phones).
  */
 export function Header() {
   const [bar, setBar] = useState(true);
@@ -410,7 +405,7 @@ export function Header() {
         ? "home"
         : null;
   const navPill = (on: boolean, extra = "") => ({
-    className: `rounded-full px-5 py-2 text-[15px] transition-colors ${on ? "bg-[var(--lp-ink)] text-white" : "hover:bg-[var(--lp-ink)]/8"} ${extra}`,
+    className: `rounded-full px-5 py-2 text-[15px] transition-colors ${on ? "bg-[var(--lp-ink)] text-white" : "hover:bg-current/10"} ${extra}`,
     "aria-current": on ? ("page" as const) : undefined,
   });
   // same rule as the library header: member links only once signed in (verified library parent or portal parent)
@@ -445,7 +440,7 @@ export function Header() {
             initial={{ height: 0 }}
             animate={{ height: "auto" }}
             exit={{ height: 0 }}
-            className="overflow-hidden bg-[var(--color-lib-lilac-deep)] text-[var(--lp-ink)]"
+            className="overflow-hidden bg-[#ff7a1a] text-[var(--lp-ink)]"
           >
             <div className="flex items-center justify-center gap-4 px-4 py-2 text-sm font-semibold">
               <span>
@@ -470,9 +465,7 @@ export function Header() {
           </motion.div>
         )}
       </AnimatePresence>
-      <header className="relative mx-auto mt-3 w-[calc(100%-2rem)] max-w-6xl rounded-full border-2 border-[rgba(27,37,71,0.08)] bg-[linear-gradient(100deg,var(--color-lib-lilac)_0%,var(--color-lib-sky)_100%)] px-4 text-[var(--lp-ink)] shadow-[0_12px_30px_-14px_rgba(27,37,71,.4)] sm:w-[calc(100%-3rem)] md:px-7">
-        {/* the accents as one gradient, with a dot field that answers the pointer */}
-        <HeaderField />
+      <header className="lp-head-glass relative mx-auto mt-3 w-[calc(100%-2rem)] max-w-6xl rounded-full border px-4 text-[var(--lp-ink)] shadow-[0_12px_30px_-14px_rgba(27,37,71,.35)] sm:w-[calc(100%-3rem)] md:px-7">
         {/* three columns, so the wordmark stays in the middle whatever sits either side */}
         <div className="relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 md:h-20">
           <nav className="col-start-1 row-start-1 hidden gap-1 justify-self-start text-sm font-extrabold md:flex">
@@ -536,7 +529,7 @@ export function Header() {
                 </Link>
                 <Link
                   href={ROUTES.LIBRARY_REGISTER}
-                  className="rounded-full bg-[var(--color-lib-violet)] px-3.5 py-1.5 text-sm whitespace-nowrap text-white transition-colors hover:bg-[var(--color-lib-violet-deep)] sm:px-5 sm:py-2.5 sm:text-[15px]"
+                  className="text-lib-ink rounded-full bg-[var(--color-lib-violet)] px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors hover:bg-[var(--color-lib-violet-deep)] sm:px-5 sm:py-2.5 sm:text-[15px]"
                 >
                   Sign up
                 </Link>
@@ -637,16 +630,16 @@ type Toy = {
   c: string;
 };
 const TOYS: Toy[] = [
-  { x: 44, y: 6, s: 74, r: -14, d: 0, kind: "A", c: "#573AFF" },
-  { x: 86, y: 18, s: 64, r: 12, d: 0.6, kind: "star", c: "#D1F075" },
-  { x: 4, y: 80, s: 70, r: 8, d: 1.1, kind: "block", c: "#B5DCFF" },
-  { x: 90, y: 66, s: 78, r: -10, d: 0.3, kind: "3", c: "#D3C6FF" },
-  { x: 70, y: 86, s: 52, r: 0, d: 1.4, kind: "ring", c: "#D3C6FF" },
-  { x: 30, y: 88, s: 46, r: 16, d: 0.9, kind: "b", c: "#573AFF" },
-  { x: 82, y: 30, s: 40, r: -6, d: 1.8, kind: "ring", c: "#D1F075" },
-  { x: 10, y: 46, s: 38, r: 20, d: 2.1, kind: "star", c: "#B5DCFF" },
+  { x: 44, y: 6, s: 74, r: -14, d: 0, kind: "A", c: "#FF7017" },
+  { x: 86, y: 18, s: 64, r: 12, d: 0.6, kind: "star", c: "#7BE0A8" },
+  { x: 4, y: 80, s: 70, r: 8, d: 1.1, kind: "block", c: "#573AFF" },
+  { x: 90, y: 66, s: 78, r: -10, d: 0.3, kind: "3", c: "#5FA5F5" },
+  { x: 70, y: 86, s: 52, r: 0, d: 1.4, kind: "ring", c: "#ECA9C2" },
+  { x: 30, y: 88, s: 46, r: 16, d: 0.9, kind: "b", c: "#FF7017" },
+  { x: 82, y: 30, s: 40, r: -6, d: 1.8, kind: "ring", c: "#7BE0A8" },
+  { x: 10, y: 46, s: 38, r: 20, d: 2.1, kind: "star", c: "#ECA9C2" },
   { x: 55, y: 12, s: 90, r: 0, d: 0.2, kind: "cloud", c: "#ffffff" },
-  { x: 94, y: 42, s: 34, r: -12, d: 1.6, kind: "block", c: "#D1F075" },
+  { x: 94, y: 42, s: 34, r: -12, d: 1.6, kind: "block", c: "#7BE0A8" },
 ];
 
 function ToyShape({ kind, c }: { kind: Toy["kind"]; c: string }) {
@@ -860,17 +853,18 @@ export function Peek({
           {say}
         </div>
       )}
-      <div
-        data-peek
-        className="origin-bottom transition-transform duration-300 hover:-translate-y-3 hover:rotate-[-4deg]"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/landing/characters/${who}.png`}
-          alt=""
-          className="lp-float w-full drop-shadow-[0_14px_18px_rgba(27,37,71,.25)]"
-          style={{ animationDuration: "4.5s" }}
-        />
+      {/* the box under the pointer stays still and only the picture rises, so the hover never
+          flickers on and off at its edge */}
+      <div data-peek className="group">
+        <div className="origin-bottom transition-transform duration-300 group-hover:-translate-y-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/landing/characters/${who}.png`}
+            alt=""
+            className="lp-float w-full drop-shadow-[0_14px_18px_rgba(27,37,71,.25)]"
+            style={{ animationDuration: "4.5s" }}
+          />
+        </div>
       </div>
     </div>
   );
@@ -891,7 +885,7 @@ export function useHeadingFx() {
       ),
     ];
     const cleanups: (() => void)[] = [];
-    const COLORS = ["#D1F075", "#573AFF", "#D3C6FF", "#B5DCFF"];
+    const COLORS = ["#7BE0A8", "#5FA5F5", "#573AFF", "#FF7017", "#ECA9C2"];
     heads.forEach((h) => {
       if (h.dataset.fx) return;
       h.dataset.fx = "1";

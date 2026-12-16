@@ -68,7 +68,7 @@ export function FeedTheFishGame() {
   const [screen, setScreen] = useState<Screen>("pick");
   const [mod, setMod] = useState<ModuleId>(lesson ?? "everyone");
   const [run, setRun] = useState(0);
-  const exit = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exit = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   const toPick = useCallback(() => setScreen("pick"), []);
   const { gate } = useHowToPlay();
 

@@ -225,7 +225,7 @@ export function OceanLevel() {
         onClick={() => {
           playClickSound();
           stopVoice();
-          router.push(PORTAL_ROUTE);
+          router.replace(PORTAL_ROUTE);
         }}
         aria-label="Back to the game portal"
       >

@@ -12,22 +12,22 @@ const STEPS = [
     n: 1,
     title: "Pick a game",
     text: "Choose by skill or age, or start with the one we suggest. Every lesson is short and has one clear goal.",
-    bg: C.lilac,
+    bg: C.white,
     fg: C.ink,
   },
   {
     n: 2,
     title: "They play, their way",
     text: "A warm voice explains each step. If they get stuck, a hand gently shows the way. No rush, no pressure.",
-    bg: C.sky,
+    bg: C.blush,
     fg: C.ink,
   },
   {
     n: 3,
     title: "You see them grow",
     text: "Time played, stars earned and skills growing, all in one simple view.",
-    bg: C.neonSoft,
-    fg: C.ink,
+    bg: C.orange,
+    fg: C.white,
   },
 ] as const;
 
@@ -170,7 +170,7 @@ function Growing() {
           <motion.span
             key={i}
             className="block flex-1 rounded-md"
-            style={{ background: i === 5 ? C.violet : C.skyDeep }}
+            style={{ background: i === 5 ? C.violet : C.glacier }}
             initial={{ height: 6 }}
             whileInView={{ height: b * 1.4 }}
             viewport={{ amount: 0.6 }}
@@ -180,7 +180,7 @@ function Growing() {
       </div>
       <div className="mt-4 grid grid-cols-6 gap-2">
         {SKILLS.map((s, i) => (
-          <div key={s.id} className="h-2 overflow-hidden rounded-full bg-[#ECE6FF]">
+          <div key={s.id} className="h-2 overflow-hidden rounded-full bg-[#E7EDEC]">
             <motion.div
               className="h-full rounded-full"
               style={{ background: s.color }}

@@ -67,7 +67,12 @@ export function ProfileBand({ parent }: { parent: ProfileParent }) {
       {/* md and up */}
       <div className="text-lib-ink hidden items-center justify-between gap-6 px-8 pt-7 md:flex">
         <div className="flex min-w-0 items-center gap-4">
-          <Avatar label={parent.initials} tint={PARENT_TINT} size="xl" className="bg-lib-lilac" />
+          <Avatar
+            label={parent.initials}
+            tint={PARENT_TINT}
+            size="xl"
+            className="bg-white ring-4 ring-white/40"
+          />
           <div className="min-w-0">
             {parent.name ? (
               <p className="truncate text-[33px] leading-[1.1] font-[800] tracking-[-0.02em] [font-stretch:104%]">
@@ -80,9 +85,9 @@ export function ProfileBand({ parent }: { parent: ProfileParent }) {
               />
             )}
             {parent.email ? (
-              <p className="text-lib-ink/75 truncate text-[15px] font-[400]">{parent.email}</p>
+              <p className="text-lib-ink/85 truncate text-[15px] font-[400]">{parent.email}</p>
             ) : null}
-            <p className="text-lib-ink/75 mt-1.5 flex items-center gap-2 text-[13px] font-[500]">
+            <p className="text-lib-ink/85 mt-1.5 flex items-center gap-2 text-[13px] font-[600]">
               <Link href={ROUTES.LIBRARY_PROFILE_PLAN} className="hover:text-lib-ink">
                 {parent.tier === "PREMIUM" ? "Premium plan" : "Free plan"}
               </Link>
@@ -159,7 +164,8 @@ function ViewingPicker({
         {initialOf(active.name)}
       </span>
       <span className="min-w-0 truncate">
-        Viewing <span className="font-[700]">{active.name}</span>
+        <span className="hidden sm:inline">Viewing </span>
+        <span className="font-[700]">{active.name}</span>
       </span>
       {switchable ? (
         <>
@@ -196,7 +202,7 @@ function SlotsNote({ slots }: { slots: ChildSlots }) {
     <Link
       href={ROUTES.LIBRARY_PROFILE_PLAN}
       title={slotsUsedLabel(slots)}
-      className="text-lib-ink/75 hover:text-lib-violet text-[13px] underline-offset-2 hover:underline"
+      className="text-lib-ink/75 hover:text-lib-orange-ink text-[13px] underline-offset-2 hover:underline"
     >
       {text}
     </Link>

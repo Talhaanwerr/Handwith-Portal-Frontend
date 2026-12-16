@@ -84,7 +84,7 @@ function DrawerPanel({
   const linkClass = (on: boolean) =>
     cn(
       "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[15px] font-semibold transition-colors",
-      on ? "bg-lib-violet text-white" : "text-lib-ink hover:bg-lib-ink/5"
+      on ? "bg-lib-violet text-lib-ink" : "text-lib-ink hover:bg-lib-ink/5"
     );
 
   return (

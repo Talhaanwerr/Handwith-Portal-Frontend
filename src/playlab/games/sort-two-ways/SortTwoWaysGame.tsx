@@ -44,7 +44,7 @@ export function SortTwoWaysGame() {
     record,
   } = useSortTwoWaysStore();
 
-  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   /** Opened as ONE LESSON (one pair of sorts): the title shows only its
    *  card, which (after the card) starts it; Back comes home to that title. */
   const lessonKey = useGameLesson();

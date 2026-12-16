@@ -38,7 +38,7 @@ export function UnifiedSearchResults({ titles, lessons, q }: Props) {
               <li key={t.id}>
                 <Link
                   href={`${ROUTES.LIBRARY_TITLE}/${t.id}`}
-                  className="border-lib-ink/10 hover:border-lib-ink flex gap-3 rounded-2xl border-2 bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-[0_4px_0_#1b2547]"
+                  className="border-lib-ink/10 hover:border-lib-ink flex gap-3 rounded-2xl border-2 bg-white p-3 transition hover:shadow-[0_4px_0_#1b2547]"
                 >
                   <TitleThumb
                     thumbnailUrl={t.thumbnailUrl}
@@ -71,7 +71,7 @@ export function UnifiedSearchResults({ titles, lessons, q }: Props) {
               <li key={l.id}>
                 <Link
                   href={`${ROUTES.LIBRARY_LESSON}/${l.id}`}
-                  className="border-lib-ink/10 hover:border-lib-ink flex gap-3 rounded-2xl border-2 bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-[0_4px_0_#1b2547]"
+                  className="border-lib-ink/10 hover:border-lib-ink flex gap-3 rounded-2xl border-2 bg-white p-3 transition hover:shadow-[0_4px_0_#1b2547]"
                 >
                   <LessonThumb
                     thumbnailUrl={l.thumbnailUrl}

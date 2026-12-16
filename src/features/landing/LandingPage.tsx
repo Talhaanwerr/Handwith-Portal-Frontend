@@ -14,15 +14,14 @@ import { Hero } from "@/features/landing/scenes/Hero";
 import { Friends } from "@/features/landing/scenes/Friends";
 import { Skills } from "@/features/landing/scenes/Skills";
 import { Meet } from "@/features/landing/scenes/Meet";
-import { Games } from "@/features/landing/scenes/Games";
 import { PathScene } from "@/features/landing/scenes/Path";
 import { Parents } from "@/features/landing/scenes/Parents";
 import { PromiseScene } from "@/features/landing/scenes/Promise";
 import { Close } from "@/features/landing/scenes/Close";
 
 /**
- * THE LANDING PAGE — a scroll story in eight scenes on the Library's light
- * accents (white, lilac, sky, soft neon; violet buttons), each cutting into the next:
+ * THE LANDING PAGE — a scroll story in eight scenes on the colourful landing palette
+ * (cream, glacier, blue, pink, orange; see palette.ts), each cutting into the next:
  * hero, six skills, meet the library, games, how it works, for parents,
  * our promise, start. Smooth scrolling is Lenis.
  */
@@ -40,7 +39,6 @@ export function LandingPage() {
           <Skills />
           <Meet />
           <Friends />
-          <Games />
           <PathScene />
           <Parents />
           <PromiseScene />

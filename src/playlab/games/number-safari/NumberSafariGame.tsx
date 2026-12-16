@@ -85,7 +85,7 @@ export function NumberSafariGame() {
 
   const exitPortal = useCallback(() => {
     playClickSound();
-    router.push(PORTAL_ROUTE);
+    router.replace(PORTAL_ROUTE);
   }, [router]);
 
   const scene = screen === "play" ? level.scene : "leaf";

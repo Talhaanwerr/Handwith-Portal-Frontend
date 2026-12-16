@@ -65,12 +65,12 @@ export function OceanHuntGame() {
       <AnimatePresence>
         {screen === "splash" && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntSplash onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <HuntSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "case" && (
           <motion.div key="case" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntCaseSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <HuntCaseSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "start" && (
@@ -95,7 +95,7 @@ export function OceanHuntGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <HuntComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
       </AnimatePresence>

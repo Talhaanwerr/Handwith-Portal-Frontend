@@ -251,7 +251,7 @@ export function LetterTracingGame() {
         {screen === "main-menu" && (
           <motion.div key="main-menu" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <MainMenuScreen
-              onExitPortal={() => router.push(PORTAL_ROUTE)}
+              onExitPortal={() => router.replace(PORTAL_ROUTE)}
               onSelectModule={handleSelectModule}
               only={lesson}
             />

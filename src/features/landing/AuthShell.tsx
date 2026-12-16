@@ -8,11 +8,10 @@ import { landingFonts } from "@/features/landing/fonts";
 type Mode = "idle" | "type" | "lock" | "warp";
 
 /**
- * Sign up / log in: a light split screen (Dec 15: lilac, light blue and neon). The
- * picture half is a live dot-field that reacts to the pointer (dots part around it,
- * wire up in violet and a neon glow follows), ripples on each keystroke, folds into
- * rings while the password is typed and streams out at warp speed on submit. The form
- * sits on the white half.
+ * Sign up / log in: a dark split screen. The left panel is a live dot-field
+ * that reacts to the pointer (dots part around it and wire up in neon), ripples
+ * on each keystroke, folds into rings while the password is typed and streams
+ * out at warp speed on submit. The form card sits on the right.
  */
 export function AuthShell({
   title,
@@ -224,7 +223,9 @@ export function AuthShell({
         }
         const glow = m === "type" ? 0.25 : 0;
         ctx.fillStyle =
-          lift > 0.05 ? `rgba(87,58,255,${0.45 + lift * 0.55})` : `rgba(27,37,71,${0.16 + glow})`;
+          lift > 0.05
+            ? `rgba(123,224,168,${0.4 + lift * 0.6})`
+            : `rgba(255,255,255,${0.16 + glow})`;
         const s = 1.3 + lift * 2.2 + (m === "lock" ? 0.6 : 0);
         ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
       }
@@ -238,7 +239,7 @@ export function AuthShell({
               b = near[j],
               d = Math.hypot(a.x - b.x, a.y - b.y);
             if (d < 52) {
-              ctx.strokeStyle = `rgba(87,58,255,${(1 - d / 52) * 0.5})`;
+              ctx.strokeStyle = `rgba(123,224,168,${(1 - d / 52) * 0.55})`;
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(b.x, b.y);
@@ -246,8 +247,8 @@ export function AuthShell({
             }
           }
         const g = ctx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 160);
-        g.addColorStop(0, "rgba(209,240,117,.6)");
-        g.addColorStop(1, "rgba(209,240,117,0)");
+        g.addColorStop(0, "rgba(255,112,23,.4)");
+        g.addColorStop(1, "rgba(255,112,23,0)");
         ctx.fillStyle = g;
         ctx.fillRect(ptr.x - 160, ptr.y - 160, 320, 320);
       }
@@ -265,27 +266,27 @@ export function AuthShell({
     <div
       ref={root}
       onClickCapture={onClickCapture}
-      className={`lp lp-auth ${swap ? `lp-auth--${swap}` : ""} ${snap ? "lp-auth--snap" : ""} ${still ? "lp-auth--still" : ""} ${landingFonts} grid min-h-[100svh] overflow-hidden !bg-[var(--color-lib-lilac)] lg:grid-cols-2`}
+      className={`lp lp-auth ${swap ? `lp-auth--${swap}` : ""} ${snap ? "lp-auth--snap" : ""} ${still ? "lp-auth--still" : ""} ${landingFonts} grid min-h-[100svh] overflow-hidden !bg-[var(--lp-ink)] lg:grid-cols-2`}
     >
       {/* the live panel */}
       <section
         data-field
-        className={`${flip ? "lg:order-2" : ""} text-lib-ink relative isolate flex flex-col overflow-hidden px-[6vw] pb-6 lg:min-h-0 lg:pb-10`}
+        className={`${flip ? "lg:order-2" : ""} relative isolate flex flex-col overflow-hidden px-[6vw] pb-6 text-white lg:min-h-0 lg:pb-10`}
       >
         <canvas ref={canvas} aria-hidden className="absolute inset-0 -z-10 h-full w-full" />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_25%_15%,rgba(181,220,255,.95),transparent_60%),radial-gradient(ellipse_at_85%_95%,rgba(209,240,117,.45),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,rgba(43,95,217,.4),transparent_60%),radial-gradient(ellipse_at_85%_95%,rgba(255,112,23,.45),transparent_55%)]"
         />
         {/* keyed: the other form's words fade in after a swap */}
-        <div key={title} className="mt-[136px] lg:mt-[164px]">
-          <div data-scan className="mb-6 h-[3px] w-24 origin-left bg-[var(--color-lib-violet)]" />
-          <h1 className="font-heading text-[clamp(2rem,min(5vw,8vh),4.25rem)] leading-[1.04] font-semibold">
+        <div key={title} className="mt-[112px] lg:mt-[128px]">
+          <div data-scan className="mb-6 h-[3px] w-24 origin-left bg-[var(--lp-navy)]" />
+          <h1 className="lp-display text-[clamp(2rem,min(6vw,9vh),6rem)] leading-[0.9] uppercase">
             {words.map((w, i) => (
               <span key={w} className="block overflow-hidden pb-[0.04em]">
                 <span
                   data-w
-                  className={`block ${i === words.length - 1 ? "w-fit bg-[linear-gradient(transparent_52%,var(--color-lib-neon)_52%,var(--color-lib-neon)_90%,transparent_90%)] px-1" : ""}`}
+                  className={`block ${i === words.length - 1 ? "text-[var(--lp-neon)]" : ""}`}
                 >
                   {w}
                 </span>
@@ -294,12 +295,12 @@ export function AuthShell({
           </h1>
           <p
             data-sub
-            className="text-lib-ink/75 mt-3 max-w-md text-base font-semibold lg:mt-5 lg:text-lg"
+            className="mt-3 max-w-md text-base font-semibold text-white/75 lg:mt-5 lg:text-lg"
           >
             {sub}
           </p>
         </div>
-        <div className="text-lib-ink/70 mt-auto hidden flex-wrap gap-x-8 gap-y-2 pt-10 font-mono text-[11px] tracking-[0.2em] uppercase lg:flex">
+        <div className="mt-auto hidden flex-wrap gap-x-8 gap-y-2 pt-10 font-mono text-[11px] tracking-[0.2em] text-white/45 uppercase lg:flex">
           <span data-hud>● Secure sign-in</span>
           <span data-hud>Made with therapists</span>
           <span data-hud className="hidden sm:inline">
@@ -311,14 +312,14 @@ export function AuthShell({
       {/* the form */}
       <section
         data-form
-        className={`${flip ? "lg:order-1 lg:rounded-r-[40px]" : "lg:rounded-l-[40px]"} relative z-10 flex items-center justify-center bg-white px-5 pt-8 pb-12 lg:pt-[168px] lg:shadow-[0_0_60px_-24px_rgba(27,37,71,0.3)]`}
+        className={`${flip ? "lg:order-1 lg:rounded-r-[40px]" : "lg:rounded-l-[40px]"} relative z-10 flex items-center justify-center bg-[var(--lp-navy)] px-5 pt-8 pb-12 lg:pt-[150px]`}
       >
         <div
           key={title}
           data-card
           className="lp-auth-form w-full max-w-[440px] text-[var(--lp-ink)]"
         >
-          <h2 className="font-heading text-[clamp(1.9rem,3vw,2.4rem)] leading-tight font-semibold">
+          <h2 className="lp-display text-[clamp(2.2rem,4vw,3rem)] leading-none uppercase">
             {title}
           </h2>
           <div className="mt-6">{children}</div>

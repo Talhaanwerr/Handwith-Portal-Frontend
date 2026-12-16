@@ -80,7 +80,7 @@ export function MathMazeGame() {
 
   // no click here: every button that leaves already plays its own, and a
   // second one made Back to Games click twice
-  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
 
   const toPick = useCallback(() => setScreen(lesson ? "splash" : "pick"), [lesson, setScreen]);
   /** The title's Play: the maze picker, or a lesson's card then its level. */

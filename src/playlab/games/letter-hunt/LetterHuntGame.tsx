@@ -83,12 +83,12 @@ export function LetterHuntGame() {
         )}
         {screen === "home" && (
           <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntHome onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <HuntHome onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "mode-select" && (
           <motion.div key="mode-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntModeSelect onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <HuntModeSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
         {screen === "level" && (
@@ -98,7 +98,7 @@ export function LetterHuntGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntComplete onExitPortal={() => router.push(PORTAL_ROUTE)} />
+            <HuntComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -88,7 +88,7 @@ export function AlphabetDinoDigGame() {
             <DinoSplash
               only={lesson}
               onPick={(m) => gate(() => startMode(m), m)}
-              onExitPortal={() => router.push(PORTAL_ROUTE)}
+              onExitPortal={() => router.replace(PORTAL_ROUTE)}
             />
           </motion.div>
         )}
@@ -131,7 +131,7 @@ export function AlphabetDinoDigGame() {
               letterCase={letterCase}
               feedLetters={feedLetters}
               onPlayAgain={playAgain}
-              onExitPortal={() => router.push(PORTAL_ROUTE)}
+              onExitPortal={() => router.replace(PORTAL_ROUTE)}
             />
           </motion.div>
         )}

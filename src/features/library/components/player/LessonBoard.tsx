@@ -225,7 +225,7 @@ function RoundButton({
           "border-lib-ink relative grid place-items-center rounded-full border-2 shadow-[0_4px_0_#1b2547] transition group-active:translate-y-1 group-active:shadow-none",
           dims,
           primary
-            ? "bg-lib-violet group-hover:bg-lib-violet-deep text-white"
+            ? "bg-lib-violet group-hover:bg-lib-violet-deep text-lib-ink"
             : "text-lib-ink group-hover:bg-lib-lilac bg-white"
         )}
       >

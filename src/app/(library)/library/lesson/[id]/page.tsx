@@ -32,6 +32,7 @@ import { LessonThumb } from "@/features/library/components/LessonThumb";
 import { cn } from "@/lib/utils";
 import { libButton, libEyebrow, libLink, libMarker } from "@/features/library/theme";
 import { ApiError } from "@/lib/api-error";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 function readLibraryTierFromCookie(): "FREE" | "PREMIUM" | null {
   if (typeof document === "undefined") return null;
@@ -162,7 +163,7 @@ export default function LessonPlayPage({ params }: Props) {
   if (lessonQuery.isLoading) {
     return (
       <div className="text-lib-ink/60 flex min-h-[60vh] items-center justify-center gap-2 font-semibold">
-        <Loader2 className="text-lib-violet h-5 w-5 animate-spin" /> Loading…
+        <LoadingBlocks />
       </div>
     );
   }
@@ -189,11 +190,14 @@ export default function LessonPlayPage({ params }: Props) {
         aria-label="Breadcrumb"
         className="text-lib-ink/70 flex flex-wrap items-center gap-2 text-sm font-semibold"
       >
-        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-violet">
+        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-orange-ink">
           Games
         </Link>
         <span aria-hidden>›</span>
-        <Link href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`} className="hover:text-lib-violet">
+        <Link
+          href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`}
+          className="hover:text-lib-orange-ink"
+        >
           {parentTitle.name}
         </Link>
         <span aria-hidden>›</span>

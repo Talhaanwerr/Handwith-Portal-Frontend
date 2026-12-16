@@ -197,7 +197,7 @@ function BrowseBody() {
               </label>
               <button
                 type="submit"
-                className="bg-lib-violet hover:bg-lib-violet-deep font-heading h-full shrink-0 rounded-full px-5 text-[15px] font-semibold text-white transition-colors md:px-7 md:text-base"
+                className="bg-lib-violet hover:bg-lib-violet-deep font-heading text-lib-ink h-full shrink-0 rounded-full px-5 text-[15px] font-semibold transition-colors md:px-7 md:text-base"
               >
                 Search
               </button>
@@ -313,7 +313,7 @@ function BrowseBody() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-lib-violet ml-1 text-xs font-bold underline-offset-4 hover:underline md:text-sm"
+                  className="text-lib-orange-ink ml-1 text-xs font-bold underline-offset-4 hover:underline md:text-sm"
                 >
                   Clear all
                 </button>
@@ -435,7 +435,7 @@ function FeaturedCourse({ title }: { title: GameTitleCard }) {
           </div>
           <Link
             href={href}
-            className="bg-lib-violet font-heading hover:bg-lib-violet-deep focus-visible:outline-lib-violet mt-5 inline-flex h-12 items-center gap-2 rounded-full px-6 text-base font-semibold text-white transition-colors focus-visible:outline-3 focus-visible:outline-offset-2"
+            className="bg-lib-violet font-heading hover:bg-lib-violet-deep focus-visible:outline-lib-violet text-lib-ink mt-5 inline-flex h-12 items-center gap-2 rounded-full px-6 text-base font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2"
           >
             Open the course
             <ArrowRight aria-hidden className="h-4 w-4" />
@@ -504,7 +504,7 @@ function Shelf({
               <button
                 type="button"
                 onClick={onSeeAll}
-                className="text-lib-violet mr-1 text-sm font-bold whitespace-nowrap underline-offset-4 hover:underline"
+                className="text-lib-orange-ink mr-1 text-sm font-bold whitespace-nowrap underline-offset-4 hover:underline"
               >
                 See all
               </button>
@@ -593,7 +593,7 @@ function CourseCard({ title }: { title: GameTitleCard }) {
     >
       <BookCover title={title} />
       <div className="mt-3 px-0.5">
-        <p className="font-heading group-hover:text-lib-violet line-clamp-2 text-[15px] leading-snug font-semibold transition-colors md:text-base">
+        <p className="font-heading group-hover:text-lib-orange-ink line-clamp-2 text-[15px] leading-snug font-semibold transition-colors md:text-base">
           {title.name}
         </p>
         <CoursePills title={title} cat={cat} />
@@ -1008,7 +1008,7 @@ function Empty({
         <button
           type="button"
           onClick={onReset}
-          className="bg-lib-violet font-heading hover:bg-lib-violet-deep mt-5 inline-flex h-11 items-center rounded-full px-5 font-semibold text-white"
+          className="bg-lib-violet font-heading hover:bg-lib-violet-deep text-lib-ink mt-5 inline-flex h-11 items-center rounded-full px-5 font-semibold"
         >
           {cta}
         </button>

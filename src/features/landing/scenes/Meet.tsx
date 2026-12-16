@@ -95,7 +95,7 @@ function MeetStage({ p }: { p: MotionValue<number> }) {
           style={{ opacity: endOpacity }}
           className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-4 text-center"
         >
-          <p className="lp-display rounded-2xl bg-[var(--lp-lilac-deep)] px-5 py-3 text-[clamp(1.6rem,4vw,3rem)] text-[var(--lp-ink)]">
+          <p className="lp-display rounded-2xl bg-[var(--lp-blush)] px-5 py-3 text-[clamp(1.6rem,4vw,3rem)] text-[var(--lp-ink)]">
             Build it brick by brick.
           </p>
           <div className="flex flex-wrap justify-center gap-3">

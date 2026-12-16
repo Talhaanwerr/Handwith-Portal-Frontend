@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronRight, LayoutList, Loader2, Lock, Rows3 } from "lucide-react";
+import { CalendarDays, ChevronRight, LayoutList, Lock, Rows3 } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 import type { HistoryRecord } from "@/features/library/api";
@@ -38,6 +38,7 @@ import {
   libSoftCard,
   libSoftTitle,
 } from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 type View = "games" | "plays";
 
@@ -46,7 +47,7 @@ const PLAYS_STEP = 40;
 function Spinner() {
   return (
     <div className="flex justify-center py-16">
-      <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+      <LoadingBlocks />
     </div>
   );
 }
@@ -143,7 +144,7 @@ function HistoryInner() {
                 className={cn(
                   "flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-[600] transition sm:h-9 sm:px-4 sm:text-sm",
                   on
-                    ? "bg-lib-violet text-white"
+                    ? "bg-lib-violet text-lib-ink"
                     : "text-lib-ink/80 hover:text-lib-ink hover:bg-lib-wash"
                 )}
               >
@@ -168,7 +169,7 @@ function HistoryInner() {
             </p>
           ) : null}
           <label className="text-lib-ink focus-within:ring-lib-violet/30 relative flex h-9 items-center gap-2 rounded-full bg-white pr-3 pl-3 text-[13px] font-[600] shadow-[0_1px_2px_rgba(60,40,140,0.06)] focus-within:ring-3 sm:h-10 sm:pl-3.5 sm:text-sm">
-            <CalendarDays aria-hidden className="text-lib-violet h-4 w-4" />
+            <CalendarDays aria-hidden className="text-lib-orange-ink h-4 w-4" />
             <span className="sr-only">Date range</span>
             <select
               value={range}
@@ -424,7 +425,7 @@ function PlayTimeline({
                   <div className="min-w-0 flex-1">
                     <Link
                       href={href}
-                      className="text-lib-ink hover:text-lib-violet block truncate text-[15px] font-[600] hover:underline"
+                      className="text-lib-ink hover:text-lib-orange-ink block truncate text-[15px] font-[600] hover:underline"
                     >
                       {name}
                     </Link>

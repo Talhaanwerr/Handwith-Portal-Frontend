@@ -46,7 +46,7 @@ export function Close() {
       {/* questions, with two friends keeping watch */}
       <section
         data-fx-zone
-        className="lp-cream-neon relative isolate overflow-hidden bg-white px-5 pt-28 pb-32"
+        className="lp-cream-neon relative isolate overflow-hidden bg-[var(--lp-blush)] px-5 pt-28 pb-32"
       >
         <Playroom tint="rgba(255,255,255,.55)" />
         <div className="mx-auto max-w-3xl">
@@ -55,12 +55,12 @@ export function Close() {
             {FAQ.map((f, i) => (
               <details
                 key={f.q}
-                className="group rounded-[22px] border-2 border-[var(--lp-ink)] bg-white px-6 py-5 shadow-[5px_5px_0_var(--lp-ink)] transition-transform hover:-translate-y-1 hover:rotate-[-0.6deg]"
+                className="group rounded-[22px] border-2 border-[var(--lp-ink)] bg-white px-6 py-5 shadow-[5px_5px_0_var(--lp-ink)] transition-shadow hover:shadow-[7px_7px_0_var(--lp-ink)]"
               >
                 <summary className="flex cursor-pointer list-none items-center gap-4 text-xl font-extrabold">
                   <span
-                    className="lp-display grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl text-[var(--lp-ink)]"
-                    style={{ background: ["#D3C6FF", "#B5DCFF", "#D1F075", "#D3C6FF"][i % 4] }}
+                    className="lp-display grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl text-white"
+                    style={{ background: ["#573AFF", "#FF7017", "#5FA5F5", "#7BE0A8"][i % 4] }}
                   >
                     ?
                   </span>
@@ -82,7 +82,7 @@ export function Close() {
         {/* the last word: the whole gang, and the way in */}
         <section
           data-fx-zone
-          className="relative isolate flex flex-1 flex-col overflow-hidden bg-[var(--lp-sky-deep)] px-5 pt-[calc(var(--lp-head)+32px)] pb-0 text-center text-[var(--lp-ink)]"
+          className="relative isolate flex flex-1 flex-col overflow-hidden bg-[var(--lp-orange)] px-5 pt-[calc(var(--lp-head)+32px)] pb-0 text-center text-white"
         >
           <Playroom tint="rgba(255,255,255,.25)" />
           <h2 className="lp-display mx-auto max-w-6xl text-[clamp(2.8rem,min(8vw,11vh),7rem)] leading-[0.9]">
@@ -92,10 +92,10 @@ export function Close() {
             Five friends, six skills and over 200 lessons are waiting.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link href={ROUTES.LIBRARY_REGISTER} className="lp-btn lp-btn--ink">
+            <Link href={ROUTES.LIBRARY_REGISTER} className="lp-btn lp-btn--white">
               Start free <span aria-hidden>→</span>
             </Link>
-            <Link href={ROUTES.LIBRARY_BROWSE} className="lp-btn lp-btn--white">
+            <Link href={ROUTES.LIBRARY_BROWSE} className="lp-btn lp-btn--ink">
               See the games
             </Link>
           </div>
@@ -115,21 +115,21 @@ export function Close() {
           </div>
         </section>
 
-        <footer className="border-t border-[rgba(27,37,71,0.1)] bg-white px-5 py-10 text-[var(--lp-ink)]">
+        <footer className="bg-[var(--lp-ink)] px-5 py-10 text-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 text-sm font-extrabold">
             <p className="lp-logo text-2xl">Handwith</p>
             <div className="flex gap-6">
-              <Link href={ROUTES.LIBRARY_BROWSE} className="hover:text-[var(--lp-violet)]">
+              <Link href={ROUTES.LIBRARY_BROWSE} className="hover:text-[var(--lp-sun)]">
                 Lessons
               </Link>
-              <Link href={ROUTES.LIBRARY_REGISTER} className="hover:text-[var(--lp-violet)]">
+              <Link href={ROUTES.LIBRARY_REGISTER} className="hover:text-[var(--lp-sun)]">
                 Start free
               </Link>
-              <Link href={ROUTES.LIBRARY_LOGIN} className="hover:text-[var(--lp-violet)]">
+              <Link href={ROUTES.LIBRARY_LOGIN} className="hover:text-[var(--lp-sun)]">
                 Log in
               </Link>
             </div>
-            <p className="opacity-75">
+            <p className="opacity-60">
               © {new Date().getFullYear()} Handwith. Learning games for every kind of mind.
             </p>
           </div>

@@ -46,7 +46,7 @@ const img = (n: string) => `/landing/characters/${n.toLowerCase()}.png`;
 
 export function Friends() {
   return (
-    <Scene id="friends" height={4} next="games" edge="dome" pinOnPhone={false}>
+    <Scene id="friends" height={4} next="steps" edge="dome" pinOnPhone={false}>
       {(p, pinned) =>
         pinned ? (
           <FriendsStage p={p} />
@@ -64,7 +64,13 @@ export function Friends() {
                     className="mx-auto h-56 w-auto object-contain"
                   />
                   <p className="lp-display mt-2 text-2xl">{f.name}</p>
-                  <p className="text-sm font-bold" style={{ color: "#1B2547", opacity: 0.75 }}>
+                  <p
+                    className="text-sm font-bold"
+                    style={{
+                      color:
+                        skillOf(f.skill).color === "#95CAC8" ? "#1B2547" : skillOf(f.skill).color,
+                    }}
+                  >
                     {skillOf(f.skill).title}
                   </p>
                 </div>

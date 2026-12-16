@@ -1,37 +1,37 @@
 /**
- * THE LANDING PALETTE (Dec 15 2026): the Library's own light accents, so the
- * landing and the Library read as one product (same values as the lib-*
- * tokens in globals.css).
+ * THE LANDING PALETTE (Dec 16 2026): the colourful set the landing story had
+ * before the light Library accents, with two swaps the user asked for:
+ * sunshine yellow where the neon lime was, and blue where the dark teal was.
  *
- * White page. Lilac, sky and soft neon, each with a deeper tone, paint the
- * scenes, cards and highlights. Violet is only for buttons and "you are here".
- * Ink is the text colour on every colour here; only violet takes white text.
+ * Scenes are painted in cream, glacier (the light teal), blue, pink and orange.
+ * Ink text on cream / glacier / blue / blush / sun; white text on orange,
+ * violet and deep blue. The other Library pages do not use this file's bright
+ * set: they are white with the lib-* accents in globals.css.
  */
 export const C = {
-  white: "#FFFFFF",
-  lilac: "#ECE6FF",
-  lilacDeep: "#D3C6FF",
-  sky: "#DFF0FF",
-  skyDeep: "#B5DCFF",
-  neon: "#D1F075",
-  neonSoft: "#F0FAD1",
+  cream: "#F6F6EE",
+  glacier: "#95CAC8",
+  glacierDeep: "#5E9C9A",
+  blue: "#5FA5F5",
+  blueDeep: "#2B5FD9",
+  blush: "#ECA9C2",
+  orange: "#FF7017",
   violet: "#573AFF",
+  sun: "#7BE0A8", // mint accent (Dec 16; was yellow #FFD23F)
   ink: "#1B2547",
-  /** old name for violet, still used by browse/catalog.ts */
-  red: "#573AFF",
+  white: "#FFFFFF",
 } as const;
 
 /** The scenes, in order: their name for the side dots, colour and text colour. */
 export const SCENES = [
-  { id: "hero", label: "Welcome", bg: C.lilac, fg: C.ink },
-  { id: "skills", label: "Skills", bg: C.white, fg: C.ink },
-  { id: "meet", label: "Why it works", bg: C.sky, fg: C.ink },
-  { id: "friends", label: "Meet the friends", bg: C.neonSoft, fg: C.ink },
-  { id: "games", label: "Games", bg: C.lilacDeep, fg: C.ink },
-  { id: "steps", label: "How it works", bg: C.white, fg: C.ink },
-  { id: "parents", label: "For parents", bg: C.sky, fg: C.ink },
-  { id: "promise", label: "Our promise", bg: C.neonSoft, fg: C.ink },
-  { id: "close", label: "The library", bg: C.lilac, fg: C.ink },
+  { id: "hero", label: "Welcome", bg: C.glacier, fg: C.ink },
+  { id: "skills", label: "Skills", bg: C.cream, fg: C.ink },
+  { id: "meet", label: "Why it works", bg: C.blue, fg: C.ink },
+  { id: "friends", label: "Meet the friends", bg: "#FFDCEB", fg: C.ink },
+  { id: "steps", label: "How it works", bg: C.cream, fg: C.ink },
+  { id: "parents", label: "For parents", bg: C.glacier, fg: C.ink },
+  { id: "promise", label: "Our promise", bg: C.orange, fg: C.white },
+  { id: "close", label: "The library", bg: C.blue, fg: C.ink },
 ] as const;
 
 export type SceneId = (typeof SCENES)[number]["id"];
@@ -40,9 +40,9 @@ export const sceneOf = (id: SceneId) => SCENES.find((s) => s.id === id) ?? SCENE
 
 /** Accents for cards, icons and charts, each with the text colour that reads on it. */
 export const ACCENTS = [
-  { bg: C.lilacDeep, fg: C.ink },
-  { bg: C.skyDeep, fg: C.ink },
-  { bg: C.neon, fg: C.ink },
-  { bg: C.lilac, fg: C.ink },
-  { bg: C.sky, fg: C.ink },
+  { bg: C.violet, fg: C.white },
+  { bg: C.orange, fg: C.white },
+  { bg: C.blush, fg: C.ink },
+  { bg: C.blue, fg: C.ink },
+  { bg: C.glacier, fg: C.ink },
 ] as const;

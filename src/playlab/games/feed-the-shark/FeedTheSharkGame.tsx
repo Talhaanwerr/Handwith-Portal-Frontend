@@ -85,7 +85,7 @@ export function FeedTheSharkGame() {
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SharkSplash
               onStart={() => gate(handleStart, mode)}
-              onExitPortal={() => router.push(PORTAL_ROUTE)}
+              onExitPortal={() => router.replace(PORTAL_ROUTE)}
               hasProgress={hasProgress}
             />
           </motion.div>
@@ -105,7 +105,7 @@ export function FeedTheSharkGame() {
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SharkComplete
               onPlayAgain={handlePlayAgain}
-              onExitPortal={() => router.push(PORTAL_ROUTE)}
+              onExitPortal={() => router.replace(PORTAL_ROUTE)}
             />
           </motion.div>
         )}

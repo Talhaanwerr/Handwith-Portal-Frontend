@@ -34,7 +34,7 @@ export function GameTitleCard({ title, className }: Props) {
       href={`${ROUTES.LIBRARY_TITLE}/${title.id}`}
       className={cn(
         libCard,
-        "group hover:border-lib-ink focus-visible:outline-lib-violet flex h-full flex-col overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-[0_6px_0_#1b2547] focus-visible:outline-3 focus-visible:outline-offset-2",
+        "group hover:border-lib-ink focus-visible:outline-lib-violet flex h-full flex-col overflow-hidden transition duration-200 hover:shadow-[0_6px_0_#1b2547] focus-visible:outline-3 focus-visible:outline-offset-2",
         className
       )}
     >
@@ -75,7 +75,7 @@ export function GameTitleCard({ title, className }: Props) {
           <span>{AGE_LABELS[title.ageRange] ?? title.ageRange}</span>
         </div>
 
-        <h3 className="font-display text-lib-ink group-hover:text-lib-violet text-[17px] leading-snug font-semibold">
+        <h3 className="font-display text-lib-ink group-hover:text-lib-orange-ink text-[17px] leading-snug font-semibold">
           {title.name}
         </h3>
 

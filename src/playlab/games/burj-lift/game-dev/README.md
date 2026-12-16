@@ -78,7 +78,7 @@ complete (NgComplete: stars, Play again / Pick another / Back to Games)
 ```
 
 History buckets come from NgShell: `useGameSession({ step: "menu" | "play", onHistoryPop, onEnter: toHome, silentScreen: "home" })`.
-Back pill in a round → `onHome` (store `toHome`); Back to Games → `router.push(PORTAL_ROUTE)`.
+Back pill in a round → `onHome` (store `toHome`); Back to Games → `router.replace(PORTAL_ROUTE)`.
 No `beforeStart`, `single`, `breakEvery` or custom `guide` is passed.
 
 Inside one round there is a second, local state machine (`Phase` in `LiftRound.tsx:81`):

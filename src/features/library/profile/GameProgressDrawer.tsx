@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, CircleCheck, CircleDashed, Loader2, Play } from "lucide-react";
+import { ArrowUpRight, CircleCheck, CircleDashed, Play } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 import {
@@ -26,6 +26,7 @@ import {
   type LessonStatus,
 } from "@/features/library/profile/history-data";
 import { libEyebrow, libSoftButton } from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 const STATUS: Record<LessonStatus, { label: string; className: string }> = {
   finished: { label: "Finished", className: "bg-lib-neon-soft text-lib-ink" },
@@ -225,7 +226,7 @@ export function GameProgressDrawer({
                   <h3 className={libEyebrow}>Lesson by lesson</h3>
                   {detail.isLoading ? (
                     <div className="flex justify-center py-8">
-                      <Loader2 className="text-lib-violet h-6 w-6 animate-spin" />
+                      <LoadingBlocks small />
                     </div>
                   ) : null}
                   {detail.isError ? (

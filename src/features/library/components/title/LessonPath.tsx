@@ -639,7 +639,7 @@ function Sheet({
             <button
               type="button"
               onClick={() => onMove(index - 1)}
-              className="hover:text-lib-violet flex items-center gap-0.5"
+              className="hover:text-lib-orange-ink flex items-center gap-0.5"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden /> Lesson {index}
             </button>
@@ -650,7 +650,7 @@ function Sheet({
             <button
               type="button"
               onClick={() => onMove(index + 1)}
-              className="hover:text-lib-violet flex items-center gap-0.5"
+              className="hover:text-lib-orange-ink flex items-center gap-0.5"
             >
               Lesson {index + 2} <ChevronRight className="h-4 w-4" aria-hidden />
             </button>

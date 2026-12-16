@@ -48,7 +48,7 @@ export function FindTheMouseGame() {
     restartMode,
   } = useFindTheMouseStore();
 
-  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   /** Opened as ONE LESSON (Peek-a-Mouse or Count the Mice): the title shows
    *  only its card, which (after the How to Play card) starts it; every way
    *  back comes home to that title. */

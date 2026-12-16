@@ -95,7 +95,7 @@ export function BrickShell({
   const [run, setRun] = useState(0);
   const { gate } = useHowToPlay();
 
-  const exit = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exit = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   const home = useCallback(() => setScreen("splash"), []);
   const [made, setMade] = useState<{
     bricks: readonly Brick[];

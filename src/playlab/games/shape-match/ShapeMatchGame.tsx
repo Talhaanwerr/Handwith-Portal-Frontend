@@ -451,7 +451,7 @@ export function ShapeMatchGame() {
           onClick={() => {
             playClickSound();
             if (atHome) {
-              router.push(PORTAL_ROUTE);
+              router.replace(PORTAL_ROUTE);
               return;
             }
             interrupt();

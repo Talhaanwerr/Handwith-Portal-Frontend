@@ -67,8 +67,8 @@ export function ProfileTabs({ className }: { className?: string }) {
             className={cn(
               "flex flex-none items-center gap-2 border-b-2 px-0.5 pb-3.5 text-[15px] whitespace-nowrap transition-colors",
               on
-                ? "border-lib-ink text-lib-ink font-[700]"
-                : "text-lib-ink/75 hover:text-lib-ink hover:border-lib-ink/20 border-transparent font-[500]"
+                ? "border-lib-violet text-lib-ink font-[700]"
+                : "text-lib-ink/75 hover:text-lib-ink hover:border-lib-violet/40 border-transparent font-[500]"
             )}
           >
             <Icon aria-hidden className="h-4 w-4" />

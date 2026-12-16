@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { ROUTES } from "@/constants";
+import { goBackOr } from "@/features/library/play-history";
 import { AddChildBlocked, ChildForm } from "@/features/library/profile/ChildForm";
 import { useChildSlots } from "@/features/library/profile/child-slots";
 import { cn } from "@/lib/utils";
 import { libButton, libCard } from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 /**
  * Add a child as a page (for links from games, lessons and empty tabs): the same
@@ -33,7 +34,7 @@ export default function LibrarySetupChildPage() {
 
       {slots.isLoading || saved ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="text-lib-violet h-6 w-6 animate-spin" />
+          <LoadingBlocks small />
         </div>
       ) : slots.blocked ? (
         <>
@@ -44,10 +45,11 @@ export default function LibrarySetupChildPage() {
         </>
       ) : (
         <ChildForm
-          onCancel={() => router.back()}
+          onCancel={() => goBackOr(router, ROUTES.LIBRARY_DASHBOARD)}
           onSaved={() => {
             setSaved(true);
-            router.push(ROUTES.LIBRARY_DASHBOARD);
+            // replace: Back from the dashboard must not reopen the saved form
+            router.replace(ROUTES.LIBRARY_DASHBOARD);
           }}
         />
       )}

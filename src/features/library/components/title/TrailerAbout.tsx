@@ -45,7 +45,7 @@ export function TrailerAbout({ gameName, category, thumbnailUrl, heading, about,
           href={`https://www.youtube.com/watch?v=${videoId}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="group border-lib-ink bg-lib-ink relative block aspect-video overflow-hidden rounded-3xl border-2 shadow-[0_5px_0_#1b2547] transition hover:-translate-y-1 hover:shadow-[0_8px_0_#1b2547] md:aspect-auto md:min-h-[260px]"
+          className="group border-lib-ink bg-lib-ink relative block aspect-video overflow-hidden rounded-3xl border-2 shadow-[0_5px_0_#1b2547] transition hover:shadow-[0_8px_0_#1b2547] md:aspect-auto md:min-h-[260px]"
           aria-label={`Watch the ${gameName} trailer on YouTube`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -55,7 +55,7 @@ export function TrailerAbout({ gameName, category, thumbnailUrl, heading, about,
             className="absolute inset-0 h-full w-full object-cover opacity-90 transition group-hover:opacity-100"
           />
           <TrailerChrome gameName={gameName} />
-          <span className="border-lib-ink bg-lib-violet absolute top-1/2 left-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-white shadow-[0_4px_0_#1b2547] transition group-hover:scale-110">
+          <span className="border-lib-ink bg-lib-violet text-lib-ink absolute top-1/2 left-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 shadow-[0_4px_0_#1b2547] transition group-hover:scale-110">
             <Play className="ml-0.5 h-7 w-7 fill-current" aria-hidden />
           </span>
           <span className="bg-lib-ink/80 absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-white">

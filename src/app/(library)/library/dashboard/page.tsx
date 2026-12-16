@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Loader2, Play } from "lucide-react";
+import { ChevronRight, Play } from "lucide-react";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 import {
@@ -25,6 +25,7 @@ import {
   libSoftTint,
   libSoftTitle,
 } from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 function hrefFor(lesson: GameLessonInHistory | null, content: LibraryContentItem | null): string {
   return lesson
@@ -95,7 +96,7 @@ export default function LibraryDashboardPage() {
   if (kidsLoading) {
     return (
       <div className="flex justify-center py-16">
-        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+        <LoadingBlocks />
       </div>
     );
   }
@@ -172,7 +173,7 @@ export default function LibraryDashboardPage() {
 
       {dashboardQuery.isLoading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+          <LoadingBlocks />
         </div>
       ) : null}
       {dashboardQuery.isError ? (
@@ -294,7 +295,7 @@ export default function LibraryDashboardPage() {
                             fallbackClassName="bg-lib-wash text-2xl"
                           />
                           <div className="min-w-0">
-                            <p className="group-hover:text-lib-violet truncate text-[16px] font-[600] sm:text-[17.5px]">
+                            <p className="group-hover:text-lib-orange-ink truncate text-[16px] font-[600] sm:text-[17.5px]">
                               {name}
                             </p>
                             <p className="text-lib-ink/70 truncate text-[12.5px] font-[400] sm:text-[13px]">
@@ -338,12 +339,12 @@ export default function LibraryDashboardPage() {
                             fileId={item.fileId}
                             className="h-11 w-15 flex-none rounded-[10px]"
                           />
-                          <span className="group-hover:text-lib-violet min-w-0 flex-1 truncate text-[15px] font-[600]">
+                          <span className="group-hover:text-lib-orange-ink min-w-0 flex-1 truncate text-[15px] font-[600]">
                             {item.title}
                           </span>
                           <ChevronRight
                             aria-hidden
-                            className="text-lib-ink/50 group-hover:text-lib-violet h-4 w-4"
+                            className="text-lib-ink/50 group-hover:text-lib-orange-ink h-4 w-4"
                           />
                         </Link>
                       </li>
@@ -361,7 +362,7 @@ export default function LibraryDashboardPage() {
                             fallbackClassName="bg-lib-wash"
                           />
                           <span className="min-w-0 flex-1">
-                            <span className="group-hover:text-lib-violet block truncate text-[15px] font-[600]">
+                            <span className="group-hover:text-lib-orange-ink block truncate text-[15px] font-[600]">
                               {game.name}
                             </span>
                             <span className="text-lib-ink/70 block truncate text-xs font-[400]">
@@ -371,7 +372,7 @@ export default function LibraryDashboardPage() {
                           </span>
                           <ChevronRight
                             aria-hidden
-                            className="text-lib-ink/50 group-hover:text-lib-violet h-4 w-4"
+                            className="text-lib-ink/50 group-hover:text-lib-orange-ink h-4 w-4"
                           />
                         </Link>
                       </li>

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { libMarker } from "@/features/library/theme";
 
 const TONES = {
-  violet: "bg-lib-violet text-white",
+  violet: "bg-lib-violet text-lib-ink",
   neon: "bg-lib-neon text-lib-ink",
   orange: "bg-lib-orange text-lib-ink",
   white: "bg-white text-lib-ink",

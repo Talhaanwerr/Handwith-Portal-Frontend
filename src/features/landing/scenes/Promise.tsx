@@ -16,7 +16,7 @@ const PROMISES = [
     text: "Every game is planned with speech and occupational therapists.",
     source: null,
     icon: "raised_hand",
-    color: C.skyDeep,
+    color: C.glacier,
     fg: C.ink,
   },
   {
@@ -24,7 +24,7 @@ const PROMISES = [
     text: "A warm voice reads every instruction, so children who don't read yet can play on their own. Tap the mouth to hear it.",
     source: null,
     icon: "mouth",
-    color: C.lilacDeep,
+    color: C.blush,
     fg: C.ink,
   },
   {
@@ -32,7 +32,7 @@ const PROMISES = [
     text: "One clear task at a time. When they get stuck, a hand gently shows the way.",
     source: null,
     icon: "hugging_face",
-    color: C.sky,
+    color: C.blue,
     fg: C.ink,
   },
   {
@@ -40,8 +40,8 @@ const PROMISES = [
     text: "Short practice spread over days is remembered far better than one long session.",
     source: "Cepeda et al., 2006 · Psychological Bulletin",
     icon: "alarm_clock",
-    color: C.lilac,
-    fg: C.ink,
+    color: C.violet,
+    fg: C.white,
   },
 ];
 
@@ -60,7 +60,7 @@ function PromiseBody() {
       <h2 className="lp-display text-center text-[clamp(2.8rem,7vw,6rem)]">
         Peace of mind,
         <br />
-        <span style={{ color: C.violet }}>built right in.</span>
+        <span style={{ color: C.glacier }}>built right in.</span>
       </h2>
       <div className="mt-[clamp(44px,7vh,76px)] grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {PROMISES.map((pr, i) => (
@@ -70,7 +70,7 @@ function PromiseBody() {
             whileInView={{ opacity: 1, y: 0, rotate: 0 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ type: "spring", stiffness: 170, damping: 17, delay: i * 0.1 }}
-            whileHover={{ y: -8, rotate: i % 2 ? 1.5 : -1.5 }}
+            whileHover={{ scale: 1.03 }}
             className="flex flex-col rounded-[1.8rem] p-6"
             style={{ background: pr.color, color: pr.fg }}
           >
@@ -150,16 +150,12 @@ function SpeakingMouth() {
         type="button"
         onClick={speak}
         aria-label={`Play a voice line: ${line.text}`}
-        whileHover={{ scale: 1.08, rotate: -4 }}
+        whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.9 }}
-        animate={
-          talking
-            ? { scale: [1, 1.12, 0.96, 1.1, 1], rotate: [0, -6, 4, -3, 0] }
-            : { scale: 1, rotate: 0 }
-        }
+        animate={talking ? { scale: [1, 1.1, 1] } : { scale: 1 }}
         transition={
           talking
-            ? { duration: 0.7, repeat: Infinity }
+            ? { duration: 1.1, repeat: Infinity, ease: "easeInOut" }
             : { type: "spring", stiffness: 300, damping: 15 }
         }
         className="relative grid h-16 w-16 place-items-center rounded-full bg-white/60 shadow-[0_4px_0_rgba(27,37,71,0.35)]"
@@ -168,7 +164,7 @@ function SpeakingMouth() {
         <img src="/landing/icons/mouth.png" alt="" className="h-11 w-11" />
         {!talking && (
           <span
-            className="absolute -bottom-1 -left-1 grid h-6 w-6 place-items-center rounded-full bg-[var(--lp-violet)] text-[10px] text-white"
+            className="absolute -bottom-1 -left-1 grid h-6 w-6 place-items-center rounded-full bg-[var(--lp-orange)] text-[10px] text-white"
             aria-hidden
           >
             ▶
@@ -182,7 +178,7 @@ function SpeakingMouth() {
         {[0, 1, 2, 3].map((k) => (
           <motion.span
             key={k}
-            className="block w-1.5 rounded-full bg-[var(--lp-violet)]"
+            className="block w-1.5 rounded-full bg-[var(--lp-orange)]"
             animate={talking ? { height: [6, 26, 10, 20, 6] } : { height: 6 }}
             transition={
               talking ? { duration: 0.6, repeat: Infinity, delay: k * 0.1 } : { duration: 0.3 }

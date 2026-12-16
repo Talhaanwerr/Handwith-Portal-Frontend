@@ -9,8 +9,10 @@ import { libraryApi } from "@/features/library/api";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { resolvePlayable } from "@/features/library/playable";
 import { GamePlayer } from "@/features/super-admin/library/GamePlayer";
-import { Loader2, PartyPopper } from "lucide-react";
+import { PartyPopper } from "lucide-react";
 import { libButton, libEyebrow, libMarker } from "@/features/library/theme";
+import { leaveFinishedGame } from "@/features/library/play-history";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 type Summary = {
   durationSecs: number;
@@ -84,7 +86,7 @@ function LibraryPlayContent() {
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+        <LoadingBlocks />
       </div>
     );
   }
@@ -142,14 +144,14 @@ function LibraryPlayContent() {
           <button
             type="button"
             className={libButton("primary", "lg", "flex-1")}
-            onClick={() => router.push(`${ROUTES.LIBRARY_GAME}/${id}`)}
+            onClick={() => leaveFinishedGame(router, `${ROUTES.LIBRARY_GAME}/${id}`)}
           >
             Back to details
           </button>
           <button
             type="button"
             className={libButton("secondary", "lg", "flex-1")}
-            onClick={() => router.push(ROUTES.LIBRARY_BROWSE)}
+            onClick={() => router.replace(ROUTES.LIBRARY_BROWSE)}
           >
             Browse more
           </button>
@@ -195,7 +197,7 @@ function LibraryPlayContent() {
       <div className="relative min-h-0 flex-1">
         {playable.kind === "playlab" ? (
           <div className="absolute inset-0">
-            <GamePlayer gameId={playable.gameId} exitTo={`/library/game/${id}`} />
+            <GamePlayer gameId={playable.gameId} exitTo={`/library/game/${id}`} libraryPage />
           </div>
         ) : (
           <iframe
@@ -216,7 +218,7 @@ export default function LibraryPlayPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[50vh] items-center justify-center">
-          <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+          <LoadingBlocks />
         </div>
       }
     >

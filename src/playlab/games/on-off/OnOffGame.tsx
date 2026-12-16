@@ -37,7 +37,7 @@ export function OnOffGame() {
   const { screen, round, misses, best, setScreen, toHome, start, advance, miss, record } =
     useOnOffStore();
 
-  const exitPortal = useCallback(() => router.push(PORTAL_ROUTE), [router]);
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
 
   // Warm the pictures every round uses while the child is on the title
   // screen, so no round opens on an empty bubble while its image loads.

@@ -54,7 +54,7 @@ export function ChildSelectModal({
                   className={cn(
                     "font-heading flex w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left text-lg font-semibold transition",
                     selected
-                      ? "border-lib-violet bg-lib-violet-soft text-lib-ink shadow-[0_4px_0_#573aff]"
+                      ? "border-lib-violet bg-lib-violet-soft text-lib-ink shadow-[0_4px_0_var(--color-lib-violet)]"
                       : "border-lib-ink/15 text-lib-ink hover:border-lib-ink/40 bg-white"
                   )}
                 >
@@ -65,7 +65,7 @@ export function ChildSelectModal({
                     className={cn(
                       "grid h-7 w-7 flex-none place-items-center rounded-full border-2",
                       selected
-                        ? "border-lib-ink bg-lib-violet text-white"
+                        ? "border-lib-ink bg-lib-violet text-lib-ink"
                         : "border-lib-ink/20 bg-white"
                     )}
                   >

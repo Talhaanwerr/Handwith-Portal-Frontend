@@ -328,7 +328,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `components/CompleteModal.tsx:38-39` — the "Great work! …" text is typed again although it
   is exactly `clipText("blend-well-done")` (the clip played at line 21). Use `clipText`, as
   `InstructionsModal` does.
-- `BlendReadGame.tsx:112` — `onBack={() => router.push(PORTAL_ROUTE)}` next to
+- `BlendReadGame.tsx:112` — `onBack={() => router.replace(PORTAL_ROUTE)}` next to
   `const leave = useLeaveGame()` (line 62), which does the same. Use `leave` and drop
   `useRouter` / `PORTAL_ROUTE`.
 

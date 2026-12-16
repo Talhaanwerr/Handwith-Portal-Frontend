@@ -117,36 +117,42 @@
 }
 
 /* ─── Library colours ──────────────────────────────────────────────────────────
-   Dec 15 (round 2): a white page with three colours — a softened landing neon, a light purple
-   (lilac) and a light blue (sky) — each with a soft and a deep tone, always with ink text on
-   them. Violet stays only for actions (main buttons, links, "you are here").
-   Older names still work and point at the new set: orange (Premium, Streak) = sky-deep,
-   orange-soft = sky, violet-soft = lilac. Colour stays on the UI; game pictures and videos
-   keep their own. Class strings that use these live in features/library/theme.ts. */
+   Dec 16 (final): every page except the landing is white, with two accents:
+     orange — the lead: actions (ink text on it), "you are here", tints, Premium, Streak;
+     mint   — highlights, Free and wins.
+   Orange as TEXT on white uses orange-ink (#c2410c), the readable deep tone.
+   The token names are older than this palette and were kept so no class had to change:
+   violet = the orange action colour, lilac / wash / glance = light orange tints,
+   sky and orange = the stronger orange tint, neon = mint. Colour stays on the UI; game
+   pictures and videos keep their own. Class strings that use these live in
+   features/library/theme.ts. */
 @theme {
   --color-lib-ink: #1b2547;
-  --color-lib-cream: #f7f6fb;
-  /* the page background: white (orange, sky, navy and sage were tried Dec 8) */
+  --color-lib-cream: #f7f6f2;
+  /* the page background: white on every page */
   --color-lib-canvas: #ffffff;
-  --color-lib-lilac: #ece6ff;
-  --color-lib-lilac-deep: #d3c6ff;
-  /* profile area (Dec 15): the pale lilac page under its white cards, the at-a-glance card,
-     its dividers, and the soft lilac bar fill (violet stays for actions) */
-  --color-lib-wash: #f2eeff;
-  --color-lib-glance: #e8e0ff;
-  --color-lib-glance-line: #d4c8f7;
-  --color-lib-fill: #b9a8ff;
-  --color-lib-track: #f0ecfb;
-  --color-lib-sky: #dff0ff;
-  --color-lib-sky-deep: #b5dcff;
-  /* the landing neon (#C6FF1A), softened: same hue, less glare */
-  --color-lib-neon: #d1f075;
-  --color-lib-neon-soft: #f0fad1;
-  --color-lib-violet: #573aff;
-  --color-lib-violet-deep: #4326e0;
-  --color-lib-violet-soft: #ece6ff;
-  --color-lib-orange: #b5dcff;
-  --color-lib-orange-soft: #dff0ff;
+  /* light orange tint (was blue, before that lilac) */
+  --color-lib-lilac: #fff0e3;
+  --color-lib-lilac-deep: #ffcfa6;
+  /* profile area: chip and hover tint, the at-a-glance card, its dividers, bar fill and track */
+  --color-lib-wash: #fff6ee;
+  --color-lib-glance: #ffeadb;
+  --color-lib-glance-line: #ffcfa6;
+  --color-lib-fill: #ff9a4d;
+  --color-lib-track: #fbeee3;
+  /* stronger orange tint */
+  --color-lib-sky: #ffe1c7;
+  --color-lib-sky-deep: #ffb072;
+  /* mint accent */
+  --color-lib-neon: #7be0a8;
+  --color-lib-neon-soft: #ddf7ea;
+  /* the orange action colour, ink text on it; orange-ink for orange text on white */
+  --color-lib-violet: #ff7a1a;
+  --color-lib-violet-deep: #f2600c;
+  --color-lib-violet-soft: #fff0e3;
+  --color-lib-orange-ink: #c2410c;
+  --color-lib-orange: #ffb072;
+  --color-lib-orange-soft: #ffe1c7;
 }
 
 /* ─── PlayLab design tokens ────────────────────────────────────────────────────
@@ -310,5 +316,69 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* ─── Library page loader (app/(library)/library/loading.tsx) ───────────────── */
+/* the page area under the header, blocks dead centre on a soft blue-to-peach wash */
+.lib-loading {
+  min-height: calc(100svh - 140px);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(55% 45% at 50% 48%, #fff0e3 0%, #ffffff 70%);
+}
+.lib-loading-word {
+  font-family: var(--lp-logo, inherit);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  font-size: 22px;
+  color: var(--color-lib-ink);
+  opacity: 0.85;
+}
+.lib-loading-block {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 2.5px solid var(--color-lib-ink);
+  box-shadow:
+    inset 0 -7px 0 rgb(0 0 0 / 0.12),
+    0 4px 0 var(--color-lib-ink);
+  transform-origin: 50% 100%;
+  animation: lib-loading-hop 1.2s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+.lib-loading-block--sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border-width: 2px;
+  box-shadow:
+    inset 0 -4px 0 rgb(0 0 0 / 0.12),
+    0 3px 0 var(--color-lib-ink);
+}
+.lib-loading-block:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.lib-loading-block:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes lib-loading-hop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.15, 0.85);
+  }
+  30% {
+    transform: translateY(-26px) scale(0.94, 1.08);
+  }
+  45% {
+    transform: translateY(0) scale(1.1, 0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lib-loading-block {
+    animation: none;
   }
 }

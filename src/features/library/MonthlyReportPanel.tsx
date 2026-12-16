@@ -30,6 +30,7 @@ import {
   libSoftCard,
   libSoftTitle,
 } from "@/features/library/theme";
+import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 /**
  * Style B report: ‹ month ›, the encouragement line, three headline numbers with
@@ -141,7 +142,7 @@ function SkillRing({ skills }: { skills: { skill: string; percent: number; secon
               outerRadius="100%"
               startAngle={90}
               endAngle={-270}
-              stroke="#dff0ff"
+              stroke="var(--color-lib-track)"
               strokeWidth={2}
               isAnimationActive={false}
             >
@@ -282,7 +283,7 @@ export function MonthlyReportPanel() {
   if (kidsLoading) {
     return (
       <div className="flex justify-center py-16">
-        <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+        <LoadingBlocks />
       </div>
     );
   }
@@ -353,7 +354,7 @@ export function MonthlyReportPanel() {
 
       {reportQuery.isLoading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="text-lib-violet h-8 w-8 animate-spin" />
+          <LoadingBlocks />
         </div>
       ) : reportQuery.isError || !payload ? (
         <p className={cn(card, "text-lib-ink px-4 py-6 text-center text-sm font-semibold")}>
