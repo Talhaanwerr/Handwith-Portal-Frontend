@@ -29,7 +29,8 @@ async function getTitle(id: string): Promise<Title | null> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const t = await getTitle(id);
-  if (!t) return { title: "Learning game" };
+  // no such game (or the API is down): keep the page out of search results
+  if (!t) return { title: "Learning game", robots: { index: false } };
   const skill = t.categoryLabel ? `${t.categoryLabel} game` : "Learning game";
   const title = `${t.name}: ${skill} for autistic and special needs kids`;
   const lessons = t.lessonCount ? `${t.lessonCount} lessons. ` : "";

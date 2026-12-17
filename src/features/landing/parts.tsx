@@ -7,7 +7,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import Link from "next/link";
@@ -31,7 +30,6 @@ import { COVERS, skillOf, type CoverGame } from "@/features/landing/content";
 import { useMotionOK } from "@/features/landing/motion";
 import { scrollLock } from "@/features/landing/page-ready";
 import { useLibrary } from "@/providers/library-provider";
-import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
 import { LogoutButton } from "@/features/library/profile/LogoutButton";
@@ -63,7 +61,25 @@ export function useLenis() {
       raf = requestAnimationFrame(() => ScrollTrigger.refresh());
     });
     ro.observe(document.body);
+    // arriving from another page with a #section (the footer's "Questions"): Lenis only
+    // handles in-page anchor clicks, so land on the section ourselves. The page keeps
+    // growing while pinned scenes measure, so repeat the jump a few times once the loader lifts.
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    let jumps = 0;
+    let tries = 0;
+    const hashTimer = hash
+      ? window.setInterval(() => {
+          const el = document.getElementById(hash);
+          if (el && !scrollLock.locked) {
+            lenis.scrollTo(el, { immediate: true, force: true });
+            jumps += 1;
+          }
+          tries += 1;
+          if (jumps >= 4 || tries >= 25) window.clearInterval(hashTimer);
+        }, 350)
+      : 0;
     return () => {
+      window.clearInterval(hashTimer);
       ro.disconnect();
       cancelAnimationFrame(raf);
       gsap.ticker.remove(tick);
@@ -378,9 +394,6 @@ const BROWSE_PATHS = [
   ROUTES.LIBRARY_LESSON,
 ];
 
-/** The session cookie has no change event; a sign-in or sign-out changes authMode, which re-renders. */
-const noSubscribe = () => () => {};
-
 /**
  * The site header, one layout on every library page and the landing: a notice strip across
  * the top, then a rounded bar on the page's 6xl column, 64px tall on phones and 80px from md.
@@ -408,16 +421,10 @@ export function Header() {
     className: `rounded-full px-5 py-2 text-[15px] transition-colors ${on ? "bg-[var(--lp-ink)] text-white" : "hover:bg-current/10"} ${extra}`,
     "aria-current": on ? ("page" as const) : undefined,
   });
-  // same rule as the library header: member links only once signed in (verified library parent or portal parent)
-  const { authMode } = useLibrary();
-  // read on the client only (the server render says signed out), so the first paint matches
-  const signedIn = useSyncExternalStore(
-    noSubscribe,
-    () =>
-      authMode === "portal" ||
-      (authMode === "library" && (readLibrarySessionCookie()?.emailVerified ?? false)),
-    () => false
-  );
+  // member links only once the backend has confirmed a verified parent's session;
+  // while that check runs, the account links are left out instead of guessed
+  const { status } = useLibrary();
+  const signedIn = status === "signedIn";
   const logout = useLibraryAuthStore((s) => s.logout);
   const queryClient = useQueryClient();
   const setActiveChild = useActiveChildStore((s) => s.setChildId);
@@ -469,7 +476,8 @@ export function Header() {
         {/* three columns, so the wordmark stays in the middle whatever sits either side */}
         <div className="relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 md:h-20">
           <nav className="col-start-1 row-start-1 hidden gap-1 justify-self-start text-sm font-extrabold md:flex">
-            {signedIn ? (
+            {status !== "signedOut" ? (
+              // signed in (or still checking): no Home, the landing is for visitors
               <Link href={ROUTES.LIBRARY_BROWSE} {...navPill(here === "browse")}>
                 Browse
               </Link>
@@ -485,7 +493,7 @@ export function Header() {
             )}
           </nav>
           <Link
-            href={ROUTES.LIBRARY}
+            href={signedIn ? ROUTES.LIBRARY_BROWSE : ROUTES.LIBRARY}
             className="lp-logo col-start-2 row-start-1 shrink-0 justify-self-center text-[1.35rem] min-[400px]:text-[1.5rem] md:text-[2rem]"
             aria-label="Handwith home"
           >
@@ -522,6 +530,9 @@ export function Header() {
                   </svg>
                 </button>
               </>
+            ) : status === "checking" ? (
+              // same height as the buttons, so nothing shifts when the real links arrive
+              <span aria-hidden className="h-9 sm:h-11" />
             ) : (
               <>
                 <Link href={ROUTES.LIBRARY_LOGIN} className="hidden text-[15px] sm:inline">

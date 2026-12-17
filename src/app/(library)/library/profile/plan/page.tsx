@@ -29,8 +29,8 @@ export default function LibraryProfilePlanPage() {
     );
   }
 
-  const tier = libraryUser?.tier ?? session?.tier ?? (authMode === "portal" ? "PREMIUM" : "FREE");
-  const isPremium = tier === "PREMIUM" || authMode === "portal";
+  const tier = libraryUser?.tier ?? session?.tier ?? "FREE";
+  const isPremium = tier === "PREMIUM";
   const yours: Plan = isPremium ? "premium" : "free";
 
   return (
@@ -104,9 +104,7 @@ export default function LibraryProfilePlanPage() {
       </div>
       <p className="text-lib-ink/70 flex items-start gap-2 px-1 text-xs">
         <Mail aria-hidden className="mt-px h-3.5 w-3.5 flex-none" />
-        {authMode === "portal"
-          ? "Premium comes with your therapy centre account. Billing and self-serve upgrades are not available yet."
-          : "Billing and self-serve upgrades are not available yet. Handwith support changes plans."}
+        Billing and self-serve upgrades are not available yet. Handwith support changes plans.
       </p>
     </div>
   );
@@ -121,7 +119,7 @@ const PLANS: { id: Plan; label: string }[] = [
 
 /** true = included, false = not included, a string = how much. */
 const ROWS: { label: string; free: boolean | string; premium: boolean | string }[] = [
-  { label: "Free lessons and games", free: true, premium: true },
+  { label: "Introductory lessons in every course", free: true, premium: true },
   { label: "Premium lessons in every game", free: false, premium: true },
   { label: "Child profiles", free: "1", premium: "Up to 5" },
   { label: "Play history", free: "Last 7 days", premium: "Full history" },

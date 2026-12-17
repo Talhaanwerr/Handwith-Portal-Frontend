@@ -5,7 +5,6 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "@/constants";
 import { libraryApi } from "../../api";
-import { CATEGORY_LABELS, labelOrRaw } from "../../labels";
 import { orderedLessons, readTitleCopy, titleTagGroups } from "../../title-content";
 import { useLessonLaunch } from "../../use-lesson-launch";
 import { parseYoutubeVideoId } from "../../youtube";
@@ -74,9 +73,10 @@ export function GameTitleView({ id }: { id: string }) {
   if (titleQuery.isError || !title || !view) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-        <p className="font-heading text-lib-ink text-xl font-semibold">Game not found.</p>
-        <Link href={ROUTES.LIBRARY_TITLE} className={libButton("secondary", "sm")}>
-          Back to games
+        <meta name="robots" content="noindex" />
+        <h1 className="font-heading text-lib-ink text-xl font-semibold">Course not found.</h1>
+        <Link href={ROUTES.LIBRARY_BROWSE} className={libButton("secondary", "sm")}>
+          Browse all lessons
         </Link>
       </div>
     );
@@ -84,19 +84,7 @@ export function GameTitleView({ id }: { id: string }) {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <nav
-        aria-label="Breadcrumb"
-        className="text-lib-ink/70 flex flex-wrap items-center gap-2 text-sm font-semibold"
-      >
-        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-orange-ink">
-          Games
-        </Link>
-        <span aria-hidden>/</span>
-        <span>{title.categoryLabel || labelOrRaw(CATEGORY_LABELS, title.category)}</span>
-        <span aria-hidden>/</span>
-        <span className="text-lib-ink">{title.name}</span>
-      </nav>
-
+      {/* no breadcrumb: "Back to games" sits above the page (LibraryShell) */}
       <TitleHero
         title={title}
         lines={view.lines}

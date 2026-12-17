@@ -3,7 +3,7 @@ import { ApiError } from "./api-error";
 import { tokenManager } from "./token";
 import { libraryTokenManager } from "./library-token";
 import { clearLibrarySessionCookie } from "./library-session-cookie";
-import { refreshLibrarySessionOnce } from "@/features/library/refresh-library-session";
+import { refreshLibrarySession } from "@/features/library/refresh-library-session";
 import type { ApiResponse, PaginatedResponse } from "@/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -133,14 +133,21 @@ async function handleUnauthorizedRefresh(scope: RefreshScope): Promise<string> {
 
   if (!state.isRefreshing) {
     state.isRefreshing = true;
+    // the library refresh got no answer (offline, or the page is being left):
+    // fail this request but keep the sign-in, instead of logging the parent out
+    let unreachable = false;
     try {
       let newToken: string;
       if (scope === "library") {
-        const token = await refreshLibrarySessionOnce();
-        if (!token) {
+        const r = await refreshLibrarySession();
+        if (r.kind === "unreachable") {
+          unreachable = true;
+          throw new ApiError("Could not reach Handwith. Check your connection.", 503);
+        }
+        if (r.kind === "rejected") {
           throw new ApiError("Library session expired. Please sign in again.", 401);
         }
-        newToken = token;
+        newToken = r.token;
       } else {
         newToken = await refreshPortalAccessToken();
         tokenManager.setAccessToken(newToken);
@@ -150,7 +157,9 @@ async function handleUnauthorizedRefresh(scope: RefreshScope): Promise<string> {
       return newToken;
     } catch (err) {
       state.rejectQueue.forEach((cb) => cb(err));
-      if (scope === "library") {
+      if (unreachable) {
+        // nothing to clear: the session may still be fine
+      } else if (scope === "library") {
         libraryTokenManager.clearAll();
         clearLibrarySessionCookie();
         if (typeof window !== "undefined") {

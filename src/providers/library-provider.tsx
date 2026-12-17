@@ -1,22 +1,26 @@
 "use client";
 
-import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { useAuthStore } from "@/store/auth-store";
-import { useLibraryAuthStore } from "@/features/library/auth-store";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { useLibraryAuthStore, type LibraryAuthStatus } from "@/features/library/auth-store";
 
-export type LibraryAuthMode = "anonymous" | "portal" | "library";
+/**
+ * Who is using the Library. Only a Library (parent) account counts: staff signed
+ * in to the therapy portal browse it as visitors, because every parent feature
+ * (children, play history, reports) needs a Library account.
+ */
+export type LibraryAuthMode = "anonymous" | "library";
 
 interface LibraryContextValue {
   /** True when serving from library.* host (standalone chrome). */
   isStandalone: boolean;
-  /** Portal user is logged in (therapy-center parent / staff). */
-  hasPortalSession: boolean;
   /**
    * Library-only session cookie present (set on library login/register).
    * Checked client-side via document.cookie for UX only.
    */
   hasLibrarySession: boolean;
   authMode: LibraryAuthMode;
+  /** The confirmed state: use this for anything a signed-out visitor must not see. */
+  status: LibraryAuthStatus;
 }
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
@@ -33,27 +37,30 @@ export function LibraryProvider({
   isStandalone: boolean;
   children: ReactNode;
 }) {
-  const portalUser = useAuthStore((s) => s.user);
-  const hasPortalSession = portalUser !== null;
   const libraryUser = useLibraryAuthStore((s) => s.user);
-  // Library login/logout write or clear the cookie and then change the store user,
-  // so read the cookie again whenever that user changes. Without this, a soft
-  // navigation after login kept the header in its signed-out state until a reload.
+  const status = useLibraryAuthStore((s) => s.status);
+  const check = useLibraryAuthStore((s) => s.check);
+
+  // confirm the session with the backend once per page load
+  useEffect(() => {
+    void check();
+  }, [check]);
+
+  // Library login/logout write or clear the cookie and then change the store user
+  // or status, so read the cookie again whenever either changes. Without this, a
+  // soft navigation after login kept the header signed out until a reload.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const hasLibrarySession = useMemo(() => readHasLibrarySessionCookie(), [libraryUser]);
+  const hasLibrarySession = useMemo(() => readHasLibrarySessionCookie(), [libraryUser, status]);
 
-  const value = useMemo<LibraryContextValue>(() => {
-    let authMode: LibraryAuthMode = "anonymous";
-    if (hasPortalSession) authMode = "portal";
-    else if (hasLibrarySession) authMode = "library";
-
-    return {
+  const value = useMemo<LibraryContextValue>(
+    () => ({
       isStandalone,
-      hasPortalSession,
       hasLibrarySession,
-      authMode,
-    };
-  }, [isStandalone, hasPortalSession, hasLibrarySession]);
+      authMode: hasLibrarySession ? "library" : "anonymous",
+      status,
+    }),
+    [isStandalone, hasLibrarySession, status]
+  );
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 }

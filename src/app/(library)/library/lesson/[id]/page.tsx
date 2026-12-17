@@ -171,11 +171,13 @@ export default function LessonPlayPage({ params }: Props) {
   if (lessonQuery.isError || !lesson || !parentTitle) {
     return (
       <div className="border-lib-lilac-deep bg-lib-lilac space-y-4 rounded-3xl border-2 border-dashed py-16 text-center">
-        <p className="font-heading text-lib-ink text-xl font-semibold">
+        {/* streamed pages answer 200, so tell search engines not to index this one */}
+        <meta name="robots" content="noindex" />
+        <h1 className="font-heading text-lib-ink text-xl font-semibold">
           Lesson not found or no longer available.
-        </p>
-        <Link href={ROUTES.LIBRARY_TITLE} className={libButton("secondary", "sm")}>
-          Back to games
+        </h1>
+        <Link href={ROUTES.LIBRARY_BROWSE} className={libButton("secondary", "sm")}>
+          Browse all lessons
         </Link>
       </div>
     );
@@ -185,15 +187,11 @@ export default function LessonPlayPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
-      {/* Breadcrumb */}
+      {/* Breadcrumb: course › lesson ("Back to games" above covers the catalogue) */}
       <nav
         aria-label="Breadcrumb"
         className="text-lib-ink/70 flex flex-wrap items-center gap-2 text-sm font-semibold"
       >
-        <Link href={ROUTES.LIBRARY_TITLE} className="hover:text-lib-orange-ink">
-          Games
-        </Link>
-        <span aria-hidden>›</span>
         <Link
           href={`${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`}
           className="hover:text-lib-orange-ink"
@@ -301,7 +299,7 @@ export default function LessonPlayPage({ params }: Props) {
                 </>
               )}
             </>
-          ) : authMode === "library" || authMode === "portal" ? (
+          ) : authMode === "library" ? (
             <>
               <PlayCardHead icon="lock" title="Premium lesson" />
               <p className="text-lib-ink/80 text-sm leading-relaxed">

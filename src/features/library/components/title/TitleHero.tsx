@@ -122,7 +122,7 @@ function Figure({ value, label, first }: { value: string; label: string; first?:
  * Free. A Premium account does not see it.
  */
 function PlanCard({ premium, className }: { premium: PremiumLink; className?: string }) {
-  const freePoints = ["Lesson 1 of every game", "Saves your place"];
+  const freePoints = ["Introductory lessons free", "Saves your place"];
   const premiumPoints = ["Every lesson in the library", "Progress for each child"];
   return (
     <div

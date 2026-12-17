@@ -1,66 +1,63 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ROUTES } from "@/constants";
 import { useLibrary } from "@/providers/library-provider";
-import { useAuthStore } from "@/store/auth-store";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
-import { libraryAuthApi } from "@/features/library/auth-api";
-import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
+import { isLibraryMembersPath as isMembersPath } from "@/lib/library-routes";
 import {
   isProfileSectionPath,
   ProfileSectionLayout,
 } from "@/features/library/components/ProfileSectionLayout";
 import { SiteHeader, SiteHeaderSpacer } from "@/features/landing/SiteHeader";
+import { SiteFooter } from "@/features/landing/SiteFooter";
 import { landingFonts } from "@/features/landing/fonts";
 import Link from "next/link";
 import { useLibraryAccount } from "@/features/library/profile/child-slots";
 import { cn } from "@/lib/utils";
 
+/** A lesson or game being played: /library/lesson/{id}/play, /library/game/{id}/play. */
+const isPlayPath = (pathname: string) =>
+  /^\/library\/(lesson|game)\/[^/]+\/play\/?$/.test(pathname);
+
 /** Library chrome is always standalone — no Portal back-link (separate domain). */
 export function LibraryShell({ children }: { children: React.ReactNode }) {
-  const { authMode } = useLibrary();
+  const { authMode, status } = useLibrary();
   const pathname = usePathname();
-  const portalUser = useAuthStore((s) => s.user);
+  const router = useRouter();
   const libraryUser = useLibraryAuthStore((s) => s.user);
-  const setSession = useLibraryAuthStore((s) => s.setSession);
   const account = useLibraryAccount();
 
   const librarySession = readLibrarySessionCookie();
   const libraryEmailVerified = libraryUser?.emailVerified ?? librarySession?.emailVerified ?? false;
-  /** Member nav only after real access: portal parent, or library parent with verified email. */
-  const showMemberNav = authMode === "portal" || (authMode === "library" && libraryEmailVerified);
+  /** Member nav only for a library parent with a verified email (and not a session that just failed). */
+  const showMemberNav = authMode === "library" && libraryEmailVerified && status !== "signedOut";
   const inProfileSection = showMemberNav && isProfileSectionPath(pathname);
 
+  // Once the session check settles, put people on the right side of the door
+  // (the proxy does the same on a full page load, from the cookie alone):
+  // - signed in: the landing is for visitors, so go to Browse (not Log in or
+  //   Sign up here: the log-in form sends the parent on itself, and two
+  //   redirects would race);
+  // - the session turned out to be expired on a members' page: log in again.
   useEffect(() => {
-    if (authMode !== "library" || !libraryEmailVerified || libraryUser) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const token = await ensureLibraryAccessToken();
-        if (!token || cancelled) return;
-        const res = await libraryAuthApi.me();
-        if (cancelled || !res.data) return;
-        setSession(token, res.data);
-      } catch {
-        // Stay on cookie-only session; greeting falls back to "Signed in".
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [authMode, libraryEmailVerified, libraryUser, setSession]);
+    if (status === "signedIn" && pathname === ROUTES.LIBRARY) {
+      router.replace(ROUTES.LIBRARY_BROWSE);
+    } else if (status === "signedOut" && isMembersPath(pathname)) {
+      router.replace(`${ROUTES.LIBRARY_LOGIN}?redirect=${encodeURIComponent(pathname)}`);
+    }
+  }, [status, pathname, router]);
 
-  const firstName = libraryUser?.firstName ?? portalUser?.firstName ?? null;
-  const lastName = libraryUser?.lastName ?? portalUser?.lastName ?? "";
+  const firstName = libraryUser?.firstName ?? null;
+  const lastName = libraryUser?.lastName ?? "";
   const parentInitials = `${firstName?.charAt(0) ?? ""}${lastName.charAt(0)}`.toUpperCase() || "Me";
   // empty until the account loads; the band shows a placeholder bar meanwhile
-  const accountLoaded = Boolean(libraryUser ?? portalUser);
+  const accountLoaded = Boolean(libraryUser);
   const parentName =
     [firstName, lastName].filter(Boolean).join(" ").trim() || (accountLoaded ? "Your account" : "");
-  const parentEmail = libraryUser?.email ?? portalUser?.email ?? null;
+  const parentEmail = libraryUser?.email ?? null;
   const mainContent = inProfileSection ? (
     <ProfileSectionLayout
       parent={{
@@ -108,17 +105,19 @@ export function LibraryShell({ children }: { children: React.ReactNode }) {
           inProfileSection ? "pt-4 pb-8 md:py-10" : "py-10"
         )}
       >
+        {/* the way back sits at the top, under the header (not in the footer);
+            the lesson player has its own Back to Games */}
+        {!isPlayPath(pathname) && (
+          <Link
+            href={ROUTES.LIBRARY_BROWSE}
+            className="text-lib-ink/75 hover:text-lib-orange-ink mb-4 inline-flex items-center gap-1.5 py-1 text-sm font-extrabold transition-colors md:mb-6"
+          >
+            <span aria-hidden>←</span> Back to games
+          </Link>
+        )}
         {mainContent}
       </main>
-      {/* same footer as Browse */}
-      <footer className="border-lib-ink/8 text-lib-ink/70 border-t bg-white px-5 py-10 text-sm font-extrabold">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6">
-          <Link href={ROUTES.LIBRARY} className="inline-block py-2">
-            ← Back to home
-          </Link>
-          <p className="opacity-60">Learning games for every kind of mind.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
