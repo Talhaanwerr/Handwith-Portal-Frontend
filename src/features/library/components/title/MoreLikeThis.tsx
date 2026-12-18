@@ -86,7 +86,7 @@ export function MoreLikeThis({ title }: { title: GameTitleDetail }) {
             Picked by the tags they share with this game
           </p>
         </div>
-        <Link href={ROUTES.LIBRARY_TITLE} className={cn(libLink, "text-sm")}>
+        <Link href={ROUTES.LIBRARY_BROWSE} className={cn(libLink, "text-sm")}>
           See all
         </Link>
       </div>

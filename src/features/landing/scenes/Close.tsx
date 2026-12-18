@@ -6,6 +6,7 @@ import { EndlessHead } from "@/features/landing/scenes/EndlessHead";
 import { ROUTES } from "@/constants";
 import { COVERS } from "@/features/landing/content";
 import { Playroom, Scene } from "@/features/landing/parts";
+import { SiteFooter } from "@/features/landing/SiteFooter";
 
 /** Seven covers a row, dealt across the skills. */
 const ROWS: [typeof COVERS, typeof COVERS, typeof COVERS] = [0, 1, 2].map((r) =>
@@ -15,7 +16,7 @@ const ROWS: [typeof COVERS, typeof COVERS, typeof COVERS] = [0, 1, 2].map((r) =>
 const FAQ = [
   {
     q: "Who is it for?",
-    a: "Children from about 2 to 6, including children who learn in their own way. Every lesson has one clear task at a time and every word is spoken aloud.",
+    a: "Children from about 2 to 10, including children who learn in their own way. Every lesson has one clear task at a time and every word is spoken aloud.",
   },
   {
     q: "Do I need to download anything?",
@@ -23,7 +24,7 @@ const FAQ = [
   },
   {
     q: "Is it free?",
-    a: "You can start for free. Premium opens every lesson and the full progress history.",
+    a: "Introductory lessons are free in every course. Premium opens every lesson and the full progress history.",
   },
   {
     q: "Who makes the lessons?",
@@ -33,7 +34,7 @@ const FAQ = [
 
 /**
  * THE LIBRARY — what's inside, in one look: lessons flowing past in two
- * tilted rows (the cards wiggle and slide apart as you scroll), the six skill
+ * tilted rows (the cards wiggle and slide apart as you scroll), the five skill
  * areas, and the way in. Then a plain FAQ and footer.
  */
 export function Close() {
@@ -45,6 +46,7 @@ export function Close() {
 
       {/* questions, with two friends keeping watch */}
       <section
+        id="faq"
         data-fx-zone
         className="lp-cream-neon relative isolate overflow-hidden bg-[var(--lp-blush)] px-5 pt-28 pb-32"
       >
@@ -89,7 +91,7 @@ export function Close() {
             Ready to play?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-xl font-bold opacity-90">
-            Five friends, six skills and over 200 lessons are waiting.
+            Five friends, five skills and over 200 lessons are waiting.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href={ROUTES.LIBRARY_REGISTER} className="lp-btn lp-btn--white">
@@ -115,25 +117,7 @@ export function Close() {
           </div>
         </section>
 
-        <footer className="bg-[var(--lp-ink)] px-5 py-10 text-white">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 text-sm font-extrabold">
-            <p className="lp-logo text-2xl">Handwith</p>
-            <div className="flex gap-6">
-              <Link href={ROUTES.LIBRARY_BROWSE} className="hover:text-[var(--lp-sun)]">
-                Lessons
-              </Link>
-              <Link href={ROUTES.LIBRARY_REGISTER} className="hover:text-[var(--lp-sun)]">
-                Start free
-              </Link>
-              <Link href={ROUTES.LIBRARY_LOGIN} className="hover:text-[var(--lp-sun)]">
-                Log in
-              </Link>
-            </div>
-            <p className="opacity-60">
-              © {new Date().getFullYear()} Handwith. Learning games for every kind of mind.
-            </p>
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     </>
   );

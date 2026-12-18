@@ -178,7 +178,7 @@ function Growing() {
           />
         ))}
       </div>
-      <div className="mt-4 grid grid-cols-6 gap-2">
+      <div className="mt-4 grid grid-cols-5 gap-2">
         {SKILLS.map((s, i) => (
           <div key={s.id} className="h-2 overflow-hidden rounded-full bg-[#E7EDEC]">
             <motion.div

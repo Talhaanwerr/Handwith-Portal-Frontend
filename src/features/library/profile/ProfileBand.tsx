@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Plus } from "lucide-react";
 import { ROUTES } from "@/constants";
-import { cn } from "@/lib/utils";
 import { useActiveChild } from "@/features/library/active-child";
 import { isProfileTabActive, PROFILE_TABS } from "@/features/library/components/ProfileSubNav";
 import { Avatar, PARENT_TINT } from "@/features/library/profile/Avatar";
@@ -16,6 +15,7 @@ import {
   type ChildSlots,
 } from "@/features/library/profile/child-slots";
 import { initialOf } from "@/features/library/profile/format";
+import { LibMenuSelect } from "@/features/library/components/LibMenuSelect";
 
 export type ProfileParent = {
   name: string;
@@ -24,8 +24,6 @@ export type ProfileParent = {
   tier: "FREE" | "PREMIUM";
   verified: boolean;
 };
-
-const ADD_CHILD = "__add-child";
 
 /**
  * The top of every profile tab, inside the white profile container. From md up: the parent
@@ -116,8 +114,7 @@ type Kid = ReturnType<typeof useActiveChild>["kids"][number];
 
 /**
  * The "Viewing" chip: the open child's initial and name. With more than one child (or room
- * to add one) it is a native select underneath, so it works the same with touch, mouse and
- * keyboard.
+ * to add one) it opens the Library's own dropdown (LibMenuSelect), not the browser's list.
  */
 function ViewingPicker({
   kids,
@@ -148,15 +145,8 @@ function ViewingPicker({
     ) : null;
   }
   const switchable = kids.length > 1 || canAdd;
-  return (
-    <label
-      className={cn(
-        "bg-lib-wash text-lib-ink relative flex min-w-0 items-center gap-2.5 rounded-full py-1.5 pl-1.5 text-sm",
-        switchable
-          ? "focus-within:outline-lib-violet hover:bg-lib-lilac pr-9 transition focus-within:outline-2"
-          : "pr-4"
-      )}
-    >
+  const chip = (
+    <span className="flex min-w-0 items-center gap-2.5">
       <span
         aria-hidden
         className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full bg-white font-[700]"
@@ -167,28 +157,45 @@ function ViewingPicker({
         <span className="hidden sm:inline">Viewing </span>
         <span className="font-[700]">{active.name}</span>
       </span>
-      {switchable ? (
-        <>
-          <ChevronDown aria-hidden className="pointer-events-none absolute right-3 h-4 w-4" />
-          <select
-            aria-label="Viewing child"
-            value={active.id}
-            onChange={(e) => {
-              if (e.target.value === ADD_CHILD) onAdd();
-              else onPick(e.target.value);
-            }}
-            className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full opacity-0"
+    </span>
+  );
+  if (!switchable) {
+    return (
+      <span className="bg-lib-wash text-lib-ink flex min-w-0 items-center rounded-full py-1.5 pr-4 pl-1.5 text-sm">
+        {chip}
+      </span>
+    );
+  }
+  return (
+    <LibMenuSelect
+      label="Viewing child"
+      value={active.id}
+      options={kids.map((kid) => ({
+        value: kid.id,
+        label: kid.name,
+        lead: (
+          <span
+            aria-hidden
+            className="bg-lib-wash grid h-7 w-7 flex-none place-items-center rounded-full text-[13px] font-[700]"
           >
-            {kids.map((kid) => (
-              <option key={kid.id} value={kid.id}>
-                {kid.name}
-              </option>
-            ))}
-            {canAdd ? <option value={ADD_CHILD}>+ Add a child</option> : null}
-          </select>
-        </>
-      ) : null}
-    </label>
+            {initialOf(kid.name)}
+          </span>
+        ),
+      }))}
+      onChange={onPick}
+      action={canAdd ? { label: "Add a child", onSelect: onAdd } : undefined}
+    >
+      <button
+        type="button"
+        className="bg-lib-wash text-lib-ink hover:bg-lib-lilac focus-visible:outline-lib-violet data-[state=open]:bg-lib-lilac flex min-w-0 items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm transition-colors focus-visible:outline-2"
+      >
+        {chip}
+        <ChevronDown
+          aria-hidden
+          className="h-4 w-4 flex-none transition-transform duration-200 [[data-state=open]>&]:rotate-180"
+        />
+      </button>
+    </LibMenuSelect>
   );
 }
 

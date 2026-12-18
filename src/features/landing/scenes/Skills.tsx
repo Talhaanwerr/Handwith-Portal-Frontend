@@ -9,7 +9,7 @@ import { Cover, Scene } from "@/features/landing/parts";
 import { useMotionOK } from "@/features/landing/motion";
 
 /**
- * SIX WAYS TO GROW — the skill areas, as Bimi Boo lists theirs, but alive:
+ * FIVE WAYS TO GROW — the skill areas, as Bimi Boo lists theirs, but alive:
  * the tiles drop in one by one with a bounce, each icon bobs, and pointing at
  * a tile fans three of its games up out of it.
  */
@@ -35,14 +35,15 @@ function SkillsBody() {
         <p className="lp-eyebrow" style={{ color: "var(--lp-violet)" }}>
           Building early skills
         </p>
-        <h2 className="lp-display mt-3 text-[clamp(2.8rem,7vw,6rem)]">Six ways to grow.</h2>
+        <h2 className="lp-display mt-3 text-[clamp(2.8rem,7vw,6rem)]">Five ways to grow.</h2>
         <p className="mx-auto mt-4 max-w-xl text-lg font-semibold opacity-75">
-          Every game belongs to one of six skill areas, with one clear task at a time, so each child
-          can practise at their own pace.
+          Every game belongs to one of five skill areas, with one clear task at a time, so each
+          child can practise at their own pace.
         </p>
       </motion.div>
 
-      <div className="mt-[clamp(48px,7vh,80px)] grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* five tiles: 3 + 2 on desktop and 2 + 2 + 1 on tablets, the short row centred */}
+      <div className="mt-[clamp(48px,7vh,80px)] grid gap-6 sm:grid-cols-4 lg:grid-cols-6 sm:[&>*]:col-span-2 lg:[&>*:nth-child(4)]:col-start-2 sm:[&>*:nth-child(5)]:col-start-2 lg:[&>*:nth-child(5)]:col-start-auto">
         {SKILLS.map((s, i) => (
           <SkillTile key={s.id} skill={s} i={i} ok={ok} />
         ))}

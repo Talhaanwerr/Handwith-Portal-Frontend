@@ -93,7 +93,9 @@ function LessonPlayContent() {
   const { launch, canPlay, startingId, childPicker } = useLessonLaunch();
   const short = useMediaQuery(SHORT_SCREEN);
   const smUp = useMediaQuery(SM_UP);
-  const gameHref = parentTitle ? `${ROUTES.LIBRARY_TITLE}/${parentTitle.id}` : ROUTES.LIBRARY_TITLE;
+  const gameHref = parentTitle
+    ? `${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`
+    : ROUTES.LIBRARY_BROWSE;
 
   // each play times itself from when it starts
   useEffect(() => {
@@ -204,10 +206,11 @@ function LessonPlayContent() {
   if (isError || !lesson || !playable) {
     return (
       <div className="border-lib-lilac-deep bg-lib-lilac space-y-4 rounded-3xl border-2 border-dashed py-16 text-center">
-        <p className="font-heading text-lib-ink text-xl font-semibold">
+        <meta name="robots" content="noindex" />
+        <h1 className="font-heading text-lib-ink text-xl font-semibold">
           Could not load this lesson.
-        </p>
-        <Link href={ROUTES.LIBRARY_TITLE} className={libButton("secondary", "sm")}>
+        </h1>
+        <Link href={ROUTES.LIBRARY_BROWSE} className={libButton("secondary", "sm")}>
           Back to games
         </Link>
       </div>

@@ -16,7 +16,7 @@ const STEPS = [
   {
     key: "skills",
     title: "Watch skills grow.",
-    text: "Progress in each of the six skill areas, filling up as they play.",
+    text: "Progress in each of the five skill areas, filling up as they play.",
   },
   {
     key: "next",
@@ -27,7 +27,7 @@ const STEPS = [
 type StepKey = (typeof STEPS)[number]["key"];
 
 const WEEK = [12, 18, 9, 22, 16, 25, 14];
-const SKILL_FILL = [0.72, 0.58, 0.81, 0.46, 0.64, 0.38];
+const SKILL_FILL = [0.72, 0.58, 0.46, 0.64, 0.38];
 const RECENT = [
   { id: "number-train", name: "Number Train", stars: 3 },
   { id: "rhyme-families", name: "Rhyme Houses", stars: 2 },
@@ -205,13 +205,11 @@ function ParentsStage({ p, pinned }: { p: MotionValue<number>; pinned: boolean }
                 {/* skills */}
                 <Panel lit={lit("skills")} className="mt-3">
                   <p className="text-sm font-extrabold">Skills</p>
-                  <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-6">
+                  <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-5">
                     {SKILLS.map((s, i) => (
                       <div key={s.id} className="flex flex-col items-center gap-1.5 text-center">
                         <Ring fill={lit("skills") ? SKILL_FILL[i] : 0.12} color={s.color} />
-                        <span className="text-[10px] leading-tight font-extrabold">
-                          {s.title.split(" ")[0]}
-                        </span>
+                        <span className="text-[10px] leading-tight font-extrabold">{s.title}</span>
                       </div>
                     ))}
                   </div>

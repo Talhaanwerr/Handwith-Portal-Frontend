@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "@/constants";
 import { useLibrary } from "@/providers/library-provider";
-import { useAuthStore } from "@/store/auth-store";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
 import { libraryAuthApi, type LibraryMeUser } from "@/features/library/auth-api";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
@@ -26,7 +25,6 @@ import {
 import { cn } from "@/lib/utils";
 import {
   Check,
-  KeyRound,
   Loader2,
   Mail,
   MailCheck,
@@ -39,7 +37,6 @@ import {
 export default function LibraryProfileAccountPage() {
   const { authMode } = useLibrary();
   const { kids } = useActiveChild(authMode !== "anonymous");
-  const portalUser = useAuthStore((s) => s.user);
   const libraryUser = useLibraryAuthStore((s) => s.user);
   const setSession = useLibraryAuthStore((s) => s.setSession);
   const session = readLibrarySessionCookie();
@@ -82,12 +79,11 @@ export default function LibraryProfileAccountPage() {
 
   const meFromApi = meQuery.data?.data;
   const me = meFromApi ?? libraryUser;
-  const email = me?.email ?? portalUser?.email ?? "—";
-  const firstName = me?.firstName ?? portalUser?.firstName ?? "";
-  const lastName = me?.lastName ?? portalUser?.lastName ?? "";
-  const tier = me?.tier ?? session?.tier ?? (authMode === "portal" ? "PREMIUM" : "FREE");
-  const verified =
-    authMode === "portal" ? true : (me?.emailVerified ?? session?.emailVerified ?? false);
+  const email = me?.email ?? "—";
+  const firstName = me?.firstName ?? "";
+  const lastName = me?.lastName ?? "";
+  const tier = me?.tier ?? session?.tier ?? "FREE";
+  const verified = me?.emailVerified ?? session?.emailVerified ?? false;
   const childCount: number | null =
     meFromApi && typeof (meFromApi as LibraryMeUser).childCount === "number"
       ? (meFromApi as LibraryMeUser).childCount
@@ -110,11 +106,6 @@ export default function LibraryProfileAccountPage() {
               value={[firstName, lastName].filter(Boolean).join(" ") || "—"}
             />
             <Row icon={Mail} label="Email" value={email} />
-            <Row
-              icon={KeyRound}
-              label="Sign-in"
-              value={authMode === "portal" ? "Therapy centre account (portal)" : "Library account"}
-            />
           </dl>
         </section>
 

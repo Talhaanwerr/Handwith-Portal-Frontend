@@ -6,7 +6,7 @@ import { useState } from "react";
 import { skillOf, type SkillId } from "@/features/landing/content";
 import { Scene, Playroom } from "@/features/landing/parts";
 
-/** The children who host each skill. Sami (Our World) is still to be drawn. */
+/** The children who host each of the five skills (one friend each). */
 const FRIENDS: { name: string; skill: SkillId; line: string; game: string; photo?: string }[] = [
   {
     name: "Ayaan",
@@ -23,12 +23,6 @@ const FRIENDS: { name: string; skill: SkillId; line: string; game: string; photo
     photo: "letter-tracing.jpg",
   },
   {
-    name: "Leo",
-    skill: "sounds",
-    line: "Leo hums all day and always finds the word that rhymes.",
-    game: "rhyme-families",
-  },
-  {
     name: "Mei",
     skill: "thinking",
     line: "Mei loves a puzzle and knows where every piece belongs.",
@@ -39,6 +33,12 @@ const FRIENDS: { name: string; skill: SkillId; line: string; game: string; photo
     skill: "art",
     line: "Amara paints with every colour and never stays inside the lines.",
     game: "magic-fill-splash",
+  },
+  {
+    name: "Leo",
+    skill: "world",
+    line: "Leo wants to know about everything: boats, birds, the sea and the sky.",
+    game: "our-world-sea",
   },
 ];
 
