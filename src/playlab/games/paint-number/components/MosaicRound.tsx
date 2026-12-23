@@ -12,7 +12,7 @@ import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit"
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { OUTLINE_INK } from "@shared/art/paintColors";
 import { PaintPots } from "@shared/kits/paint-studio/components/PaintPots";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { CampWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { MODULES, PICK_FIRST, PROMPT, TRY_AGAIN } from "@games/paint-number/constants/game";
 import {
   CELL,
@@ -285,7 +285,7 @@ export function MosaicRound({ round, title, onDone, onMiss, onHome, onExitPortal
     <NgStage
       stageRef={stageRef}
       playClass="ps-play ps-play--mosaic ps-play--studio"
-      world={<StudioWorld />}
+      world={<CampWorld />}
       round={round}
       solved={solved}
       say={say(lineText(line, clipText))}

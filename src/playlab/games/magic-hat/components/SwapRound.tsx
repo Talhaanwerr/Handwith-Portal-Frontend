@@ -14,7 +14,7 @@ import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, type Word } from "@shared/art/rhyme/words";
 import { slideBack } from "@shared/utils/slideBack";
-import { MhtWorld } from "@games/magic-hat/components/MhtWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { HatArt } from "@games/magic-hat/components/HatArt";
 import { useHandPath } from "@shared/hooks/useHandPath";
 import {
@@ -216,7 +216,7 @@ export function SwapRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     <NgStage
       stageRef={stageRef}
       playClass={`mht-play ${family ? "mht-play--family" : ""}`}
-      world={<MhtWorld />}
+      world={<TotWorld scene="party" />}
       round={round}
       solved={solved}
       say={say(line)}

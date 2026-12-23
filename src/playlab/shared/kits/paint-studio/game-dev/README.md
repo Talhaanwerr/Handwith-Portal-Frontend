@@ -298,8 +298,6 @@ Keep these in sync:
 - **`boxOf` measures loosely.** `shapes.ts` `path()` takes the box from every number in the
   path, control points included (the same as magic-colours `boxOf`). The size check therefore
   measures a box that can be larger than the drawn part.
-- **`PsWorlds` depends on magic-colours CSS.** It needs `.mgc-game` and its `--mgc-floor` /
-  `--mgc-road` variables. A rename in `magic-colours.css` breaks "Bring It Alive".
 - **Keyboard taps have no real point.** `pointIn` returns `p.at` when `e.detail === 0`
   (a keyboard press).
 

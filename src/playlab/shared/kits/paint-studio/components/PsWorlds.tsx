@@ -1,42 +1,48 @@
 "use client";
 
 import { memo, type ComponentType } from "react";
-import { PlayroomWorld, ParkWorld } from "@shared/worlds/NgWorlds";
-import { SeaWorld, SkyWorld } from "@shared/kits/magic-colours/components/McWorlds";
-import { SpaceWorld } from "@shared/worlds/RocketParts";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import type { Scene } from "@shared/kits/paint-studio/constants/pictures";
 
 /**
- * PAINT STUDIO'S WORLDS — every backdrop is one the portal already ships:
- *   • the studio — Jigsaw Fun's playroom (puzzle-paper wall, wooden table):
- *                  Magic Fill and Paint by Number paint on its table;
- *   • the scenes — Paint My Ride's sea and sky and Count & Match's park, where
- *                  a finished animal comes alive (Bring It Alive);
- *   • the night  — Rocket Countdown's space: Glow Studio's dark board.
+ * PAINT STUDIO'S WORLDS — the toddler series' painted scenes, reused:
+ *   • the studio — the living room: every lesson paints on its easel there;
+ *   • the scenes — where a finished animal comes alive (Bring It Alive,
+ *                  Rainbow Brush): the park, for the sky and the park, and
+ *                  Paint My Ride's drawn sea (no painted scene has water);
+ *   • the night  — the night sky: Glow Studio's dark board.
  */
 
 export const StudioWorld = memo(function StudioWorld() {
-  return <PlayroomWorld />;
+  return <TotWorld scene="living" />;
+});
+
+/** The door game's painted hallway — the brush games' room. */
+export const HallWorld = memo(function HallWorld() {
+  return <TotWorld scene="hall" />;
+});
+
+/** The painted mountain camp — Magic Fill's and Paint by Number's. */
+export const CampWorld = memo(function CampWorld() {
+  return <TotWorld scene="camp" />;
 });
 
 export const NightWorld = memo(function NightWorld() {
-  return <SpaceWorld />;
+  return <TotWorld scene="night" />;
 });
 
-/** Where each animal lives. The magic-colours worlds are drawn in its own
- *  `.mgc-game` units, so they are wrapped in that class. */
-function inMgc(World: ComponentType) {
-  return memo(function MgcScene() {
-    return (
-      <div className="mgc-game ps-scene">
-        <World />
-      </div>
-    );
-  });
-}
+const ParkScene = memo(function ParkScene() {
+  return <TotWorld scene="park" />;
+});
 
+/** The sea animals' painted harbour. */
+const SeaScene = memo(function SeaScene() {
+  return <TotWorld scene="harbour" />;
+});
+
+/** Where each animal lives. */
 export const SCENE_WORLD: Readonly<Record<Scene, ComponentType>> = {
-  sea: inMgc(SeaWorld),
-  sky: inMgc(SkyWorld),
-  park: ParkWorld,
+  sea: SeaScene,
+  sky: ParkScene,
+  park: ParkScene,
 };

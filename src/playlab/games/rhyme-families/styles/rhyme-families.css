@@ -5,7 +5,7 @@
  * units; sideways and upright phones at the bottom.
  */
 
-/* ─── Rhyme Street ─────────────────────────────────────────────────────── */
+/* ─── Rhyme Street (now only Sticker Studio's: this game is on the park) ─ */
 .ryh-world {
   position: absolute;
   inset: 0;
@@ -160,7 +160,7 @@
 }
 
 /* ─── The report card: the street dims behind it ───────────────────────── */
-.ryh-game .ng-done .ryh-world::after {
+.ryh-game .ng-done .tw-world::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -222,4 +222,15 @@
   .ryh-board {
     gap: 9cqh;
   }
+}
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* the houses stand on one see-through white board, so the busy park never
+   mixes with them */
+.tot-wood .ryh-houses {
+  padding: 2.4cqh 2.4cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

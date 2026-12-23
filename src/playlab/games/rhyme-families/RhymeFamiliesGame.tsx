@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/rhyme-families/constants/rounds";
-import { RyhWorld } from "@shared/worlds/RyhWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/rhyme-families/components/RyhMini";
 import { HousesRound } from "@games/rhyme-families/components/HousesRound";
 
@@ -29,12 +29,14 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * RHYME HOUSES — the third rung of hearing rhyme: word families. Each house
  * holds one family (the cat house: hat, rat); the child takes each picture
  * that comes up the path to the house it rhymes with. Rhyme Time's words and
- * pictures, Count & Match's shell in its guided layout, one module.
+ * pictures, Count & Match's shell in its guided layout, one module, on the
+ * painted park.
  */
 export function RhymeFamiliesGame() {
   const store = useRhymeFamiliesStore();
   return (
-    <div className="apa-game ryh-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game ryh-game tot-wood">
       <NgShell
         title="Rhyme Houses"
         guided
@@ -46,7 +48,7 @@ export function RhymeFamiliesGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<RyhWorld />}
+        world={<TotWorld scene="park" />}
       />
     </div>
   );

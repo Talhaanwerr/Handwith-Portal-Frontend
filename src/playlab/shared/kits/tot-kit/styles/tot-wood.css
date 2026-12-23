@@ -1,0 +1,255 @@
+/* TOT WOOD — the toddler card skin: the six toddler series (Feed Me, Big
+   and Small, Goes Together, Peek-a-Boo, Make It, Our World) and the games on
+   the same painted rooms (First Words, Look & Compare, Measure It, Sort &
+   Spot, Sticker Studio, Try It). Only under `.tot-wood`, which only those put
+   on: every other game on the same shell keeps its look.
+   Colour rims: every card keeps a plain white face (the picture always sits
+   on white) inside a thick, soft-coloured rim with a matching deeper edge
+   below. Chosen for neurodivergent children: clear edges and calm, mid-tone
+   colours, one flat colour per card, no gloss, shimmer or rainbow. Cards take
+   turns through four colours (blue, coral, sunflower, green) so neighbours
+   never match. */
+
+.tot-wood {
+  --tw-ring: max(4px, 0.9cqh);
+  --tc: #7cb8f0;
+  --te: #4f93d4;
+  --tw-edge: #4f93d4;
+  --tw-ink: #2f5f9e;
+  --tw-face: linear-gradient(#ffffff, #ffffff) padding-box;
+  --tw-wood: linear-gradient(#7cb8f0, #7cb8f0) border-box;
+  --tw-green:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 60%)
+      padding-box,
+    linear-gradient(180deg, #8ef0a8 0%, #4fd17a 55%, #2fae5c 100%) padding-box;
+  --tw-drop: 0 2cqh 2.6cqh rgb(50 50 100 / 0.16);
+}
+
+/* ─── The painted scene ────────────────────────────────────────────────── */
+.tw-world {
+  position: absolute;
+  inset: 0;
+  background: #cdefff;
+}
+.tw-world picture,
+.tw-world img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tw-world img {
+  object-fit: cover;
+}
+
+/* ─── Cards: a picture on white in a soft-coloured rim ─────────────────── */
+.tot-wood .tot-card,
+.tot-wood .owd-card,
+.tot-wood .owd-mini-card,
+.tot-wood .mki-pot,
+.tot-wood .ng-mode,
+.tot-wood .ng-done-card,
+.tot-wood .wl-card,
+.tot-wood .stk-card {
+  border: var(--tw-ring) solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(var(--tc), var(--tc)) border-box;
+  box-shadow:
+    0 1.1cqh 0 var(--te),
+    var(--tw-drop);
+}
+/* four calm colours in turn: blue, coral, sunflower, green. A card that
+   sits straight in its row is counted itself; a card inside a slot takes the
+   colour its slot is given (the colour is inherited through any wrappers). */
+.tot-wood :is(.owd-mini-card, .mki-pot, .ng-mode):nth-child(4n + 2),
+.tot-wood :is(.tot-slot, .owd-slot, .wl-card-slot, .stk-slot):nth-child(4n + 2) {
+  --tc: #ff9d8a;
+  --te: #e0705c;
+}
+.tot-wood :is(.owd-mini-card, .mki-pot, .ng-mode):nth-child(4n + 3),
+.tot-wood :is(.tot-slot, .owd-slot, .wl-card-slot, .stk-slot):nth-child(4n + 3) {
+  --tc: #ffcd57;
+  --te: #e0a52a;
+}
+.tot-wood :is(.owd-mini-card, .mki-pot, .ng-mode):nth-child(4n + 4),
+.tot-wood :is(.tot-slot, .owd-slot, .wl-card-slot, .stk-slot):nth-child(4n + 4) {
+  --tc: #74d0a0;
+  --te: #3fa877;
+}
+.tot-wood .tot-card.is-found,
+.tot-wood .owd-card.is-found,
+.tot-wood .mki-pot.is-picked {
+  border-color: transparent;
+  box-shadow:
+    0 1.1cqh 0 var(--te),
+    0 0 0 1.1cqh #ffd84a,
+    0 0 4cqh 1cqh rgb(255 216 74 / 0.75);
+}
+.tot-wood .ng-mode-pic {
+  background: rgb(255 255 255 / 0.6);
+}
+.tot-wood .ng-mode-name,
+.tot-wood .ng-done-title {
+  color: var(--tw-ink);
+}
+
+/* who Peek-a-Boo asks for: the animal on its own, no round badge round it,
+   standing on the white board with a soft shadow */
+.tot-wood .pkb-want {
+  width: calc(var(--pkb-spot) * 0.6);
+  height: calc(var(--pkb-spot) * 0.6);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.tot-wood .pkb-want img {
+  filter: drop-shadow(0 0.8cqh 0.9cqh rgb(50 50 100 / 0.22));
+}
+@container ng (orientation: portrait) {
+  .tot-wood .pkb-want {
+    width: 30cqw;
+    height: 30cqw;
+  }
+}
+/* round badge: Our World's question */
+.tot-wood .owd-ask {
+  border: var(--tw-ring) solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(var(--tc), var(--tc)) border-box;
+  box-shadow:
+    0 1cqh 0 var(--tw-edge),
+    var(--tw-drop);
+}
+
+/* ─── Chrome: the title, the star line, the pills ──────────────────────── */
+.tot-wood .ng-title-plate,
+.tot-wood .ng-trail,
+.tot-wood .pl-guidebar {
+  border: var(--tw-ring) solid transparent;
+  background: var(--tw-face), var(--tw-wood);
+  box-shadow:
+    0 0.8cqh 0 var(--tw-edge),
+    0 1.6cqh 2.2cqh rgb(50 50 100 / 0.14);
+}
+.tot-wood .ng-title,
+.tot-wood .pl-guidebar-text {
+  color: var(--tw-ink);
+}
+.tot-wood .pl-guidebar-progress + .pl-guidebar-text {
+  border-left-color: rgb(47 95 158 / 0.25);
+}
+.tot-wood .ng-leave,
+.tot-wood .ng-done-btn,
+.tot-wood .ng-break-btn--back {
+  border: max(3px, 0.6cqh) solid transparent;
+  background: var(--tw-face), var(--tw-wood);
+  color: var(--tw-ink);
+  box-shadow:
+    0 0.7cqh 0 var(--tw-edge),
+    0 1.2cqh 1.8cqh rgb(50 50 100 / 0.16);
+}
+.tot-wood .ng-solo-btn,
+.tot-wood .ng-done-btn--go,
+.tot-wood .ng-break-btn--go {
+  border: max(3px, 0.7cqh) solid transparent;
+  background: var(--tw-green), var(--tw-wood);
+  color: #ffffff;
+  text-shadow: 0 0.4cqh 0 rgb(20 100 50 / 0.45);
+  box-shadow:
+    0 0.9cqh 0 #2a9a52,
+    0 1.6cqh 2.2cqh rgb(50 50 100 / 0.16);
+}
+.tot-wood .ng-teacher-slot .dc-teacher-says {
+  background: #ffffff;
+  color: var(--tw-ink);
+  box-shadow:
+    0 0 0 max(3px, 0.6cqh) #7cb8f0,
+    0 1.2cqh 1.8cqh rgb(50 50 100 / 0.16);
+}
+.tot-wood .ng-teacher-slot .dc-teacher-says::after {
+  border-top-color: #7cb8f0;
+}
+
+/* ─── A real animal photo, standing on the scene, in a white frame ─────── */
+.tot-wood .tot-photo-box {
+  object-fit: cover;
+  border: var(--tw-ring) solid transparent;
+  border-radius: 18%;
+  background: var(--tw-wood);
+  box-shadow:
+    0 1cqh 0 var(--tw-edge),
+    var(--tw-drop);
+}
+/* a cut-out photo: the whole animal shows, on white */
+.tot-wood .tot-photo-box.tot-photo-cut {
+  object-fit: contain;
+  padding: 3%;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(var(--tc), var(--tc)) border-box;
+}
+/* a card holding an animal photo keeps only a thin margin, so the animal
+   fills it (a lion lying down is wide, and the usual 11-13% margin shrank it) */
+.tot-wood :is(.tot-card, .owd-card):has(img[src*="/toddler/photos/"]) {
+  padding: 4%;
+}
+.tot-wood .tot-card .tot-photo-box,
+.tot-wood .owd-card .tot-photo-box,
+.tot-wood .pkb-want .tot-photo-box,
+.tot-wood .mki-pot .tot-photo-box {
+  border: 0;
+  border-radius: 12%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* ─── One big see-through white card holding the page's cards ──────────── */
+/* so the cards never mix with a busy scene; the board shrinks to its cards
+   and stays centred in the stage. Every page has one, except where the child
+   decorates the scene itself (Make It's canvas, Sticker Studio's picture):
+   there only the tray of things to place sits on the white card. */
+.tot-wood {
+  --tw-board-bg: rgb(255 255 255 / 0.75);
+  --tw-board-rim: max(2px, 0.45cqh) solid rgb(255 255 255 / 0.95);
+  --tw-board-drop: 0 1.6cqh 4cqh rgb(50 50 100 / 0.16);
+}
+.tot-wood .owd-play:not(.mki-play) .owd-board,
+.tot-wood .wl-board {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  padding: 3.2cqh 3.2cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+.tot-wood .mki-tray,
+.tot-wood .stk-tray {
+  padding: 1.6cqh 2.4cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+/* on the white card, the words and the empty slot are in the ink colour */
+.tot-wood .gtg-plus {
+  color: var(--tw-ink);
+  text-shadow: 0 0.4cqh 0 rgb(255 255 255 / 0.8);
+}
+.tot-wood .gtg-gap {
+  border-color: rgb(47 95 158 / 0.45);
+  background: rgb(255 255 255 / 0.6);
+  color: rgb(47 95 158 / 0.7);
+  text-shadow: none;
+}
+/* Big / Small: near-black, so the word reads at a glance */
+.tot-wood .bgs-word {
+  color: #1f140c;
+  text-shadow: none;
+}

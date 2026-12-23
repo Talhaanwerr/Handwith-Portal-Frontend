@@ -39,7 +39,7 @@ export function LibraryAuthScreen() {
       flip
       title="Make an account"
       words={["Let's", "start", "playing!"]}
-      sub="Free for parents. Over 200 lessons made with therapists."
+      sub="Introductory lessons free. Over 200 lessons made with therapists."
       onSwitch={onSwitch}
     >
       <RegisterForm />

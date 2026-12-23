@@ -2,7 +2,7 @@
 
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { HallWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { MIX_ROUNDS } from "@games/mix-paint/components/MixRound";
 import { MxMini } from "@games/mix-paint/components/MxMini";
 import { MODULES, ROUND_TOTAL, STORE_KEY, TITLE, VOICE } from "@games/mix-paint/constants/game";
@@ -21,7 +21,8 @@ const useMixPaintStore = createModuleStore(
 export function MixPaintGame() {
   const store = useMixPaintStore();
   return (
-    <div className="apa-game ps-game mx-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game ps-game mx-game tot-wood">
       <NgShell
         title={TITLE}
         guided
@@ -31,7 +32,7 @@ export function MixPaintGame() {
         modules={MODULES}
         rounds={MIX_ROUNDS}
         Mini={MxMini}
-        world={<StudioWorld />}
+        world={<HallWorld />}
       />
     </div>
   );

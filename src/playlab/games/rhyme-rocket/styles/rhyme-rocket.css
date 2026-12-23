@@ -5,7 +5,7 @@
  * units; sideways and upright phones at the bottom.
  */
 
-/* ─── Deep space ───────────────────────────────────────────────────────── */
+/* ─── Deep space (now only Sticker Studio's: this game is on the night) ── */
 .rrk-world {
   position: absolute;
   inset: 0;
@@ -341,4 +341,15 @@
   .rrk-planet-slot--1 {
     margin-top: -4cqh;
   }
+}
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* the three planets float on one see-through white board, so the busy night
+   never mixes with them */
+.tot-wood .rrk-sky-row {
+  padding: 3cqh 3cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

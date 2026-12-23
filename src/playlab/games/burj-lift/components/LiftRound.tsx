@@ -28,7 +28,7 @@ import {
   BurjSpire,
   floorShape,
 } from "@shared/worlds/dubai/BurjTower";
-import { DubaiWorld } from "@shared/worlds/dubai/DubaiWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { KidArt } from "@games/burj-lift/components/KidArt";
 import {
   FloorSign,
@@ -400,7 +400,7 @@ export function LiftRoundOf({
     <NgStage
       stageRef={stageRef}
       playClass={`bjl-play bjl-play--${module}`}
-      world={<DubaiWorld time={time} />}
+      world={<TotWorld scene="dubai" />}
       round={round}
       solved={solved}
       say={say(clipText(line))}

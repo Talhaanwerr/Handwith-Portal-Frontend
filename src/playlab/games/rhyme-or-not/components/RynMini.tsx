@@ -1,6 +1,6 @@
 "use client";
 
-import { fluentSrc } from "@shared/constants/fluent3d";
+import { artSrc } from "@shared/art/painted";
 import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import type { ModuleId } from "@shared/art/rhyme/rounds";
 
@@ -15,7 +15,7 @@ export function ModuleMini({ id }: { id: ModuleId }) {
         <RhymePic word="hat" />
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="ryn-mini-thumb" src={fluentSrc("thumb") ?? ""} alt="" draggable={false} />
+      <img className="ryn-mini-thumb" src={artSrc("thumb") ?? ""} alt="" draggable={false} />
     </span>
   );
 }

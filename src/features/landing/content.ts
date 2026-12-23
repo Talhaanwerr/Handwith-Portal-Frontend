@@ -9,9 +9,12 @@ export interface CoverGame {
   skill: SkillId;
 }
 
-export type SkillId = "maths" | "reading" | "sounds" | "thinking" | "art" | "world";
+export type SkillId = "maths" | "reading" | "thinking" | "art" | "world";
 
-/** The six skill areas (the categories section), each with one accent colour. */
+/**
+ * The five skill areas (the categories section), each with one accent colour.
+ * Titles are the admin panel's category names (labels.ts CATEGORY_LABELS): keep them the same.
+ */
 export const SKILLS: {
   id: SkillId;
   title: string;
@@ -24,7 +27,7 @@ export const SKILLS: {
 }[] = [
   {
     id: "maths",
-    title: "Early Maths",
+    title: "Numbers",
     line: "Counting, numbers and first sums, with trains, rockets and toy shops.",
     icon: "keycap_10",
     color: C.violet,
@@ -33,25 +36,16 @@ export const SKILLS: {
   },
   {
     id: "reading",
-    title: "Letters & Reading",
-    line: "Letter sounds, tracing, blending and first sight words.",
+    title: "Literacy",
+    line: "Letter sounds, rhymes, tracing, blending and first sight words.",
     icon: "pen",
     color: C.orange,
     fg: C.white,
     verb: "READ",
   },
   {
-    id: "sounds",
-    title: "Rhymes & Sounds",
-    line: "Hear the rhyme, find the first sound, sing the song.",
-    icon: "drum",
-    color: C.blush,
-    fg: C.ink,
-    verb: "RHYME",
-  },
-  {
     id: "thinking",
-    title: "Sorting & Thinking",
+    title: "Thinking Skills",
     line: "Sort, match, spot the odd one out and solve puzzles.",
     icon: "light_bulb",
     color: C.blue,
@@ -60,7 +54,7 @@ export const SKILLS: {
   },
   {
     id: "art",
-    title: "Art & Making",
+    title: "Creativity",
     line: "Paint, trace, build and make their own pictures.",
     icon: "paintbrush",
     color: C.glacier,
@@ -69,7 +63,7 @@ export const SKILLS: {
   },
   {
     id: "world",
-    title: "Our World",
+    title: "The World Around Me",
     line: "Animals, homes, the sea and sky, and little experiments.",
     icon: "globe_showing_europe-africa",
     color: C.blueDeep,
@@ -92,7 +86,7 @@ export const COVERS: CoverGame[] = [
     id: "rhyme-rocket",
     title: "Rhyme Rocket",
     line: "Fly the rocket to the planet that rhymes.",
-    skill: "sounds",
+    skill: "reading",
   },
   {
     id: "letter-tracing",
@@ -134,7 +128,7 @@ export const COVERS: CoverGame[] = [
     id: "finish-song",
     title: "Finish My Song",
     line: "Pick the word that ends the bird's song.",
-    skill: "sounds",
+    skill: "reading",
   },
   {
     id: "rainbow-words-red",
@@ -184,7 +178,7 @@ export const COVERS: CoverGame[] = [
     id: "rhyme-families",
     title: "Rhyme Houses",
     line: "Take each picture to the house it rhymes with.",
-    skill: "sounds",
+    skill: "reading",
   },
   {
     id: "tiny-toy-shop",

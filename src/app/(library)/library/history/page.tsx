@@ -39,6 +39,7 @@ import {
   libSoftTitle,
 } from "@/features/library/theme";
 import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
+import { LibMenuSelect } from "@/features/library/components/LibMenuSelect";
 
 type View = "games" | "plays";
 
@@ -168,28 +169,28 @@ function HistoryInner() {
                 : ""}
             </p>
           ) : null}
-          <label className="text-lib-ink focus-within:ring-lib-violet/30 relative flex h-9 items-center gap-2 rounded-full bg-white pr-3 pl-3 text-[13px] font-[600] shadow-[0_1px_2px_rgba(60,40,140,0.06)] focus-within:ring-3 sm:h-10 sm:pl-3.5 sm:text-sm">
-            <CalendarDays aria-hidden className="text-lib-orange-ink h-4 w-4" />
-            <span className="sr-only">Date range</span>
-            <select
-              value={range}
-              onChange={(e) => {
-                setRange(e.target.value as HistoryRange);
-                setShownPlays(PLAYS_STEP);
-              }}
-              className="appearance-none bg-transparent pr-4 focus:outline-none"
+          <LibMenuSelect
+            label="Date range"
+            value={range}
+            options={HISTORY_RANGES.map((r) => ({ value: r.value, label: r.label }))}
+            onChange={(v) => {
+              setRange(v as HistoryRange);
+              setShownPlays(PLAYS_STEP);
+            }}
+          >
+            <button
+              type="button"
+              aria-label={`Date range: ${HISTORY_RANGES.find((r) => r.value === range)?.label ?? ""}`}
+              className="text-lib-ink focus-visible:ring-lib-violet/30 hover:bg-lib-wash data-[state=open]:bg-lib-wash flex h-9 items-center gap-2 rounded-full bg-white pr-3 pl-3 text-[13px] font-[600] shadow-[0_1px_2px_rgba(60,40,140,0.06)] transition-colors focus-visible:ring-3 focus-visible:outline-none sm:h-10 sm:pl-3.5 sm:text-sm"
             >
-              {HISTORY_RANGES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-            <ChevronRight
-              aria-hidden
-              className="text-lib-ink/60 pointer-events-none absolute right-2.5 h-3.5 w-3.5 rotate-90"
-            />
-          </label>
+              <CalendarDays aria-hidden className="text-lib-orange-ink h-4 w-4" />
+              {HISTORY_RANGES.find((r) => r.value === range)?.label}
+              <ChevronRight
+                aria-hidden
+                className="text-lib-ink/60 h-3.5 w-3.5 rotate-90 transition-transform duration-200 [[data-state=open]>&]:-rotate-90"
+              />
+            </button>
+          </LibMenuSelect>
         </div>
       </div>
 

@@ -15,7 +15,7 @@ import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, type Word } from "@shared/art/rhyme/words";
 import { SAY_YES } from "@shared/art/rhyme/rounds";
 import { slideBack } from "@shared/utils/slideBack";
-import { RrkWorld } from "@shared/worlds/RrkWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { RocketArt } from "@games/rhyme-rocket/components/RocketArt";
 import { useQuietHand } from "@shared/hooks/useQuietHand";
 import { BLAST, FLY, ROUNDS, answerOf } from "@games/rhyme-rocket/constants/rounds";
@@ -227,7 +227,7 @@ export function FlyRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
     <NgStage
       stageRef={stageRef}
       playClass="rrk-play"
-      world={<RrkWorld />}
+      world={<TotWorld scene="night" />}
       round={round}
       solved={solved}
       say={say(line)}

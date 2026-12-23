@@ -38,7 +38,8 @@ const ROUNDS: Record<GsModule, ComponentType<RoundProps>> = {
 export function GlowStudioGame() {
   const store = useGlowStudioStore();
   return (
-    <div className="apa-game ps-game gs-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game ps-game gs-game tot-wood">
       <NgShell
         title={TITLE}
         guided

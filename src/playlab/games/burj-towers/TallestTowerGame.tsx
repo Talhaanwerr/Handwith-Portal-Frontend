@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { DubaiWorld } from "@shared/worlds/dubai/DubaiWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { MODULES, MODULE_IDS, VOICE, type ModuleId } from "@games/burj-towers/constants/rounds";
 import { ModuleMini } from "@games/burj-towers/components/TowerMinis";
 import { TallShortRound } from "@games/burj-towers/components/TallShortRound";
@@ -25,16 +25,17 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * little polaroid in the corner. No numbers anywhere: the heights are only
  * drawn.
  *
- * Count & Match's shell (title screen, How to Play, rounds, star card); the
- * Dubai world and the towers are Burj Khalifa's art (DubaiWorld, BurjTower),
- * reused as they are. No teacher on the stage: the towers are the game.
+ * Count & Match's shell (title screen, How to Play, rounds, star card), in
+ * the painted Dubai plaza; the towers are Burj Khalifa's art (BurjTower), reused
+ * as they are. No teacher on the stage: the towers are the game.
  * Guided: every screen centred, the line in the thin bar at the top, and the
  * teaching hand showing each drag by itself on the first round.
  */
 export function TallestTowerGame() {
   const store = useTallestTowerStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Tallest Tower"
         guided
@@ -43,7 +44,7 @@ export function TallestTowerGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<DubaiWorld time="day" />}
+        world={<TotWorld scene="dubai" />}
       />
     </div>
   );

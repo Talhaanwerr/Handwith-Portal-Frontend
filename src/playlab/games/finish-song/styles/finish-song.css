@@ -2,21 +2,9 @@
  * Finish My Song — class prefix `fms-`. The shell, its guide bar and the
  * celebrations are Count & Match's (`ng-`); `.apa-game` hides the teacher.
  * Sized from one egg and one bird, in the `ng` container's units. The two
- * branches run off the stage's edges to the world's trees. Sideways and
+ * branches run off the stage's edges, into the painted garden. Sideways and
  * upright phones at the bottom.
  */
-
-/* ─── The golden meadow ────────────────────────────────────────────────── */
-.fms-world {
-  position: absolute;
-  inset: 0;
-  background: #ffc98a;
-}
-.fms-world svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 
 /* ─── The board: the bird on its branch, the nest below ────────────────── */
 .fms-play {

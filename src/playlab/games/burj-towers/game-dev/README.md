@@ -73,7 +73,7 @@ the miss count).
 NgShell owns the screens (see the kit doc): `home → play (4 rounds) → complete`.
 
 ```
-home (NgHome: title, 2 module cards, DubaiWorld day)
+home (NgHome: title, 2 module cards, TotWorld station)
   │ card → How to Play gate → store.start(module)
   ▼
 play  rounds 0..3   TallShortRound | OrderRound   (keyed `${module}-${round}`)
@@ -140,17 +140,17 @@ Local state, `OrderRound`:
 TallestTowerGame
 └─ div.apa-game
    └─ NgShell guided title="Tallest Tower" voice store modules rounds Mini=ModuleMini
-        world=<DubaiWorld time="day"/>
+        world=<TotWorld scene="station"/>
       ├─ NgHome / NgComplete (ModuleMini id)
       ├─ TallShortRound (RoundProps)
-      │  └─ NgStage playClass="bjt-play bjt-play--tallshort" world=<DubaiWorld day/>
+      │  └─ NgStage playClass="bjt-play bjt-play--tallshort" world=<TotWorld scene="station"/>
       │       overlay={celebration, div.bjt-carry[flights.layer star, drag ghost], TeachingHand}
       │     └─ div.bjt-board (--bjt-n = tallest)
       │        ├─ div.bjt-col--left|right → Tower floors shape variant time="day" hint happy over
       │        │     star shake towerRef floorsRef starRef label
       │        └─ div.bjt-holder → span.bjt-holder-spot → motion.button.bjt-star-piece (key=q)
       └─ OrderRound (RoundProps)
-         └─ NgStage playClass="bjt-play bjt-play--order" world=<DubaiWorld dusk/>
+         └─ NgStage playClass="bjt-play bjt-play--order" world=<TotWorld scene="station"/>
               overlay={Polaroid row gold, celebration, div.bjt-carry[flights, ghost .bjt-grab-at], TeachingHand}
             └─ div.bjt-board
                ├─ div.bjt-row → 3 × div.bjt-place → tower(i, "row")  (Tower grab away hint)
@@ -167,7 +167,7 @@ is the bottom of a tall one), and `BurjPodium`.
 - **NgShell kit**: `NgShell`, `createModuleStore`, `RoundProps`, `NgStage`, `useRoundCelebration`
   (`finish`, `say`, overlay; `burst` is not used here), `centreIn`, `Thing` (the star), `kit.ts`
   (`ROUND_COUNT`, `distinct`, `roundChecker`). See `../../../shared/kits/ng/game-dev/README.md`.
-- **Dubai world**: `DubaiWorld`, `BurjFloor`, `BurjGlow`, `BurjPodium`, `BurjSpire`, `BurjTowerArt`
+- **Dubai world**: `BurjFloor`, `BurjGlow`, `BurjPodium`, `BurjSpire`, `BurjTowerArt`
   (minis, polaroid, icon); CSS in `shared/styles/dubai.css`, sized by `--bjk-f` / `--bjk-u` set in
   `burj-towers.css`.
 - Hooks: `useDragDrop` (star onto towers; towers onto places, with `isEligible`), `useIdleHand`,

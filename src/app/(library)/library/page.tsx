@@ -42,7 +42,7 @@ const jsonLd = {
         "@type": "Offer",
         price: "0",
         priceCurrency: "AED",
-        description: "Free lessons in every game",
+        description: "Introductory lessons free in every course",
       },
       audience: {
         "@type": "PeopleAudience",

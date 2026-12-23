@@ -20,6 +20,7 @@ import { libraryApi, type GameTitleCard, type SearchLessonHit } from "@/features
 import { landingFonts } from "@/features/landing/fonts";
 import { GameArt, useLenis } from "@/features/landing/parts";
 import { SiteHeader } from "@/features/landing/SiteHeader";
+import { SiteFooter } from "@/features/landing/SiteFooter";
 import { useMotionOK } from "@/features/landing/motion";
 import { useMediaQuery } from "@/features/library/use-media-query";
 import {
@@ -53,6 +54,7 @@ export function BrowsePage() {
       <div className={`lp ${landingFonts} text-lib-ink min-h-screen !bg-white font-sans`}>
         <BrowseBody />
       </div>
+      <SiteFooter />
     </>
   );
 }
@@ -119,22 +121,26 @@ function BrowseBody() {
           : b.playCount - a.playCount || b.lessonCount - a.lessonCount
     );
 
-  const filtered = useMemo(
+  // every filter except the skill: the skill circles count from this, so
+  // "Thinking · 1 course" never opens an empty list
+  const otherFiltersMatch = useMemo(
     () =>
-      sortList(
-        all.filter(
-          (t) =>
-            (!category || t.category === category) &&
-            (!age || t.ageRange === age) &&
-            (!freeOnly || t.freeLessons > 0) &&
-            (!term ||
-              t.name.toLowerCase().includes(term) ||
-              (t.description ?? "").toLowerCase().includes(term) ||
-              t.tags.some((g) => g.label.toLowerCase().includes(term)))
-        )
+      all.filter(
+        (t) =>
+          (!age || t.ageRange === age) &&
+          (!freeOnly || t.freeLessons > 0) &&
+          (!term ||
+            t.name.toLowerCase().includes(term) ||
+            (t.description ?? "").toLowerCase().includes(term) ||
+            t.tags.some((g) => g.label.toLowerCase().includes(term)))
       ),
+    [all, age, freeOnly, term]
+  );
+
+  const filtered = useMemo(
+    () => sortList(otherFiltersMatch.filter((t) => !category || t.category === category)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [all, category, age, freeOnly, term, sort]
+    [otherFiltersMatch, category, sort]
   );
 
   const filtering = !!(category || age || freeOnly || term);
@@ -171,8 +177,8 @@ function BrowseBody() {
               </span>
             </h1>
             <p className="text-lib-ink/75 mt-3 max-w-md text-base md:mt-4 md:text-lg">
-              Short game courses by skill and age, made with therapists. Lesson 1 of every course is
-              free.
+              Short game courses by skill and age, made with therapists. Introductory lessons free
+              in every course.
             </p>
 
             <form
@@ -226,7 +232,7 @@ function BrowseBody() {
               active={!category}
               onClick={() => set("category", null)}
               label="All skills"
-              count={all.length}
+              count={otherFiltersMatch.length}
               tint="var(--color-lib-lilac)"
             />
             {CATEGORIES.map((c) => (
@@ -236,7 +242,7 @@ function BrowseBody() {
                 onClick={() => set("category", category === c.id ? null : c.id)}
                 label={c.label}
                 icon={c.icon}
-                count={all.filter((t) => t.category === c.id).length}
+                count={otherFiltersMatch.filter((t) => t.category === c.id).length}
                 tint={c.tint}
               />
             ))}
@@ -373,15 +379,6 @@ function BrowseBody() {
           )}
         </div>
       </section>
-
-      <footer className="border-lib-ink/8 text-lib-ink/70 border-t px-5 py-8 text-sm font-semibold">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4">
-          <Link href={ROUTES.LIBRARY} className="hover:text-lib-ink inline-block py-1">
-            ← Back to home
-          </Link>
-          <p>Learning games for every kind of mind.</p>
-        </div>
-      </footer>
     </main>
   );
 }
@@ -429,7 +426,7 @@ function FeaturedCourse({ title }: { title: GameTitleCard }) {
             <Fact>{ageLabel(title.ageRange)}</Fact>
             {title.freeLessons > 0 && (
               <Fact tone="free">
-                {title.paidLessons === 0 ? "All free" : `${title.freeLessons} free`}
+                {title.paidLessons === 0 ? "All free" : "Introductory lessons free"}
               </Fact>
             )}
           </div>
@@ -646,7 +643,11 @@ function BookCover({ title }: { title: GameTitleCard }) {
   const showImg =
     !!title.thumbnailUrl && imgOk && /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(title.thumbnailUrl);
   const freeLabel =
-    title.freeLessons > 0 ? (title.paidLessons === 0 ? "Free" : `${title.freeLessons} free`) : null;
+    title.freeLessons > 0
+      ? title.paidLessons === 0
+        ? "All lessons free"
+        : "Introductory lessons free"
+      : null;
   return (
     <div className="relative pr-[11px] pb-[15px] [perspective:1100px]">
       {/* the shadow on the table: it spreads and softens as the book lifts */}
@@ -727,7 +728,8 @@ function BookCover({ title }: { title: GameTitleCard }) {
           >
             <span className="bg-lib-neon text-lib-ink relative flex h-[50px] w-[42px] justify-center pt-[13px] text-[10.5px] leading-none font-extrabold [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-[6px] bg-black/15" />
-              {freeLabel}
+              {/* the ribbon is too small for the words: it says Free, its label says the rest */}
+              Free
             </span>
           </span>
         )}

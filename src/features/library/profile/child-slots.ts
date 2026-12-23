@@ -1,8 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useLibrary } from "@/providers/library-provider";
-import { useAuthStore } from "@/store/auth-store";
 import { useLibraryAuthStore } from "@/features/library/auth-store";
 import { readLibrarySessionCookie } from "@/lib/library-session-cookie";
 import { fetchLibraryChildren, LIBRARY_CHILDREN_KEY } from "@/features/library/active-child";
@@ -12,14 +10,9 @@ export const CHILD_LIMITS = { FREE: 1, PREMIUM: 5 } as const;
 
 export type LibraryPlan = keyof typeof CHILD_LIMITS;
 
-/** The parent's plan and email state. Portal (therapy-centre) parents count as Premium. */
+/** The parent's plan and email state. */
 export function useLibraryAccount(): { tier: LibraryPlan; verified: boolean } {
-  const { authMode } = useLibrary();
-  const portalUser = useAuthStore((s) => s.user);
   const libraryUser = useLibraryAuthStore((s) => s.user);
-  if (authMode === "portal") {
-    return { tier: "PREMIUM", verified: portalUser?.emailVerified ?? true };
-  }
   const session = readLibrarySessionCookie();
   const tier = libraryUser?.tier ?? session?.tier ?? "FREE";
   return {

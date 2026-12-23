@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/magic-hat/constants/rounds";
-import { MhtWorld } from "@games/magic-hat/components/MhtWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/magic-hat/components/MhtMini";
 import { SwapRound } from "@games/magic-hat/components/SwapRound";
 
@@ -30,7 +30,8 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function MagicHatGame() {
   const store = useMagicHatStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Magic Hat Swap"
         guided
@@ -42,7 +43,7 @@ export function MagicHatGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<MhtWorld />}
+        world={<TotWorld scene="party" />}
       />
     </div>
   );

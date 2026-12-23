@@ -5,18 +5,6 @@
  * units; sideways and upright phones at the bottom.
  */
 
-/* ─── The tower room ───────────────────────────────────────────────────── */
-.mht-world {
-  position: absolute;
-  inset: 0;
-  background: #4a2e88;
-}
-.mht-world svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ─── The board: card and hat side by side, the letter blocks below ────── */
 .mht-play {
   --mht-card: min(44cqh, 30cqw);
@@ -400,4 +388,15 @@
   .mht-tiles {
     gap: 6cqw;
   }
+}
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* the word card and the hat stand on one see-through white board, so the
+   busy party stage never mixes with them */
+.tot-wood .mht-top {
+  padding: 2.4cqh 3cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

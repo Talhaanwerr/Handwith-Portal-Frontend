@@ -24,6 +24,15 @@
   --ps-pot: var(--mx-pot);
   grid-template-columns: repeat(2, var(--ps-pot));
 }
+/* the pots and the palette stand on a see-through white board, clear of the
+   painted room */
+.tot-wood .mx-side {
+  padding: 1.2cqh 0.8cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
 
 /* the palette: tap it to dab or dip, drag round it to swirl */
 .mx-dish {

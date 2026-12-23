@@ -19,7 +19,7 @@ import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { BrushCursor, useBrush } from "@shared/kits/paint-studio/components/PaintBrush";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { HallWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { lineText, svgPointIn } from "@shared/kits/paint-studio/components/psKit";
 import { useNamedFinish } from "@shared/kits/paint-studio/hooks/useNamedFinish";
 import { AllPainted, Paint, SCENE_ART } from "@games/brush-strokes/components/StrokeScenes";
@@ -325,7 +325,7 @@ function StrokeRoundOf({
     <NgStage
       stageRef={stageRef}
       playClass={`ps-play bs-play bs-play--${module}`}
-      world={<StudioWorld />}
+      world={<HallWorld />}
       round={round}
       solved={solved}
       say={say(lineText(line, clipText))}

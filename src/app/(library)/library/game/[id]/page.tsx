@@ -190,9 +190,10 @@ export default function LibraryGameDetailPage() {
   if (isError || !item) {
     return (
       <div className="border-lib-ink/20 space-y-4 rounded-3xl border-2 border-dashed bg-white/60 py-16 text-center">
-        <p className="font-heading text-lib-ink text-xl font-semibold">
+        <meta name="robots" content="noindex" />
+        <h1 className="font-heading text-lib-ink text-xl font-semibold">
           Content not found or not published.
-        </p>
+        </h1>
         <Link href={ROUTES.LIBRARY_BROWSE} className={libButton("secondary", "sm")}>
           Back to browse
         </Link>
@@ -305,7 +306,7 @@ export default function LibraryGameDetailPage() {
                 {isStarting ? "Starting…" : "Play now"}
               </button>
             </>
-          ) : authMode === "library" || authMode === "portal" ? (
+          ) : authMode === "library" ? (
             <>
               <PlayCardHead icon="lock" title="Premium content" />
               <p className="text-lib-ink/70 text-sm leading-relaxed">

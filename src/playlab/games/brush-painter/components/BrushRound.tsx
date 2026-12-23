@@ -17,11 +17,7 @@ import { PaintPicture } from "@shared/kits/paint-studio/components/PaintPicture"
 import { PaintPots } from "@shared/kits/paint-studio/components/PaintPots";
 import { BrushPicture, type BrushStyle } from "@shared/kits/paint-studio/components/BrushPicture";
 import { BrushCursor, useBrush } from "@shared/kits/paint-studio/components/PaintBrush";
-import {
-  NightWorld,
-  SCENE_WORLD,
-  StudioWorld,
-} from "@shared/kits/paint-studio/components/PsWorlds";
+import { HallWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { lineText, svgPointIn } from "@shared/kits/paint-studio/components/psKit";
 import { useNamedFinish } from "@shared/kits/paint-studio/hooks/useNamedFinish";
 import {
@@ -234,8 +230,7 @@ function BrushRoundOf({
     return () => cancelAnimationFrame(raf);
   }, [idle, next, pot, pots, module]);
 
-  const World =
-    module === "rainbow" ? SCENE_WORLD[pic.scene] : module === "sparkle" ? NightWorld : StudioWorld;
+  const World = HallWorld;
 
   return (
     <NgStage

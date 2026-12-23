@@ -19,7 +19,7 @@ import {
   type Pop,
 } from "@shared/kits/paint-studio/components/PaintPicture";
 import { PaintPots } from "@shared/kits/paint-studio/components/PaintPots";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { CampWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { lineText, svgPointIn } from "@shared/kits/paint-studio/components/psKit";
 import {
   DOT_ROUNDS,
@@ -217,7 +217,7 @@ export function NumberRoundOf({
     <NgStage
       stageRef={stageRef}
       playClass="ps-play ps-play--number ps-play--studio"
-      world={<StudioWorld />}
+      world={<CampWorld />}
       round={round}
       solved={solved}
       say={say(lineText(line, clipText))}

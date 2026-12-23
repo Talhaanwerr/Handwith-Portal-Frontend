@@ -17,6 +17,7 @@ import { HowToPlayProvider } from "@shared/components/ui/HowToPlayGate";
 import { GATED_GAMES, LESSON_HOME_GAMES, howToPlayFor } from "@shared/constants/howToPlay";
 import { GAME_LESSON_BY_ID } from "@/constants/gameLessons";
 import { GameLessonProvider, LibraryPageProvider } from "@shared/lesson/GameLesson";
+import { PaintedArt, UNPAINTED_GAMES } from "@shared/art/painted";
 import { setPortalRoute } from "@shared/constants/routes";
 import { GameErrorBoundary, GameLoading, GameMissing } from "./GameFallbacks";
 
@@ -620,11 +621,15 @@ export function GamePlayer({ gameId, className, exitTo, libraryPage = false }: G
           >
             <LibraryPageProvider on={libraryPage}>
               <GameLessonProvider lesson={lesson?.key}>
-                <GameErrorBoundary>
-                  <Suspense fallback={<GameLoading />}>
-                    <Game />
-                  </Suspense>
-                </GameErrorBoundary>
+                {/* the shared pictures paint themselves in every game but the
+                    few that keep their own look */}
+                <PaintedArt value={!UNPAINTED_GAMES.has(baseId)}>
+                  <GameErrorBoundary>
+                    <Suspense fallback={<GameLoading />}>
+                      <Game />
+                    </Suspense>
+                  </GameErrorBoundary>
+                </PaintedArt>
               </GameLessonProvider>
             </LibraryPageProvider>
           </HowToPlayProvider>

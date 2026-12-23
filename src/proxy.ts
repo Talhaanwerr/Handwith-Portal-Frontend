@@ -8,6 +8,7 @@ import {
   LIBRARY_STANDALONE_HEADER,
 } from "@/lib/library-host";
 import { getHomePath } from "@/lib/post-login-path";
+import { isLibraryMembersPath, LIBRARY_SIGNED_OUT_ONLY } from "@/lib/library-routes";
 
 // ─── Route definitions ────────────────────────────────────────────────────────
 
@@ -35,17 +36,6 @@ const LIBRARY_PUBLIC_PREFIXES = [
   "/library/titles",
   "/library/lesson",
   "/library/verify-email",
-];
-
-/** Content Library — require portal session OR library-session cookie. */
-const LIBRARY_PROTECTED_PREFIXES = [
-  "/library/dashboard",
-  "/library/history",
-  "/library/children",
-  "/library/setup-child",
-  "/library/report",
-  // Account and Plan tabs (also /library/profile/plan)
-  "/library/profile",
 ];
 
 /** Always reachable (auth status handled per-route below). */
@@ -92,12 +82,6 @@ function isPublic(pathname: string): boolean {
 function isLibraryPublic(pathname: string): boolean {
   if (LIBRARY_PUBLIC_EXACT.has(pathname)) return true;
   return LIBRARY_PUBLIC_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
-}
-
-function isLibraryProtected(pathname: string): boolean {
-  return LIBRARY_PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 }
@@ -174,16 +158,23 @@ export function proxy(request: NextRequest) {
     return withLibraryHeaders(request, isStandalone, needsRewrite ? pathname : undefined);
   }
 
+  // A signed-in parent (verified library session) never sees the landing, log in
+  // or sign up: they go to Browse. Staff portal sessions do not count in the
+  // Library; every parent feature needs a Library account. If the cookie is stale,
+  // the client's session check clears it and the visitor can log in again.
+  const libraryVerified = librarySession != null && librarySession.emailVerified !== false;
+  if (libraryVerified && LIBRARY_SIGNED_OUT_ONLY.has(pathname)) {
+    return NextResponse.redirect(new URL("/library/browse", request.url));
+  }
+
   // Content Library — public browse / stubs
   if (isLibraryPublic(pathname)) {
     return withLibraryHeaders(request, isStandalone, needsRewrite ? pathname : undefined);
   }
 
-  // Content Library — dashboard etc. (portal JWT hint OR verified library-session)
-  if (isLibraryProtected(pathname)) {
-    const libraryVerified = librarySession != null && librarySession.emailVerified !== false;
-    const canAccessLibraryApp = isPortalAuthenticated || libraryVerified;
-    if (!canAccessLibraryApp) {
+  // Content Library — dashboard etc. (verified library-session)
+  if (isLibraryMembersPath(pathname)) {
+    if (!libraryVerified) {
       // Unverified register session → pending verify, not login.
       if (librarySession && librarySession.emailVerified === false) {
         return NextResponse.redirect(new URL("/library/verify-email?pending=1", request.url));
@@ -193,10 +184,6 @@ export function proxy(request: NextRequest) {
       const loginUrl = new URL(loginPath, request.url);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
-    }
-    if (portalSession?.tenantStatus) {
-      const gate = tenantGatePath(portalSession.tenantStatus);
-      if (gate) return NextResponse.redirect(new URL(gate, request.url));
     }
     return withLibraryHeaders(request, isStandalone, needsRewrite ? pathname : undefined);
   }

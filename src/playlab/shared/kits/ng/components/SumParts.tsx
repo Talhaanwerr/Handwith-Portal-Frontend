@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { motion } from "framer-motion";
 import { fluentSrc } from "@shared/constants/fluent3d";
+import { usePaintedSrc } from "@shared/art/painted";
 
 /**
  * The pieces the toddler maths games share: one picture (`Thing`), the picture
@@ -13,7 +14,7 @@ import { fluentSrc } from "@shared/constants/fluent3d";
 
 /** One Fluent picture (the apple, the cupcake), never dragged, never read out. */
 export function Thing({ id }: { id: string }) {
-  const src = fluentSrc(id);
+  const src = usePaintedSrc(id) ?? fluentSrc(id);
   if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element

@@ -24,10 +24,10 @@ while the car is still moving is remembered (one press, never more).
 
 Two modules, 4 rounds each (`ROUND_COUNT`), 3 rides a round, so 12 rides per module:
 
-| Module id | Name          | Look                                 | What the child sees                                                                                                                                          |
-| --------- | ------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `updown`  | Up or Down?   | `DubaiWorld time="day"`              | Floor signs show a picture (`tree`, `ball`, `pizza`, `moon` for floors 1–4) and the number; the child's speech bubble shows their floor's picture and number |
-| `match`   | Colour Floors | `DubaiWorld time="dusk"`, tower glow | Floor signs show a colour (`red`, `yellow`, `green`, `blue` for floors 1–4) and the number; the child holds a balloon of their floor's colour                |
+| Module id | Name          | Look                                   | What the child sees                                                                                                                                          |
+| --------- | ------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `updown`  | Up or Down?   | `TotWorld scene="station"`             | Floor signs show a picture (`tree`, `ball`, `pizza`, `moon` for floors 1–4) and the number; the child's speech bubble shows their floor's picture and number |
+| `match`   | Colour Floors | `TotWorld scene="station"`, tower glow | Floor signs show a colour (`red`, `yellow`, `green`, `blue` for floors 1–4) and the number; the child holds a balloon of their floor's colour                |
 
 At the end of a module NgShell shows the star card (1–3 stars from the miss count).
 
@@ -68,7 +68,7 @@ At the end of a module NgShell shows the star card (1–3 stars from the miss co
 NgShell owns the screens (see the kit doc): `home → play (4 rounds) → complete`.
 
 ```
-home (NgHome: title, 2 module cards, DubaiWorld day)
+home (NgHome: title, 2 module cards, TotWorld station)
   │ tap card → gate (How to Play card) → store.start(module)
   ▼
 play  round 0 → 1 → 2 → 3      (each round = LiftRoundOf keyed `${module}-${round}`)
@@ -139,10 +139,10 @@ All in `constants/rounds.ts`:
 BurjLiftGame
 └─ div.apa-game                         (hides the ng teacher; shared sum-parts.css)
    └─ NgShell guided title="Burj Lift" voice=VOICE store modules=MODULES rounds=ROUNDS
-        Mini=ModuleMini world=<DubaiWorld time="day"/>
+        Mini=ModuleMini world=<TotWorld scene="station"/>
       ├─ NgHome / NgComplete            (cards draw <ModuleMini id/>)
       └─ UpDownRound | MatchRound       (RoundProps) → LiftRoundOf module=…
-         └─ NgStage playClass="bjl-play bjl-play--<module>" world=<DubaiWorld time=day|dusk/>
+         └─ NgStage playClass="bjl-play bjl-play--<module>" world=<TotWorld scene="station"/>
               say=… overlay={celebration overlay, flight copy, drag ghost, TeachingHand}
             └─ div.bjl-board[data-phase] > div.bjl-row
                ├─ div.bjl-signs  → FloorSign n pic|colour here reached signRef   (×4)
@@ -166,7 +166,7 @@ BurjLiftGame
   `finish`, `say`, overlay), `centreIn`, `sayNumber` (plays `number-1`…`number-4`), `Thing` (Fluent
   picture), `kit.ts` (`ROUND_COUNT`, `distinct`, `roundChecker`, `ModuleInfo`, `GameVoice`). See
   `../../../shared/kits/ng/game-dev/README.md`.
-- **Dubai world** (`@shared/worlds/dubai`): `DubaiWorld` (backdrop), `BurjFloor`, `BurjGlow`,
+- **Dubai world** (`@shared/worlds/dubai`): `BurjFloor`, `BurjGlow`,
   `BurjPodium`, `BurjSpire`, `floorShape` (used to compute each bracket's reach), `BurjTowerArt` (minis
   and icon). CSS in `shared/styles/dubai.css` (`bjk-` classes, sized by `--bjk-f` / `--bjk-u`, which
   `burj-lift.css` sets). Only the two Burj games use this world.

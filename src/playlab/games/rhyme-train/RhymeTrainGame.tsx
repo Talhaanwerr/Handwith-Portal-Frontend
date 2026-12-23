@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/rhyme-train/constants/rounds";
-import { RtrWorld } from "@games/rhyme-train/components/RtrWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/rhyme-train/components/RtrMini";
 import { TrainRound } from "@games/rhyme-train/components/TrainRound";
 
@@ -30,7 +30,8 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function RhymeTrainGame() {
   const store = useRhymeTrainStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Rhyme Train Station"
         guided
@@ -42,7 +43,7 @@ export function RhymeTrainGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<RtrWorld />}
+        world={<TotWorld scene="station" />}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 import { C } from "@/features/landing/palette";
 
 /**
- * The backend's learning categories. `color`/`fg` are the landing page's strong colours;
+ * The backend's learning categories, with the admin panel's names (labels.ts CATEGORY_LABELS). `color`/`fg` are the landing page's strong colours;
  * `tint` and `deep` are the library's light colours (Dec 15),
  * used by Browse for chips, book covers and their spines, always with ink text.
  * Dec 15 round 2: light blue, lilac and neon, alternating.
@@ -26,7 +26,7 @@ export const CATEGORIES: {
   },
   {
     id: "LITERACY",
-    label: "Letters & Words",
+    label: "Literacy",
     icon: "pen",
     color: C.sun,
     fg: C.ink,
@@ -35,7 +35,7 @@ export const CATEGORIES: {
   },
   {
     id: "THINKING_SKILLS",
-    label: "Thinking",
+    label: "Thinking Skills",
     icon: "light_bulb",
     color: C.ink,
     fg: C.white,
@@ -53,7 +53,7 @@ export const CATEGORIES: {
   },
   {
     id: "THE_WORLD_AROUND_ME",
-    label: "Our World",
+    label: "The World Around Me",
     icon: "globe_showing_europe-africa",
     color: C.sun,
     fg: C.ink,
@@ -81,7 +81,7 @@ export const AGES: { id: string; label: string }[] = [
 
 export const ageLabel = (id: string) => AGES.find((a) => a.id === id)?.label ?? "All ages";
 
-/** The landing page's six skills, sent to the right category here. */
+/** The landing page's five skills, sent to the right category here ("sounds" is kept for old links). */
 export const SKILL_TO_CATEGORY: Record<string, string> = {
   maths: "NUMBERS",
   reading: "LITERACY",
