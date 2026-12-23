@@ -22,7 +22,7 @@ import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, type Word } from "@shared/art/rhyme/words";
 import { useHandPath } from "@shared/hooks/useHandPath";
-import { RtrWorld } from "@games/rhyme-train/components/RtrWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { EngineArt } from "@games/rhyme-train/components/TrainArt";
 import { PAINT, ROUNDS, SEATS, TOOT, WHO, carOf } from "@games/rhyme-train/constants/rounds";
 
@@ -238,7 +238,7 @@ export function TrainRound({ round, title, onDone, onMiss, onHome, onExitPortal 
     <NgStage
       stageRef={stageRef}
       playClass={`rtr-play rtr-play--${r.cars.length}`}
-      world={<RtrWorld />}
+      world={<TotWorld scene="station" />}
       round={round}
       solved={solved}
       say={say(line)}

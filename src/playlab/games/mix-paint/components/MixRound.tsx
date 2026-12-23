@@ -24,7 +24,7 @@ import { PaintPicture } from "@shared/kits/paint-studio/components/PaintPicture"
 import { PaintPots } from "@shared/kits/paint-studio/components/PaintPots";
 import { BrushPicture, type BrushStyle } from "@shared/kits/paint-studio/components/BrushPicture";
 import { BrushCursor, useBrush } from "@shared/kits/paint-studio/components/PaintBrush";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { HallWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { lineText, svgPointIn } from "@shared/kits/paint-studio/components/psKit";
 import { useNamedFinish } from "@shared/kits/paint-studio/hooks/useNamedFinish";
 import { toRootPoint } from "@shared/utils/pointer";
@@ -365,7 +365,7 @@ function MixRoundOf({
     <NgStage
       stageRef={stageRef}
       playClass={`ps-play mx-play mx-play--${module}`}
-      world={<StudioWorld />}
+      world={<HallWorld />}
       round={round}
       solved={solved}
       say={say(lineText(line, clipText))}

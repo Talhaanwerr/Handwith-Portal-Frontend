@@ -116,6 +116,7 @@
 @import "./games/silly-robot/styles/silly-robot.css";
 @import "./games/number-train/styles/number-train.css";
 @import "./games/tiny-toy-shop/styles/tiny-toy-shop.css";
+@import "./shared/kits/tot-kit/styles/tot-wood.css";
 
 /* Scoped base rules (canvas behaviour, scrollbar, reduced-motion) */
 .pl-shell canvas {

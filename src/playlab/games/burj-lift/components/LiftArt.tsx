@@ -11,8 +11,8 @@ import { COLOUR_PAINT, type Colour, type Kid } from "@games/burj-lift/constants/
  * Burj Lift's own pieces (styles in `burj-lift/styles/burj-lift.css`, all
  * `bjl-` classes, no SVG ids): the chunky arrow, the balloon, a floor's sign,
  * what a child wants (a bubble or a balloon), and the glass lift car with its
- * doors and its rider. The tower and the world are Burj Khalifa's
- * (`BurjTower`, `DubaiWorld`), never redrawn here; the children are KidArt.
+ * doors and its rider. The tower is Burj Khalifa's (`BurjTower`), never
+ * redrawn here; the children are KidArt.
  */
 
 export type LiftDir = "up" | "down";

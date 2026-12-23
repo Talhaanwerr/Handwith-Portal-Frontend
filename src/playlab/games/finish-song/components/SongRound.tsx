@@ -13,7 +13,7 @@ import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, type Word } from "@shared/art/rhyme/words";
 import { useQuietHand } from "@shared/hooks/useQuietHandPair";
 import { ASK, ROUNDS } from "@games/finish-song/constants/rounds";
-import { FmsWorld } from "@games/finish-song/components/FmsWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Bird } from "@games/finish-song/components/Bird";
 import { wait } from "@shared/utils/wait";
 
@@ -238,7 +238,7 @@ export function SongRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     <NgStage
       stageRef={stageRef}
       playClass="fms-play"
-      world={<FmsWorld />}
+      world={<TotWorld scene="garden" />}
       round={round}
       solved={solved}
       say={say(line)}

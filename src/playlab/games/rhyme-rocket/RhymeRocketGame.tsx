@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/rhyme-rocket/constants/rounds";
-import { RrkWorld } from "@shared/worlds/RrkWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/rhyme-rocket/components/RrkMini";
 import { FlyRound } from "@games/rhyme-rocket/components/FlyRound";
 
@@ -30,7 +30,8 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function RhymeRocketGame() {
   const store = useRhymeRocketStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Rhyme Rocket"
         guided
@@ -42,7 +43,7 @@ export function RhymeRocketGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<RrkWorld />}
+        world={<TotWorld scene="night" />}
       />
     </div>
   );

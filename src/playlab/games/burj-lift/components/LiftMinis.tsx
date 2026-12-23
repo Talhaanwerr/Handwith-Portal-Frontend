@@ -1,7 +1,7 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import { BurjTowerArt } from "@shared/worlds/dubai/BurjTower";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import { KidArt } from "@games/burj-lift/components/KidArt";
 import {
   COLOUR_PAINT,
@@ -52,7 +52,7 @@ export function ModuleMini({ id }: { id: ModuleId }) {
   const carBottom = podTop - 2 * u;
   const floorTop = (n: number) => podTop - n * u;
   const boyPic = FLOOR_PICS[2];
-  const boySrc = fluentSrc(boyPic);
+  const boySrc = artSrc(boyPic);
   return (
     <span className="bjl-mini" aria-hidden="true">
       <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
@@ -91,7 +91,7 @@ export function ModuleMini({ id }: { id: ModuleId }) {
         {Array.from({ length: FLOORS }, (_, i) => {
           const y = floorTop(i + 1) + 1.6;
           const x = tx - 1.05 * u - 21;
-          const src = fluentSrc(FLOOR_PICS[i]);
+          const src = artSrc(FLOOR_PICS[i]);
           const paint = COLOUR_PAINT[FLOOR_COLOURS[i]];
           return (
             <g key={i}>

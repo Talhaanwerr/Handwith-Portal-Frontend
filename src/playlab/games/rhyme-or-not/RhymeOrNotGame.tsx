@@ -5,7 +5,7 @@ import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { RHYME_ROUNDS, MODULES, MODULE_IDS, VOICE, type ModuleId } from "@shared/art/rhyme/rounds";
-import { RynWorld } from "@shared/worlds/RynWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/rhyme-or-not/components/RynMini";
 import { YesNoRound } from "@games/rhyme-or-not/components/YesNoRound";
 
@@ -21,12 +21,14 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * answers "Do they rhyme?" with a big thumbs-up or thumbs-down.
  *
  * Count & Match's shell in its guided layout, one module (one activity, one
- * game), Apple Basket's wrapper (no teacher: the stage is the game).
+ * game), Apple Basket's wrapper (no teacher: the stage is the game), on the
+ * painted park.
  */
 export function RhymeOrNotGame() {
   const store = useRhymeOrNotStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Rhyme Time"
         guided
@@ -38,7 +40,7 @@ export function RhymeOrNotGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<RynWorld />}
+        world={<TotWorld scene="park" />}
       />
     </div>
   );

@@ -13,7 +13,7 @@ import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { Thing } from "@shared/kits/ng/components/SumParts";
-import { DubaiWorld } from "@shared/worlds/dubai/DubaiWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Tower } from "@games/burj-towers/components/Tower";
 import { Polaroid } from "@games/burj-towers/components/Polaroid";
 import { BACK_MS, SNAP_MS, useFlights } from "@games/burj-towers/components/useFlights";
@@ -245,7 +245,7 @@ export function OrderRound({ round, title, onDone, onMiss, onHome, onExitPortal 
     <NgStage
       stageRef={stageRef}
       playClass="bjt-play bjt-play--order"
-      world={<DubaiWorld time="dusk" />}
+      world={<TotWorld scene="dubai" />}
       round={round}
       solved={solved}
       say={say(clipText(retry !== null ? TRY_AGAIN_CLIP : lined ? LINED_CLIP : ORDER_CLIP))}

@@ -2,7 +2,7 @@
 
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { HallWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { BRUSH_ROUNDS } from "@games/brush-painter/components/BrushRound";
 import { BpMini } from "@games/brush-painter/components/BpMini";
 import { MODULES, ROUND_TOTAL, STORE_KEY, TITLE, VOICE } from "@games/brush-painter/constants/game";
@@ -21,7 +21,8 @@ const useBrushPainterStore = createModuleStore(
 export function BrushPainterGame() {
   const store = useBrushPainterStore();
   return (
-    <div className="apa-game ps-game bp-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game ps-game bp-game tot-wood">
       <NgShell
         title={TITLE}
         guided
@@ -31,7 +32,7 @@ export function BrushPainterGame() {
         modules={MODULES}
         rounds={BRUSH_ROUNDS}
         Mini={BpMini}
-        world={<StudioWorld />}
+        world={<HallWorld />}
       />
     </div>
   );

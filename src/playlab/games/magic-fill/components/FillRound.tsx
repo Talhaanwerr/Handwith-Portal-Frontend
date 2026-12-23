@@ -19,7 +19,7 @@ import {
 } from "@shared/kits/paint-studio/constants/paints";
 import { PaintPicture, type At, type Pop } from "@shared/kits/paint-studio/components/PaintPicture";
 import { PaintPots } from "@shared/kits/paint-studio/components/PaintPots";
-import { SCENE_WORLD, StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { CampWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { lineText, svgPointIn } from "@shared/kits/paint-studio/components/psKit";
 import { MODULES, PROMPT, ROUNDS, type MfModule } from "@games/magic-fill/constants/game";
 
@@ -155,7 +155,7 @@ function FillRoundOf({
     return () => cancelAnimationFrame(raf);
   }, [idle, next, selected]);
 
-  const World = module === "alive" ? SCENE_WORLD[pic.scene] : StudioWorld;
+  const World = CampWorld;
 
   return (
     <NgStage

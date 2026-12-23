@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { CampWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { NumberRoundOf } from "@games/paint-number/components/NumberRound";
 import { MosaicRound } from "@games/paint-number/components/MosaicRound";
 import { PnMini } from "@games/paint-number/components/PnMini";
@@ -44,7 +44,8 @@ const ROUNDS: Record<PnModule, ComponentType<RoundProps>> = {
 export function PaintNumberGame() {
   const store = usePaintNumberStore();
   return (
-    <div className="apa-game ps-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game ps-game tot-wood">
       <NgShell
         title={TITLE}
         guided
@@ -54,7 +55,7 @@ export function PaintNumberGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={PnMini}
-        world={<StudioWorld />}
+        world={<CampWorld />}
       />
     </div>
   );

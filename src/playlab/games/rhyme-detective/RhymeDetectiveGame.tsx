@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/rhyme-detective/constants/rounds";
-import { RdtWorld } from "@games/rhyme-detective/components/RdtWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/rhyme-detective/components/RdtMini";
 import { FindRound } from "@games/rhyme-detective/components/FindRound";
 
@@ -31,12 +31,14 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * and the child taps the rhyme hiding on a shelf, the bed or the floor.
  *
  * Count & Match's shell in its guided layout, one module, Apple Basket's
- * wrapper (no teacher: the room is the game).
+ * wrapper (no teacher: the room is the game). The rooms are the painted
+ * living room and kitchen.
  */
 export function RhymeDetectiveGame() {
   const store = useRhymeDetectiveStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Rhyme Detective"
         guided
@@ -48,7 +50,7 @@ export function RhymeDetectiveGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<RdtWorld scene="bedroom" floor />}
+        world={<TotWorld scene="living" />}
       />
     </div>
   );

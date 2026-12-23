@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { DubaiWorld } from "@shared/worlds/dubai/DubaiWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { MODULES, MODULE_IDS, VOICE, type ModuleId } from "@games/burj-lift/constants/rounds";
 import { ModuleMini } from "@games/burj-lift/components/LiftMinis";
 import { MatchRound, UpDownRound } from "@games/burj-lift/components/LiftRound";
@@ -25,13 +25,14 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * lift back for the next one.
  *
  * Count & Match's shell in its guided layout (centred, the guide bar on top,
- * the hand showing each move by itself in the first round); the Dubai world
- * and the tower are Burj Khalifa's art, reused as they are.
+ * the hand showing each move by itself in the first round), in the painted
+ * Dubai plaza; the tower is Burj Khalifa's art, reused as it is.
  */
 export function BurjLiftGame() {
   const store = useBurjLiftStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Burj Lift"
         guided
@@ -40,7 +41,7 @@ export function BurjLiftGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<DubaiWorld time="day" />}
+        world={<TotWorld scene="dubai" />}
       />
     </div>
   );

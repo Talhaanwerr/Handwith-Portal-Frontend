@@ -1,5 +1,6 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { playIncorrectSound, playStarPop } from "@shared/audio/sfx";
@@ -7,13 +8,12 @@ import { clipText, playClip, playSequenceChecked, sayAfter, stopVoice } from "@s
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import { shake } from "@shared/utils/shake";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useQuietHand } from "@shared/hooks/useQuietHand";
-import { RynWorld } from "@shared/worlds/RynWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, rhymes, type Word } from "@shared/art/rhyme/words";
 import { ASK, ROUNDS, SAY_NO, SAY_YES } from "@shared/art/rhyme/rounds";
@@ -216,7 +216,7 @@ export function YesNoRound({ round, title, onDone, onMiss, onHome, onExitPortal 
     <NgStage
       stageRef={stageRef}
       playClass="ryn-play"
-      world={<RynWorld />}
+      world={<TotWorld scene="park" />}
       round={round}
       solved={solved}
       say={say(line)}
@@ -306,7 +306,7 @@ const Card = memo(function Card({
 });
 
 /** The big thumb (Fluent's thumbs-up; turned over for no). */
-const THUMB_SRC = fluentSrc("thumb");
+const THUMB_SRC = artSrc("thumb");
 
 function Thumb({ down = false }: { down?: boolean }) {
   // no picture on file: the word on the button carries it (never an empty src)

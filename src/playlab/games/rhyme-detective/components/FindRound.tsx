@@ -14,7 +14,7 @@ import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, type Word } from "@shared/art/rhyme/words";
 import { SAY_YES } from "@shared/art/rhyme/rounds";
 import { FIND, FIND_TWO, MORE, ROUNDS, gridSpot } from "@games/rhyme-detective/constants/rounds";
-import { RdtWorld } from "@games/rhyme-detective/components/RdtWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Detective } from "@games/rhyme-detective/components/Detective";
 import { useQuietHand } from "@shared/hooks/useQuietHandPair";
 import { wait } from "@shared/utils/wait";
@@ -233,7 +233,8 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     <NgStage
       stageRef={stageRef}
       playClass="rdt-play"
-      world={<RdtWorld scene={scene} floor />}
+      // the bedroom case files are searched in the painted living room
+      world={<TotWorld scene={scene === "kitchen" ? "kitchen" : "living"} />}
       round={round}
       solved={solved}
       say={say(line || caseLine)}

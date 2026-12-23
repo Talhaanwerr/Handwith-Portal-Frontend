@@ -16,7 +16,7 @@ import { useHandAt } from "@shared/hooks/useHandAt";
 import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, type Word } from "@shared/art/rhyme/words";
 import { slideBack } from "@shared/utils/slideBack";
-import { RyhWorld } from "@shared/worlds/RyhWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { HouseArt } from "@games/rhyme-families/components/HouseArt";
 import { ROOF, ROUNDS, WHICH, homeOf } from "@games/rhyme-families/constants/rounds";
 
@@ -182,7 +182,7 @@ export function HousesRound({ round, title, onDone, onMiss, onHome, onExitPortal
     <NgStage
       stageRef={stageRef}
       playClass={`ryh-play ryh-play--${r.houses.length}`}
-      world={<RyhWorld />}
+      world={<TotWorld scene="park" />}
       round={round}
       solved={solved}
       say={say(line)}

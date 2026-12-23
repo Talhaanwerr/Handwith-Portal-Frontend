@@ -10,12 +10,6 @@
   --ps-pot: min(15.5cqh, 9cqw);
 }
 
-/* the magic-colours scenes, wrapped so their own units apply */
-.ps-scene {
-  position: absolute;
-  inset: 0;
-}
-
 /* ── The board: picture + pots ───────────────────────────────────────────── */
 
 .ps-board {
@@ -103,6 +97,15 @@
 .ps-pots--few {
   --ps-pot: min(19cqh, 11cqw);
   grid-template-columns: var(--ps-pot);
+}
+/* the pots stand on a see-through white board, clear of the painted room
+   (the picture already has its sheet of paper) */
+.tot-wood .ps-board > .ps-pots {
+  padding: 1.2cqh 1.2cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
 
 .ps-pot {

@@ -23,18 +23,6 @@
   border-radius: 16%;
 }
 
-/* ─── The sunny stage ──────────────────────────────────────────────────── */
-.ryn-world {
-  position: absolute;
-  inset: 0;
-  background: #bfe9fb;
-}
-.ryn-world svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ─── The board: the pair on top, the two thumbs below ─────────────────── */
 .ryn-play {
   --ryn-card: min(38cqh, 25cqw);
@@ -237,4 +225,15 @@
   .ryn-btn {
     width: 40cqw;
   }
+}
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* the two pictures stand on one see-through white board, so the busy park
+   never mixes with them */
+.tot-wood .ryn-pair {
+  padding: 3cqh 3cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

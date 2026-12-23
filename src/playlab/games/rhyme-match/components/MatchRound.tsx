@@ -15,7 +15,7 @@ import { useHandAt } from "@shared/hooks/useHandAt";
 import { RhymePic } from "@shared/art/rhyme/RhymePic";
 import { clipFor, type Word } from "@shared/art/rhyme/words";
 import { SAY_YES } from "@shared/art/rhyme/rounds";
-import { RymWorld } from "@shared/worlds/RymWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { slideBack } from "@shared/utils/slideBack";
 import { FIND, ROUNDS, answerOf } from "@games/rhyme-match/constants/rounds";
 
@@ -175,7 +175,7 @@ export function MatchRound({ round, title, onDone, onMiss, onHome, onExitPortal 
     <NgStage
       stageRef={stageRef}
       playClass="rym-play"
-      world={<RymWorld />}
+      world={<TotWorld scene="garden" />}
       round={round}
       solved={solved}
       say={say(line)}

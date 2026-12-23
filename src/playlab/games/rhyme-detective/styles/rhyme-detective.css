@@ -6,21 +6,6 @@
  * the `ng` container. Sideways and upright phones at the bottom.
  */
 
-/* ─── The walls ────────────────────────────────────────────────────────── */
-.rdt-world {
-  position: absolute;
-  inset: 0;
-  background: #d9c8ee;
-}
-.rdt-world--kitchen {
-  background: #fff6e4;
-}
-.rdt-world svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ─── The room box ─────────────────────────────────────────────────────── */
 .rdt-play {
   /* the board's height: under the guide bar, above the bottom margin */
@@ -308,4 +293,14 @@
   .rdt-detective {
     display: none;
   }
+}
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* the room's things sit on one see-through white board, so the busy painted
+   room never mixes with them */
+.tot-wood .rdt-room {
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

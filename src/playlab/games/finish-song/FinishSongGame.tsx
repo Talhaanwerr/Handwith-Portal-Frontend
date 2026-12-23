@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/finish-song/constants/rounds";
-import { FmsWorld } from "@games/finish-song/components/FmsWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/finish-song/components/FmsMini";
 import { SongRound } from "@games/finish-song/components/SongRound";
 
@@ -22,7 +22,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 };
 
 /**
- * FINISH MY SONG — a bird in a golden evening meadow sings a little song
+ * FINISH MY SONG — a bird in a flower garden sings a little song
  * with its last word missing; three eggs in its nest hatch into pictures and
  * the child taps the one that rhymes, so the bird can sing the whole line.
  *
@@ -32,7 +32,8 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function FinishSongGame() {
   const store = useFinishSongStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Finish My Song"
         guided
@@ -44,7 +45,7 @@ export function FinishSongGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<FmsWorld />}
+        world={<TotWorld scene="garden" />}
       />
     </div>
   );

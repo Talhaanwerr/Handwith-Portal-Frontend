@@ -11,7 +11,7 @@ import {
   VOICE,
   type ModuleId,
 } from "@games/rhyme-match/constants/rounds";
-import { RymWorld } from "@shared/worlds/RymWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/rhyme-match/components/RymMini";
 import { MatchRound } from "@games/rhyme-match/components/MatchRound";
 
@@ -24,12 +24,14 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 /**
  * RHYME MATCH — the second rung of hearing rhyme: given a word, find the one
  * that rhymes, and drag it onto the pad beside it. Rhyme Time's words and
- * pictures, Count & Match's shell in its guided layout, one module.
+ * pictures, Count & Match's shell in its guided layout, one module, on the
+ * painted garden.
  */
 export function RhymeMatchGame() {
   const store = useRhymeMatchStore();
   return (
-    <div className="apa-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game tot-wood">
       <NgShell
         title="Rhyme Match"
         guided
@@ -41,7 +43,7 @@ export function RhymeMatchGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<RymWorld />}
+        world={<TotWorld scene="garden" />}
       />
     </div>
   );

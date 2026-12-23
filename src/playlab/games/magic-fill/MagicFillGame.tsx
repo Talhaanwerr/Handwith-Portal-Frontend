@@ -2,7 +2,7 @@
 
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
-import { StudioWorld } from "@shared/kits/paint-studio/components/PsWorlds";
+import { CampWorld } from "@shared/kits/paint-studio/components/PsWorlds";
 import { FILL_ROUNDS } from "@games/magic-fill/components/FillRound";
 import { MfMini } from "@games/magic-fill/components/MfMini";
 import { MODULES, ROUND_TOTAL, STORE_KEY, TITLE, VOICE } from "@games/magic-fill/constants/game";
@@ -22,7 +22,8 @@ const useMagicFillStore = createModuleStore(
 export function MagicFillGame() {
   const store = useMagicFillStore();
   return (
-    <div className="apa-game ps-game">
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="apa-game ps-game tot-wood">
       <NgShell
         title={TITLE}
         guided
@@ -32,7 +33,7 @@ export function MagicFillGame() {
         modules={MODULES}
         rounds={FILL_ROUNDS}
         Mini={MfMini}
-        world={<StudioWorld />}
+        world={<CampWorld />}
       />
     </div>
   );
