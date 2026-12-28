@@ -11,7 +11,14 @@ import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSafariStore, type SafariScreen } from "@games/number-safari/store/numberSafariStore";
-import { RUNS, runLength, starsFor, type Difficulty } from "@games/number-safari/constants/levels";
+import { TotWorld, type TotSceneId } from "@shared/kits/tot-kit/components/TotArt";
+import {
+  RUNS,
+  runLength,
+  starsFor,
+  type Difficulty,
+  type Scene,
+} from "@games/number-safari/constants/levels";
 import { LevelScreen } from "@games/number-safari/components/LevelScreen";
 import {
   CompleteScreen,
@@ -34,6 +41,14 @@ const SLIDE = {
   animate: { x: "0%" },
   exit: { x: "-100%" },
   transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] as const },
+};
+
+/** The toddler series' painting each level's backdrop is set in. */
+const PAINTED: Record<Scene, TotSceneId> = {
+  leaf: "park",
+  meadow: "park",
+  shelf: "living",
+  sky: "night",
 };
 
 /**
@@ -92,10 +107,11 @@ export function NumberSafariGame() {
 
   return (
     <GameStage>
-      <div className="ns-root" data-scene={scene}>
-        {/* the scene's own colour, blurred, either side of the canvas */}
-        <div className="ns-side ns-side--l" aria-hidden="true" />
-        <div className="ns-side ns-side--r" aria-hidden="true" />
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className="ns-root tot-wood">
+        {/* the level's painting, full-bleed behind the canvas and the screens
+            sliding across it */}
+        <TotWorld scene={PAINTED[scene]} />
 
         <div className="ns-canvas">
           <AnimatePresence mode="sync" initial={false}>

@@ -4,64 +4,15 @@
   color: var(--color-space-ink);
 }
 
-/* ── Backdrop ──
-   Solid gradient paints FIRST (no network request, never a flash of white),
-   the photo layer sits on top. If public/games/space-letters/space.jpg is
-   missing, the gradient alone still reads as a calm night-sky scene — the
-   game never shows a broken-image glyph or blank white screen. */
-.spl-bg-wash {
-  background: linear-gradient(
-    160deg,
-    var(--color-space-deep) 0%,
-    var(--color-space-night) 55%,
-    var(--color-space-dusk) 100%
-  );
-}
-
-/** The illustrated scene — the default world. `slice` keeps it filling any
- *  aspect ratio without distortion; it is drawn with an empty centre (see
- *  SpaceScene) so the container and letter always sit on quiet sky. */
-.spl-scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-/* The scene is drawn twice — wide and tall (see SpaceScene) — and only the
-   one shaped like the screen is shown. Covering a portrait phone with the wide
-   drawing cropped both sides off, and the sides are where everything lives. */
-.spl-scene--tall {
-  display: none;
-}
-@media (orientation: portrait) {
-  .spl-scene--wide {
-    display: none;
-  }
-  .spl-scene--tall {
-    display: block;
-  }
-}
-
-/** The optional photo. Paints only when public/games/space-letters/space.jpg
- *  exists — otherwise the declaration simply fails and the illustration
- *  below shows through, which is the intended fallback. */
-.spl-bg {
-  background-image: url("/games/space-letters/space.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
+/* ── Backdrop ── */
 
 /**
- * Readability layer, over whichever background is showing.
+ * Readability layer, over the painted night.
  *
  * Top and bottom bands darken behind the chrome (the pinned nav pill, the
- * row of pieces). The centre gets a gentle radial dim as well: the scene's
- * middle is already empty, but a photo dropped in later has no such
- * guarantee, and this keeps the white container reading as the brightest
- * thing on screen either way. Both are soft enough that the background
- * stays clearly visible — it is never hidden behind a flat overlay.
+ * row of pieces). The centre gets a gentle radial dim as well, so the white
+ * container reads as the brightest thing on screen. Both are soft enough
+ * that the painting stays clearly visible.
  */
 .spl-vignette {
   background:
@@ -259,12 +210,14 @@
   gap: clamp(6px, 1.6vmin, 22px);
 }
 
-/* Narrow screens stack the pair, OBJECT FIRST: on a phone the row would put a
+/* Narrow UPRIGHT screens stack the pair, OBJECT FIRST (a phone on its side is
+   narrow too, but stacking there pushed the pieces off the bottom — it keeps
+   the row and the short-landscape sizes above instead): on a phone the row would put a
    prominent picture and a puzzle that needs the full width in competition for
    it, and shrinking either to fit makes both worse. Stacked, each gets the
    whole width. `order` does the reordering so the DOM keeps the puzzle first,
    which is the reading order that makes sense to a screen reader. */
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 561px) {
   .sap-stage {
     flex-direction: column;
     gap: clamp(10px, 2.6vmin, 24px);
@@ -619,4 +572,12 @@
 
 .spl-finale-heading {
   font-size: clamp(28px, 7vmin, 44px);
+}
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ── */
+/* the screens stand on the painted night (`TotWorld`); this is their box */
+.spl-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }

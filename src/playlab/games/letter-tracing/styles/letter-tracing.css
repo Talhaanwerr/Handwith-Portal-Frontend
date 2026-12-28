@@ -1,87 +1,47 @@
 /**
  * Letter Tracing — game-specific visual identity.
- * Shared washes (bg-wash-*) live in shared/styles/utilities.css; everything
- * here is unique to this game. All values verbatim from the original screens.
+ * Every screen stands in the painted garden (TotWorld, under the tot-wood
+ * skin, mounted once in LetterTracingGame); everything here is unique to
+ * this game.
  */
 
-/* ── Screen washes unique to this game ── */
+/* ── On the painted garden ─────────────────────────────────────────────────
+   Whatever sits straight on the painting (a title, a row of cards or tiles,
+   a loose line of text) gets the kit's see-through white board, so it never
+   mixes with the busy picture. Only the padding differs per kind. */
 
-/** Completion screen: lavender → mint → sky. */
-.lt-bg-completion {
-  background: linear-gradient(160deg, #f0e8ff 0%, #e8ffe8 50%, #e8f4ff 100%);
+.tot-wood :is(.lt-splash-board, .lt-title-board, .lt-card-board, .lt-paint-label) {
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+.tot-wood .lt-splash-board {
+  padding: 4cqh 6cqh;
+}
+/* the title boards are solid white, as every game menu title is */
+.tot-wood :is(.lt-splash-board, .lt-title-board) {
+  background: #fff;
+}
+.tot-wood .lt-title-board {
+  padding: 1.6cqh 3.2cqh;
+}
+.tot-wood .lt-card-board {
+  padding: 2.4cqh;
+}
+.tot-wood .lt-paint-label {
+  padding: 0.6cqh 2cqh;
 }
 
-/** Home shelf: reward-theme colours (set per progress) over the mint base. */
-.lt-bg-theme {
-  background: linear-gradient(180deg, var(--pl-theme-1) 0%, var(--pl-theme-2) 60%, #c8f0d8 100%);
+/* The end screen's letter tiles: two rows on a wide screen, so the whole screen
+   (Play Again included) fits a laptop without scrolling. */
+.lt-finale-tiles {
+  max-width: 320px;
 }
-
-/* ── Tracing screen backdrop ───────────────────────────────────────────────
-   FUNKY, BRIGHT, RAINBOW — richness from the background ITSELF, never from
-   components. Four stacked layers, all on ::before/::after behind everything
-   (screen content is z-10), all pointer-events:none, so nothing here can
-   compete with the board or intercept a touch. No objects, no cards, no
-   illustrations — just light:
-
-     1. a full rainbow sweep across the whole screen
-     2. big soft colour blooms in the corners for glow and depth
-     3. flowing diagonal colour bands, very low opacity
-     4. a bright centre wash so the tracing container still reads as the
-        focus and the letter never fights the colour behind it
-
-   The white centre wash is what makes this safe: the edges can be as loud as
-   they like because the middle stays calm exactly where the child is working. */
-
-.lt-trace-backdrop {
-  /* the base rainbow — replaces the flat lavender/sky wash */
-  background: linear-gradient(
-    135deg,
-    #ffe3f1 0%,
-    #ffe9c9 14%,
-    #fff8c2 28%,
-    #d8f8d0 43%,
-    #c9f0f7 58%,
-    #d8e2ff 72%,
-    #ecd9ff 86%,
-    #ffd9ee 100%
-  );
-}
-
-.lt-trace-backdrop::before,
-.lt-trace-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* glowing colour blooms + the bright, calm centre */
-.lt-trace-backdrop::before {
-  background:
-    radial-gradient(46% 42% at 8% 6%, rgba(255, 138, 199, 0.5), transparent 70%),
-    radial-gradient(44% 40% at 94% 10%, rgba(255, 205, 74, 0.5), transparent 70%),
-    radial-gradient(48% 44% at 4% 92%, rgba(94, 220, 190, 0.48), transparent 72%),
-    radial-gradient(46% 42% at 96% 90%, rgba(150, 150, 255, 0.48), transparent 72%),
-    radial-gradient(62% 56% at 50% 50%, rgba(255, 255, 255, 0.82), transparent 76%);
-}
-
-/* soft flowing bands — movement in the colour without a single moving pixel */
-.lt-trace-backdrop::after {
-  background:
-    repeating-linear-gradient(
-      118deg,
-      rgba(255, 255, 255, 0.34) 0 26px,
-      rgba(255, 255, 255, 0) 26px 74px
-    ),
-    linear-gradient(
-      28deg,
-      rgba(255, 120, 190, 0.16) 0%,
-      rgba(255, 200, 80, 0.14) 22%,
-      rgba(120, 225, 160, 0.14) 46%,
-      rgba(110, 200, 255, 0.15) 68%,
-      rgba(180, 140, 255, 0.16) 100%
-    );
+@media (min-width: 700px) {
+  .lt-finale-tiles {
+    max-width: 600px;
+  }
 }
 
 /* ── Tracing board ── */

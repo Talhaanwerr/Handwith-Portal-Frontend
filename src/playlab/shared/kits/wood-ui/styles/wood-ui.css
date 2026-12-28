@@ -1,0 +1,417 @@
+/* Wood UI kit — cream faces, warm wooden rings, soft depth.
+   Every size is in --wu: 1% of the scene's height, capped so a very wide or
+   very tall screen keeps the same proportions. */
+
+.wu-scene {
+  --wu: min(1cqh, 0.5625cqw);
+  --wu-wood-hi: #f3b46e;
+  --wu-wood: #d98a42;
+  --wu-wood-lo: #a85d24;
+  --wu-wood-edge: #7d4218;
+  --wu-cream-hi: #fffaf0;
+  --wu-cream: #fbecd2;
+  --wu-cream-lo: #f0d7b0;
+  --wu-ink: #6b3a17;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: var(--font-rounded, "Nunito", system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------- buttons ---------------- */
+
+.wu-btn {
+  position: relative;
+  display: inline-flex;
+  padding: calc(var(--wu) * 0.75);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--wu-ink);
+  background: linear-gradient(
+    180deg,
+    var(--wu-wood-hi) 0%,
+    var(--wu-wood) 45%,
+    var(--wu-wood-lo) 100%
+  );
+  box-shadow:
+    inset 0 calc(var(--wu) * 0.25) 0 rgb(255 255 255 / 0.45),
+    inset 0 calc(var(--wu) * -0.25) 0 rgb(0 0 0 / 0.12),
+    0 calc(var(--wu) * 0.7) 0 var(--wu-wood-edge),
+    0 calc(var(--wu) * 1.2) calc(var(--wu) * 1.8) rgb(70 35 10 / 0.35);
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out;
+}
+.wu-btn-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--wu) * 1);
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.85) 0%, rgb(255 255 255 / 0) 60%),
+    linear-gradient(180deg, var(--wu-cream-hi) 0%, var(--wu-cream) 60%, var(--wu-cream-lo) 100%);
+  box-shadow:
+    inset 0 calc(var(--wu) * -0.45) 0 rgb(176 120 60 / 0.25),
+    inset 0 0 0 calc(var(--wu) * 0.18) rgb(150 85 30 / 0.25);
+}
+.wu-btn--round {
+  width: calc(var(--wu) * 10.5);
+  height: calc(var(--wu) * 10.5);
+}
+.wu-btn--round .wu-icon {
+  width: 52%;
+  height: 52%;
+}
+.wu-btn--pill {
+  height: calc(var(--wu) * 10.5);
+  border-radius: calc(var(--wu) * 3.2);
+}
+.wu-btn--pill .wu-btn-face {
+  padding: 0 calc(var(--wu) * 2.6);
+  border-radius: calc(var(--wu) * 2.5);
+}
+.wu-btn--pill .wu-icon {
+  width: calc(var(--wu) * 4.6);
+  height: calc(var(--wu) * 4.6);
+  flex-shrink: 0;
+}
+.wu-btn-label {
+  font-size: calc(var(--wu) * 3.9);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow: 0 calc(var(--wu) * 0.2) 0 rgb(255 255 255 / 0.7);
+}
+.wu-btn--green {
+  color: #fff;
+  --wu-cream-hi: #8ef0a8;
+  --wu-cream: #4fd17a;
+  --wu-cream-lo: #2fae5c;
+}
+.wu-btn--green .wu-btn-label {
+  text-shadow: 0 calc(var(--wu) * 0.3) 0 rgb(20 100 50 / 0.45);
+}
+.wu-icon {
+  display: block;
+}
+/* hover never moves the button: it only warms the face */
+@media (hover: hover) {
+  .wu-btn:hover .wu-btn-face {
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.95) 0%, rgb(255 255 255 / 0) 62%),
+      linear-gradient(180deg, #fffdf8 0%, var(--wu-cream) 60%, var(--wu-cream-lo) 100%);
+  }
+}
+.wu-btn:active {
+  transform: translateY(calc(var(--wu) * 0.55));
+  box-shadow:
+    inset 0 calc(var(--wu) * 0.25) 0 rgb(255 255 255 / 0.45),
+    inset 0 calc(var(--wu) * -0.25) 0 rgb(0 0 0 / 0.12),
+    0 calc(var(--wu) * 0.15) 0 var(--wu-wood-edge),
+    0 calc(var(--wu) * 0.5) calc(var(--wu) * 1) rgb(70 35 10 / 0.3);
+}
+.wu-btn:focus-visible {
+  outline: calc(var(--wu) * 0.5) solid #4ba3ff;
+  outline-offset: calc(var(--wu) * 0.5);
+}
+
+/* ---------------- star bar ---------------- */
+
+.wu-starbar {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--wu) * 1.6);
+  padding: calc(var(--wu) * 1.3) calc(var(--wu) * 2.8);
+  border-radius: calc(var(--wu) * 3);
+  background: linear-gradient(180deg, rgb(240 250 255 / 0.92) 0%, rgb(214 236 252 / 0.88) 100%);
+  border: calc(var(--wu) * 0.45) solid rgb(255 255 255 / 0.95);
+  box-shadow:
+    inset 0 calc(var(--wu) * -0.5) 0 rgb(150 190 225 / 0.35),
+    0 calc(var(--wu) * 0.9) calc(var(--wu) * 2.2) rgb(40 80 120 / 0.22);
+}
+.wu-star {
+  width: calc(var(--wu) * 7);
+  height: calc(var(--wu) * 6.6);
+  filter: drop-shadow(0 calc(var(--wu) * 0.25) 0 rgb(120 160 200 / 0.35));
+}
+.wu-star--lit {
+  filter: drop-shadow(0 calc(var(--wu) * 0.3) 0 #c77700)
+    drop-shadow(0 0 calc(var(--wu) * 1.2) rgb(255 210 60 / 0.7));
+}
+
+/* ---------------- prompt card ---------------- */
+
+.wu-prompt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--wu) * 13);
+  padding: calc(var(--wu) * 1.8) calc(var(--wu) * 3.4);
+  border-radius: calc(var(--wu) * 3);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%);
+  border: calc(var(--wu) * 0.45) solid #d6e9f8;
+  box-shadow:
+    inset 0 calc(var(--wu) * -0.5) 0 rgb(170 200 230 / 0.35),
+    0 calc(var(--wu) * 1) calc(var(--wu) * 2.4) rgb(40 80 120 / 0.22);
+}
+.wu-prompt--with-face {
+  padding-left: calc(var(--wu) * 15);
+}
+.wu-prompt-face {
+  position: absolute;
+  left: calc(var(--wu) * 0.5);
+  bottom: calc(var(--wu) * -1.5);
+  width: calc(var(--wu) * 14);
+  height: calc(var(--wu) * 23);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.wu-prompt-face img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 calc(var(--wu) * 0.5) calc(var(--wu) * 0.6) rgb(0 0 0 / 0.18));
+}
+.wu-prompt-title {
+  color: #2d2a4a;
+  font-size: calc(var(--wu) * 4.1);
+  font-weight: 900;
+  line-height: 1.1;
+}
+.wu-prompt-sub {
+  margin-top: calc(var(--wu) * 0.5);
+  color: #5d6b82;
+  font-size: calc(var(--wu) * 2.9);
+  font-weight: 700;
+}
+.wu-prompt-title em {
+  font-style: normal;
+  color: #e8344e;
+}
+
+/* ---------------- number tile ---------------- */
+
+.wu-tile {
+  position: relative;
+  width: calc(var(--wu) * 13);
+  height: calc(var(--wu) * 13);
+  padding: calc(var(--wu) * 0.8);
+  border: 0;
+  border-radius: calc(var(--wu) * 3.6);
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    var(--wu-wood-hi) 0%,
+    var(--wu-wood) 45%,
+    var(--wu-wood-lo) 100%
+  );
+  box-shadow:
+    inset 0 calc(var(--wu) * 0.25) 0 rgb(255 255 255 / 0.45),
+    0 calc(var(--wu) * 0.8) 0 var(--wu-wood-edge),
+    0 calc(var(--wu) * 1.4) calc(var(--wu) * 2) rgb(70 35 10 / 0.35);
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out;
+}
+.wu-tile-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--wu) * 2.8);
+  background:
+    radial-gradient(110% 60% at 50% 0%, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0) 60%),
+    linear-gradient(180deg, var(--wu-cream-hi) 0%, var(--wu-cream) 60%, var(--wu-cream-lo) 100%);
+  box-shadow: inset 0 calc(var(--wu) * -0.6) 0 rgb(176 120 60 / 0.28);
+}
+.wu-tile-n {
+  color: var(--wu-ink);
+  font-size: calc(var(--wu) * 8);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 calc(var(--wu) * 0.25) 0 rgb(255 255 255 / 0.8),
+    0 calc(var(--wu) * -0.15) 0 rgb(120 60 20 / 0.15);
+}
+.wu-tile:active {
+  transform: translateY(calc(var(--wu) * 0.6));
+  box-shadow:
+    inset 0 calc(var(--wu) * 0.25) 0 rgb(255 255 255 / 0.45),
+    0 calc(var(--wu) * 0.2) 0 var(--wu-wood-edge),
+    0 calc(var(--wu) * 0.6) calc(var(--wu) * 1) rgb(70 35 10 / 0.3);
+}
+.wu-tile:focus-visible {
+  outline: calc(var(--wu) * 0.5) solid #4ba3ff;
+  outline-offset: calc(var(--wu) * 0.5);
+}
+.wu-tile--right {
+  --wu-wood-hi: #ffe27a;
+  --wu-wood: #f5b82a;
+  --wu-wood-lo: #d98e00;
+  --wu-wood-edge: #a96500;
+}
+.wu-tile--wrong .wu-tile-face {
+  opacity: 0.86;
+}
+.wu-tile-halo {
+  position: absolute;
+  inset: calc(var(--wu) * -4);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 236 140 / 0.95) 0%,
+    rgb(255 216 80 / 0.55) 45%,
+    rgb(255 216 80 / 0) 100%
+  );
+  animation: wu-pulse 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.wu-badge {
+  position: absolute;
+  right: calc(var(--wu) * -2.2);
+  bottom: calc(var(--wu) * -1.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--wu) * 6.4);
+  height: calc(var(--wu) * 6.4);
+  border-radius: 50%;
+  color: #fff;
+  border: calc(var(--wu) * 0.55) solid #fff;
+  box-shadow: 0 calc(var(--wu) * 0.5) calc(var(--wu) * 0.9) rgb(0 0 0 / 0.25);
+}
+.wu-badge svg {
+  width: 64%;
+  height: 64%;
+}
+.wu-badge--tick {
+  background: linear-gradient(180deg, #5fe08a 0%, #22a94f 100%);
+}
+.wu-badge--cross {
+  background: linear-gradient(180deg, #ff6b6b 0%, #d92f39 100%);
+}
+.wu-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.wu-burst i {
+  position: absolute;
+  left: calc(var(--wu) * -0.45);
+  top: calc(var(--wu) * -1.5);
+  width: calc(var(--wu) * 0.9);
+  height: calc(var(--wu) * 3 * var(--l));
+  border-radius: 999px;
+  transform: rotate(var(--a)) translateY(calc(var(--wu) * -10.5));
+}
+
+span.wu-tile {
+  display: inline-block;
+  cursor: default;
+}
+
+/* ---------------- wooden card ---------------- */
+
+.wu-card {
+  position: relative;
+  display: block;
+  padding: calc(var(--wu) * 0.9);
+  border-radius: calc(var(--wu) * 4);
+  background: linear-gradient(
+    180deg,
+    var(--wu-wood-hi) 0%,
+    var(--wu-wood) 45%,
+    var(--wu-wood-lo) 100%
+  );
+  box-shadow:
+    inset 0 calc(var(--wu) * 0.25) 0 rgb(255 255 255 / 0.45),
+    0 calc(var(--wu) * 0.9) 0 var(--wu-wood-edge),
+    0 calc(var(--wu) * 1.6) calc(var(--wu) * 2.4) rgb(70 35 10 / 0.32);
+}
+.wu-card-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--wu) * 3.2);
+  background:
+    radial-gradient(120% 45% at 50% 0%, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0) 65%),
+    linear-gradient(180deg, var(--wu-cream-hi) 0%, var(--wu-cream) 70%, var(--wu-cream-lo) 100%);
+  box-shadow: inset 0 calc(var(--wu) * -0.7) 0 rgb(176 120 60 / 0.22);
+}
+
+/* ---------------- marks ---------------- */
+
+.wu-glow {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 240 150 / 0) 62%,
+    rgb(255 222 90 / 0.95) 80%,
+    rgb(255 210 60 / 0.55) 88%,
+    rgb(255 210 60 / 0) 100%
+  );
+  box-shadow: 0 0 calc(var(--wu) * 3) rgb(255 220 90 / 0.6);
+  animation: wu-pulse 1.6s ease-in-out infinite;
+}
+.wu-cross {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(var(--wu) * 0.6) calc(var(--wu) * 0.8) rgb(120 0 0 / 0.3));
+}
+.wu-sparkles {
+  position: absolute;
+  pointer-events: none;
+}
+.wu-sparkles svg {
+  position: absolute;
+  width: calc(var(--wu) * 3 * var(--s));
+  height: calc(var(--wu) * 3 * var(--s));
+  margin: calc(var(--wu) * -1.5 * var(--s)) 0 0 calc(var(--wu) * -1.5 * var(--s));
+  animation: wu-twinkle 1.6s ease-in-out infinite;
+}
+
+@keyframes wu-pulse {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes wu-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wu-glow,
+  .wu-tile-halo,
+  .wu-sparkles svg {
+    animation: none;
+  }
+}

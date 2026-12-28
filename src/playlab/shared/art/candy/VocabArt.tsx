@@ -20,6 +20,7 @@
 import { F, Spec, Shade } from "@shared/art/candy/CandyDefs";
 import { ANIMAL_ART } from "@shared/components/illustrations/AnimalArt";
 import { fluentSrc } from "@shared/constants/fluent3d";
+import { usePaintedSrc } from "@shared/art/painted";
 
 type Art = () => React.ReactElement;
 
@@ -2460,15 +2461,27 @@ const DRAWN_ART: Record<string, Art> = {
  * A Fluent Emoji 3D picture as an Art: the 100 x 100 box every drawing here
  * fills, with the same soft shadow pool under it.
  */
-const fluentArt = (src: string): Art =>
-  function FluentVocabArt() {
-    return (
-      <svg viewBox="0 0 100 100" className="h-full w-full">
-        <Shade x={50} y={93} rx={28} ry={5} />
-        <image href={src} x="4" y="2" width="92" height="92" preserveAspectRatio="xMidYMid meet" />
-      </svg>
-    );
+/** A picture file drawn the way every vocabulary picture sits: centred, on
+ *  a soft shadow. */
+function ImageArt({ src }: { src: string }) {
+  return (
+    <svg viewBox="0 0 100 100" className="h-full w-full">
+      <Shade x={50} y={93} rx={28} ry={5} />
+      <image href={src} x="4" y="2" width="92" height="92" preserveAspectRatio="xMidYMid meet" />
+    </svg>
+  );
+}
+
+/** One word's picture: painted when the game wears the painted look and the
+ *  word has one, else its Fluent 3D picture, else the drawing above. */
+const vocabArt = (word: string, drawn: Art): Art => {
+  const src = fluentSrc(word, true);
+  const Own: Art = src ? () => <ImageArt src={src} /> : drawn;
+  return function VocabPicture() {
+    const painted = usePaintedSrc(word);
+    return painted ? <ImageArt src={painted} /> : <Own />;
   };
+};
 
 /**
  * The portal's vocabulary pictures. Every word that has a Fluent Emoji 3D
@@ -2476,8 +2489,5 @@ const fluentArt = (src: string): Art =>
  * without one keeps the drawing above.
  */
 export const VOCAB_ART: Record<string, Art> = Object.fromEntries(
-  Object.entries(DRAWN_ART).map(([word, drawn]) => {
-    const src = fluentSrc(word, true);
-    return [word, src ? fluentArt(src) : drawn];
-  })
+  Object.entries(DRAWN_ART).map(([word, drawn]) => [word, vocabArt(word, drawn)])
 );

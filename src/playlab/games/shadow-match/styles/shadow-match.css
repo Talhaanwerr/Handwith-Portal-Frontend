@@ -4,11 +4,21 @@
  * units of the shared stage; portrait at the bottom.
  */
 
-/* ─── The classroom (Blend & Seek's, calm) ─────────────────────────────── */
-.shm-classroom {
-  position: absolute;
-  inset: 0;
-  background: #fbe9d6;
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+.shm-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/* the shadows sit on a see-through white board, so the painted room never
+   mixes with them */
+.tot-wood .shm-shadows,
+.tot-wood .shm-pair {
+  padding: 2.4cqh 2.4cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
 
 /* ─── A shadow: the same picture, blacked out, static ──────────────────── */

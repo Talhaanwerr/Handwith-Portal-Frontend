@@ -7,7 +7,8 @@ import { playClickSound } from "@shared/audio/sfx";
 import { playClip, clipText } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { Teacher } from "@shared/art/Teacher";
-import { DotFace, Frog, Pond } from "@shared/art/PondArt";
+import { DotFace, Frog } from "@shared/art/PondArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import type { ModuleId } from "@shared/art/pond-numbers/rounds";
 
 const ENTER_LINES = ["pond-welcome", "mouse-pick-one"];
@@ -19,8 +20,8 @@ const MODE_CLIPS: Record<ModuleId, string> = {
 };
 
 /**
- * THE TITLE SCREEN — the game's home: the name on a plate, the teacher on the
- * bank, and one big card per module showing it in miniature (a card of dots;
+ * THE TITLE SCREEN — the game's home: the name on a plate, the teacher in the
+ * garden, and one big card per module showing it in miniature (a card of dots;
  * frogs on a log with one more hopping on), so a child who can't read the
  * labels can still choose.
  */
@@ -49,7 +50,7 @@ export function PnHome({
 
   return (
     <div className="pn-screen pn-home">
-      <Pond />
+      <TotWorld scene="garden" />
 
       <div className="pn-teacher-slot pn-teacher-slot--home" aria-hidden="true">
         <Teacher cheer={false} say={clipText("mouse-pick-one")} />

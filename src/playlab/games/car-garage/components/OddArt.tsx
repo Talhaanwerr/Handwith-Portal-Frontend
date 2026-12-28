@@ -4,6 +4,7 @@ import { memo } from "react";
 import { Picture } from "@shared/art/PictureArt";
 import { C } from "@shared/worlds/construction/palette";
 import type { OddThing } from "@games/car-garage/constants/rounds";
+import { paintedSrc } from "@shared/kits/tot-kit/components/TotArt";
 
 /**
  * The things in Missing Part's tray that could NEVER go on a car. Most are
@@ -120,6 +121,15 @@ export const OddArt = memo(function OddArt({ thing }: { thing: OddThing }) {
           strokeLinejoin="round"
         />
       </svg>
+    );
+  // painted where the toddler series has one (hat, shoe, crown)
+  const painted = paintedSrc(thing);
+  if (painted)
+    return (
+      <span className="bcg-odd-pic">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small static picture */}
+        <img src={painted} alt="" draggable={false} />
+      </span>
     );
   return (
     <span className="bcg-odd-pic">

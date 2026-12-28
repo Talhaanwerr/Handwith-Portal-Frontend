@@ -39,6 +39,9 @@ export interface ChoiceScreenProps<T extends string> {
   onBack: () => void;
   onPick: (value: T) => void;
   options: readonly Choice<T>[];
+  /** Keep the screen exactly as it was: no white title card, plates at their
+   *  old size. Only for the games whose look is kept as it is (sea, pirate). */
+  keepLook?: boolean;
 }
 
 /**
@@ -68,13 +71,14 @@ export function ChoiceScreen<T extends string>({
   backAriaLabel,
   onBack,
   onPick,
+  keepLook = false,
   options,
 }: ChoiceScreenProps<T>) {
   return (
     // The backdrop and the pinned Back pill are siblings of the scroller, not
     // children of it, so neither scrolls away; the content column inside uses
     // overflow-safe centring.
-    <div className="pl-screen-shell">
+    <div className={`pl-screen-shell ${keepLook ? "" : "pl-menu-big"}`}>
       {backdrop}
 
       <NavPillButton
@@ -91,7 +95,7 @@ export function ChoiceScreen<T extends string>({
 
       <div className="pl-screen-scroll pl-safe-center flex flex-col items-center gap-7 px-6 py-8 pt-16">
         <motion.div
-          className="relative z-10 flex flex-col items-center gap-1 text-center"
+          className={`relative z-10 flex flex-col items-center gap-1 text-center ${keepLook ? "" : "pl-title-card"}`}
           initial={{ y: -12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
@@ -99,7 +103,7 @@ export function ChoiceScreen<T extends string>({
           {subtitle && <p className="pl-cs-subtitle font-rounded font-bold">{subtitle}</p>}
         </motion.div>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-6">
+        <div className="pl-cs-row relative z-10 flex flex-wrap items-center justify-center gap-6">
           {options.map((o, i) => (
             <motion.button
               key={o.value}

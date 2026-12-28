@@ -7,6 +7,7 @@ import { kidGuide } from "@shared/kits/compare/components/KidGuide";
 import { LC_ROUNDS } from "@games/look-compare/components/LcRounds";
 import { LcMini } from "@games/look-compare/components/LcMini";
 import { MODULES, ROUND_TOTAL, STORE_KEY, TITLE, VOICE } from "@games/look-compare/constants/game";
+import { PaintedArt } from "@shared/kits/tot-kit/components/TotArt";
 
 const useLookCompareStore = createModuleStore(
   STORE_KEY,
@@ -24,19 +25,21 @@ const ZARA = kidGuide("zara");
 export function LookCompareGame() {
   const store = useLookCompareStore();
   return (
-    <div className="cmp-game lkc-game">
-      <NgShell
-        title={TITLE}
-        guided
-        roundCount={ROUND_TOTAL}
-        voice={VOICE}
-        store={store}
-        modules={MODULES}
-        rounds={LC_ROUNDS}
-        Mini={LcMini}
-        world={<LessonWorld scene="living" />}
-        guide={ZARA}
-      />
-    </div>
+    <PaintedArt value>
+      <div className="cmp-game lkc-game tot-wood">
+        <NgShell
+          title={TITLE}
+          guided
+          roundCount={ROUND_TOTAL}
+          voice={VOICE}
+          store={store}
+          modules={MODULES}
+          rounds={LC_ROUNDS}
+          Mini={LcMini}
+          world={<LessonWorld scene="living" />}
+          guide={ZARA}
+        />
+      </div>
+    </PaintedArt>
   );
 }

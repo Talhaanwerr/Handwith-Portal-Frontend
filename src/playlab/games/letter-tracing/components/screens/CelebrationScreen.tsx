@@ -88,7 +88,8 @@ export function CelebrationScreen({ letter, onAgain, onNext }: CelebrationScreen
     // Shell (never scrolls) holds the confetti; the inner column scrolls past
     // it. When both lived on one element the canvas scrolled away with the
     // content and the stack's top was pushed above scroll origin by `my-auto`.
-    <div ref={containerRef} className="bg-wash-lavender-mint pl-screen-shell">
+    // The painted garden behind it is the game's (LetterTracingGame).
+    <div ref={containerRef} className="pl-screen-shell">
       {/* Full-screen sparkles */}
       <CelebrationSparkles active width={dimensions.w} height={dimensions.h} />
 
@@ -112,9 +113,9 @@ export function CelebrationScreen({ letter, onAgain, onNext }: CelebrationScreen
             </motion.span>
           </motion.div>
 
-          {/* Praise text */}
+          {/* Praise text — on a white board so it reads on the painting */}
           <motion.div
-            className="text-center"
+            className="lt-title-board text-center"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.35 }}

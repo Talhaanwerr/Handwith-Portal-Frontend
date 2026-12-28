@@ -266,7 +266,7 @@ export function Thing({ theme, index = 0 }: { theme: Theme; index?: number }) {
       return <Ant />;
     case "door":
       return null; // a door is a whole station, drawn by the sequence screen
-    case "bird":
+    case "butterfly":
       return <Bird color={BIRD_COLORS[index % BIRD_COLORS.length]} />;
     case "fish":
       return <Fish />;
@@ -278,7 +278,7 @@ export function Thing({ theme, index = 0 }: { theme: Theme; index?: number }) {
       return <Duck />;
     case "kite":
       return <Kite />;
-    case "block":
+    case "drum":
       return <Block />;
   }
 }

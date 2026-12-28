@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { motion } from "framer-motion";
 import type { Board, CvcWord } from "@shared/art/cvc-match/words";
 import { WordPicture } from "@shared/art/words/WordPicture";
-import { SiteScene } from "@shared/worlds/SiteScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
 import { Burst } from "@shared/components/game/Burst";
@@ -87,8 +87,6 @@ export function BoardScreen({
 }: BoardScreenProps) {
   /** picture id → the word sitting in it. */
   const [placed, setPlaced] = useState<Record<CvcWord, CvcWord>>({});
-  /** The worker throws a thumbs-up for a beat after every match. */
-  const [cheer, setCheer] = useState(false);
   /** The demo loop, measured once its wait is over and the board has a size,
    *  and dropped on first touch — a hand that keeps waving while a child
    *  plays is just clutter. */
@@ -153,8 +151,6 @@ export function BoardScreen({
         return;
       }
       playSnapSound();
-      setCheer(true);
-      schedule(() => setCheer(false), 1200);
       // worked out HERE, not inside a state updater: an updater must be pure,
       // and this one used to play the word and schedule the win from inside it
       const next = { ...placed, [word]: word };
@@ -194,7 +190,7 @@ export function BoardScreen({
 
   return (
     <div ref={rootRef} className="cv-board">
-      <SiteScene cheer={cheer} calm />
+      <TotWorld scene="site" />
 
       {inLesson ? (
         <NavPillButton

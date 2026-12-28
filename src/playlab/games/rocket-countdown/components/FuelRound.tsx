@@ -12,14 +12,8 @@ import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/compon
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useFillDrag, type Seats } from "@shared/hooks/useFillDrag";
 import { useHandAt, type HandPath } from "@shared/hooks/useHandBetween";
-import {
-  FLIGHT_S,
-  FuelBar,
-  FuelCell,
-  RocketOnPad,
-  SpaceWorld,
-  type Flight,
-} from "@shared/worlds/RocketParts";
+import { FLIGHT_S, FuelBar, FuelCell, RocketOnPad, type Flight } from "@shared/worlds/RocketParts";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { BLAST, StarStreak, flightTo } from "@games/rocket-countdown/components/CountRound";
 import { COUNTDOWN, FUEL_ROUNDS, TANK } from "@games/rocket-countdown/constants/rounds";
 
@@ -197,7 +191,7 @@ export function FuelRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     <NgStage
       stageRef={stageRef}
       playClass="rkc-play rkc-play--fuel"
-      world={<SpaceWorld />}
+      world={<TotWorld scene="night" />}
       round={round}
       solved={solved}
       say={say(prompt)}

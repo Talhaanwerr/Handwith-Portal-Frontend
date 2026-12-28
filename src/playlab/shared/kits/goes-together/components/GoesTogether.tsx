@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ENTER, Frame, castOf } from "@shared/kits/our-world/components/OwdRounds";
 import { TotIcon, TotPic, makeLessonGame, useTapOne } from "@shared/kits/tot-kit/components/TotKit";
 import {
@@ -45,7 +45,7 @@ function PairPage(props: RoundProps & { lesson: Lesson }) {
   return (
     <Frame
       page="pair"
-      rp={{ ...props, cls: "tot-play gtg-play", world: <LessonWorld scene={lesson.scene} /> }}
+      rp={{ ...props, cls: "tot-play gtg-play", world: <TotWorld scene={lesson.scene} /> }}
       p={p}
       say={clipText(ASK)}
       hand={t.hand}
@@ -124,7 +124,7 @@ export function makeGoesTogether(id: ModuleId): ComponentType {
     voice: VOICE,
     Round,
     pics: [lesson.pairs[0][0], lesson.pairs[0][1]],
-    world: <LessonWorld scene={lesson.scene} />,
+    world: <TotWorld scene={lesson.scene} />,
     cls: "gtg-game",
   });
 }

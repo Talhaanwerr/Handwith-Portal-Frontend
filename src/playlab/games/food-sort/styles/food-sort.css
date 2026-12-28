@@ -14,8 +14,9 @@
  * under either.
  */
 
-/* The backdrop is Magnet Match's kitchen (`KitchenBackdrop`, full-bleed and
-   decorative); this colour only shows for the moment before it paints. */
+/* The backdrop is the toddler series' painted kitchen (`TotWorld
+   scene="kitchen"`, full-bleed and decorative); this colour only shows for
+   the moment before it paints. */
 .sf-root {
   position: absolute;
   inset: 0;
@@ -89,6 +90,9 @@
 .sf-pick {
   position: absolute;
   inset: 0;
+}
+.sf-pick {
+  --pl-cs-ink: #a03a72;
 }
 .sf-pick .pl-cs-title {
   font-size: clamp(24px, 6vmin, 56px);
@@ -279,6 +283,21 @@
     opacity: 0;
   }
 }
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* every table is one see-through white board in front of the painted
+   kitchen, whatever its round (the old wooden strip and checked cloth go);
+   the things still to sort wait on a soft white strip along its foot */
+.tot-wood .sf-play .sf-board {
+  border: var(--tw-board-rim);
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+.tot-wood .sf-tray {
+  padding: calc(var(--sf-item) * 0.12) calc(var(--sf-item) * 0.3);
+  border-radius: calc(var(--sf-item) * 0.36);
+  background: rgb(255 255 255 / 0.7);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sf-home-loose .sf-thing-art,
   .sf-home-play::after {

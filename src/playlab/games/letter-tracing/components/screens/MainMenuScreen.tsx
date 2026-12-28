@@ -54,10 +54,11 @@ const MODULES = [
 export function MainMenuScreen({ onSelectModule, onExitPortal, only }: MainMenuScreenProps) {
   const cards = only ? MODULES.filter((m) => m.id === only) : MODULES;
   return (
-    // Shell / scroller split: the garden, the dots and the pinned pill sit on
-    // the non-scrolling shell, so the pill stays in its corner however the
-    // content scrolls (it used to scroll away with it).
-    <div className="bg-wash-meadow pl-screen-shell">
+    // Shell / scroller split: the birds and the pinned pill sit on the
+    // non-scrolling shell, so the pill stays in its corner however the content
+    // scrolls (it used to scroll away with it). The painted garden behind it
+    // is the game's (LetterTracingGame).
+    <div className="pl-screen-shell">
       {/* Garden environment: birds & butterflies in the outer bands */}
       <HomeEnvironment />
 
@@ -74,40 +75,10 @@ export function MainMenuScreen({ onSelectModule, onExitPortal, only }: MainMenuS
         />
       )}
 
-      {/* Floating background dots */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {[
-          { size: 60, x: "8%", y: "12%", color: "#DDD5F5", delay: 0 },
-          { size: 40, x: "85%", y: "8%", color: "#C8F0D8", delay: 0.5 },
-          { size: 50, x: "92%", y: "55%", color: "#FFD6BC", delay: 1 },
-          { size: 35, x: "5%", y: "70%", color: "#DDD5F5", delay: 1.5 },
-          { size: 45, x: "75%", y: "85%", color: "#C8F0D8", delay: 0.8 },
-          { size: 30, x: "40%", y: "6%", color: "#FFD6BC", delay: 0.3 },
-        ].map((dot, i) => (
-          <motion.div
-            key={i}
-            className="pl-at pl-box pl-bg absolute rounded-full opacity-50"
-            style={cssVars({
-              "--pl-size": `${dot.size}px`,
-              "--pl-x": dot.x,
-              "--pl-y": dot.y,
-              "--pl-bg": dot.color,
-            })}
-            animate={{ y: [0, -12, 0], opacity: [0.4, 0.65, 0.4] }}
-            transition={{
-              duration: 4 + i * 0.6,
-              delay: dot.delay,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-
       <div className="pl-screen-scroll pl-safe-center flex flex-col items-center gap-4 px-5 py-6 pt-16">
-        {/* Logo */}
+        {/* Logo — on a white board so the title reads on the painting */}
         <motion.div
-          className="relative z-10 flex flex-col items-center gap-2"
+          className="lt-title-board relative z-10 flex flex-col items-center gap-2"
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -147,16 +118,17 @@ export function MainMenuScreen({ onSelectModule, onExitPortal, only }: MainMenuS
               Trace letters and numbers with your finger
             </p>
             {!only && (
-              <p className="font-rounded text-plum/50 text-sm font-semibold">
+              <p className="font-rounded text-plum/70 text-sm font-bold">
                 Choose what to learn today
               </p>
             )}
           </div>
         </motion.div>
 
-        {/* Module cards — four big visual tiles, no text-heavy labels */}
+        {/* Module cards — four big visual tiles, no text-heavy labels, on
+            one white board so they never mix with the busy painting */}
         <div
-          className={`relative z-10 grid w-full gap-4 md:gap-5 ${
+          className={`lt-card-board relative z-10 grid w-full gap-4 md:gap-5 ${
             only ? "max-w-[14rem] grid-cols-1" : "max-w-md grid-cols-2 md:max-w-lg"
           }`}
         >
@@ -187,7 +159,7 @@ export function MainMenuScreen({ onSelectModule, onExitPortal, only }: MainMenuS
 
         {/* Bottom hint */}
         <motion.p
-          className="font-rounded text-plum/35 relative z-10 text-xs font-semibold"
+          className="lt-paint-label font-rounded text-plum/50 relative z-10 text-xs font-semibold"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7 }}

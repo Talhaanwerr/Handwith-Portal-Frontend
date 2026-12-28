@@ -28,27 +28,6 @@
   --wl-glow: #ffd84a;
 }
 
-/* ─── The rooms ────────────────────────────────────────────────────────── */
-.wl-world {
-  position: absolute;
-  inset: 0;
-  background: #cdefff;
-}
-.wl-world--kitchen {
-  background: #ffe6a6;
-}
-.wl-world--living {
-  background: #bfe7e1;
-}
-.wl-world--bedroom {
-  background: #fad3e0;
-}
-.wl-world svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ─── A picture ────────────────────────────────────────────────────────── */
 .wl-pic {
   display: block;

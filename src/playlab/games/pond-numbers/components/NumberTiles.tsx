@@ -6,7 +6,7 @@ import { shake } from "@shared/utils/shake";
 import { TILE_MAX } from "@shared/art/pond-numbers/rounds";
 
 /**
- * The answer row both modules share: tiles 1..TILE_MAX on the dock. The
+ * The answer row both modules share: tiles 1..TILE_MAX along the bottom. The
  * right tile lights green; a wrong one is crossed out and can't be tapped
  * again (GAME_DEV's wrong-answer rule). `onPick` null = not answerable yet.
  */

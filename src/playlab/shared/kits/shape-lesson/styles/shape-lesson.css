@@ -5,33 +5,6 @@
  * the `ng` container's units; sideways and upright phones at the bottom.
  */
 
-/* ─── The worlds ───────────────────────────────────────────────────────── */
-.msh-world {
-  position: absolute;
-  inset: 0;
-  background: #cfe6ff;
-}
-.msh-world--night {
-  background: #2a1a66;
-}
-.msh-world svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.msh-twinkle {
-  animation: msh-twinkle 2.4s ease-in-out infinite;
-}
-@keyframes msh-twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
 /* ─── Sizes ────────────────────────────────────────────────────────────── */
 .msh-play {
   /* page 1: the one big shape */
@@ -697,6 +670,57 @@
 }
 
 /* ─── A phone held sideways ────────────────────────────────────────────── */
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* each page's shapes and pictures stand on one see-through white board, so
+   the painted scene never mixes with them; Tap All's field is the board */
+.tot-wood :is(.msh-meet, .msh-which, .msh-puzzle, .msh-world-row, .msh-build) {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  padding: 3.2cqh 3.2cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+.tot-wood .msh-field {
+  border: var(--tw-board-rim);
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+/* My World's three pictures: white cards in a soft colour rim, in turn */
+.tot-wood .msh-frame {
+  border: var(--tw-ring) solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(var(--tc), var(--tc)) border-box;
+  box-shadow:
+    0 1.1cqh 0 var(--te),
+    var(--tw-drop);
+}
+.tot-wood .msh-frame.is-naming {
+  box-shadow:
+    0 1.1cqh 0 var(--te),
+    var(--tw-drop),
+    0 0 0 1.1cqh rgb(255 255 255 / 0.95);
+}
+.tot-wood .msh-frame.is-hint,
+.tot-wood .msh-frame.is-won {
+  box-shadow:
+    0 1.1cqh 0 var(--te),
+    0 0 0 1.1cqh #ffd84a,
+    0 0 4cqh 1cqh rgb(255 216 74 / 0.75);
+}
+.tot-wood .msh-frame-slot:nth-child(3n + 2) {
+  --tc: #ff9d8a;
+  --te: #e0705c;
+}
+.tot-wood .msh-frame-slot:nth-child(3n + 3) {
+  --tc: #ffcd57;
+  --te: #e0a52a;
+}
+
 @container ng (max-height: 520px) {
   .msh-play {
     --msh-big: min(62cqh, 44cqw);

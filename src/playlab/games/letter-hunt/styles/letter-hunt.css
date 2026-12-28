@@ -278,3 +278,68 @@
     font-size: clamp(48px, 13vmin, 96px);
   }
 }
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ── */
+/* the screens stand on the painted park (`TotWorld`); this is their box */
+.hunt-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Title screen on a phone on its side. One column put the letter grid (and,
+   before it moved up, Start) past the bottom edge. Here the title, the
+   ABC/abc choice, progress and Start stand on the left, and the letter grid
+   takes the right, scrolling inside its own card. Penny steps out: at this
+   height she was what pushed everything else off the screen. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hunt-home-screen.hunt-home-screen {
+    padding: 10px 16px;
+  }
+  .hunt-home {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "title grid"
+      "case grid"
+      "progress grid"
+      "start grid";
+    align-items: center;
+    justify-items: center;
+    column-gap: clamp(14px, 3vw, 36px);
+    row-gap: 8px;
+    height: 100%;
+    margin: 0;
+    padding-top: 44px;
+  }
+  .hunt-home > .hunt-home-title {
+    grid-area: title;
+  }
+  .hunt-home > .hunt-penny-home {
+    display: none;
+  }
+  .hunt-home > .hunt-home-case {
+    grid-area: case;
+  }
+  .hunt-home > .hunt-home-progress {
+    grid-area: progress;
+  }
+  .hunt-home > .hunt-home-start {
+    grid-area: start;
+  }
+  .hunt-home > .hunt-home-grid {
+    grid-area: grid;
+    align-self: stretch;
+    max-width: none;
+    margin-top: -44px;
+    overflow-y: auto;
+  }
+}
+
+/* Upright phones: once the column is taller than the screen it starts at the
+   top, and the title ran under the pinned Back to Games pill. */
+@media (orientation: portrait) and (max-width: 640px) {
+  .hunt-home-screen.hunt-home-screen {
+    padding-top: 68px;
+  }
+}

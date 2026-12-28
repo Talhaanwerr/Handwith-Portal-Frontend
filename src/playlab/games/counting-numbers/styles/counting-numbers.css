@@ -686,41 +686,41 @@
 
 /* the birds perch ON the friend — head, hands, tummy, foot — so the two
    share one spot (the bird levels keep their panel on the right) */
-.cn-count--bird .cn-friend--count {
+.cn-count--butterfly .cn-friend--count {
   left: 20%;
   top: 6cqh;
   width: 32%;
 }
-.cn-count--bird .cn-count-things {
+.cn-count--butterfly .cn-count-things {
   left: 14%;
   top: 2cqh;
   width: 44%;
   height: 92cqh;
 }
-.cn-count--bird .cn-count-thing {
+.cn-count--butterfly .cn-count-thing {
   width: 24%;
 }
-.cn-count--bird .cn-cluster-1-of-4,
-.cn-count--bird .cn-cluster-1-of-5 {
+.cn-count--butterfly .cn-cluster-1-of-4,
+.cn-count--butterfly .cn-cluster-1-of-5 {
   left: 54%;
   top: 6%;
 }
-.cn-count--bird .cn-cluster-2-of-4,
-.cn-count--bird .cn-cluster-2-of-5 {
+.cn-count--butterfly .cn-cluster-2-of-4,
+.cn-count--butterfly .cn-cluster-2-of-5 {
   left: 14%;
   top: 42%;
 }
-.cn-count--bird .cn-cluster-3-of-4,
-.cn-count--bird .cn-cluster-3-of-5 {
+.cn-count--butterfly .cn-cluster-3-of-4,
+.cn-count--butterfly .cn-cluster-3-of-5 {
   left: 92%;
   top: 38%;
 }
-.cn-count--bird .cn-cluster-4-of-4,
-.cn-count--bird .cn-cluster-4-of-5 {
+.cn-count--butterfly .cn-cluster-4-of-4,
+.cn-count--butterfly .cn-cluster-4-of-5 {
   left: 62%;
   top: 58%;
 }
-.cn-count--bird .cn-cluster-5-of-5 {
+.cn-count--butterfly .cn-cluster-5-of-5 {
   left: 34%;
   top: 84%;
 }
@@ -1022,4 +1022,68 @@
 }
 .cn-final-friend--dot {
   width: 14%;
+}
+
+/* ─── The painted look: scenes and pictures ─────────────────────────────── */
+.cn-thing-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cn-level,
+.cn-title,
+.cn-final {
+  isolation: isolate;
+}
+.cn-level > .tw-world,
+.cn-title > .tw-world,
+.cn-final > .tw-world {
+  z-index: -1;
+}
+.cn-thing-pic--photo {
+  border: 0.5cqh solid #ffffff;
+  border-radius: 2cqh;
+  background: #ffffff;
+}
+/* the top strip belongs to the line being said */
+.cn-count--butterfly,
+.cn-sequence--balloon {
+  translate: 0 9cqh;
+}
+/* upright: the canvas is a strip across the middle, so the line stands on the
+   empty colour above it */
+@media (orientation: portrait) {
+  .cn-canvas,
+  .cn-screen,
+  .cn-level {
+    overflow: visible;
+  }
+  .cn-root {
+    overflow: hidden;
+  }
+  .cn-level > .pl-guidebar {
+    top: -64px;
+  }
+}
+/* the line being said, inside the canvas, clear of the board */
+.cn-level > .pl-guidebar {
+  z-index: 5;
+}
+.cn-board {
+  top: 14cqh;
+  height: 82cqh;
+  --cn-card: 27cqh;
+}
+.cn-scene--panel .cn-panel {
+  background: linear-gradient(90deg, rgba(255, 214, 74, 0.92), rgba(255, 226, 120, 0.92));
+}
+.cn-final-buttons {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.4cqh;
+  margin-top: 3cqh;
 }

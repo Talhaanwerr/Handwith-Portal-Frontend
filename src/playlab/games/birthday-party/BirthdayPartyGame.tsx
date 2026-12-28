@@ -18,19 +18,20 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 
 /**
  * BIRTHDAY PARTY — one-to-one correspondence and numeral → quantity, 1 to 5,
- * at a party in Candy Land. Two modules of four rounds: One for Each (a
+ * at a party on a painted stage. Two modules of four rounds: One for Each (a
  * cupcake onto every friend's plate, then how many?) and Candles on the Cake
  * (as many candles as the birthday friend's age, then blow them out).
  *
  * The shell, the chrome, the celebrations and the store are Count & Match's
- * (`@shared/kits/ng`); the world is Letter Treats' Candy Land. Only the
+ * (`@shared/kits/ng`); the world is the toddler series' party. Only the
  * party props (hats, cake, candles, badge, table) are drawn here.
  */
 export function BirthdayPartyGame() {
   const store = useBirthdayPartyStore();
   return (
-    // no teacher: the birthday friend stands in his corner and says his lines
-    <div className="bdc-game">
+    // no teacher: the birthday friend stands in his corner and says his lines;
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="bdc-game tot-wood">
       <NgShell
         title="Birthday Party"
         guided

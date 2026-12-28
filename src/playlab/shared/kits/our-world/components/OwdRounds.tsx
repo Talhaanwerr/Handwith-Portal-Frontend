@@ -14,6 +14,13 @@ import { slideBack } from "@shared/utils/slideBack";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
 import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
 import {
+  TotWorld,
+  paintedSrc,
+  totPhoto,
+  usePainted,
+  type TotSceneId,
+} from "@shared/kits/tot-kit/components/TotArt";
+import {
   LESSONS,
   PICK,
   SORT,
@@ -51,8 +58,9 @@ export const ENTER = { type: "spring", stiffness: 240, damping: 17 } as const;
 
 /** A thing's picture. */
 export function Pic({ thing }: { thing: string }) {
+  const painted = usePainted() ? (totPhoto(thing) ?? paintedSrc(thing)) : undefined;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={picOf(thing)} alt="" className="owd-pic" draggable={false} />;
+  return <img src={painted ?? picOf(thing)} alt="" className="owd-pic" draggable={false} />;
 }
 
 /** What rains in a page's cheer: its own things. */
@@ -418,11 +426,22 @@ function TapPage(props: PageProps & { odd?: boolean }) {
 }
 
 /** A lesson's round component, made ONCE per lesson at module level. */
+/** Our World's own painted scene for each lesson. */
+export const OWD_SCENE: Record<ModuleId, TotSceneId> = {
+  animals: "barn",
+  sea: "park",
+  road: "park",
+  food: "kitchen",
+  play: "living",
+  body: "living",
+};
+
 export function makeRound(id: ModuleId) {
   const lesson = LESSONS[id];
+  const world = <TotWorld scene={OWD_SCENE[id]} />;
   return function OwdRound(props: RoundProps) {
     const { step, half } = pageOf(props.round);
-    const pp = { ...props, lesson, half };
+    const pp = { ...props, lesson, half, world };
     if (step === "sort") return <SortPage {...pp} />;
     if (step === "pick") return <TapPage {...pp} />;
     return <TapPage {...pp} odd />;

@@ -1,8 +1,8 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import { memo, useId, type Ref } from "react";
 import { motion } from "framer-motion";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import {
   PIC,
   VB,
@@ -66,7 +66,7 @@ export const FruitPieceSvg = memo(function FruitPieceSvg({
   className?: string;
 }) {
   const uid = useId();
-  const src = fluentSrc(fruit);
+  const src = artSrc(fruit);
   if (!src) return null;
   const b: Box = piece.box;
   return (
@@ -120,7 +120,7 @@ export const FruitBoard = memo(function FruitBoard({
   svgRef: Ref<SVGSVGElement>;
 }) {
   const uid = useId();
-  const src = fluentSrc(fruit);
+  const src = artSrc(fruit);
   if (!src) return null;
   return (
     <motion.span
@@ -180,7 +180,7 @@ export const FruitBoard = memo(function FruitBoard({
  */
 export function FruitMiniSvg({ fruit, pieces }: { fruit: FruitId; pieces: readonly Piece[] }) {
   const uid = useId();
-  const src = fluentSrc(fruit);
+  const src = artSrc(fruit);
   if (!src) return null;
   return (
     <svg viewBox="-14 -14 128 128" className="frp-mini-svg" aria-hidden="true">

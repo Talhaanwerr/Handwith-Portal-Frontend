@@ -17,35 +17,18 @@ import { playClip } from "@shared/audio/voice";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useScheduler } from "@shared/hooks/useScheduler";
-import { SpaceScene } from "@shared/worlds/SpaceScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 
 /**
- * The backdrop every screen sits on, in three layers:
- *
- *   1. a plain gradient wash — no network request, so there is never a
- *      flash of white on first paint,
- *   2. the illustrated space scene (SpaceScene) — static, composed into the
- *      corners, the default world,
- *   3. `space.jpg`, IF that file exists in public/games/space-letters/. It
- *      is an opaque cover layer, so dropping a photo in simply takes over
- *      and the illustration becomes its fallback — the same photo-first
- *      pattern the animal and object art already use. Nothing breaks when
- *      the file is absent.
- *
- * A soft top/bottom vignette sits over whichever of those is showing, so the
- * pinned nav pill and the letter tiles stay legible either way.
+ * The backdrop every screen sits on: the toddler series' painted night, with
+ * a soft top/bottom vignette over it so the pinned nav pill and the letter
+ * tiles stay legible.
  */
 export function SpaceBackdrop() {
   return (
-    <div
-      className="spl-bg-wash pointer-events-none absolute inset-0 overflow-hidden"
-      aria-hidden="true"
-    >
-      {/* one drawing, two shapes — CSS shows the one that fits the screen */}
-      <SpaceScene />
-      <SpaceScene tall />
-      <div className="spl-bg absolute inset-0" />
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <TotWorld scene="night" />
       <div className="spl-vignette absolute inset-0" />
     </div>
   );
@@ -175,18 +158,20 @@ export function SpaceModeSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
       />
 
       <div className="pl-screen-scroll pl-safe-center flex flex-col items-center gap-7 px-6 py-8">
-        <motion.h1
-          className="spl-heading font-rounded relative z-10 text-center font-black text-white drop-shadow-lg"
+        <motion.div
+          className="pl-title-card relative z-10"
           initial={{ y: -12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
-          Which letters?
-        </motion.h1>
-        <p className="font-rounded relative z-10 text-center text-sm font-bold text-white/85 md:text-base">
-          Build each letter from its puzzle pieces
-        </p>
+          <h1 className="spl-heading font-rounded text-plum text-center font-black">
+            Which letters?
+          </h1>
+          <p className="font-rounded text-plum/70 text-center text-sm font-bold md:text-base">
+            Build each letter from its puzzle pieces
+          </p>
+        </motion.div>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-6">
+        <div className="spl-mode-row relative z-10 flex flex-wrap items-center justify-center gap-6">
           {options.map((o, i) => (
             <motion.button
               key={o.c}

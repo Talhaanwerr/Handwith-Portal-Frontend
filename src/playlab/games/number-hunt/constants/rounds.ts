@@ -66,7 +66,7 @@ export const FIND_ROUNDS: readonly FindRound[] = [
       { picture: "ball", tag: 5 },
       { picture: "drum", tag: 2 },
       { picture: "box", tag: 3 },
-      { picture: "clock", tag: 5 },
+      { picture: "chair", tag: 5 },
       { picture: "cup", tag: 1 },
       { picture: "hat", tag: 4 },
     ],
@@ -96,7 +96,7 @@ export const FIND_ROUNDS: readonly FindRound[] = [
   {
     target: 3,
     objects: [
-      { picture: "clock", tag: 1 },
+      { picture: "chair", tag: 1 },
       { picture: "toys", tag: 3 },
       { picture: "shoe", tag: 5 },
       { picture: "train", tag: 2 },

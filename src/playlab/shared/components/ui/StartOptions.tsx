@@ -12,6 +12,9 @@ interface StartOptionsProps {
   continueLabel?: string;
   /** Defaults to "Start from A" (tracing's numbers module passes "Start from 1") */
   startLabel?: string;
+  /** Keep the buttons at their old size (the games whose look is kept as it
+   *  is: sea, pirate, dino). Everywhere else they are menu-sized. */
+  keepLook?: boolean;
 }
 
 /**
@@ -26,9 +29,12 @@ export function StartOptions({
   onStartFromA,
   continueLabel,
   startLabel,
+  keepLook = false,
 }: StartOptionsProps) {
   return (
-    <div className="relative z-10 flex flex-wrap items-center justify-center gap-3">
+    <div
+      className={`relative z-10 flex flex-wrap items-center justify-center gap-3 ${keepLook ? "" : "pl-start-big"}`}
+    >
       {hasProgress && (
         <Button
           size="md"

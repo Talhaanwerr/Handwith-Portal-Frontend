@@ -103,6 +103,9 @@
 @import "./games/on-off/styles/on-off.css";
 @import "./games/sort-two-ways/styles/sort-two-ways.css";
 @import "./shared/kits/ng/styles/ng.css";
+@import "./shared/kits/wood-ui/styles/wood-ui.css";
+@import "./shared/kits/tot-kit/styles/tot-wood.css";
+@import "./games/number-groups/styles/number-groups.css";
 @import "./games/number-hunt/styles/number-hunt.css";
 @import "./shared/kits/bricks/styles/bricks.css";
 @import "./games/sock-case/styles/sock-case.css";
@@ -116,7 +119,6 @@
 @import "./games/silly-robot/styles/silly-robot.css";
 @import "./games/number-train/styles/number-train.css";
 @import "./games/tiny-toy-shop/styles/tiny-toy-shop.css";
-@import "./shared/kits/tot-kit/styles/tot-wood.css";
 
 /* Scoped base rules (canvas behaviour, scrollbar, reduced-motion) */
 .pl-shell canvas {

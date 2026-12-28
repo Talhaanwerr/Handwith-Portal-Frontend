@@ -13,7 +13,6 @@ import { playClip, preloadClips, clipText } from "@shared/audio/voice";
 // silenced by the Settings mute toggle, which only controls Howler's master
 // volume — a screen-local AudioContext would ignore that setting entirely.
 import { playCorrectSound, playIncorrectSound } from "@shared/audio/sfx";
-import { SceneDecor } from "@shared/components/animations/SceneDecor";
 import { RotateDevicePrompt } from "@shared/components/ui/RotateDevicePrompt";
 import { cssVars, type PlayLabCssVar } from "@shared/styles/cssVars";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
@@ -347,7 +346,8 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
 
   if (phase === "select-difficulty") {
     return (
-      <div className="bg-wash-sky-lavender relative flex h-full w-full flex-col items-center justify-between gap-4 overflow-x-hidden overflow-y-auto px-6 py-6">
+      // The painted garden behind every phase is the game's (LetterTracingGame).
+      <div className="relative flex h-full w-full flex-col items-center justify-between gap-4 overflow-x-hidden overflow-y-auto px-6 py-6">
         <div className="flex w-full max-w-md items-center md:max-w-xl">
           <NavPillButton
             label="Back"
@@ -358,8 +358,9 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
           />
         </div>
 
+        {/* title and level cards each on a white board, off the painting */}
         <motion.div
-          className="flex flex-col items-center gap-2 text-center"
+          className="lt-title-board flex flex-col items-center gap-2 text-center"
           initial={{ y: -16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
@@ -369,7 +370,7 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
           </p>
         </motion.div>
 
-        <div className="flex w-full max-w-md flex-col gap-4 md:max-w-xl">
+        <div className="lt-card-board flex w-full max-w-md flex-col gap-4 md:max-w-xl">
           {(["easy", "medium", "hard"] as Difficulty[]).map((diff, i) => {
             const labels = {
               easy: {
@@ -464,13 +465,13 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
       // pair is gone. Those two auto margins centred the OVERFLOW as well, so
       // on a short landscape screen the 🎉 and the heading sat above scroll
       // origin where nothing could reach them.
-      <div className="bg-wash-lavender-mint pl-screen-shell">
+      <div className="pl-screen-shell">
         <div className="pointer-events-none absolute inset-0 z-40" aria-hidden="true">
           <CelebrationSparkles active width={dimensions.w} height={dimensions.h} />
         </div>
         <div className="pl-screen-scroll pl-safe-center flex flex-col items-center gap-6 px-6 py-6">
           <motion.div
-            className="relative z-10 flex flex-col items-center gap-4 text-center"
+            className="lt-title-board relative z-10 flex flex-col items-center gap-4 text-center"
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 220, damping: 16 }}
@@ -506,13 +507,11 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
   return (
     <div
       ref={containerRef}
-      className="bg-wash-lavender-sky relative flex h-full w-full touch-none flex-col items-center justify-between gap-3 overflow-x-hidden overflow-y-auto px-5 py-4"
+      className="relative flex h-full w-full touch-none flex-col items-center justify-between gap-3 overflow-x-hidden overflow-y-auto px-5 py-4"
       onPointerMove={moveDrag}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <SceneDecor variant="minimal" />
-
       {/* Portrait-phone orientation prompt (CSS-only visibility) */}
       <RotateDevicePrompt />
 
@@ -531,7 +530,8 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
           surface="soft"
           onClick={onHome}
         />
-        <div className="flex-1">
+        {/* labels, slots and tiles sit on white boards, off the painting */}
+        <div className="lt-paint-label flex-1">
           <p className="font-rounded text-plum/60 text-sm font-bold">
             Letter Order · <span className="capitalize">{difficulty}</span>
           </p>
@@ -543,7 +543,7 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
 
       {/* Instruction + "Try Again" feedback */}
       <motion.div
-        className="text-center"
+        className="lt-paint-label text-center"
         key={puzzleIndex}
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -579,7 +579,7 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
       {/* Answer slots */}
       <motion.div
         key={`slots-${puzzleIndex}`}
-        className="flex flex-wrap justify-center gap-3"
+        className="lt-card-board flex flex-wrap justify-center gap-3"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -628,7 +628,7 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
       )}
 
       {/* Available letters */}
-      <div className="flex w-full max-w-md flex-col items-center gap-3 md:max-w-2xl">
+      <div className="lt-card-board flex w-full max-w-md flex-col items-center gap-3 md:max-w-2xl">
         <p className="font-rounded text-plum/50 text-sm font-semibold">
           Drag a letter to the right slot
         </p>
@@ -697,7 +697,7 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
           setAvailable([...currentPuzzle.shuffled]);
           setDrag(null);
         }}
-        className="font-rounded text-plum/40 text-sm font-semibold underline-offset-2 hover:underline"
+        className="lt-paint-label font-rounded text-plum/50 text-sm font-semibold underline-offset-2 hover:underline"
         whileTap={{ scale: 0.95 }}
       >
         Start over

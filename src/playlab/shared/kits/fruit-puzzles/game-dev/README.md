@@ -11,7 +11,7 @@ celebration see [`../../ng/game-dev/README.md`](../../ng/game-dev/README.md). Th
 
 ## 1. What the child does
 
-A sunny kitchen (window onto an orchard, a shelf of bowls and jars, a long wooden table). A big
+The painted park (`TotWorld scene="park"`, from the tot kit). A big
 fruit lies in pieces either side of a white plate (above and below it on an upright phone). Its
 shape waits on the plate as a soft shadow with white dashed seams. The child drags each piece onto
 the plate: close enough to its place, it glides in with a snap and a burst of confetti; anywhere
@@ -19,7 +19,7 @@ else it slides back to where it lay, with a soft thud — **no miss is counted, 
 The last piece in: the fruit's name is said, the fruit bounces, the NG cheer and star run, and the
 next fruit comes. Six fruits a run (`GAME_ROUNDS = 6`), then the NG star card.
 
-What the kit gives: one module engine (`PuzzleRoundOf`), the fruit cut geometry, the kitchen world,
+What the kit gives: one module engine (`PuzzleRoundOf`), the fruit cut geometry,
 the plate/side layout and two Library cards built from it.
 
 ### Cards built on the kit
@@ -54,7 +54,6 @@ differently from the other card. No other game imports this kit.
 - `components/FruitArt.tsx` (213) — `FruitPieceSvg` (a loose piece), `FruitBoard` (the plate),
   `FruitMiniSvg` (the card miniature). Every drawing makes its own SVG ids with `useId`.
 - `components/FruitMinis.tsx` — `ModuleMini` (first fruit of the module on a plate, pieces apart).
-- `components/FrpWorld.tsx` (92) — the kitchen world (memo, static).
 - `components/FruitPuzzlesIcon.tsx`, `FruitTrickyIcon.tsx` — Library card pictures.
 - `styles/fruit-puzzles.css` (184) — every `frp-` rule.
 - `NEW-CLIPS.json` — the five `frp-*` clips (all recorded now). `HOW-TO-PLAY.json` — default + per
@@ -108,9 +107,9 @@ by hand today (pass a `has` that looks ids up in the manifest).
 
 ```
 FruitEasyGame / FruitTrickyGame (makeFruit)
-└─ .apa-game.frp-game > NgShell { title, guided, single, roundCount: 6, voice: VOICE, store,
-                                   modules: [moduleOf(level)], rounds: { [level]: Round },
-                                   Mini: ModuleMini, world: <FrpWorld /> }
+└─ .apa-game.frp-game.tot-wood > NgShell { title, guided, single, roundCount: 6, voice: VOICE, store,
+                                            modules: [moduleOf(level)], rounds: { [level]: Round },
+                                            Mini: ModuleMini, world: <TotWorld scene="park" /> }
    └─ EasyRound | TrickyRound → PuzzleRoundOf { module, round, title, onDone, onHome, onExitPortal }
        └─ NgStage { stageRef, playClass: "frp-play", world, round, solved, say, title, overlay }
            ├─ .frp-board (CSS vars --frp-k/kp/wide/tall/sw/sh)

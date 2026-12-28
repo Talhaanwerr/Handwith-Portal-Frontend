@@ -83,7 +83,7 @@ function Miniature({ module }: { module: ModuleId }) {
 }
 
 /**
- * The title screen and the game's home: the playroom, the rainbow title
+ * The title screen and the game's home: the park, the rainbow title
  * plate (drawn by the root's HUD), Berry standing big, and three big module
  * cards — each a picture of its activity, a name and one line. Tapping a
  * card starts that module from its first round.

@@ -14,7 +14,8 @@ import {
   starsText,
   type Level,
 } from "@shared/kits/puzzles/constants/levels";
-import { LeavePill, Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { LeavePill } from "@shared/kits/puzzles/components/JfStage";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import {
   CELL,
   cutPaths,
@@ -38,7 +39,7 @@ function cutLines(module: ModuleId, level: Level): string {
 }
 
 /**
- * HOW MANY PIECES? — the portal's shared ChoiceScreen, on the playroom wall.
+ * HOW MANY PIECES? — the portal's shared ChoiceScreen, in the park.
  * Each plate is an honest sample of its level: the chosen picture cut the way
  * it will be (its real knobbed cut lines, painted by the stylesheet from the
  * custom properties below), the number of pieces, the level's name and the
@@ -100,7 +101,7 @@ export function JfLevels({
       <ChoiceScreen<Level>
         title={`The ${scene.name} jigsaw`}
         subtitle={clipText("jigsaw-how-many")}
-        backdrop={<Playroom />}
+        backdrop={<TotWorld scene="park" />}
         tone="kitchen"
         backAriaLabel="Back to the Jigsaw Fun pictures"
         onBack={onBack}

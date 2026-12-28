@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useEffect } from "react";
-import { ClassroomScene } from "@shared/worlds/ClassroomScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
@@ -30,7 +30,7 @@ export function LevelMenu({ progress, onBack, onPick }: LevelMenuProps) {
 
   return (
     <div className="br-screen pl-screen-shell">
-      <ClassroomScene calm />
+      <TotWorld scene="living" />
 
       <NavPillButton
         label="Back to Games"

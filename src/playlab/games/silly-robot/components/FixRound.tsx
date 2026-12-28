@@ -10,7 +10,7 @@ import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import { useMatchDrag } from "@shared/kits/ng/hooks/useMatchDrag";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { SiteWorld } from "@games/silly-robot/components/SrbWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Robot, ScreenDots, SparePart } from "@games/silly-robot/components/RobotArt";
 import { FIX_ROUNDS, PART_ASK, fixChoices, type PartId } from "@games/silly-robot/constants/rounds";
 
@@ -133,7 +133,7 @@ export function FixRound({ round, title, onDone, onMiss, onHome, onExitPortal }:
     <NgStage
       stageRef={stageRef}
       playClass="srb-play--fix"
-      world={<SiteWorld />}
+      world={<TotWorld scene="garage" />}
       round={round}
       solved={solved}
       say={say(clipText(ask))}

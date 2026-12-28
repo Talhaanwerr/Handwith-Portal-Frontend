@@ -12,7 +12,7 @@ import { shake } from "@shared/utils/shake";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { SiteWorld } from "@games/silly-robot/components/SrbWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Robot, ScreenDots } from "@games/silly-robot/components/RobotArt";
 import { FLASH_MS, PEEK_MS, PEEK_ROUNDS, peekChoices } from "@games/silly-robot/constants/rounds";
 
@@ -140,7 +140,7 @@ export function PeekRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     <NgStage
       stageRef={stageRef}
       playClass="srb-play--peek"
-      world={<SiteWorld />}
+      world={<TotWorld scene="garage" />}
       round={round}
       solved={solved}
       say={say(clipText(peeked ? WHAT : ASK))}

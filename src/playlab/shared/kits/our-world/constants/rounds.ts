@@ -62,7 +62,7 @@ const TEAL = { accent: "#2FA3A0", edge: "#1C7573" };
 export const LESSONS: Record<ModuleId, Lesson> = {
   animals: {
     title: "Our World: Animals",
-    tag: "Farm animals and jungle animals",
+    tag: "Farm animals and wild animals",
     ...GREEN,
     places: [
       { key: "farm", sign: "house", ...AMBER, things: ["cow", "hen", "goat", "duck"] },

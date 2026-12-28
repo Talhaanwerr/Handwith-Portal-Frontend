@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type {
   CharacterId,
@@ -9,7 +9,7 @@ import type {
   MatchLevel,
   SequenceLevel,
 } from "@shared/art/counting-numbers/levels";
-import { TOTAL_LEVELS } from "@shared/art/counting-numbers/levels";
+import { LEVEL_ASK, TOTAL_LEVELS } from "@shared/art/counting-numbers/levels";
 import { NumberBubble } from "@games/counting-numbers/components/NumberBubble";
 import {
   ConfettiPuff,
@@ -18,7 +18,11 @@ import {
   StarBurst,
   type Flight,
 } from "@shared/art/counting/Placement";
-import { ANT_COLORS, Door, Plate, TableAndChair, Thing } from "@shared/art/counting/CountingArt";
+import { ANT_COLORS, Door, Plate, TableAndChair } from "@shared/art/counting/CountingArt";
+import { CnThing, CnWorld } from "@games/counting-numbers/components/CnArt";
+import { GuideBar } from "@shared/components/game/GuideBar";
+import { clipText, playClip, playSequence, stopVoice } from "@shared/audio/voice";
+import { cheerFor } from "@shared/audio/cheers";
 import { Character, type Pose } from "@shared/art/counting/Characters";
 import { Confetti } from "@shared/components/game/Confetti";
 import { useScheduler } from "@shared/hooks/useScheduler";
@@ -41,6 +45,8 @@ const MOVE_SLOP_PX = 8;
  *  strip rises, holds, and the next level slides in. */
 const STRIP_AFTER_MS = 900;
 const STRIP_HOLD_MS = 2600;
+/** From the level sliding in to its line. */
+const ASK_MS = 650;
 
 interface LevelScreenProps {
   level: Level;
@@ -122,6 +128,17 @@ export function LevelScreen({
   const fingerRef = useRef({ x: 0, y: 0 });
   const schedule = useScheduler();
 
+  /** What to do, said as the level slides in (and shown in the top bar). */
+  const ask = LEVEL_ASK[level.kind];
+  const cheer = cheerFor(index);
+  useEffect(() => {
+    const t = setTimeout(() => void playClip(ask), ASK_MS);
+    return () => {
+      clearTimeout(t);
+      stopVoice();
+    };
+  }, [ask]);
+
   const toRoot = useCallback((x: number, y: number) => toRootPoint(rootRef.current, x, y), []);
 
   /** The centre of an element, root-relative. */
@@ -139,15 +156,19 @@ export function LevelScreen({
   /** Every answer is in: stars from the centre, confetti raining, the friend
    *  jumping for joy, the fanfare — then the progress strip, then the next
    *  level slides in. */
-  const finish = useCallback(() => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    setDone(true);
-    playCorrectSound();
-    schedule(playFanfare, 350);
-    schedule(() => setShowStrip(true), STRIP_AFTER_MS);
-    schedule(onComplete, STRIP_AFTER_MS + STRIP_HOLD_MS);
-  }, [schedule, onComplete]);
+  const finish = useCallback(
+    (last: number) => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      setDone(true);
+      playCorrectSound();
+      void playSequence([`number-${last}`, cheer], 150);
+      schedule(playFanfare, 350);
+      schedule(() => setShowStrip(true), STRIP_AFTER_MS);
+      schedule(onComplete, STRIP_AFTER_MS + STRIP_HOLD_MS);
+    },
+    [cheer, schedule, onComplete]
+  );
 
   /** The flying number has arrived: it is in place. */
   const land = useCallback(() => {
@@ -161,12 +182,14 @@ export function LevelScreen({
     // (sounds, timers, the game moving on) in the middle of rendering
     const next = { ...placed, [targetId]: flight.value };
     setPlaced(next);
-    if (Object.keys(next).length >= targets.length) finish();
+    if (Object.keys(next).length >= targets.length) finish(flight.value);
+    else void playClip(`number-${flight.value}`);
   }, [flight, placed, targets.length, finish]);
 
   const shakeHead = useCallback(
     (value: number) => {
       playIncorrectSound();
+      void playClip("instr-try-again");
       setWrong(value);
       schedule(() => setWrong(null), 450);
     },
@@ -202,7 +225,7 @@ export function LevelScreen({
       }
       setLit(value);
       playPlaceSound();
-      finish();
+      finish(value);
     },
     [level, paused, shakeHead, finish]
   );
@@ -310,6 +333,8 @@ export function LevelScreen({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
+      <CnWorld scene={level.scene} />
+      <GuideBar text={clipText(done ? cheer : wrong !== null ? "instr-try-again" : ask)} />
       {level.kind === "match" && (
         <MatchBoard
           level={level}
@@ -485,7 +510,7 @@ function MatchBoard({
             >
               {Array.from({ length: n }, (_, k) => (
                 <span key={k} className={`cn-card-thing cn-cluster-${k + 1}-of-${n}`}>
-                  <Thing theme={level.theme} index={k} />
+                  <CnThing theme={level.theme} />
                 </span>
               ))}
             </div>
@@ -542,7 +567,7 @@ function SequenceScene({
               ) : (
                 !hideThing && (
                   <span className="cn-station-thing">
-                    <Thing theme={level.theme} index={i} />
+                    <CnThing theme={level.theme} />
                   </span>
                 )
               )}
@@ -584,7 +609,7 @@ function CountScene({
 }) {
   const things = Array.from({ length: level.count }, (_, k) => (
     <span key={k} className={`cn-count-thing cn-cluster-${k + 1}-of-${level.count}`}>
-      <Thing theme={level.theme} index={k} />
+      <CnThing theme={level.theme} />
     </span>
   ));
   return (
@@ -603,7 +628,7 @@ function CountScene({
             id={level.character}
             className="cn-friend--count"
             done={done}
-            idle={level.theme === "bird" ? "idle" : "wave"}
+            idle={level.theme === "butterfly" ? "idle" : "wave"}
           />
         )}
         <div className="cn-count-things" aria-label={`${level.count} ${level.theme}s`}>

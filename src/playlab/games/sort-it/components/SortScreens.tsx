@@ -41,7 +41,7 @@ export function SplashScreen({
       />
 
       <motion.div
-        className="so-splash-head"
+        className="so-splash-head pl-title-card"
         initial={{ y: -14, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >

@@ -31,8 +31,9 @@ function toBucket(screen: QuizScreen): "menu" | "play" {
  * REVIEW, every question again beside a score that stays put while the list
  * scrolls.
  *
- * The world is the shared arctic theme and the voice is the portal's recorded
- * word clips, so this game draws almost nothing and records nothing.
+ * The world is the toddler series' painted camp (and its `tot-wood` look) and
+ * the voice is the portal's recorded word clips, so this game draws almost
+ * nothing and records nothing.
  */
 export function WordQuizGame() {
   const router = useRouter();
@@ -69,7 +70,7 @@ export function WordQuizGame() {
 
   return (
     <GameStage>
-      <div className="wq-root">
+      <div className="wq-root tot-wood">
         <AnimatePresence>
           {screen === "splash" && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>

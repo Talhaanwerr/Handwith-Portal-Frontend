@@ -19,10 +19,10 @@ import {
   FLIGHT_S,
   NumberStar,
   RocketOnPad,
-  SpaceWorld,
   Tower,
   type Flight,
 } from "@shared/worlds/RocketParts";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { COUNT_ROUNDS, startOf, tapOrder } from "@games/rocket-countdown/constants/rounds";
 
 const COUNT_FROM = "rkc-count-from";
@@ -204,7 +204,7 @@ export function CountRound({ round, title, onDone, onMiss, onHome, onExitPortal 
     <NgStage
       stageRef={stageRef}
       playClass="rkc-play rkc-play--count"
-      world={<SpaceWorld />}
+      world={<TotWorld scene="night" />}
       round={round}
       solved={solved}
       say={say(prompt)}

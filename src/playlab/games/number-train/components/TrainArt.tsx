@@ -4,18 +4,6 @@ import { memo } from "react";
 import { cssVars } from "@shared/styles/cssVars";
 import { PAINT, type ModuleId } from "@games/number-train/constants/rounds";
 
-/** A still, plain meadow behind every Number Train screen: sky, one hill, grass.
- *  Nothing in it moves, so nothing repaints while the train does. */
-export function TrainWorld() {
-  return (
-    <div className="ntr-world" aria-hidden="true">
-      <div className="ntr-sky" />
-      <div className="ntr-hill" />
-      <div className="ntr-grass" />
-    </div>
-  );
-}
-
 /** The engine, facing right: cab, boiler, chimney, cow-catcher, wheels. */
 export const Engine = memo(function Engine() {
   return (

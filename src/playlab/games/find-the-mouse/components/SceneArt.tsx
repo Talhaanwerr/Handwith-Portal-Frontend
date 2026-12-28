@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { cssVars } from "@shared/styles/cssVars";
 import { Picture } from "@shared/art/PictureArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { DECOR_LAND, DECOR_PORT, type DecorHole } from "@games/find-the-mouse/constants/scene";
 
 /** One orientation's decorative holes; CSS shows the list that fits. */
@@ -21,23 +22,12 @@ function Holes({ holes, orient }: { holes: readonly DecorHole[]; orient: "land" 
 }
 
 /**
- * The world: a tiled kitchen wall, a wooden counter, and on it a big block of
- * cheese. Every screen of the game stands in this one kitchen.
+ * The world: the toddler series' painted kitchen, its wooden island across
+ * the bottom, and on it a big block of cheese. Every screen of the game
+ * stands in this one kitchen.
  */
-
-/** Wall + counter. Pure paint — `.ftm-wall` draws the tiles, `.ftm-counter`
- *  the worktop — so it costs nothing to keep behind every screen. */
 export function Kitchen() {
-  return (
-    <div className="ftm-kitchen" aria-hidden="true">
-      <div className="ftm-wall" />
-      <div className="ftm-counter">
-        <span className="ftm-counter-top" />
-        <span className="ftm-counter-front" />
-        <span className="ftm-towel" />
-      </div>
-    </div>
-  );
+  return <TotWorld scene="kitchen" />;
 }
 
 /**

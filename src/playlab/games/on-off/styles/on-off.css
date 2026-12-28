@@ -12,9 +12,9 @@
  * width and height, all in u, one set per orientation — so the layout that
  * renders is exactly the one `checkScenes()` proves.
  *
- * The worlds are other games' (OoArt.tsx). Each already has a knob for its
- * floor height; it is set here, under `.oo-root`, so furniture stands on
- * the floor. Nothing behind the scene moves.
+ * The worlds are the toddler series' painted rooms (OoArt.tsx), under the
+ * same painted skin (`.tot-wood` on `.oo-root`). Nothing behind the scene
+ * moves.
  */
 
 .oo-root {
@@ -33,13 +33,6 @@
   inset: 0;
   overflow: hidden;
 }
-/* the floor depth below the baseline, in u: a round sets its scene's own
-   (OoRound → OoStage), the title and finish use these */
-.oo-screen {
-  --oo-floor-l: 30;
-  --oo-floor-p: 104;
-  --oo-floor: var(--oo-floor-l);
-}
 .oo-sr {
   position: absolute;
   width: 1px;
@@ -56,25 +49,6 @@
   top: calc(100cqh - var(--oo-lift) + var(--oo-ly) * var(--u));
   width: calc(var(--oo-lw) * var(--u));
   height: calc(var(--oo-lh) * var(--u));
-}
-
-/* ─── The worlds (other games' art, their floor knobs set for this game) ─ */
-.oo-bg {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.oo-root .oo-bg--room {
-  --csf-floor-h: calc(var(--oo-lift) + var(--oo-floor) * var(--u));
-  --csf-wainscot-h: calc(12 * var(--u));
-}
-.oo-root .oo-bg--playroom .jf-table {
-  height: calc(var(--oo-lift) + var(--oo-floor) * var(--u));
-}
-.oo-root .oo-bg--dining,
-.oo-root .oo-bg--park {
-  --sa-floor: calc(var(--oo-lift) + var(--oo-floor) * var(--u));
 }
 
 /* ─── The scene: surface, bubble, silhouette, thing ────────────────────── */
@@ -591,17 +565,11 @@
     --u: min(1cqw, 0.46cqh);
     --oo-lift: max(0px, (100cqh - 217 * var(--u)) * 0.5);
   }
-  .oo-screen {
-    --oo-floor: var(--oo-floor-p);
-  }
   .oo-at {
     left: calc(50cqw + var(--oo-px) * var(--u));
     top: calc(100cqh - var(--oo-lift) + var(--oo-py) * var(--u));
     width: calc(var(--oo-pw) * var(--u));
     height: calc(var(--oo-ph) * var(--u));
-  }
-  .oo-root .oo-bg--room {
-    --csf-wainscot-h: calc(10 * var(--u));
   }
   .oo-trail {
     top: 68px;

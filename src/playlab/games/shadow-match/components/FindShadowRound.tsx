@@ -14,7 +14,7 @@ import { shake } from "@shared/utils/shake";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { ClassroomWorld } from "@games/shadow-match/components/ShmWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Shadow } from "@games/shadow-match/components/Shadow";
 import { useHandAt } from "@shared/hooks/useHandAt";
 import { FIND_ROUNDS, NAMED, findAnswer } from "@games/shadow-match/constants/rounds";
@@ -113,7 +113,7 @@ export function FindShadowRound({
     <NgStage
       stageRef={stageRef}
       playClass="shm-play--find"
-      world={<ClassroomWorld />}
+      world={<TotWorld scene="living" />}
       round={round}
       solved={solved}
       say={say(clipText(wrong.length > 0 ? WRONG : ASK))}

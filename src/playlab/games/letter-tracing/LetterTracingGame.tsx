@@ -10,6 +10,7 @@ import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 import { useGameStore } from "@games/letter-tracing/store/gameStore";
 import type { GameScreen, Module } from "@shared/kits/tracing/types";
@@ -238,84 +239,91 @@ export function LetterTracingGame() {
   }
 
   return (
-    // The orientation hint mounts inside the tracing/sequencing screens (where
-    // the extra width matters), not at the stage level like the other games.
-    <GameStage withRotatePrompt={false}>
-      <AnimatePresence>
-        {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SplashScreen onComplete={handleSplashComplete} />
-          </motion.div>
-        )}
+    // tot-wood: the painted-garden skin. The orientation hint mounts inside the
+    // tracing/sequencing screens (where the extra width matters), not at the
+    // stage level like the other games.
+    <div className="tot-wood h-full w-full">
+      <GameStage withRotatePrompt={false}>
+        {/* One painted garden behind every screen, not one per screen: the
+            screens cross-fade over it without a dip, and a screen that
+            scrolls (the letter shelf) cannot scroll the picture away. */}
+        <TotWorld scene="garden" />
+        <AnimatePresence>
+          {screen === "splash" && (
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <SplashScreen onComplete={handleSplashComplete} />
+            </motion.div>
+          )}
 
-        {screen === "main-menu" && (
-          <motion.div key="main-menu" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <MainMenuScreen
-              onExitPortal={() => router.replace(PORTAL_ROUTE)}
-              onSelectModule={handleSelectModule}
-              only={lesson}
-            />
-          </motion.div>
-        )}
+          {screen === "main-menu" && (
+            <motion.div key="main-menu" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <MainMenuScreen
+                onExitPortal={() => router.replace(PORTAL_ROUTE)}
+                onSelectModule={handleSelectModule}
+                only={lesson}
+              />
+            </motion.div>
+          )}
 
-        {screen === "home" && (
-          <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HomeScreen
-              onContinue={handleContinue}
-              onStartFromA={handleStartFromA}
-              onSelectLetter={handleSelectLetter}
-              onBack={handleGoHome}
-            />
-          </motion.div>
-        )}
+          {screen === "home" && (
+            <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <HomeScreen
+                onContinue={handleContinue}
+                onStartFromA={handleStartFromA}
+                onSelectLetter={handleSelectLetter}
+                onBack={handleGoHome}
+              />
+            </motion.div>
+          )}
 
-        {screen === "mode-select" && (
-          <motion.div key="mode-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <ModeSelectScreen onSelect={handleModeSelected} />
-          </motion.div>
-        )}
+          {screen === "mode-select" && (
+            <motion.div key="mode-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <ModeSelectScreen onSelect={handleModeSelected} />
+            </motion.div>
+          )}
 
-        {screen === "tracing" && currentLetter && (
-          <motion.div
-            key={`tracing-${currentLetter.letter}`}
-            className="absolute inset-0"
-            {...SCREEN_TRANSITION}
-          >
-            <TracingScreen
-              letter={currentLetter}
-              mode={practiceMode ?? "five-star"}
-              onComplete={handleTracingComplete}
-              onHome={handleGoHome}
-            />
-          </motion.div>
-        )}
+          {screen === "tracing" && currentLetter && (
+            <motion.div
+              key={`tracing-${currentLetter.letter}`}
+              className="absolute inset-0"
+              {...SCREEN_TRANSITION}
+            >
+              <TracingScreen
+                letter={currentLetter}
+                mode={practiceMode ?? "five-star"}
+                onComplete={handleTracingComplete}
+                onHome={handleGoHome}
+              />
+            </motion.div>
+          )}
 
-        {screen === "celebration" && currentLetter && (
-          <motion.div
-            key={`celebration-${currentLetter.letter}`}
-            className="absolute inset-0"
-            {...SCREEN_TRANSITION}
-          >
-            <CelebrationScreen
-              letter={currentLetter.letter}
-              onAgain={handleAgain}
-              onNext={handleNext}
-            />
-          </motion.div>
-        )}
+          {screen === "celebration" && currentLetter && (
+            <motion.div
+              key={`celebration-${currentLetter.letter}`}
+              className="absolute inset-0"
+              {...SCREEN_TRANSITION}
+            >
+              <CelebrationScreen
+                letter={currentLetter.letter}
+                onAgain={handleAgain}
+                onNext={handleNext}
+              />
+            </motion.div>
+          )}
 
-        {screen === "completion" && (
-          <motion.div key="completion" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <CompletionScreen onPlayAgain={handlePlayAgain} />
-          </motion.div>
-        )}
+          {screen === "completion" && (
+            <motion.div key="completion" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <CompletionScreen onPlayAgain={handlePlayAgain} />
+            </motion.div>
+          )}
 
-        {screen === "sequencing" && (
-          <motion.div key="sequencing" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <LetterSequencingScreen onHome={handleGoHome} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </GameStage>
+          {screen === "sequencing" && (
+            <motion.div key="sequencing" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <LetterSequencingScreen onHome={handleGoHome} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </GameStage>
+    </div>
   );
 }

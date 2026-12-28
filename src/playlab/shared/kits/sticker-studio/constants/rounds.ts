@@ -13,6 +13,7 @@
  */
 
 import { fluentSrc } from "@shared/constants/fluent3d";
+import { paintedSrc } from "@shared/kits/tot-kit/components/TotArt";
 import { wordClip } from "@shared/audio/wordClips";
 import { distinct, type GameVoice, type ModuleInfo } from "@shared/kits/ng/constants/kit";
 
@@ -109,7 +110,7 @@ export const IN = "stk-in";
 export const FREE = "stk-free";
 export const TRY = "instr-try-again";
 
-export const picOf = (sticker: string): string => fluentSrc(sticker) ?? "";
+export const picOf = (sticker: string): string => paintedSrc(sticker) ?? fluentSrc(sticker) ?? "";
 export const sayOf = (sticker: string): string => wordClip(sticker) ?? "";
 
 /** A sticker on the picture: which one and where (fractions of the scene). */

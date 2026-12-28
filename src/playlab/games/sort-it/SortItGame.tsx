@@ -12,6 +12,7 @@ import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useSortStore, type SortScreen } from "@games/sort-it/store/sortStore";
 import { activitiesFor, type Rule } from "@games/sort-it/constants/activities";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { SortBoard } from "@games/sort-it/components/SortBoard";
 import { AllDone, ModuleScreen, SplashScreen } from "@games/sort-it/components/SortScreens";
 
@@ -79,7 +80,9 @@ export function SortItGame() {
 
   return (
     <GameStage>
-      <div className="so-root">
+      {/* `tot-wood`: the toddler series' painted look; one park behind every screen */}
+      <div className="so-root tot-wood">
+        <TotWorld scene="park" />
         <AnimatePresence>
           {screen === "splash" && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>

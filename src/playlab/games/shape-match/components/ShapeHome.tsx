@@ -62,7 +62,7 @@ export function ShapeHome({ finished, onOpen, onReset, only }: HomeProps) {
   return (
     <div className="sm-screen">
       <motion.h1
-        className="sm-title font-rounded font-black"
+        className="sm-title pl-title-card font-rounded font-black"
         initial={{ y: "-50%", opacity: 0, rotate: -2 }}
         animate={{ y: "0%", opacity: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 190, damping: 14 }}

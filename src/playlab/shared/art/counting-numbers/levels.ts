@@ -22,13 +22,13 @@ export type Theme =
   | "balloon"
   | "ant"
   | "door"
-  | "bird"
+  | "butterfly"
   | "fish"
   | "flower"
   | "cupcake"
   | "duck"
   | "kite"
-  | "block";
+  | "drum";
 
 /** The backdrop a level is set in — colours and props, see the stylesheet. */
 export type Scene = "field" | "park" | "hall" | "classroom" | "board" | "panel";
@@ -100,18 +100,18 @@ export const LEVELS: readonly Level[] = [
     start: 1,
     length: 5,
     missing: 4,
-    choices: [4, 5],
+    choices: [5, 4],
     choicesAt: "bottom-right",
     character: "dot",
   },
   {
-    id: "birds-5",
+    id: "butterflies-5",
     kind: "count",
     scene: "panel",
-    theme: "bird",
+    theme: "butterfly",
     tone: "white",
     count: 5,
-    choices: [5, 4, 2],
+    choices: [4, 5, 2],
     panel: "right",
     character: "momo",
   },
@@ -147,7 +147,7 @@ export const LEVELS: readonly Level[] = [
     theme: "apple",
     tone: "white",
     count: 4,
-    choices: [4, 2],
+    choices: [2, 4],
     panel: "left",
     character: "dot",
   },
@@ -171,7 +171,7 @@ export const LEVELS: readonly Level[] = [
     start: 1,
     length: 5,
     missing: 2,
-    choices: [2, 3],
+    choices: [3, 2],
     choicesAt: "bottom-right",
     character: "pip",
   },
@@ -182,7 +182,7 @@ export const LEVELS: readonly Level[] = [
     theme: "flower",
     tone: "white",
     count: 3,
-    choices: [3, 5, 1],
+    choices: [5, 1, 3],
     panel: "left",
     character: "pip",
   },
@@ -205,7 +205,7 @@ export const LEVELS: readonly Level[] = [
     theme: "duck",
     tone: "white",
     count: 2,
-    choices: [2, 4],
+    choices: [4, 2],
     panel: "left",
     character: "rusty",
   },
@@ -257,13 +257,13 @@ export const LEVELS: readonly Level[] = [
     character: "momo",
   },
   {
-    id: "blocks-1",
+    id: "drum-1",
     kind: "count",
     scene: "classroom",
-    theme: "block",
+    theme: "drum",
     tone: "white",
     count: 1,
-    choices: [1, 2],
+    choices: [2, 1],
     panel: "left",
     character: "rusty",
   },
@@ -276,7 +276,7 @@ export const LEVELS: readonly Level[] = [
     start: 1,
     length: 5,
     missing: 1,
-    choices: [1, 2],
+    choices: [2, 1],
     choicesAt: "top-left",
   },
   {
@@ -309,18 +309,18 @@ export const LEVELS: readonly Level[] = [
     start: 3,
     length: 3,
     missing: 5,
-    choices: [5, 4],
+    choices: [4, 5],
     choicesAt: "bottom-right",
     character: "momo",
   },
   {
-    id: "birds-4",
+    id: "butterflies-4",
     kind: "count",
     scene: "panel",
-    theme: "bird",
+    theme: "butterfly",
     tone: "white",
     count: 4,
-    choices: [4, 5, 2],
+    choices: [5, 2, 4],
     panel: "right",
     character: "momo",
   },
@@ -335,6 +335,13 @@ export const LEVELS: readonly Level[] = [
     character: "rusty",
   },
 ];
+
+/** What is said (and shown) as each kind of level opens. Clip ids. */
+export const LEVEL_ASK: Readonly<Record<Level["kind"], string>> = {
+  count: "instr-safari-count",
+  sequence: "instr-safari-missing",
+  match: "count-match-numbers",
+};
 
 export const TOTAL_LEVELS = LEVELS.length;
 

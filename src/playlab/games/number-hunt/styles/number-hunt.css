@@ -9,24 +9,26 @@
  * Sized in container units of the shared `.ng-root`; portrait at the bottom.
  */
 
-/* ─── Berry's room (Color & Shape Friends' playroom, given its variables) ─ */
-.nh-csf {
-  --csf-floor-h: 30cqh;
-  --csf-wainscot-h: clamp(24px, 12cqh, 110px);
-  position: absolute;
-  inset: 0;
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+.nh-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
-/* the art shelf stands where the teacher does; the room is calmer without it */
-.nh-csf .csf-artshelf,
-.nh-csf .csf-window {
-  display: none;
+/* the things to find and the open boxes each sit on a see-through white
+   board, so the painted room never mixes with them */
+.tot-wood .nh-find-board,
+.tot-wood .nh-bins {
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
-
-/* ─── The classroom (Blend & Seek's, bare) ─────────────────────────────── */
-.nh-classroom {
-  position: absolute;
-  inset: 0;
-  background: #fbe9d6;
+.tot-wood .nh-find-board {
+  padding: 2.4cqh 2.4cqw;
+}
+.tot-wood .nh-bins {
+  padding: 1.6cqh 2.4cqw;
 }
 
 /* ─── Find the Number ──────────────────────────────────────────────────── */

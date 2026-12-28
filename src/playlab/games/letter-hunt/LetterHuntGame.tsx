@@ -75,33 +75,36 @@ export function LetterHuntGame() {
 
   return (
     <GameStage>
-      <AnimatePresence>
-        {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntSplash />
-          </motion.div>
-        )}
-        {screen === "home" && (
-          <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntHome onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-        {screen === "mode-select" && (
-          <motion.div key="mode-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntModeSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-        {screen === "level" && (
-          <motion.div key="level" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntLevel />
-          </motion.div>
-        )}
-        {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="hunt-game tot-wood">
+        <AnimatePresence>
+          {screen === "splash" && (
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <HuntSplash />
+            </motion.div>
+          )}
+          {screen === "home" && (
+            <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <HuntHome onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+          {screen === "mode-select" && (
+            <motion.div key="mode-select" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <HuntModeSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+          {screen === "level" && (
+            <motion.div key="level" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <HuntLevel />
+            </motion.div>
+          )}
+          {screen === "complete" && (
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <HuntComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </GameStage>
   );
 }

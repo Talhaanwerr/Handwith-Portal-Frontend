@@ -60,7 +60,7 @@ export const MODULES: readonly Module[] = [
     label: "u words",
     preview: "u",
     aria: "The short u sound — bus, cup, sun",
-    words: ["bus", "cup", "sun", "bug", "nut", "hug", "tub", "pup", "mug", "sub", "cup", "bug"],
+    words: ["bus", "cup", "sun", "bug", "nut", "hug", "tub", "pup", "mug", "sub", "sun", "bug"],
   },
 ];
 

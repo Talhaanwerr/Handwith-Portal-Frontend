@@ -7,7 +7,7 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { Picture } from "@shared/art/PictureArt";
 import { cheerSeed } from "@shared/kits/puzzles/constants/levels";
 import type { PuzzleRoundProps } from "@shared/kits/puzzles/components/PuzzleShell";
-import { Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { PuzzleStage, TrayPiece } from "@shared/kits/puzzles/components/PuzzleStage";
 import { JigsawBoard, JigsawPieceSvg } from "@games/jigsaw-fun/components/JigsawArt";
 import { usePuzzleBoard } from "@shared/kits/puzzles/hooks/usePuzzleBoard";
@@ -25,7 +25,7 @@ import {
   type ModuleId,
 } from "@shared/kits/puzzles/constants/jigsaw";
 
-const WORLD = <Playroom />;
+const WORLD = <TotWorld scene="park" />;
 /** A piece's drawing box: its cell and room for its knobs, in picture units. */
 const PIECE_BOX = { w: CELL + PIECE_PAD * 2, h: CELL + PIECE_PAD * 2 };
 const pieceBox = () => PIECE_BOX;

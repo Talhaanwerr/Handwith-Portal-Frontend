@@ -6,7 +6,7 @@ import { PuzzleShell } from "@shared/kits/puzzles/components/PuzzleShell";
 import type { PuzzleCard } from "@shared/kits/puzzles/components/PuzzleHome";
 import type { PuzzleFinale } from "@shared/kits/puzzles/components/PuzzleComplete";
 import { useTangramTownStore } from "@games/tangram-town/store/tangramTownStore";
-import { Studio } from "@games/tangram-town/components/Studio";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { TtLevels } from "@games/tangram-town/components/TtLevels";
 import { TangramRound } from "@games/tangram-town/components/TangramRound";
 import { FigureSvg, TanPiece } from "@games/tangram-town/components/TangramArt";
@@ -22,7 +22,8 @@ import {
   type ModuleId,
 } from "@games/tangram-town/constants/tangram";
 
-const WORLD = <Studio roomy />;
+/** The painted park behind the picker and the star card. */
+const WORLD = <TotWorld scene="park" />;
 
 /** Each picture's card: the finished tangram in its seven colours. */
 const CARDS: readonly PuzzleCard<ModuleId>[] = FIGURES.map((f) => ({
@@ -61,7 +62,7 @@ function finale(module: ModuleId, level: Level): PuzzleFinale {
 /**
  * TANGRAM TOWN — pick a picture, pick how much help (coloured outlines, plain
  * outlines, or the silhouette alone), and build it from the seven tangram
- * pieces, in a quiet art studio.
+ * pieces, in a sunny painted park.
  */
 export function TangramTownGame() {
   const store = useTangramTownStore();

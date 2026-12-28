@@ -10,7 +10,7 @@ export const WlPic = memo(function WlPic({ src, dark = false }: { src: string; d
     <img
       src={src}
       alt=""
-      className={`wl-pic ${dark ? "wl-pic--dark" : ""} ${src.endsWith(".jpg") ? "wl-pic--photo" : ""}`}
+      className={`wl-pic ${dark ? "wl-pic--dark" : ""} ${src.endsWith(".jpg") || src.includes("/photos/") ? "wl-pic--photo" : ""}`}
       draggable={false}
       aria-hidden="true"
     />

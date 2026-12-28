@@ -25,7 +25,6 @@ import {
   HIT_SCALE,
   ROUNDS,
   bubbleBox,
-  floorDepth,
   homeBox,
   WRONG_CLIP,
   promptFor,
@@ -255,7 +254,6 @@ export function OoRound({ round, onDone, onMiss, onHome, onExitPortal }: RoundPr
     <OoStage
       stageRef={stageRef}
       backdrop={scene.backdrop}
-      floor={{ land: floorDepth(scene, "land"), port: floorDepth(scene, "port") }}
       round={round}
       done={landed}
       bubbleKey={landed ? "cheer" : "prompt"}

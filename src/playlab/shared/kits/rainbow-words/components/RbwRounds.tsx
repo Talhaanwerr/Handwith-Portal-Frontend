@@ -12,7 +12,7 @@ import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { Picture } from "@shared/art/PictureArt";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
 import { WordPicture } from "@shared/art/words/WordPicture";
-import { RbwWorld } from "@shared/kits/rainbow-words/components/RbwWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import {
   CATCH,
   FILL,
@@ -71,7 +71,7 @@ function Frame({
     <NgStage
       stageRef={p.stageRef}
       playClass={`rbw-play rbw-play--${page}`}
-      world={<RbwWorld lesson={rp.id} />}
+      world={<TotWorld scene="park" />}
       round={rp.round}
       solved={p.solved}
       say={p.say(say)}

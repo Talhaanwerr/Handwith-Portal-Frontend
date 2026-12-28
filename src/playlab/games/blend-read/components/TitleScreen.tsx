@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ClassroomScene } from "@shared/worlds/ClassroomScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { Button } from "@shared/components/ui/Button";
 import { playClickSound } from "@shared/audio/sfx";
@@ -56,7 +56,7 @@ export function TitleScreen({ onPlay, lesson }: TitleScreenProps) {
         }
       }}
     >
-      <ClassroomScene calm />
+      <TotWorld scene="living" />
 
       {lesson && (
         <div onClick={(e) => e.stopPropagation()}>

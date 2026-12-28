@@ -1,0 +1,582 @@
+/**
+ * Count & Match (game id `number-groups`) — painted art on the Wood UI kit.
+ *
+ * One unit, `--wu` (from `.wu-scene`): 1% of a 16:9 frame that fits the
+ * screen. Every screen lays itself out on `.cm-frame`, centred, positions in
+ * wu from the frame's centre line (`--cm-px`) and its top. Only the meadow
+ * and the corner buttons go past the frame.
+ */
+
+.wu-scene.cm-root {
+  position: absolute;
+  inset: 0;
+  --cm-ink: #6b3a17;
+  user-select: none;
+}
+
+/* ─── The world ──────────────────────────────────────────────────────────── */
+
+.cm-scene,
+.cm-layer,
+.cm-screen {
+  position: absolute;
+  inset: 0;
+}
+.cm-scene {
+  pointer-events: none;
+}
+.cm-scene-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cm-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--wu) * 177.78);
+  height: calc(var(--wu) * 100);
+  margin-left: calc(var(--wu) * -88.89);
+  margin-top: calc(var(--wu) * -50);
+  pointer-events: none;
+}
+.cm-screen .cm-frame > * {
+  pointer-events: auto;
+}
+.cm-pic {
+  display: block;
+  -webkit-user-drag: none;
+}
+.cm-sun {
+  position: absolute;
+  left: calc(50% + var(--wu) * 39);
+  top: calc(var(--wu) * 15);
+  width: calc(var(--wu) * 18);
+  height: auto;
+}
+.cm-table-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--wu) * -1);
+  width: calc(var(--wu) * 132);
+  margin-left: calc(var(--wu) * -66);
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.35s ease-out;
+}
+.cm-table-wrap.is-away {
+  opacity: 0;
+  transform: translateY(calc(var(--wu) * 12));
+}
+.cm-table {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(var(--wu) * 1.2) calc(var(--wu) * 1.2) rgb(40 60 20 / 0.35));
+}
+
+/* ─── The top of a screen ────────────────────────────────────────────────── */
+
+.cm-nav {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--wu) * 3.5);
+}
+.cm-nav--l {
+  left: calc(var(--wu) * 3.5);
+}
+.cm-nav--r {
+  right: calc(var(--wu) * 3.5);
+}
+.cm-trail {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: calc((100% - var(--wu) * 100) / 2 + var(--wu) * 2.5);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.cm-prompt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--wu) * 15);
+  display: flex;
+  justify-content: center;
+  pointer-events: none !important;
+}
+.cm-prompt .wu-prompt {
+  min-width: calc(var(--wu) * 62);
+}
+.cm-prompt .wu-prompt-face img {
+  pointer-events: none;
+}
+.cm-prompt.is-cheer .wu-prompt-title {
+  color: #e8344e;
+}
+.cm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ─── Things in their dice patterns ──────────────────────────────────────── */
+
+.cm-spots {
+  position: absolute;
+  inset: 0;
+}
+.cm-spot {
+  position: absolute;
+  left: var(--cm-x);
+  top: var(--cm-y);
+  width: var(--cm-spot);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.cm-spot .cm-pic {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 calc(var(--wu) * 0.5) calc(var(--wu) * 0.5) rgb(60 30 10 / 0.28));
+}
+.cm-spot.is-counted .cm-pic {
+  animation: cm-counted 0.32s ease-out;
+}
+.cm-count {
+  position: absolute;
+  right: -10%;
+  top: -12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--wu) * 5.4);
+  height: calc(var(--wu) * 5.4);
+  border-radius: 50%;
+  border: calc(var(--wu) * 0.5) solid #fff;
+  background: linear-gradient(180deg, #ffe27a 0%, #f5b82a 60%, #d98e00 100%);
+  box-shadow: 0 calc(var(--wu) * 0.5) calc(var(--wu) * 0.8) rgb(80 40 0 / 0.35);
+  color: var(--cm-ink);
+  font-size: calc(var(--wu) * 3.4);
+  font-weight: 900;
+  line-height: 1;
+  animation: cm-pop 0.28s ease-out;
+}
+
+/* ─── Count the Plates ───────────────────────────────────────────────────── */
+
+.cm-plate {
+  position: absolute;
+  left: calc(50% + var(--wu) * var(--cm-px));
+  top: calc(var(--wu) * 35);
+  width: calc(var(--wu) * 40);
+  height: calc(var(--wu) * 38);
+  margin-left: calc(var(--wu) * -20);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: filter 0.3s ease-out;
+}
+.cm-plate:disabled {
+  cursor: default;
+}
+.cm-plate:focus-visible {
+  outline: calc(var(--wu) * 0.5) solid #4ba3ff;
+  outline-offset: calc(var(--wu) * 0.5);
+  border-radius: calc(var(--wu) * 4);
+}
+.cm-plate .cm-pic--plate {
+  position: absolute;
+  left: calc(var(--wu) * 1);
+  top: calc(var(--wu) * 12);
+  width: calc(var(--wu) * 38);
+  height: auto;
+  filter: drop-shadow(0 calc(var(--wu) * 1) calc(var(--wu) * 1) rgb(60 30 10 / 0.3));
+}
+.cm-plate-food {
+  position: absolute;
+  left: calc(var(--wu) * 4);
+  top: calc(var(--wu) * 2.5);
+  width: calc(var(--wu) * 32);
+  height: calc(var(--wu) * 24);
+}
+.cm-plate .wu-glow {
+  left: calc(var(--wu) * -3);
+  top: calc(var(--wu) * 13);
+  width: calc(var(--wu) * 46);
+  height: calc(var(--wu) * 26);
+}
+.cm-plate .wu-sparkles {
+  left: calc(var(--wu) * 2);
+  top: calc(var(--wu) * -2);
+  width: calc(var(--wu) * 36);
+  height: calc(var(--wu) * 28);
+}
+.cm-plate.is-wrong,
+.cm-plate.is-dim {
+  filter: saturate(0.35) brightness(1.06);
+}
+.cm-plate-tile {
+  position: absolute;
+  left: calc(50% + var(--wu) * var(--cm-px));
+  top: calc(var(--wu) * 75);
+  width: calc(var(--wu) * 13);
+  height: calc(var(--wu) * 13);
+  margin-left: calc(var(--wu) * -6.5);
+  animation: cm-pop 0.34s ease-out;
+}
+
+/* ─── Number Cards ───────────────────────────────────────────────────────── */
+
+.wu-card.cm-card {
+  position: absolute;
+  left: calc(50% + var(--wu) * var(--cm-px));
+  top: calc(var(--wu) * 31);
+  width: calc(var(--wu) * 28);
+  height: calc(var(--wu) * 40);
+  margin-left: calc(var(--wu) * -14);
+}
+.cm-card-group {
+  position: absolute;
+  left: calc(var(--wu) * 2.5);
+  right: calc(var(--wu) * 2.5);
+  top: calc(var(--wu) * 1.5);
+  height: calc(var(--wu) * 19);
+}
+.cm-card .wu-card-face::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--wu) * 3);
+  right: calc(var(--wu) * 3);
+  top: calc(var(--wu) * 21.5);
+  border-top: calc(var(--wu) * 0.35) dashed rgb(107 58 23 / 0.25);
+}
+.cm-slot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--wu) * 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--wu) * 14);
+  height: calc(var(--wu) * 14);
+  margin-left: calc(var(--wu) * -7);
+  border-radius: calc(var(--wu) * 3.6);
+  border: calc(var(--wu) * 0.5) dashed rgb(107 58 23 / 0.32);
+  background: rgb(107 58 23 / 0.07);
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+.cm-slot.is-open {
+  border-color: rgb(107 58 23 / 0.55);
+}
+.cm-slot.is-lit {
+  border-color: #f5b82a;
+  background: rgb(255 226 122 / 0.45);
+  box-shadow: 0 0 calc(var(--wu) * 3) rgb(255 210 60 / 0.8);
+}
+.cm-card.is-done .cm-slot {
+  border-color: transparent;
+  background: none;
+}
+.cm-tray-tile {
+  position: absolute;
+  left: calc(50% + var(--wu) * var(--cm-px));
+  top: calc(var(--wu) * 76);
+  width: calc(var(--wu) * 13);
+  height: calc(var(--wu) * 13);
+  margin-left: calc(var(--wu) * -6.5);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.cm-tray-tile.is-away {
+  visibility: hidden;
+}
+.cm-tray-tile:focus-visible {
+  outline: calc(var(--wu) * 0.5) solid #4ba3ff;
+  outline-offset: calc(var(--wu) * 0.5);
+  border-radius: calc(var(--wu) * 3.6);
+}
+.ng-carried.cm-carried {
+  left: calc(var(--wu) * -6.5);
+  top: calc(var(--wu) * -6.5);
+}
+.cm-carried.ng-carried--lifted {
+  filter: drop-shadow(0 calc(var(--wu) * 1.4) calc(var(--wu) * 1.2) rgb(60 30 10 / 0.35));
+}
+
+/* ─── The title screen ───────────────────────────────────────────────────── */
+
+.cm-pick-at {
+  position: absolute;
+  left: calc(50% + var(--wu) * var(--cm-px));
+  top: calc(var(--wu) * 33);
+  width: calc(var(--wu) * 44);
+  margin-left: calc(var(--wu) * -22);
+}
+.cm-pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+.cm-pick:disabled {
+  cursor: default;
+}
+.cm-pick:focus-visible {
+  outline: calc(var(--wu) * 0.5) solid #4ba3ff;
+  outline-offset: calc(var(--wu) * 0.5);
+  border-radius: calc(var(--wu) * 4);
+}
+.cm-pick .wu-card {
+  height: calc(var(--wu) * 48);
+  transition: transform 0.08s ease-out;
+}
+.cm-pick:not(:disabled):active .wu-card {
+  transform: translateY(calc(var(--wu) * 0.6));
+}
+.cm-pick .wu-card-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--wu) * 1.4);
+}
+.cm-pick-name {
+  color: var(--cm-ink);
+  font-size: calc(var(--wu) * 4.4);
+  font-weight: 900;
+  line-height: 1;
+}
+.cm-stars {
+  display: flex;
+  gap: calc(var(--wu) * 1);
+}
+.cm-stars-item {
+  display: block;
+}
+.cm-stars-item .wu-star {
+  width: calc(var(--wu) * 6);
+  height: calc(var(--wu) * 5.6);
+}
+.cm-mini {
+  position: relative;
+  display: block;
+  width: calc(var(--wu) * 32);
+  height: calc(var(--wu) * 24);
+}
+.cm-mini--plate .cm-pic--plate {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+.cm-mini-food {
+  position: absolute;
+  left: calc(var(--wu) * 7);
+  top: 0;
+  width: calc(var(--wu) * 18);
+  height: calc(var(--wu) * 15);
+}
+.cm-mini--card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--wu) * 1.5);
+}
+.cm-mini-group {
+  position: relative;
+  display: block;
+  width: calc(var(--wu) * 17);
+  height: calc(var(--wu) * 17);
+}
+.cm-play-at {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--wu) * 85);
+  width: calc(var(--wu) * 40);
+  margin-left: calc(var(--wu) * -20);
+  display: flex;
+  justify-content: center;
+}
+.cm-play-at .wu-btn {
+  height: calc(var(--wu) * 12);
+}
+.cm-play-at .wu-btn-label {
+  font-size: calc(var(--wu) * 5);
+}
+.cm-home--solo .cm-pick-at {
+  top: calc(var(--wu) * 32);
+}
+/* On a wide screen the big Play (a third larger, see utilities.css) has to end
+   inside the frame: the card moves up a little and Play is 1.25x, not 1.6x. */
+@media (orientation: landscape) {
+  .cm-root .cm-home--solo .cm-pick-at {
+    top: calc(var(--wu) * 30);
+  }
+  .cm-root .cm-home--solo .cm-play-at {
+    top: calc(var(--wu) * 82);
+  }
+  .cm-root .cm-home--solo .cm-play-at > * {
+    zoom: 1.25;
+  }
+}
+
+/* ─── The finish ─────────────────────────────────────────────────────────── */
+
+.cm-burst {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--wu) * 64);
+  width: calc(var(--wu) * 110);
+  height: calc(var(--wu) * 110);
+  margin: calc(var(--wu) * -55) 0 0 calc(var(--wu) * -55);
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 244 180 / 0.6) 0deg 9deg, transparent 9deg 20deg);
+  mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  animation: cm-turn 30s linear infinite;
+  pointer-events: none !important;
+}
+.cm-gift {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--wu) * 46);
+  width: calc(var(--wu) * 29);
+  margin-left: calc(var(--wu) * -14.5);
+  pointer-events: none !important;
+}
+.cm-gift .cm-pic {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(var(--wu) * 1.2) calc(var(--wu) * 1.4) rgb(60 30 10 / 0.3));
+}
+.cm-prize-stars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--wu) * 31);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: calc(var(--wu) * 3);
+  pointer-events: none !important;
+}
+.cm-prize-star {
+  display: block;
+  width: calc(var(--wu) * 12);
+  height: calc(var(--wu) * 11.3);
+}
+.cm-prize-star[data-i="1"] {
+  margin-top: calc(var(--wu) * -3);
+}
+.cm-prize-star .wu-star {
+  width: 100%;
+  height: 100%;
+}
+.cm-done-buttons {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--wu) * 85);
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--wu) * 3);
+  pointer-events: none !important;
+}
+.cm-done-buttons > * {
+  pointer-events: auto;
+}
+.cm-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cm-confetto {
+  position: absolute;
+  top: -4%;
+  left: var(--cm-x);
+  width: calc(var(--wu) * 1.2);
+  height: calc(var(--wu) * 2.4);
+  border-radius: calc(var(--wu) * 0.3);
+  background: var(--cm-c);
+  animation: cm-fall var(--cm-t) linear var(--cm-d) infinite;
+}
+
+@keyframes cm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes cm-counted {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes cm-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cm-fall {
+  from {
+    transform: translateY(0) rotate(var(--cm-r));
+  }
+  to {
+    transform: translateY(110cqh) rotate(calc(var(--cm-r) + 540deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-burst,
+  .cm-confetto,
+  .cm-spot.is-counted .cm-pic {
+    animation: none;
+  }
+}
+
+/* ─── Upright screens ────────────────────────────────────────────────────── */
+/* The 16:9 frame fits by width here, and at the kit's 0.5625cqw the whole game
+   shrank to a strip with 21px-tall buttons. Nothing on any screen reaches past
+   ±66wu (the outer plates, the table), so the unit can grow to 0.75cqw and the
+   game still fits edge to edge. The corner buttons and Play also get a floor
+   (about 44px tall) — the size of the unit, not the screen, set them. */
+@media (orientation: portrait) {
+  .wu-scene.cm-root {
+    --wu: min(1cqh, 0.75cqw);
+  }
+  .cm-root .cm-nav,
+  .cm-root .cm-play-at > * {
+    --wu: max(min(1cqh, 0.75cqw), 4.4px);
+  }
+  /* The title screen holds one card, its prompt and Play, all within ±35wu of
+     the centre line, so it can grow much further than the rounds can. */
+  .cm-root .cm-home--solo {
+    --wu: min(1cqh, 1.3cqw);
+  }
+}

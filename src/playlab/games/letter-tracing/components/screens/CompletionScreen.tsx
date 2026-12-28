@@ -48,14 +48,15 @@ export function CompletionScreen({ onPlayAgain }: CompletionScreenProps) {
 
   return (
     // The shell never scrolls, so the confetti canvas stays put and spans the
-    // whole screen; only the inner column scrolls on short viewports.
-    <div ref={containerRef} className="lt-bg-completion pl-screen-shell">
+    // whole screen; only the inner column scrolls on short viewports. The
+    // painted garden behind it is the game's (LetterTracingGame).
+    <div ref={containerRef} className="pl-screen-shell">
       <CelebrationSparkles active width={dimensions.w} height={dimensions.h} />
 
-      <div className="pl-screen-scroll z-10 flex flex-col items-center justify-between px-6 py-8">
-        {/* Header */}
+      <div className="pl-screen-scroll z-10 flex flex-col items-center justify-between gap-3 px-6 py-5">
+        {/* Header — on a white board so it reads on the painting */}
         <motion.div
-          className="text-center"
+          className="lt-title-board text-center"
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5 }}
@@ -79,7 +80,7 @@ export function CompletionScreen({ onPlayAgain }: CompletionScreenProps) {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.2, type: "spring", stiffness: 180, damping: 14 }}
         >
-          <div className="shadow-card flex max-w-[320px] flex-wrap justify-center gap-2 rounded-4xl bg-white/80 p-5">
+          <div className="shadow-card lt-finale-tiles flex flex-wrap justify-center gap-2 rounded-4xl bg-white/80 p-4">
             {symbols.map((l, i) => (
               <motion.div
                 key={l}
@@ -93,14 +94,14 @@ export function CompletionScreen({ onPlayAgain }: CompletionScreenProps) {
             ))}
           </div>
 
-          <p className="font-rounded text-plum/60 text-center text-base font-semibold">
+          <p className="lt-paint-label font-rounded text-plum/60 text-center text-base font-semibold">
             You collected {STICKERS.length} stickers along the way!
           </p>
         </motion.div>
 
-        {/* Sticker collection preview */}
+        {/* Sticker collection preview — the stickers on one white board */}
         <motion.div
-          className="w-full max-w-sm"
+          className="lt-card-board w-full max-w-sm"
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.5 }}

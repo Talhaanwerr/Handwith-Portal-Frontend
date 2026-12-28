@@ -9675,15 +9675,15 @@
       "speakUntilRecorded": true
     },
     "owd-place-farm": {
-      "file": "/audio/our-world/place-farm.mp3",
-      "text": "On the farm",
-      "speak": "On the farm",
+      "file": "/audio/our-world/place-farm-animals.mp3",
+      "text": "Farm animals",
+      "speak": "Farm animals",
       "speakUntilRecorded": true
     },
     "owd-place-jungle": {
-      "file": "/audio/our-world/place-jungle.mp3",
-      "text": "In the jungle",
-      "speak": "In the jungle",
+      "file": "/audio/our-world/place-wild-animals.mp3",
+      "text": "Wild animals",
+      "speak": "Wild animals",
       "speakUntilRecorded": true
     },
     "owd-place-sea": {

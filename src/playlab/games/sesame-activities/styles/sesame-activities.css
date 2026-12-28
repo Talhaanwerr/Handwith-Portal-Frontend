@@ -4,14 +4,12 @@
  * "class prefixes are global" warning).
  *
  * THE LAYOUT MODEL. `.sa-root` is a size container. Every screen is a
- * full-bleed `.sa-world` (sky or wallpaper, ground or floor, drawn edge to
- * edge), and each module's props and tap targets live on one `.sa-set`: a
+ * full-bleed `.sa-world` (the tot kit's painted park, `TotWorld`), and each module's props and tap targets live on one `.sa-set`: a
  * 2:1 stage anchored to the floor, as wide as fits under the HUD (upright,
  * a tall 0.56:1 stage — see the block at the end). Everything on the set is
  * placed in % of the set and sized in `--sa-s` (1% of the set's width), so a
  * scene scales as one picture: on the 568×320 phone s ≈ 4.6px, so a 12s tile
- * is 56px. The backdrop's floor line is computed from the same numbers
- * (`--sa-floor`), so furniture always stands on the floor.
+ * is 56px.
  */
 .sa-root {
   position: relative;
@@ -29,7 +27,6 @@
   --sa-h: calc(var(--sa-w) / var(--sa-aspect));
   --sa-s: calc(var(--sa-w) / 100);
   --sa-bottom: max(4px, 1.4cqh);
-  --sa-floor: calc(var(--sa-bottom) + var(--sa-h) * var(--sa-floor-frac, 0.22));
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -62,106 +59,9 @@ button.sa-plate {
   overflow: visible;
 }
 
-/* ─── Backdrops ──────────────────────────────────────────────────────────── */
-
-.sa-ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--sa-floor);
-}
-
-.sa-sun {
-  position: absolute;
-  top: max(64px, 14cqh);
-  right: 7cqw;
-  width: clamp(38px, 13cqh, 110px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #fff7c2 0 30%, #ffd84d 62%, #ffc22e 100%);
-  box-shadow:
-    0 0 0 clamp(6px, 2cqh, 16px) rgba(255, 226, 110, 0.35),
-    0 0 0 clamp(12px, 4cqh, 34px) rgba(255, 226, 110, 0.18);
-}
-
-/* the park and the street: sky, rolling hills, grass */
-.sa-world--park,
+/* the street screens (home, finish): the HUD band is the tall name plate */
 .sa-world--street {
-  background: linear-gradient(180deg, #6cc3f5 0%, #a6dcfb 45%, #dff4ff 100%);
-}
-.sa-hills {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--sa-floor) - 2px);
-  height: clamp(40px, 20cqh, 180px);
-  background:
-    radial-gradient(38% 100% at 18% 100%, #8fd07e 98%, transparent 100%),
-    radial-gradient(44% 86% at 70% 100%, #a3dc8f 98%, transparent 100%),
-    radial-gradient(30% 70% at 100% 100%, #8fd07e 98%, transparent 100%);
-}
-.sa-ground--grass {
-  background:
-    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.07) 0 26px, transparent 26px 60px),
-    linear-gradient(180deg, #74c96b 0%, #5db55a 55%, #4fa54f 100%);
-  box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.22);
-}
-
-/* the street: houses, then pavement and road */
-.sa-world--street {
-  --sa-floor-frac: 0.1;
   --sa-hud: 40cqh;
-}
-.sa-street {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--sa-floor) + clamp(22px, 9cqh, 70px) - 2px);
-  height: min(46cqh, 34cqw);
-}
-.sa-ground--street {
-  height: calc(var(--sa-floor) + clamp(22px, 9cqh, 70px));
-  background:
-    linear-gradient(180deg, transparent 0 62%, #d8cfc2 62% 66%, #8c93a8 66% 100%),
-    repeating-linear-gradient(90deg, rgba(120, 100, 80, 0.16) 0 2px, transparent 2px 64px),
-    linear-gradient(180deg, #efe7da 0%, #e6dccd 62%);
-}
-
-/* dining room: mint wallpaper, a wainscot rail, a checked tile floor */
-.sa-world--dining {
-  --sa-floor-frac: 0.16;
-  background-color: #cdeedd;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.35) 0 16px,
-    transparent 16px 40px
-  );
-}
-.sa-ground--tiles {
-  background: conic-gradient(#fbf1e4 25%, #e8cfb1 0 50%, #fbf1e4 0 75%, #e8cfb1 0) 0 0 /
-    clamp(28px, 8cqh, 60px) clamp(28px, 8cqh, 60px);
-}
-.sa-ground--tiles::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: clamp(8px, 2.2cqh, 18px);
-  background: #fff4e6;
-  box-shadow: inset 0 -3px 0 rgba(120, 80, 40, 0.18);
-}
-.sa-ground--tiles::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% + clamp(8px, 2.2cqh, 18px));
-  height: clamp(30px, 14cqh, 130px);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 58px, rgba(30, 90, 70, 0.18) 58px 61px),
-    linear-gradient(180deg, #4fa889 0 8%, #8fd0b4 8%);
 }
 
 /* ─── HUD: one instruction plate and a six-step progress bar ────────────── */
@@ -506,9 +406,6 @@ button.sa-plate {
 
 /* ─── Colour Match: Percy in the park ────────────────────────────────────── */
 
-.sa-world--park {
-  --sa-floor-frac: 0.2;
-}
 .sa-perch-tree {
   left: 0;
   bottom: 0;
@@ -573,12 +470,6 @@ button.sa-plate {
 
 /* ─── Snack Time: the dining table ───────────────────────────────────────── */
 
-.sa-dining-window {
-  left: 6%;
-  bottom: 50%;
-  width: calc(18 * var(--sa-s));
-  aspect-ratio: 200 / 220;
-}
 .sa-diner {
   left: 38%;
   bottom: 38%;
@@ -792,11 +683,6 @@ button.sa-plate {
   .sa-progress-track {
     width: clamp(140px, 56cqw, 320px);
   }
-  .sa-sun {
-    top: 19cqh;
-    right: 6cqw;
-    width: clamp(38px, 9cqh, 90px);
-  }
 
   /* home: the title, then the three cards as wide rows */
   .sa-home-col {
@@ -863,12 +749,6 @@ button.sa-plate {
   }
 
   /* colour match: the tree and Percy above, the balls 2×2 on two ledges */
-  .sa-world--park {
-    --sa-floor-frac: 0.3;
-  }
-  .sa-hills {
-    height: 14cqh;
-  }
   .sa-perch-tree {
     left: 0;
     bottom: calc(30 * var(--sa-s));
@@ -913,14 +793,6 @@ button.sa-plate {
   }
 
   /* snack time: one big pal behind a deep table, the plates 2×2 on it */
-  .sa-world--dining {
-    --sa-floor-frac: 0.2;
-  }
-  .sa-dining-window {
-    left: calc(4 * var(--sa-s));
-    bottom: calc(146 * var(--sa-s));
-    width: calc(26 * var(--sa-s));
-  }
   .sa-diner {
     left: calc(16 * var(--sa-s));
     bottom: calc(88 * var(--sa-s));

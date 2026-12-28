@@ -2,7 +2,6 @@
 
 import type { ReactNode, RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { cssVars } from "@shared/styles/cssVars";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
 import { Teacher } from "@shared/art/Teacher";
@@ -23,7 +22,6 @@ import { ROUND_COUNT, type BackdropId } from "@games/on-off/constants/scenes";
 export function OoStage({
   stageRef,
   backdrop,
-  floor,
   round,
   done,
   bubbleKey,
@@ -35,8 +33,6 @@ export function OoStage({
 }: {
   stageRef: RefObject<HTMLDivElement | null>;
   backdrop: BackdropId;
-  /** The world's floor depth below the baseline (u), per orientation. */
-  floor: { land: number; port: number };
   round: number;
   /** The round is won: the teacher jumps and this round's star lights. */
   done: boolean;
@@ -50,11 +46,7 @@ export function OoStage({
   children: ReactNode;
 }) {
   return (
-    <div
-      ref={stageRef}
-      className="oo-screen"
-      style={cssVars({ "--oo-floor-l": floor.land, "--oo-floor-p": floor.port })}
-    >
+    <div ref={stageRef} className="oo-screen">
       <Backdrop id={backdrop} />
 
       <div className="oo-teacher-slot" aria-hidden="true">

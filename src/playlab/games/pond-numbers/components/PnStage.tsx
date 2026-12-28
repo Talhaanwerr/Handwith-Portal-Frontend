@@ -5,13 +5,13 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
 import { Teacher } from "@shared/art/Teacher";
 import { Picture } from "@shared/art/PictureArt";
-import { Pond } from "@shared/art/PondArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ROUND_COUNT } from "@shared/art/pond-numbers/rounds";
 
 /**
  * The frame every round plays in — identical for both modules, so the child
- * learns one layout: the pond, the teacher on the bank with the prompt in his
- * bubble, the round's picture in the middle, the number tiles on the dock,
+ * learns one layout: the painted garden, the teacher with the prompt in his
+ * bubble, the round's picture in the middle, the number tiles along the bottom,
  * and the chrome (Back to the title top-left, Back to Games top-right, a row
  * of six stars that fill in round by round).
  */
@@ -35,7 +35,7 @@ export function PnStage({
 }) {
   return (
     <div className="pn-screen pn-play">
-      <Pond />
+      <TotWorld scene="garden" />
 
       <div className="pn-teacher-slot" aria-hidden="true">
         <Teacher cheer={cheer} say={say} />

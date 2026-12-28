@@ -5,34 +5,10 @@
  * Only Rocket Countdown's own boards, props and miniatures live here. The
  * shell, the chrome (teacher, star trail, pills), the title screen and the
  * star card are Count & Match's (`ng-`, ng.css (shared/kits/ng)); the world is
- * Space ABC's scene (`spl-scene`, space-letters.css). Sized in container
- * units of the shared `.ng-root`; portrait at the bottom.
+ * the toddler series' painted night (`TotWorld`). Sized in container units of
+ * the shared `.ng-root`; portrait at the bottom.
  */
 
-/* ─── The world ────────────────────────────────────────────────────────── */
-.rkc-space {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, #050814 0%, #0b1330 55%, #1b2b6b 100%);
-}
-/* The teacher is a drawing on white, blended into the world by `multiply`
-   — on a night sky that would turn him dark. He stands in front of a big
-   pale moon instead, so the blend has light to work with. */
-.ng-screen:has(.rkc-space) .ng-teacher-slot::before {
-  content: "";
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 2%;
-  bottom: 1%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 72% 66%, rgba(166, 182, 216, 0.55) 0 7%, transparent 8%),
-    radial-gradient(circle at 24% 70%, rgba(166, 182, 216, 0.45) 0 5%, transparent 6%),
-    radial-gradient(circle at 64% 22%, rgba(166, 182, 216, 0.4) 0 4%, transparent 5%),
-    radial-gradient(circle at 38% 34%, #ffffff 0 34%, #e6ecf8 64%, #cdd8ef 100%);
-  box-shadow: 0 0 3cqh rgba(200, 215, 255, 0.35);
-}
 .rkc-play svg {
   overflow: visible;
 }

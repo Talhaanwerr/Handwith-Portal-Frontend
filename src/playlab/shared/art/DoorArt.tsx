@@ -6,6 +6,7 @@ import type { DoorPaint, ItemTheme } from "@shared/art/door-count/levels";
 import { Ripple } from "@shared/components/game/Ripple";
 import { unit } from "@shared/utils/hash";
 import { cssVars } from "@shared/styles/cssVars";
+import { paintedSrc, usePainted } from "@shared/kits/tot-kit/components/TotArt";
 
 /**
  * Everything this game draws: the doors, the things behind them, the keys
@@ -154,7 +155,13 @@ const ITEM_ART: Record<ItemTheme, () => React.ReactElement> = {
 
 /** One countable thing. */
 export function Item({ theme }: { theme: ItemTheme }) {
+  // a game on the toddler series' painted look shows the painted thing
+  // where there is one (apple, ball, star, flower); the rest stay drawn
+  const painted = usePainted() ? paintedSrc(theme) : null;
   const Art = ITEM_ART[theme];
+  if (painted)
+    // eslint-disable-next-line @next/next/no-img-element -- a small static picture
+    return <img src={painted} alt="" className="dc-art dc-art--painted" draggable={false} />;
   return <Art />;
 }
 

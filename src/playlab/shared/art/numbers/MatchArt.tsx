@@ -3,6 +3,7 @@
 import { type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { type Thing } from "@shared/art/numbers/matchRounds";
+import { paintedSrc, totPhoto, usePainted } from "@shared/kits/tot-kit/components/TotArt";
 
 /**
  * EVERYTHING THIS GAME DRAWS.
@@ -164,52 +165,17 @@ const THINGS: Record<Thing, ReactNode> = {
   ),
 };
 
-/** One thing, drawn to fill its span. */
+/** One thing, drawn to fill its span — or, in Number Match on the toddler
+ *  series' painted look, its photo or painting where there is one. */
 export function ThingArt({ thing }: { thing: Thing }) {
+  const painted = usePainted() ? (totPhoto(thing) ?? paintedSrc(thing)) : null;
+  if (painted)
+    // eslint-disable-next-line @next/next/no-img-element -- a small static picture
+    return <img src={painted} alt="" className="nm-art nm-art--painted" draggable={false} />;
   return (
     <svg viewBox="0 0 40 40" className="nm-art" aria-hidden="true">
       {THINGS[thing]}
     </svg>
-  );
-}
-
-/* ── The sky ─────────────────────────────────────────────────────────────── */
-
-/** Which things drift past, and where they start. Fixed, because a random at
- *  render would move them on every re-render of the board. */
-const DRIFTERS: readonly { thing: Thing; top: number; size: number; secs: number }[] = [
-  { thing: "balloon", top: 8, size: 7, secs: 34 },
-  { thing: "kite", top: 20, size: 6, secs: 46 },
-  { thing: "star", top: 5, size: 4, secs: 40 },
-  { thing: "cupcake", top: 30, size: 5, secs: 52 },
-];
-
-/**
- * Things drifting slowly across the sky behind the game.
- *
- * Ambient only: it never moves fast enough to pull an eye off the cards, and
- * it carries the game's own drawings rather than generic shapes, so the
- * background belongs to this game and not to a template.
- */
-export function Drift() {
-  return (
-    <div className="nm-sky" aria-hidden="true">
-      {DRIFTERS.map((d, i) => (
-        <motion.span
-          key={i}
-          className="nm-drift"
-          style={{ top: `${d.top}%`, width: `${d.size}%` }}
-          initial={{ left: "-12%" }}
-          animate={{ left: "112%", y: ["0%", "-14%", "0%"] }}
-          transition={{
-            left: { duration: d.secs, repeat: Infinity, ease: "linear", delay: i * 5 },
-            y: { duration: 6 + i, repeat: Infinity, ease: "easeInOut" },
-          }}
-        >
-          <ThingArt thing={d.thing} />
-        </motion.span>
-      ))}
-    </div>
   );
 }
 
@@ -255,11 +221,13 @@ export function Card({
   solved: boolean;
   delay?: number;
 }) {
+  const painted = usePainted();
   return (
     <motion.div
       className="nm-card"
       data-solved={solved ? "yes" : undefined}
-      style={{ background: paint.face, borderColor: paint.edge }}
+      // painted look: a white face inside the card's colour rim
+      style={{ background: painted ? "#ffffff" : paint.face, borderColor: paint.edge }}
       initial={{ y: "14%", opacity: 0, rotate: -2 }}
       animate={solved ? { y: "-4%", opacity: 1, rotate: 0 } : { y: "0%", opacity: 1, rotate: 0 }}
       transition={

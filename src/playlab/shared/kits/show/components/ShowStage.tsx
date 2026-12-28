@@ -1,31 +1,18 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
-import { ClassroomScene } from "@shared/worlds/ClassroomScene";
-import { Bunting } from "@shared/worlds/SceneDecor";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { animalPhoto } from "@shared/art/PictureArt";
 import { fluentSrc } from "@shared/constants/fluent3d";
+import { usePaintedSrc } from "@shared/art/painted";
 
 /**
- * THE STUDIO — mixed from rooms the portal already has. The walls, window
- * and wooden floor are Blend & Seek's calm classroom (this is a phonics
- * game), the flags along the top are Rainbow Shapes' bunting, and only the
- * two things a game show cannot do without are this game's own: red curtains
- * at the sides and a soft spotlight on the middle of the stage. All still —
- * nothing behind the letters moves. Memoised: no question can change it.
+ * THE STUDIO — the toddler series' painted party stage: red curtains,
+ * balloons and bunting. All still — nothing behind the letters moves.
+ * Memoised: no question can change it.
  */
 export const ShowStage = memo(function ShowStage() {
-  return (
-    <div className="pgs-stage" aria-hidden="true">
-      <ClassroomScene calm />
-      <div className="pgs-spot" />
-      <div className="pgs-bunting">
-        <Bunting />
-      </div>
-      <span className="pgs-curtain pgs-curtain--l" />
-      <span className="pgs-curtain pgs-curtain--r" />
-    </div>
-  );
+  return <TotWorld scene="party" />;
 });
 
 /**
@@ -47,7 +34,8 @@ export function LitSign({ className = "", children }: { className?: string; chil
  * word games'), otherwise the portal's Fluent 3D picture.
  */
 export function ShowPicture({ word }: { word: string }) {
-  const src = animalPhoto(word) ?? fluentSrc(word);
+  const painted = usePaintedSrc(word);
+  const src = animalPhoto(word) ?? painted ?? fluentSrc(word);
   if (!src) return null;
   const photo = animalPhoto(word) !== null;
   return (

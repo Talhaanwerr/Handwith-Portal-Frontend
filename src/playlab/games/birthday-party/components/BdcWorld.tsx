@@ -1,20 +1,21 @@
 "use client";
 
 import { memo } from "react";
-import { CandyScene } from "@shared/worlds/CandyScene";
+import { CandyDefs } from "@shared/art/candy/CandyDefs";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /**
- * BIRTHDAY PARTY'S WORLD — Letter Treats' Candy Land, reused as it is: the
- * candy sky (`lt-wash`), rainbow, clouds, the castle on the hills and the
- * two big framing sweet trees (the `soft` density, so the party table is the
- * only busy thing). Its `CandyDefs` also paint the animal guests. Behind the
- * title screen, the star card and every round.
+ * BIRTHDAY PARTY'S WORLD — the toddler series' painted party stage. The
+ * animal guests are Letter Treats' candy art, painted with `CandyDefs`'
+ * gradients, so those defs are mounted here too. Behind the title screen,
+ * the star card and every round.
  */
 export const PartyWorld = memo(function PartyWorld() {
   return (
-    <div className="bdc-world lt-wash" aria-hidden="true">
-      <CandyScene variant="soft" />
-    </div>
+    <>
+      <CandyDefs />
+      <TotWorld scene="party" />
+    </>
   );
 });
 

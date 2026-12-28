@@ -2,8 +2,8 @@
  * Rainbow Shapes — all game-specific CSS, prefix `csf-` (grepped
  * src/playlab first: unused by any other game).
  *
- * One playroom behind every screen (components/Playroom.tsx), a HUD plate
- * on top, and each activity's props standing on the floor in one flex row.
+ * The tot kit's painted park behind every screen (`TotWorld`), a HUD plate
+ * on top, and each activity's props standing in one flex row.
  * Everything is sized from the SHORTER side (vmin) so the 568 x 320 phone
  * gets the same composition as a desktop, just smaller.
  */
@@ -12,7 +12,6 @@
   /* the floor band, and how far up it things stand (a little perspective) */
   --csf-floor-h: clamp(62px, 27vh, 250px);
   --csf-stand: calc(var(--csf-floor-h) * 0.34);
-  --csf-wainscot-h: clamp(24px, 12vh, 110px);
   /* where the props start: under the HUD plate */
   --csf-top: 72px;
   /* big interactive pieces, from the shorter side */
@@ -38,110 +37,10 @@
   inset: 0;
 }
 
-/* ── The playroom ───────────────────────────────────────────────────────── */
-
-.csf-room {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-/* painted wall: warm butter yellow, soft white polka dots, light from above */
-.csf-wall {
-  position: absolute;
-  inset: 0;
-  background-color: #ffe7ad;
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 45%),
-    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 15%, transparent 16%),
-    radial-gradient(circle, rgba(255, 176, 110, 0.28) 0 11%, transparent 12%);
-  background-size:
-    100% 100%,
-    9vmin 9vmin,
-    9vmin 9vmin;
-  background-position:
-    0 0,
-    0 0,
-    4.5vmin 4.5vmin;
-}
-.csf-bunting {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: clamp(24px, 8vmin, 60px);
-}
-.csf-bunting svg,
-.csf-window svg,
-.csf-artshelf svg,
-.csf-rug svg,
 .csf-easel-art svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-/* beadboard wainscot with a white chair rail */
-.csf-wainscot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--csf-floor-h);
-  height: var(--csf-wainscot-h);
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0) 30%),
-    repeating-linear-gradient(
-      90deg,
-      #92d9c3 0 calc(4.6vmin - 2px),
-      #79c5ae calc(4.6vmin - 2px) 4.6vmin
-    );
-  border-top: clamp(5px, 1.3vmin, 11px) solid #ffffff;
-  box-shadow: 0 -2px 0 rgba(160, 110, 40, 0.18);
-}
-/* honey wood floor, planks in rows, a white skirting board along the top */
-.csf-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--csf-floor-h);
-  border-top: clamp(5px, 1.4vmin, 12px) solid #fffaf0;
-  background:
-    linear-gradient(180deg, rgba(90, 45, 10, 0.2), rgba(90, 45, 10, 0) 28%, rgba(90, 45, 10, 0.12)),
-    repeating-linear-gradient(
-      180deg,
-      #edb877 0 calc(var(--csf-floor-h) / 4 - 2px),
-      #c98b4e calc(var(--csf-floor-h) / 4 - 2px) calc(var(--csf-floor-h) / 4)
-    );
-}
-.csf-rug {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--csf-floor-h) * 0.04);
-  width: min(78vw, calc(var(--csf-floor-h) * 4.4));
-  aspect-ratio: 304 / 64;
-  transform: translateX(-50%);
-}
-.csf-window,
-.csf-artshelf {
-  position: absolute;
-  bottom: calc(var(--csf-floor-h) + var(--csf-wainscot-h) + 2.5vh);
-  transition: opacity 0.4s ease;
-}
-.csf-window {
-  right: 3.5%;
-  width: clamp(84px, 27vmin, 250px);
-  aspect-ratio: 150 / 140;
-}
-.csf-artshelf {
-  left: 2.5%;
-  width: clamp(92px, 29vmin, 270px);
-  aspect-ratio: 170 / 150;
-}
-/* the toy box stands where the window is; the finish card wants a calm wall */
-.csf-root[data-screen="play"][data-module="sorter"] .csf-window,
-.csf-root[data-screen="complete"] .csf-artshelf {
-  opacity: 0;
 }
 
 /* ── HUD: the title / instruction plate ─────────────────────────────────── */
@@ -1051,20 +950,13 @@
   .csf-done-card {
     max-width: 60vw;
   }
-  .csf-root[data-module="shapes"] .csf-window {
-    right: 2%;
-    width: 24vmin;
-  }
 }
 
 /* ── Upright phones: a composition of their own ────────────────────────
-   The floor comes a long way up the screen, so the activity stands at the
-   back of the room filling the middle band, and Berry stands big in front
-   of it at the bottom-left. The plate drops below the two pills. */
+   The activity stands at the back, filling the middle band, and Berry
+   stands big in front of it at the bottom-left. The plate drops below the two pills. */
 @media (orientation: portrait) {
   .csf-root {
-    --csf-floor-h: 44cqh;
-    --csf-wainscot-h: 5cqh;
     --csf-stand: 1.5cqh;
     --csf-top: 140px;
     --csf-gap: 12px;
@@ -1077,16 +969,6 @@
   .csf-hud--title {
     top: 68px;
     padding: 0 12px;
-  }
-  .csf-window,
-  .csf-artshelf {
-    width: 44cqw;
-  }
-  .csf-window {
-    right: 3cqw;
-  }
-  .csf-artshelf {
-    left: 3cqw;
   }
   /* how far above Berry's feet the activity stands (a per-screen share of
      his height, so his head never covers a tile), and the band it gets */

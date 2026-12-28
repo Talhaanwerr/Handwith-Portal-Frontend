@@ -2,8 +2,8 @@
  * Where Is the Mouse? — class prefix `ftm-` (grepped clear across src/playlab;
  * every game's CSS loads on every play page, so nothing here is bare).
  *
- * The world is a kitchen: a tiled wall, a wooden counter, and on it a big
- * block of cheese carved with mouse-holes. Everything is sized in container
+ * The world is the toddler series' painted kitchen (`.tot-wood` on the root):
+ * on its wooden island, a big block of cheese carved with mouse-holes. Everything is sized in container
  * units of `.ftm-root` (cqh / cqw), so the board is the same shape on a
  * 568×320 phone and a 1366×768 desktop. Portrait gets its own arrangement at
  * the bottom of the file.
@@ -29,72 +29,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* ─── The kitchen ───────────────────────────────────────────────────────── */
-.ftm-kitchen {
-  position: absolute;
-  inset: 0;
-}
-.ftm-wall {
-  position: absolute;
-  inset: 0;
-  background-color: #cdeeed;
-  background-image:
-    radial-gradient(70% 55% at 55% 8%, rgba(255, 255, 255, 0.6), transparent 70%),
-    linear-gradient(rgba(255, 255, 255, 0.7) 0.4cqh, transparent 0.4cqh),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0.4cqh, transparent 0.4cqh),
-    linear-gradient(180deg, #dcf5f3 0%, #bfe6e5 100%);
-  background-size:
-    100% 100%,
-    9cqh 9cqh,
-    9cqh 9cqh,
-    100% 100%;
-}
-
-.ftm-counter {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 17cqh;
-}
-.ftm-counter-top {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3.6cqh;
-  background: linear-gradient(#ecbd84, #d49a5c);
-  box-shadow: 0 0.5cqh 0 rgba(120, 70, 20, 0.35);
-}
-.ftm-counter-front {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 3.6cqh;
-  bottom: 0;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 19.6cqw, rgba(90, 50, 15, 0.3) 19.6cqw 20cqw),
-    linear-gradient(180deg, #c48a50, #a66a35);
-}
-.ftm-towel {
-  position: absolute;
-  right: 1.5cqw;
-  top: 2.2cqh;
-  width: 7cqw;
-  height: 12cqh;
-  border-radius: 0 0 1cqh 1cqh;
-  background-color: #ffffff;
-  background-image:
-    linear-gradient(90deg, rgba(229, 72, 77, 0.55) 50%, transparent 50%),
-    linear-gradient(rgba(229, 72, 77, 0.55) 50%, transparent 50%);
-  background-size: 2.6cqh 2.6cqh;
-  box-shadow: 0 0.6cqh 1cqh rgba(80, 40, 10, 0.25);
-}
-/* the number tiles own the counter in count mode */
-.ftm-mode-count .ftm-towel {
-  display: none;
 }
 
 /* ─── The teacher (Key Quest's; his classes are global, so every rule is
@@ -881,13 +815,6 @@
   }
   .ftm-teacher-slot .dc-teacher-says {
     font-size: clamp(13px, 5cqw, 24px);
-  }
-  .ftm-counter {
-    height: 13cqh;
-  }
-  .ftm-towel {
-    width: 12cqw;
-    height: 9cqh;
   }
 
   .ftm-splash-col,

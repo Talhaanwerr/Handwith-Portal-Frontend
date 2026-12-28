@@ -24,7 +24,7 @@ import {
   roundCount,
   starsFor,
 } from "@games/color-shape-friends/constants/rounds";
-import { Playroom } from "@shared/worlds/Playroom";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Hud } from "@games/color-shape-friends/components/Hud";
 import { HomeScreen } from "@games/color-shape-friends/components/HomeScreen";
 import { TapRound } from "@games/color-shape-friends/components/TapRound";
@@ -43,7 +43,7 @@ function toBucket(screen: CsfScreen): "menu" | "play" {
 const HOME_PROMPT = clipText(PICK_CLIP);
 
 /**
- * COLOR & SHAPE FRIENDS — three calm little modules in Berry's playroom.
+ * COLOR & SHAPE FRIENDS — three calm little modules in Berry's art room.
  *
  * The title screen offers three cards; each module is ONE mechanic repeated
  * in the same layout with new content every round, a progress bar across
@@ -54,7 +54,7 @@ const HOME_PROMPT = clipText(PICK_CLIP);
  *   Shapes — six rounds of "Tap the triangle!" on three easels
  *   Sorter — four boards of blocks to put in their matching holes
  *
- * The playroom and the HUD (plate, bar, the two pills) are mounted once
+ * The painted park and the HUD (plate, bar, the two pills) are mounted once
  * here; only the round in front of them changes. Berry (an original red
  * furry character — see components/Friends.tsx) hosts every screen.
  */
@@ -104,8 +104,9 @@ export function ColorShapeFriendsGame() {
 
   return (
     <GameStage>
-      <div className="csf-root" data-screen={screen} data-module={active}>
-        <Playroom />
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className="csf-root tot-wood" data-screen={screen} data-module={active}>
+        <TotWorld scene="artroom" />
 
         <AnimatePresence initial={false}>
           {screen === "home" && (

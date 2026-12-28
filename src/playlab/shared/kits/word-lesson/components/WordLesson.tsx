@@ -64,7 +64,7 @@ export function WordLessonShell({
   kit: LessonKit;
 }) {
   return (
-    <div className={`apa-game wl-game wl-game--${lesson.scene}`}>
+    <div className={`apa-game wl-game wl-game--${lesson.scene} tot-wood`}>
       <NgShell
         title={lesson.title}
         guided

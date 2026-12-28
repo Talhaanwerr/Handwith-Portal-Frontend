@@ -9,7 +9,8 @@ import { cssVars } from "@shared/styles/cssVars";
 import { playClickSound, playCorrectSound, playStarPop, playThudSound } from "@shared/audio/sfx";
 import { clipText, playClip } from "@shared/audio/voice";
 import { Picture } from "@shared/art/PictureArt";
-import { BoArt, CrossMark, PlateArt, RubyArt, WindowArt } from "@shared/art/SesameArt";
+import { BoArt, CrossMark, PlateArt, RubyArt } from "@shared/art/SesameArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { CheerPop, SceneHud, type RoundProps } from "@games/sesame-activities/components/SceneHud";
 import {
   PAL_NAMES,
@@ -58,7 +59,7 @@ function flight(i: number) {
 }
 
 /**
- * Snack Time — the dining room. One hungry pal (Ruby and Bo take turns)
+ * Snack Time — a picnic on the street. One hungry pal (Ruby and Bo take turns)
  * thinks of a food; four plates sit on the table. Tap the matching plate and
  * the food flies into their mouth. A wrong plate is crossed out and can't be
  * tapped again. Six rounds, same layout, new food each round.
@@ -71,8 +72,9 @@ export function SnackScene({ round, onMiss, onNext }: RoundProps) {
   const cheer = clipText(snackYumClip(r)) || "Yum!";
 
   return (
-    <div className="sa-world sa-world--dining">
-      <div className="sa-ground sa-ground--tiles" aria-hidden="true" />
+    <div className="sa-world">
+      {/* a picnic: the table stands in the painted park */}
+      <TotWorld scene="street" />
 
       <SceneHud text={solved ? cheer : clipText(snackClip(r))} done={round + (solved ? 1 : 0)} />
 
@@ -135,10 +137,6 @@ function SnackBoard({
 
   return (
     <div className="sa-set">
-      <div className="sa-dining-window" aria-hidden="true">
-        <WindowArt />
-      </div>
-
       <div className={`sa-diner ${eaten ? "sa-hop" : ""}`} aria-hidden="true">
         {r.who === "ruby" ? (
           <RubyArt mood={eaten ? "happy" : "idle"} />

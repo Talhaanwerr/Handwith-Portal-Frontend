@@ -13,7 +13,7 @@ import {
   type Level,
 } from "@shared/kits/puzzles/constants/levels";
 import { LeavePill } from "@shared/kits/puzzles/components/JfStage";
-import { Studio } from "@games/tangram-town/components/Studio";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { guideImage } from "@games/tangram-town/components/TangramArt";
 import { GUIDES, figureOf, type Guide, type ModuleId } from "@games/tangram-town/constants/tangram";
 
@@ -21,7 +21,7 @@ import { GUIDES, figureOf, type Guide, type ModuleId } from "@games/tangram-town
 const GUIDE_WORD: Record<Guide, string> = { colour: "Colours", lines: "Lines", none: "No lines" };
 
 /**
- * HOW MUCH HELP? — the portal's shared ChoiceScreen, in the studio. Each
+ * HOW MUCH HELP? — the portal's shared ChoiceScreen, in the park. Each
  * plate is an honest sample of its level: the chosen figure's empty board
  * exactly as it will look (coloured outlines, plain outlines, the silhouette
  * alone — painted by the stylesheet from the custom properties below), with
@@ -63,7 +63,7 @@ export function TtLevels({
       <ChoiceScreen<Level>
         title={`Build the ${fig.name}`}
         subtitle="How much help?"
-        backdrop={<Studio />}
+        backdrop={<TotWorld scene="park" />}
         tone="ocean"
         backAriaLabel="Back to the Tangram Town pictures"
         onBack={onBack}

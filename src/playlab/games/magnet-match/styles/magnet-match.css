@@ -1,9 +1,7 @@
 /**
  * Magnet Match — game-specific visual identity (the kitchen).
- * All values verbatim from the original screens. The kitchen backdrop's flame
- * and steam positions are tied to the fixtures SVG geometry — the calc()
- * expressions mirror that SVG's own centring math, so they stay aligned at
- * every viewport width.
+ * All values verbatim from the original screens. The kitchen itself is the
+ * toddler series' painted one (`TotWorld`).
  */
 
 /* ── The one measurement the whole station is built from ──────────────────
@@ -45,21 +43,6 @@
   .mm-stage {
     --mm-pot: clamp(120px, min(52vh, 32vw), 300px);
   }
-  /* the kitchen furniture has to give up its share of the height too, or the
-     counter alone eats what the station just saved */
-  .mm-counter {
-    height: clamp(26px, 8vh, 56px);
-  }
-  .mm-backsplash {
-    bottom: clamp(26px, 8vh, 56px);
-    height: clamp(20px, 5vh, 40px);
-  }
-  .mm-fixtures-left,
-  .mm-fixtures-right {
-    bottom: clamp(26px, 8vh, 56px);
-    height: clamp(70px, 22vh, 150px);
-    width: clamp(88px, 18vw, 240px);
-  }
 }
 
 /* Portrait phones: the station is WIDTH-bound, so the pot takes 60% of the
@@ -79,51 +62,11 @@
   }
 }
 
-/* ── Kitchen stage ── */
-
-.mm-wall {
-  background: linear-gradient(180deg, #fbe7a2 0%, #f7d97e 100%);
-}
-.mm-backsplash {
-  bottom: clamp(64px, 16vh, 140px);
-  height: clamp(40px, 10vh, 84px);
-}
-/* The kitchen furniture lives on the two SIDE walls, never the middle.
-   One centred fixtures strip meant that on any wide screen the whole
-   kitchen bunched into a narrow column directly behind the pot — cluttering
-   the one area that has to stay readable — while the side walls sat empty.
-   Two edge-anchored clusters read as a room the child is standing in AND
-   leave the centre clear for the game. */
-.mm-fixtures-left,
-.mm-fixtures-right {
-  bottom: clamp(64px, 16vh, 140px);
-  width: clamp(132px, 27vw, 470px);
-  height: clamp(120px, 30vh, 300px);
-}
-.mm-fixtures-left {
-  left: 0;
-}
-.mm-fixtures-right {
-  right: 0;
-}
-
-/* The flame + steam now live INSIDE the stove's own SVG, so they track the
-   burner automatically at every viewport instead of being re-derived from
-   the layout with hand-written calc() (which is what made them drift off
-   the stove on wide screens). These only set the transform box. */
-.mm-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-.mm-steam {
-  transform-box: fill-box;
-}
-.mm-counter {
-  height: clamp(64px, 16vh, 140px);
-}
-
 /* ── Headings / copy ── */
 
+.mm-splash-sub {
+  color: var(--color-kitchen-ink);
+}
 .mm-heading {
   color: var(--color-kitchen-ink);
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
@@ -142,7 +85,7 @@
   width: calc(var(--mm-pot, 240px) * 0.62);
 }
 .mm-chef-finale {
-  width: clamp(140px, 32vmin, 220px);
+  width: clamp(104px, 22vmin, 156px);
 }
 /** The white cooking-station card the pot + tray live on. */
 .mm-station {
@@ -325,6 +268,49 @@
   }
 }
 
+/* Title screen on a phone on its side. Stacked, title + pot preview + case
+   choice + Start ran past the bottom edge, so Start needed a scroll a child
+   would never think to do. Here the pot stands on the left and the choice and
+   Start sit beside it; the one-line how-to is dropped (the voice says it). */
+@media (orientation: landscape) and (max-height: 560px) {
+  .pl-screen-scroll.mm-splash-scroll {
+    padding-top: 10px;
+  }
+  .mm-splash {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      "title title"
+      "station case"
+      "station start";
+    justify-content: center;
+    align-items: center;
+    column-gap: clamp(16px, 4vw, 44px);
+    row-gap: 10px;
+  }
+  .mm-splash-title {
+    grid-area: title;
+  }
+  .mm-splash-sub {
+    display: none;
+  }
+  .mm-splash-station {
+    grid-area: station;
+    width: auto;
+  }
+  .mm-splash .mm-case {
+    grid-area: case;
+    align-self: end;
+  }
+  .mm-splash-start {
+    grid-area: start;
+    align-self: start;
+  }
+  .mm-splash .mm-pot-splash {
+    width: min(calc(var(--mm-pot, 240px) * 0.5), 30vh);
+  }
+}
+
 /* Uppercase / lowercase choice on the title screen. */
 .mm-case {
   display: flex;
@@ -350,4 +336,28 @@
   background: #e2793a;
   color: #fff;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ── */
+/* the screens stand in the painted kitchen (`TotWorld`); this is their box */
+.mm-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* The clay chef picture in the old drawing's 200×240 box, feet on the floor */
+.mm-chef-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 200 / 240;
+}
+.mm-chef-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  -webkit-user-drag: none;
+  user-select: none;
 }

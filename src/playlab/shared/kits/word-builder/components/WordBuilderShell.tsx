@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { SiteScene } from "@shared/worlds/SiteScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { MODULES, ROUNDS, VOICE, type ModuleId } from "@shared/kits/word-builder/constants/rounds";
 import { WbdMini } from "@shared/kits/word-builder/components/WbdMini";
 import { makeRound } from "@shared/kits/word-builder/components/WbdRounds";
@@ -18,7 +18,7 @@ import { makeRound } from "@shared/kits/word-builder/components/WbdRounds";
  * every word.
  *
  * Kit folder, not a game. Count & Match's shell, guided and `single` (the
- * title and one Play button); the building site and the pictures are Word
+ * title and one Play button); the painted garage and the pictures are Word
  * Site's.
  */
 export function makeWordBuilder(id: ModuleId): ComponentType {
@@ -28,7 +28,8 @@ export function makeWordBuilder(id: ModuleId): ComponentType {
   return function WordBuilderLesson() {
     const store = useStore();
     return (
-      <div className="apa-game wbd-game">
+      // `tot-wood`: the toddler series' painted look (white boards and cards)
+      <div className="apa-game wbd-game tot-wood">
         <NgShell
           title={`Word Builder: ${id} words`}
           guided
@@ -40,7 +41,7 @@ export function makeWordBuilder(id: ModuleId): ComponentType {
           modules={info}
           rounds={rounds}
           Mini={WbdMini}
-          world={<SiteScene calm />}
+          world={<TotWorld scene="garage" />}
         />
       </div>
     );

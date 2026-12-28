@@ -8,7 +8,7 @@ import { clipText } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
 import { Teacher } from "@shared/art/Teacher";
 import { FinaleRain, useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
-import { Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
 import {
   MODULE_IDS,
@@ -72,7 +72,7 @@ export function StwComplete({
 
   return (
     <div className="stw-screen stw-done">
-      <Playroom roomy />
+      <TotWorld scene="living" />
       <FinaleRain cast={cast} />
 
       <div className="stw-teacher-slot stw-teacher-slot--done" aria-hidden="true">

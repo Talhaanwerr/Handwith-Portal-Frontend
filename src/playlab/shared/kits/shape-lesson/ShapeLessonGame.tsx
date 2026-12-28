@@ -77,7 +77,7 @@ export function ShapeLessonGame({
 }) {
   const L = LESSONS[lesson];
   return (
-    <div className={`apa-game msh-game msh-game--${lesson}`}>
+    <div className={`apa-game msh-game msh-game--${lesson} tot-wood`}>
       <LessonContext.Provider value={lesson}>
         <NgShell
           title={L.title}

@@ -5,7 +5,7 @@
  *
  * The root, the screens, the chrome (teacher, star trail, pills), the carried
  * pieces and the cross are Count & Match's (`ng-`, ng.css (shared/kits/ng)); the
- * playroom is Jigsaw Fun's (`jf-`). Only the washing line, the socks, the
+ * room is the toddler series' painted living room (TotWorld). Only the washing line, the socks, the
  * basket and the magnifying glass are styled here. Sized in container units
  * of the shared `.ng-root`; portrait at the bottom.
  *
@@ -14,6 +14,12 @@
  * always fits the place it goes.
  */
 
+/* the wrapper that carries `tot-wood` (the painted look) round the shell */
+.skc-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 .skc-world {
   position: absolute;
   inset: 0;
@@ -55,6 +61,14 @@
   gap: 3cqh;
   width: 100%;
   height: 100%;
+}
+/* a see-through white board, so the socks never mix with the painted room */
+.tot-wood .skc-board {
+  padding: 2cqh 2cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
 
 /* ─── The washing line ─────────────────────────────────────────────────── */

@@ -4,30 +4,18 @@ import { memo, type ReactNode, type Ref } from "react";
 import { motion } from "framer-motion";
 import { Picture } from "@shared/art/PictureArt";
 import { VOCAB_ART } from "@shared/art/candy/VocabArt";
-import { SpaceScene } from "@shared/worlds/SpaceScene";
 
 /**
- * ROCKET COUNTDOWN'S WORLD AND PROPS. The world is Space ABC's space scene,
- * reused as it is (drawn wide and tall; its CSS shows the one that fits).
- * The rocket, the astronaut and the star are Letter Treats' (`VOCAB_ART`),
- * the planet is Twemoji's. Drawn here only what nothing ships: the launch
- * pad with its lights, the launch tower, a fuel cell, the fuel tank and the
- * Go! lever — chunky and soft-shaded like the rest.
+ * ROCKET COUNTDOWN'S PROPS (the world is the toddler series' painted night,
+ * `TotWorld`). The rocket, the astronaut and the star are Letter Treats'
+ * (`VOCAB_ART`), the planet is Twemoji's. Drawn here only what nothing
+ * ships: the launch pad with its lights, the launch tower, a fuel cell, the
+ * fuel tank and the Go! lever — chunky and soft-shaded like the rest.
  */
 
 const RocketArt = VOCAB_ART.rocket;
 const AstronautArt = VOCAB_ART.astronaut;
 const StarArt = VOCAB_ART.star;
-
-/** Space behind every screen. Nothing in it moves. */
-export const SpaceWorld = memo(function SpaceWorld() {
-  return (
-    <div className="rkc-space" aria-hidden="true">
-      <SpaceScene />
-      <SpaceScene tall />
-    </div>
-  );
-});
 
 /** Where the rocket goes, as travel from where it stands (stage pixels). */
 export interface Flight {

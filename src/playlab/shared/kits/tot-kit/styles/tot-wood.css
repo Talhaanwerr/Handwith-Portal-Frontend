@@ -229,6 +229,15 @@
   background: var(--tw-board-bg);
   box-shadow: var(--tw-board-drop);
 }
+/* The "you finished the alphabet" words (AlphabetFinale, Magnet Match) stand on a
+   solid white board, as every menu title does, so they read on a painted scene. */
+.tot-wood .alpha-finale-text {
+  padding: 1.6cqh 3.2cqh;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: #fff;
+  box-shadow: var(--tw-board-drop);
+}
 .tot-wood .mki-tray,
 .tot-wood .stk-tray {
   padding: 1.6cqh 2.4cqw;

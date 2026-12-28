@@ -3,130 +3,110 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Chip, Socket, ThingArt } from "@shared/art/numbers/MatchArt";
-import { thingName, type Thing } from "@shared/art/numbers/matchRounds";
-import { GroupFace } from "@shared/kits/ng/components/GroupFace";
-import { NgStage } from "@shared/kits/ng/components/NgStage";
-import { PlayroomWorld } from "@shared/worlds/NgWorlds";
-import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import { useMatchDrag } from "@shared/kits/ng/hooks/useMatchDrag";
 import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
+import { thingName, type Thing } from "@shared/art/numbers/matchRounds";
+import { cssVars } from "@shared/styles/cssVars";
+import { TileFace, WoodCard } from "@shared/kits/wood-ui/components/WoodUi";
+import { CmPrompt, CmTop, Spots, useRoundWin } from "@games/number-groups/components/CmKit";
+import { ThingPic } from "@games/number-groups/components/CmArt";
 import { CARD_ROUNDS, cardTray } from "@games/number-groups/constants/rounds";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 
-/** The round's ask — said on arrival and shown in the teacher's bubble. */
+/** The round's ask — said on arrival and read out. */
 const ASK = "count-match-numbers";
+
+/** The three cards' places, and the tray's: wu from the frame's centre. */
+const CARD_X = [-40, 0, 40];
+const TRAY_X = [-19, 0, 19];
 
 /**
  * NUMBER CARDS — one round (drag a NUMERAL to a GROUP).
  *
- * Three tall white cards stand on the playroom table, each with a group of
- * Number Pals' things counted out above a line and an empty slot below it.
- * The three numerals wait in a row under them, shuffled. Drag each numeral
- * into the card with that many: the number is said and confetti flies out of
- * the card as it settles in. A wrong card sends it gliding home.
+ * Three wooden cards stand on the picnic table, each with a group of things
+ * and an empty slot; the three number tiles wait on the cloth under them,
+ * shuffled. Drag each tile into the card with that many: the number is said
+ * and the tile lights up in its slot. A wrong card sends the tile gliding
+ * home with a soft thud. After a while with no move, the hand shows one.
  */
 export function CardsRound({ round, title, onDone, onMiss, onHome, onExitPortal }: RoundProps) {
   const r = CARD_ROUNDS[round];
   const tray = useMemo(() => cardTray(round), [round]);
   const stageRef = useRef<HTMLDivElement>(null);
-  const boardRef = useRef<HTMLDivElement>(null);
-  const cast = useMemo(
-    () =>
-      [0, 1, 2].map((i) => (
-        <span key={i} className="ng-cast">
-          <ThingArt thing={r.thing} />
-        </span>
-      )),
-    [r.thing]
-  );
-  const { solved, burst, finish, say, overlay } = useRoundCelebration({
-    cheerSeed: ROUND_COUNT + round,
-    stageRef,
-    cast,
-    onDone,
-  });
+  const { solved, finish, cheer } = useRoundWin({ cheerSeed: ROUND_COUNT + round, onDone });
 
   useSayOnEnter([ASK]);
 
-  /** A wrong place: the miss counts, and the teacher asks for a recount. */
+  /** A wrong card: the miss counts, and Mei asks for a recount. */
   const missed = useCallback(() => {
     onMiss();
     void playClip("mouse-count-again");
   }, [onMiss]);
-
-  const onPlaced = useCallback((_k: number, el: HTMLElement | undefined) => burst(el), [burst]);
-  const onAllPlaced = useCallback(() => finish(boardRef.current), [finish]);
+  const placedOne = useCallback(() => {}, []);
 
   const drag = useMatchDrag({
     stageRef,
     answers: r.counts,
     locked: solved,
     onMiss: missed,
-    onPlaced,
-    onAllPlaced,
+    onPlaced: placedOne,
+    onAllPlaced: finish,
   });
 
-  const piece = useCallback((v: number) => <Chip value={v} />, []);
+  const piece = useCallback((v: number) => <TileFace n={v} />, []);
 
   return (
-    <NgStage
-      stageRef={stageRef}
-      playClass="ng-play--cards"
-      world={<PlayroomWorld />}
-      round={round}
-      solved={solved}
-      say={say(clipText(ASK))}
-      title={title}
-      onHome={onHome}
-      onExitPortal={onExitPortal}
-      overlay={
-        <>
-          {overlay}
-          {drag.layer(piece, "ng-piece--chip")}
-        </>
-      }
-    >
-      <div ref={boardRef} className="ng-cards-board">
-        <div className="ng-cards-row">
-          {r.counts.map((count, k) => (
-            <NumberCard
-              key={k}
-              index={k}
-              thing={r.thing}
-              count={count}
-              filled={drag.placed[k]}
-              lit={drag.over === k}
-              open={drag.dragging !== null}
-              register={drag.registerTarget}
-            />
-          ))}
-        </div>
-
-        <div
-          className={`ng-tray ${
-            Object.keys(drag.placed).length >= r.counts.length ? "is-empty" : ""
-          }`}
-        >
-          {tray.map((v) => (
-            <TrayChip
-              key={v}
-              value={v}
-              away={drag.away(v)}
-              locked={solved}
-              onPick={drag.pickUp}
-              register={drag.registerHome}
-            />
-          ))}
-        </div>
+    <div ref={stageRef} className={`cm-screen cm-play ${solved ? "is-solved" : ""}`}>
+      <div className="cm-frame">
+        <CmPrompt
+          cheer={solved}
+          title={solved ? cheer : clipText(ASK)}
+          subtitle={solved ? undefined : "Drag each number to its card"}
+        />
+        {r.counts.map((count, k) => (
+          <NumberCard
+            key={k}
+            index={k}
+            x={CARD_X[k]}
+            thing={r.thing}
+            count={count}
+            filled={drag.placed[k]}
+            lit={drag.over === k}
+            open={drag.dragging !== null}
+            register={drag.registerTarget}
+          />
+        ))}
+        {tray.map((v, i) => (
+          <TrayTile
+            key={v}
+            value={v}
+            x={TRAY_X[i]}
+            away={drag.away(v)}
+            locked={solved}
+            onPick={drag.pickUp}
+            register={drag.registerHome}
+          />
+        ))}
       </div>
-    </NgStage>
+      <CmTop
+        round={round}
+        solved={solved}
+        title={title}
+        onHome={onHome}
+        onExitPortal={onExitPortal}
+      />
+      {drag.layer(piece, "cm-carried")}
+      <p className="cm-sr" aria-live="polite">
+        {solved ? cheer : clipText(ASK)}
+      </p>
+    </div>
   );
 }
 
-/** One tall card: its group above the line, its slot (or its numeral) below. */
+/** One wooden card: its group at the top, its slot (or its number) below. */
 const NumberCard = memo(function NumberCard({
   index,
+  x,
   thing,
   count,
   filled,
@@ -135,52 +115,46 @@ const NumberCard = memo(function NumberCard({
   register,
 }: {
   index: number;
+  x: number;
   thing: Thing;
   count: number;
-  /** The numeral in the slot, once placed. */
   filled: number | undefined;
-  /** A carried numeral is over this card. */
   lit: boolean;
-  /** Something is being carried: the empty slot opens up. */
   open: boolean;
   register: (k: number, el: HTMLElement | null) => void;
 }) {
+  const done = filled !== undefined;
   return (
-    <div className={`ng-ncard ${filled !== undefined ? "is-solved" : ""}`}>
-      <div className="ng-ncard-group">
-        <GroupFace count={count} art={<ThingArt thing={thing} />} />
-      </div>
-      <span className="ng-ncard-rule" aria-hidden="true" />
-      <div
+    <WoodCard className={`cm-card ${done ? "is-done" : ""}`} style={cssVars({ "--cm-px": x })}>
+      <span className="cm-card-group">
+        <Spots count={count} art={<ThingPic thing={thing} />} />
+      </span>
+      <span
         ref={(el) => register(index, el)}
-        className={`ng-ncard-slot ${lit ? "is-lit" : ""}`}
+        className={`cm-slot ${lit ? "is-lit" : ""} ${open ? "is-open" : ""}`}
         role="group"
         aria-label={
-          filled !== undefined
+          done
             ? `${filled} ${thingName(thing, filled)}`
             : `The card with ${count} ${thingName(thing, count)} — its number goes here`
         }
       >
-        {filled !== undefined ? (
-          <span className="ng-ncard-chip">
-            <Chip value={filled} big />
-          </span>
-        ) : (
-          <Socket open={open} />
-        )}
-      </div>
-    </div>
+        {done && <TileFace n={filled} state="right" />}
+      </span>
+    </WoodCard>
   );
 });
 
-const TrayChip = memo(function TrayChip({
+const TrayTile = memo(function TrayTile({
   value,
+  x,
   away,
   locked,
   onPick,
   register,
 }: {
   value: number;
+  x: number;
   away: boolean;
   locked: boolean;
   onPick: (e: React.PointerEvent<HTMLElement>, value: number) => void;
@@ -190,12 +164,13 @@ const TrayChip = memo(function TrayChip({
     <button
       ref={(el) => register(value, el)}
       type="button"
-      className={`ng-piece ng-piece--chip touch-none ${away ? "is-away" : ""}`}
+      className={`cm-tray-tile touch-none ${away ? "is-away" : ""}`}
+      style={cssVars({ "--cm-px": x })}
       disabled={locked}
       onPointerDown={away || locked ? undefined : (e) => onPick(e, value)}
       aria-label={`Number ${value} — drag it to the card with ${value}`}
     >
-      <Chip value={value} />
+      <TileFace n={value} />
     </button>
   );
 });

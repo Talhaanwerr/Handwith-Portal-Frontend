@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { CandyScene, Bee } from "@shared/worlds/CandyScene";
+import { Bee } from "@shared/worlds/CandyScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Sparkle, CANDY } from "@shared/art/candy/CandyArt";
 
 /** The one line this screen says. Its text is read from the manifest so the
@@ -36,7 +37,7 @@ export function PaintIntro({ onStart, onExitPortal }: PaintIntroProps) {
 
   return (
     <div className="lt-screen lt-wash pl-screen-shell">
-      <CandyScene variant="soft" />
+      <TotWorld scene="artroom" />
 
       <NavPillButton
         label="Back to Games"

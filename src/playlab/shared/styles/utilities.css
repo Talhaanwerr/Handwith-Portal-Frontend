@@ -644,3 +644,193 @@
   width: 100%;
   height: auto;
 }
+
+/* The Free / 5 Star picker (shared/components/game/ModeSelect): side by side
+   whenever the screen is wider than tall, not only from 640px up — on a phone
+   on its side the stacked pair put the second card past the bottom edge. */
+@media (orientation: landscape) {
+  .pl-mode-cards {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .pl-mode-cards > button {
+    padding: 14px 16px;
+    gap: 6px;
+  }
+}
+
+/* ─── Menu-screen title card ─────────────────────────────────────────────── */
+/* Every game's menu screen puts its name, its one-line description and any
+   instruction on a solid white card, so they read on any painted background.
+   The card is as wide as its text (never the screen) and grows with it. */
+.pl-title-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  max-width: min(92vw, 960px);
+  margin-inline: auto;
+  padding: 10px 24px 12px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 6px 20px rgb(40 30 80 / 0.16);
+}
+/* A lone instruction line ("Pick a picture", "Tap Play to start") */
+.pl-note-card {
+  display: inline-block;
+  width: fit-content;
+  max-width: min(92vw, 560px);
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 4px 12px rgb(40 30 80 / 0.14);
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .pl-title-card {
+    padding: 6px 18px 8px;
+    border-radius: 18px;
+  }
+}
+/* A picker title drawn for a painted sky (white letters, coloured shadow)
+   would vanish on the white card: on the card it takes its game's ink
+   (`--pl-cs-ink`, set on each game's picker root), and a subtitle that wore
+   its own pill sheds it — the card is the pill now. */
+.pl-title-card .pl-cs-title.pl-cs-title {
+  color: var(--pl-cs-ink, #4b2e83);
+  text-shadow: none;
+}
+.pl-title-card .pl-cs-subtitle.pl-cs-subtitle {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--pl-cs-ink, #4b2e83) 78%, #fff);
+}
+
+/* Ruby and Bo's clay pictures (shared/art/SesameArt) in the old drawings'
+   140×162 box, feet on the floor */
+.pl-pal-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 140 / 162;
+}
+.pl-pal-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* ─── Menu buttons: the things to tap are the biggest things on the screen ── */
+/* Play gets the biggest boost, the choices a smaller one; a row or grid of
+   choices grows as one piece (its gaps too), so no card outgrows its track.
+   Short landscape phones and upright phones grow less: there is no room.
+   The sea, pirate and dino games keep their look (`keepLook`). */
+:root {
+  --pl-go: 1.6;
+  --pl-pick: 1.3;
+  --pl-pick-big: 1.12;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  :root {
+    --pl-go: 1.2;
+    --pl-pick: 1.08;
+    --pl-pick-big: 1;
+  }
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  :root {
+    --pl-go: 1.35;
+    --pl-pick: 1.12;
+    --pl-pick-big: 1;
+  }
+}
+/* Play / Start */
+.ng-solo-btn,
+.bk-play,
+.pgs-play,
+.lt-go,
+.ns-play,
+.cv-play,
+.so-play-btn,
+.wq-play,
+.mz-play-btn,
+.nm-home-buttons,
+.cm-play-at > *,
+.sf-play-btn,
+.pl-start-big {
+  zoom: var(--pl-go);
+}
+/* rows of choices */
+.pl-menu-big .pl-cs-row,
+.pl-mode-cards,
+.lt-card-board,
+.jsp-case-row,
+.spl-mode-row,
+.mm-case,
+.hunt-home-case,
+.br-menu-grid {
+  zoom: var(--pl-pick);
+}
+/* rows of choice cards that were already big */
+.ng-modes,
+.bk-modules,
+.ftm-modes,
+.pn-modes,
+.sa-cards,
+.csf-cards,
+.stw-modes,
+.jf-cards,
+.tt-cards,
+.sm-picker {
+  zoom: var(--pl-pick-big);
+}
+/* three or four big cards already fill the row (some scroll sideways):
+   they keep their size */
+.ng-modes:has(> :nth-child(3)),
+.stw-modes:has(> :nth-child(3)) {
+  zoom: 1;
+}
+/* Count & Match places its two cards itself, in scene units: wider cards */
+.cm-home:not(.cm-home--solo) .cm-pick-at {
+  top: calc(var(--wu) * 30);
+  width: calc(var(--wu) * 49);
+  margin-left: calc(var(--wu) * -24.5);
+}
+/* short landscape phones: these two menus already fill the height */
+@media (orientation: landscape) and (max-height: 560px) {
+  .lt-card-board,
+  .so-play-btn {
+    zoom: 1;
+  }
+}
+/* landscape: a row of three or four module cards fits the screen's width
+   (the two-card width ran three or four cards off both sides) */
+@media (orientation: landscape) {
+  .ng-modes:has(> :nth-child(3)) {
+    --ng-mode-w: min(29cqw, 56cqh);
+    gap: 3cqw;
+  }
+  .ng-modes:has(> :nth-child(4)) {
+    --ng-mode-w: min(22cqw, 52cqh);
+    gap: 2cqw;
+  }
+  .ng-modes:has(> :nth-child(4)) .ng-mode-name {
+    font-size: clamp(14px, min(5.4cqh, 2.3cqw), 36px);
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .stw-modes:has(> :nth-child(3)) {
+    gap: 2cqw;
+  }
+}

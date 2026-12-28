@@ -153,7 +153,13 @@ export function CountingNumbersGame() {
             )}
             {screen === "final" && (
               <motion.div key="final" className="cn-screen" {...SCREEN}>
-                <FinalScreen onAgain={start} />
+                <FinalScreen
+                  onAgain={start}
+                  onLeave={() => {
+                    playClickSound();
+                    router.replace(PORTAL_ROUTE);
+                  }}
+                />
               </motion.div>
             )}
           </AnimatePresence>

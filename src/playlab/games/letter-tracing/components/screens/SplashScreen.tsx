@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { FloatingClouds } from "@shared/components/animations/FloatingClouds";
 import { cssVars } from "@shared/styles/cssVars";
 
 interface SplashScreenProps {
@@ -19,38 +18,15 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
     // Tap anywhere to skip the wait — matches Letter Hunt's splash, which is
     // tappable for the same reason: a child who already knows the app
     // shouldn't be forced through an unskippable multi-second intro every time.
+    // The painted garden behind it is the game's (LetterTracingGame).
     <button
-      className="bg-wash-meadow relative flex h-full w-full flex-col items-center justify-center overflow-hidden"
+      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden"
       onClick={onComplete}
       aria-label="Letter Tracing — tap to start"
     >
-      <FloatingClouds />
-
-      {/* Subtle background dots */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {Array.from({ length: 16 }).map((_, i) => (
-          <motion.div
-            key={i}
-            className="pl-at pl-box bg-plum/10 absolute rounded-full"
-            style={cssVars({
-              "--pl-size": `${6 + (i % 3) * 4}px`,
-              "--pl-x": `${(i * 67 + 12) % 90}%`,
-              "--pl-y": `${(i * 53 + 8) % 90}%`,
-            })}
-            animate={{ y: [0, -8, 0], opacity: [0.3, 0.7, 0.3] }}
-            transition={{
-              duration: 3 + (i % 4),
-              delay: i * 0.2,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Logo */}
+      {/* Logo — on a white board so the title reads on the painting */}
       <motion.div
-        className="relative z-10 flex flex-col items-center gap-6"
+        className="lt-splash-board relative z-10 flex flex-col items-center gap-6"
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}

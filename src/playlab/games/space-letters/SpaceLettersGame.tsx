@@ -62,43 +62,46 @@ export function SpaceLettersGame() {
 
   return (
     <GameStage>
-      <AnimatePresence>
-        {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SpaceSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-        {screen === "mode" && (
-          <motion.div key="mode" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SpaceModeSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-        {screen === "grid" && (
-          <motion.div
-            key={`grid-${letterCase}`}
-            className="absolute inset-0"
-            {...SCREEN_TRANSITION}
-          >
-            <SpaceGrid />
-          </motion.div>
-        )}
-        {screen === "level" && (
-          // Keyed by letter AND case — each round mounts fresh, the same
-          // remount-per-round pattern as dino-dig's StonesLevel.
-          <motion.div
-            key={`level-${currentLetter}-${letterCase}`}
-            className="absolute inset-0"
-            {...SCREEN_TRANSITION}
-          >
-            <SpaceLevel />
-          </motion.div>
-        )}
-        {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SpaceComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="spl-game tot-wood">
+        <AnimatePresence>
+          {screen === "splash" && (
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <SpaceSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+          {screen === "mode" && (
+            <motion.div key="mode" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <SpaceModeSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+          {screen === "grid" && (
+            <motion.div
+              key={`grid-${letterCase}`}
+              className="absolute inset-0"
+              {...SCREEN_TRANSITION}
+            >
+              <SpaceGrid />
+            </motion.div>
+          )}
+          {screen === "level" && (
+            // Keyed by letter AND case — each round mounts fresh, the same
+            // remount-per-round pattern as dino-dig's StonesLevel.
+            <motion.div
+              key={`level-${currentLetter}-${letterCase}`}
+              className="absolute inset-0"
+              {...SCREEN_TRANSITION}
+            >
+              <SpaceLevel />
+            </motion.div>
+          )}
+          {screen === "complete" && (
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <SpaceComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </GameStage>
   );
 }

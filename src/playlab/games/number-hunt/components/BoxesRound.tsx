@@ -9,7 +9,7 @@ import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import { useMatchDrag } from "@shared/kits/ng/hooks/useMatchDrag";
 import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { ClassroomWorld } from "@games/number-hunt/components/NhWorlds";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { QuantityCard } from "@games/number-hunt/components/QuantityCard";
 import { BOX_ROUNDS, boxTray, type GroupLook } from "@games/number-hunt/constants/rounds";
 
@@ -79,7 +79,7 @@ export function BoxesRound({ round, title, onDone, onMiss, onHome, onExitPortal 
     <NgStage
       stageRef={stageRef}
       playClass="nh-play--boxes"
-      world={<ClassroomWorld />}
+      world={<TotWorld scene="living" />}
       round={round}
       solved={solved}
       say={say(clipText(ASK))}

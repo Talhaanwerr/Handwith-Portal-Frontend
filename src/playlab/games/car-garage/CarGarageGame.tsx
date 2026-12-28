@@ -30,15 +30,18 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function CarGarageGame() {
   const store = useCarGarageStore();
   return (
-    <NgShell
-      title="Build-a-Car Garage"
-      guided
-      voice={VOICE}
-      store={store}
-      modules={MODULES}
-      rounds={ROUNDS}
-      Mini={ModuleMini}
-      world={<GarageWorld />}
-    />
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="bcg-game tot-wood">
+      <NgShell
+        title="Build-a-Car Garage"
+        guided
+        voice={VOICE}
+        store={store}
+        modules={MODULES}
+        rounds={ROUNDS}
+        Mini={ModuleMini}
+        world={<GarageWorld />}
+      />
+    </div>
   );
 }

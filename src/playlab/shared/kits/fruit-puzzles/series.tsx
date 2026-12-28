@@ -9,7 +9,7 @@ import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { GAME_ROUNDS, VOICE, moduleOf } from "@shared/kits/fruit-puzzles/constants/rounds";
 import { ModuleMini } from "@shared/kits/fruit-puzzles/components/FruitMinis";
 import { EasyRound, TrickyRound } from "@shared/kits/fruit-puzzles/components/PuzzleRound";
-import { FrpWorld } from "@shared/kits/fruit-puzzles/components/FrpWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /** One level as its own Library game (Count & Match's shell, `single`). */
 function makeFruit<M extends "easy" | "tricky">(
@@ -24,7 +24,8 @@ function makeFruit<M extends "easy" | "tricky">(
   function FruitGame() {
     const store = useStore();
     return (
-      <div className="apa-game frp-game">
+      // `tot-wood`: the toddler series' painted look (white boards and cards)
+      <div className="apa-game frp-game tot-wood">
         <NgShell
           title={title}
           guided
@@ -35,7 +36,7 @@ function makeFruit<M extends "easy" | "tricky">(
           modules={modules}
           rounds={rounds}
           Mini={ModuleMini}
-          world={<FrpWorld />}
+          world={<TotWorld scene="park" />}
         />
       </div>
     );

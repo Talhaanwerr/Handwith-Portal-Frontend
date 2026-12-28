@@ -60,7 +60,7 @@ export function MatchHome({ done, onStart, onRestart }: HomeProps) {
   return (
     <div className="nm-screen nm-home">
       <motion.h1
-        className="nm-title font-rounded font-black"
+        className="nm-title pl-title-card font-rounded font-black"
         initial={{ y: "-60%", opacity: 0, rotate: -3 }}
         animate={{ y: "0%", opacity: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 180, damping: 13 }}
@@ -169,7 +169,7 @@ export function MatchFinal({ onAgain }: { onAgain: () => void }) {
       <GodRays />
 
       <motion.h1
-        className="nm-title font-rounded font-black"
+        className="nm-title pl-title-card font-rounded font-black"
         initial={{ y: "-50%", opacity: 0, scale: 0.7 }}
         animate={{ y: "0%", opacity: 1, scale: 1 }}
         transition={{ type: "spring", stiffness: 180, damping: 12 }}

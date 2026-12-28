@@ -25,7 +25,7 @@ function toBucket(screen: StwScreen): "menu" | "play" {
  * SORT TWO WAYS — one collection, organised by different attributes. Pick a
  * module; sort six things into two trays by one rule, then sort the SAME six
  * things again by another rule. Two sets per module, four boards, one
- * mechanic, in a quiet playroom with the teacher beside the trays.
+ * mechanic, in a painted living room with the teacher beside the trays.
  */
 export function SortTwoWaysGame() {
   const router = useRouter();
@@ -71,7 +71,8 @@ export function SortTwoWaysGame() {
 
   return (
     <GameStage>
-      <div className="stw-root">
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className="stw-root tot-wood">
         {/* Letter Treats' sweet gradients, for the peppermints and gumdrops */}
         <CandyDefs />
         <AnimatePresence>

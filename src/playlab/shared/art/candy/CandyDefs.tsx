@@ -16,7 +16,7 @@
  *   <Shade/>    a soft dark pool under an object (cast shadow)
  *   <Rim/>      a thin cool rim light on the shadow side for separation
  *
- * <CandyDefs/> is mounted once by CandyScene (every screen has it). SVG
+ * <CandyDefs/> is mounted once by each game root that draws with it. SVG
  * `url(#id)` references resolve document-wide, so each picture stays a small
  * self-contained SVG with no defs of its own.
  *

@@ -7,7 +7,7 @@ import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { cssVars } from "@shared/styles/cssVars";
 import { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ENTER, Frame, castOf } from "@shared/kits/our-world/components/OwdRounds";
 import { TotIcon, TotPic, makeLessonGame, useTapOne } from "@shared/kits/tot-kit/components/TotKit";
 import {
@@ -31,7 +31,7 @@ type PageProps = RoundProps & { lesson: Lesson };
 
 const roomOf = (lesson: Lesson) => ({
   cls: "tot-play bgs-play",
-  world: <LessonWorld scene={lesson.scene} />,
+  world: <TotWorld scene={lesson.scene} />,
 });
 
 /** The picture at one size, standing on the floor of its seat. */
@@ -182,7 +182,7 @@ export function makeBigSmall(id: ModuleId): ComponentType {
     voice: VOICE,
     Round,
     pics: [lesson.things[0], lesson.things[1]],
-    world: <LessonWorld scene={lesson.scene} />,
+    world: <TotWorld scene={lesson.scene} />,
     cls: "bgs-game",
   });
 }

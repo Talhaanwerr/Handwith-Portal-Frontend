@@ -11,7 +11,7 @@ import {
 } from "@games/magnet-match/constants/letters";
 import { useMagnetStore } from "@games/magnet-match/store/magnetStore";
 import { ChefArt, SoupPot, PuzzleMagnet } from "@games/magnet-match/components/MagnetArt";
-import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 
@@ -45,7 +45,7 @@ export function MagnetSplash({
 
   return (
     <div className="mm-stage pl-screen-shell">
-      <KitchenBackdrop />
+      <TotWorld scene="kitchen" />
 
       {onExitPortal && (
         <NavPillButton
@@ -65,27 +65,27 @@ export function MagnetSplash({
           fixtures cover the whole screen. Inside the scroller it painted a
           single screenful and the Continue / Start row below it sat on the
           shell's bare white — the "background doesn't fill the screen" bug. */}
-      <div className="pl-screen-scroll pl-safe-center flex flex-col items-center px-4 py-4 pt-16">
-        <div className="relative z-10 flex w-full flex-col items-center gap-3">
+      <div className="mm-splash-scroll pl-screen-scroll pl-safe-center flex flex-col items-center px-4 py-4 pt-16">
+        <div className="mm-splash relative z-10 flex w-full flex-col items-center gap-3">
           <motion.div
-            className="text-center"
+            className="mm-splash-title pl-title-card"
             initial={{ y: -14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
           >
             <h1 className="mm-heading font-rounded text-2xl font-black md:text-4xl">
               Magnet Match
             </h1>
-            <p className="font-rounded text-kitchen mx-auto mt-0.5 w-fit rounded-full bg-white/90 px-4 py-1 text-xs font-black md:text-sm">
+            <p className="font-rounded text-kitchen mx-auto w-fit text-xs font-black md:text-sm">
               🍲 Alphabet Soup Kitchen
             </p>
-            <p className="font-rounded mx-auto mt-1 text-xs font-bold text-white/90 md:text-sm">
+            <p className="mm-splash-sub font-rounded mx-auto mt-0.5 text-xs font-bold md:text-sm">
               Drag letter magnets into the chef&apos;s alphabet soup
             </p>
           </motion.div>
 
           {/* chef standing beside the white station card, on the counter */}
           <motion.div
-            className="flex w-full max-w-2xl items-end justify-center gap-[2vw]"
+            className="mm-splash-station flex w-full max-w-2xl items-end justify-center gap-[2vw]"
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 180, damping: 16 }}
@@ -146,6 +146,7 @@ export function MagnetSplash({
           )}
 
           <motion.div
+            className="mm-splash-start"
             initial={{ y: 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.25 }}

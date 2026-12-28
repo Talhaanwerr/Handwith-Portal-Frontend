@@ -74,37 +74,40 @@ export function MagnetMatchGame() {
 
   return (
     <GameStage>
-      <AnimatePresence>
-        {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <MagnetSplash
-              groupIndex={groupIndex}
-              onStart={() => gate(handleStart)}
-              onStartFromA={() => gate(handleStartFromA)}
-              onExitPortal={() => router.replace(PORTAL_ROUTE)}
-            />
-          </motion.div>
-        )}
-        {screen === "play" && groupIndex < TOTAL_GROUPS && (
-          <motion.div
-            key={`play-${groupIndex}`}
-            className="absolute inset-0"
-            {...SCREEN_TRANSITION}
-          >
-            {/* keyed by group — each trio remounts fresh: clean local state,
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="mm-game tot-wood">
+        <AnimatePresence>
+          {screen === "splash" && (
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <MagnetSplash
+                groupIndex={groupIndex}
+                onStart={() => gate(handleStart)}
+                onStartFromA={() => gate(handleStartFromA)}
+                onExitPortal={() => router.replace(PORTAL_ROUTE)}
+              />
+            </motion.div>
+          )}
+          {screen === "play" && groupIndex < TOTAL_GROUPS && (
+            <motion.div
+              key={`play-${groupIndex}`}
+              className="absolute inset-0"
+              {...SCREEN_TRANSITION}
+            >
+              {/* keyed by group — each trio remounts fresh: clean local state,
                 fresh shuffle, zero carry-over */}
-            <MagnetLevel groupIndex={groupIndex} onGroupComplete={nextGroup} />
-          </motion.div>
-        )}
-        {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <MagnetComplete
-              onPlayAgain={handleStartFromA}
-              onExitPortal={() => router.replace(PORTAL_ROUTE)}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <MagnetLevel groupIndex={groupIndex} onGroupComplete={nextGroup} />
+            </motion.div>
+          )}
+          {screen === "complete" && (
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <MagnetComplete
+                onPlayAgain={handleStartFromA}
+                onExitPortal={() => router.replace(PORTAL_ROUTE)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </GameStage>
   );
 }

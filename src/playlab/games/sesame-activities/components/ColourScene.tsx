@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { motion } from "framer-motion";
-import { FloatingClouds } from "@shared/components/animations/FloatingClouds";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Burst } from "@shared/components/game/Burst";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
@@ -24,7 +24,7 @@ const ADVANCE_MS = 1300;
 const SPARK = [<span key="s" className="sa-spark" />];
 
 /**
- * Colour Match — the park. Percy sits on a branch holding up a ball in his
+ * Colour Match — the street. Percy sits on a branch holding up a ball in his
  * speech bubble; four glossy balls wait on a grassy ledge. Tap the ball of
  * the same colour. A wrong ball is crossed out and can't be tapped again.
  * Six rounds, same layout, a new colour each round.
@@ -35,11 +35,8 @@ export function ColourScene({ round, onMiss, onNext }: RoundProps) {
   const cheer = clipText(cheerFor(round)) || clipText("cheer-great-job");
 
   return (
-    <div className="sa-world sa-world--park">
-      <span className="sa-sun" aria-hidden="true" />
-      <FloatingClouds />
-      <div className="sa-hills" aria-hidden="true" />
-      <div className="sa-ground sa-ground--grass" aria-hidden="true" />
+    <div className="sa-world">
+      <TotWorld scene="street" />
 
       <SceneHud
         text={solved ? cheer : clipText(colourClip(COLOUR_ROUNDS[round]))}

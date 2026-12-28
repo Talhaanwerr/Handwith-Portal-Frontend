@@ -13,7 +13,7 @@ import {
 } from "@shared/audio/sfx";
 import { playClip, playSequence, preloadClips, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
-import { CandyScene } from "@shared/worlds/CandyScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import type { PaintActivity } from "@games/color-paint/constants/activities";
 import { PAINT_COLORS, type PaintColorId } from "@shared/art/paintColors";
 import { Crayon, type CrayonState } from "@games/color-paint/components/Crayon";
@@ -147,7 +147,7 @@ export function PaintLevel({ activity, index, total, onDone, onBack }: PaintLeve
 
   return (
     <div className="lt-screen lt-wash relative flex h-full w-full flex-col overflow-hidden">
-      <CandyScene variant="calm" />
+      <TotWorld scene="artroom" />
 
       {/* chrome: back · the object · progress through the set */}
       <div className="cp-topbar relative z-20 flex w-full shrink-0 items-center justify-between gap-2 px-4 py-3">

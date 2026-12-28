@@ -2,79 +2,16 @@
 
 import { memo, useId } from "react";
 import { C } from "@shared/worlds/construction/palette";
-import { DirtGround, SiteSky, ToolShed } from "@shared/worlds/construction/SiteWorld";
-import { ToolBox, TrafficCone } from "@shared/worlds/construction/SiteMaterials";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /**
- * THE GARAGE YARD — composed from the shared construction theme and drawn
- * here exactly once: the working-day sky with its sun (`SiteSky`), the tool
- * shed standing in as the workshop, the dirt yard, and in front a stack of
- * tyres, a tool box and a cone (a fence and a container were tried: behind
- * the car they read as a barricade). Calm on purpose: NOTHING here moves (no drifting clouds),
- * so the only motion on screen is the car the child is building.
- *
- * Fix the Silly Robot stands on the same theme as plain sky and dirt; this
- * yard has its own buildings and props so the two never look alike.
+ * THE GARAGE — the painted workshop from the toddler series' scenes (open
+ * roller door, tool walls, tyres, a cone), so the only motion on screen is
+ * the car the child is building.
  */
 export const GarageWorld = memo(function GarageWorld() {
-  return (
-    <div className="bcg-world" aria-hidden="true">
-      <SiteSky />
-      <div className="bcg-yard-back">
-        <ToolShed className="bcg-shed" />
-      </div>
-      <DirtGround className="bcg-ground" />
-      <span className="bcg-tyres">
-        <TyreStack />
-      </span>
-      <ToolBox className="bcg-toolbox" />
-      <TrafficCone className="bcg-cone" />
-    </div>
-  );
+  return <TotWorld scene="garage" />;
 });
-
-/** A stack of three spare tyres — the one garage prop the theme lacks. */
-export function TyreStack() {
-  return (
-    <svg viewBox="0 0 120 120" className="pl-art" aria-hidden="true">
-      {[0, 1, 2].map((i) => {
-        const y = 100 - i * 30;
-        return (
-          <g key={i}>
-            <ellipse
-              cx="60"
-              cy={y}
-              rx="50"
-              ry="17"
-              fill="#252A31"
-              stroke="#16191E"
-              strokeWidth="3"
-            />
-            <rect x="10" y={y - 16} width="100" height="16" fill="#2F3640" />
-            <ellipse
-              cx="60"
-              cy={y - 16}
-              rx="50"
-              ry="17"
-              fill="#3A424D"
-              stroke="#1E232A"
-              strokeWidth="3"
-            />
-            <ellipse cx="60" cy={y - 16} rx="22" ry="7.5" fill="#1B1F25" />
-            <path
-              d={`M22 ${y - 22} Q60 ${y - 34} 98 ${y - 22}`}
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              opacity="0.18"
-            />
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
 
 /**
  * The car lift the car is built on — a low scissor lift: a steel platform

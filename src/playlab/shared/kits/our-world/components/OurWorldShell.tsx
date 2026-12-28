@@ -1,11 +1,11 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import type { ComponentType } from "react";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { fluentSrc } from "@shared/constants/fluent3d";
-import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
+import { PaintedArt, TotWorld, paintedSrc, totPhoto } from "@shared/kits/tot-kit/components/TotArt";
 import {
   LESSONS,
   MODULES,
@@ -13,14 +13,15 @@ import {
   VOICE,
   type ModuleId,
 } from "@shared/kits/our-world/constants/rounds";
-import { makeRound } from "@shared/kits/our-world/components/OwdRounds";
+import { OWD_SCENE, makeRound } from "@shared/kits/our-world/components/OwdRounds";
 
 /** A lesson in miniature for its home card: one thing from each place. */
 function OwdMini({ id }: { id: ModuleId }) {
   return (
     <span className="owd-mini" aria-hidden="true">
       {LESSONS[id].places.map((p) => {
-        const src = fluentSrc(p.things[0]);
+        const t = p.things[0];
+        const src = totPhoto(t) ?? paintedSrc(t) ?? artSrc(t);
         return (
           <span key={p.key} className="owd-mini-card">
             {/* a thing with no picture on file leaves its card plain (never an empty src) */}
@@ -49,20 +50,22 @@ export function makeOurWorld(id: ModuleId): ComponentType {
   return function OurWorldLesson() {
     const store = useStore();
     return (
-      <div className="apa-game owd-game">
-        <NgShell
-          title={LESSONS[id].title}
-          guided
-          single
-          roundCount={ROUNDS}
-          breakEvery={3}
-          voice={VOICE}
-          store={store}
-          modules={info}
-          rounds={rounds}
-          Mini={OwdMini}
-          world={<LessonWorld scene="park" />}
-        />
+      <div className="apa-game owd-game tot-wood">
+        <PaintedArt value>
+          <NgShell
+            title={LESSONS[id].title}
+            guided
+            single
+            roundCount={ROUNDS}
+            breakEvery={3}
+            voice={VOICE}
+            store={store}
+            modules={info}
+            rounds={rounds}
+            Mini={OwdMini}
+            world={<TotWorld scene={OWD_SCENE[id]} />}
+          />
+        </PaintedArt>
       </div>
     );
   };
@@ -88,7 +91,7 @@ export function OurWorldIcon({ id }: { id: ModuleId }) {
           >
             <rect x="0" y="3" width="38" height="38" rx="9" fill={p.edge} />
             <rect x="0" y="0" width="38" height="38" rx="9" fill="#FFFFFF" />
-            <image href={fluentSrc(p.things[0]) ?? ""} x="5" y="5" width="28" height="28" />
+            <image href={artSrc(p.things[0]) ?? ""} x="5" y="5" width="28" height="28" />
           </g>
         ))}
       </svg>

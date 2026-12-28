@@ -143,7 +143,7 @@ LetterTracingGame → GameStage (withRotatePrompt={false}) → AnimatePresence
 Kit: `TracingCanvas`, `LETTER_DATA`, `LOWERCASE_LETTER_DATA`, `ANCHOR_ART`, `getLetterWord`,
 types. Shared: `GameStage`, `useGameSession`, `useGameLesson`, `useHowToPlay().gate`,
 `SCREEN_TRANSITION`, `StartOptions`, `ModeSelect`, `NavPillButton`, `StarRow`, `Button`,
-`RotateDevicePrompt`, `CelebrationSparkles`, `HomeEnvironment`, `GardenScene`,
+`RotateDevicePrompt`, `CelebrationSparkles`, `HomeEnvironment`, tot-kit's `TotWorld`,
 `useElementSize`, `useIdleHand` + `TeachingHand`, `useAfterVoice().thenAfter`, voice
 (`playClip`, `playSequence`, `preloadClips`, `clipText`), sfx, `cheerFor`,
 `useStopVoiceOnLeave`, `@shared/utils/progression`, `@shared/utils/persisted`.
@@ -187,12 +187,18 @@ incorrect, chime, star pop, fanfare, celebration. All clip ids above are in the 
 
 ## 8. Styling and layout
 
-`styles/letter-tracing.css`, prefix `lt-`: backgrounds (`lt-bg-completion`, `lt-bg-theme`,
-`lt-trace-backdrop`), mode and module cards, shelf tiles, celebration badge, anchor card
+The whole game wears the `tot-wood` skin and stands in one painted garden
+(`<TotWorld scene="garden" />`, mounted once in `LetterTracingGame` behind every screen
+except mode select, which keeps the shared `ModeSelect` wash).
+
+`styles/letter-tracing.css`, prefix `lt-`: the white boards for things that sit straight on the
+painting (`lt-splash-board`, `lt-title-board`, `lt-card-board`, `lt-paint-label`), mode and
+module cards, shelf tiles, celebration badge, anchor card
 (`lt-anchor--hero` / `--docked`, with a reduced-motion block), sequencing `lt-slot` / `lt-tile`.
-It also holds the kit's `.trace-canvas` cursor classes (lines 90–100). The tracing screen uses
-`compact-on-short`; the shelf's background colours come from `getThemeColors(currentTheme)`,
-which changes every 5 completed letters. The Letter Order drag ghost moves by CSS variables
+It also holds the kit's `.trace-canvas` cursor classes. The tracing screen uses
+`compact-on-short`. The reward themes (`BACKGROUND_THEMES`, `getThemeColors`) are kept in
+`constants/rewards.ts` but no longer shown: they only tinted the shelf's background, which the
+painting now covers. The Letter Order drag ghost moves by CSS variables
 (`--pl-x`, `--pl-y`), with no React render per move.
 
 ## 9. How to extend

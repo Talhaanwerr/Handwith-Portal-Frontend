@@ -5,7 +5,8 @@ import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useNumberTrainStore } from "@games/number-train/store/numberTrainStore";
 import { MODULES, VOICE, type ModuleId } from "@games/number-train/constants/rounds";
-import { TrainWorld, ModuleMini } from "@games/number-train/components/TrainArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
+import { ModuleMini } from "@games/number-train/components/TrainArt";
 import { BuildRound } from "@games/number-train/components/BuildRound";
 import { MissingRound } from "@games/number-train/components/MissingRound";
 
@@ -15,7 +16,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 };
 
 /**
- * NUMBER TRAIN — number order 1 to 5 on a train in the garden. Two modules:
+ * NUMBER TRAIN — number order 1 to 5 on a train at the station. Two modules:
  * Build the Train (drag the carriages on in order) and Missing Carriage (fill
  * the one gap). Shell, stage, celebrations and store come from
  * `@shared/kits/ng`, like Number Hunt.
@@ -23,8 +24,9 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function NumberTrainGame() {
   const store = useNumberTrainStore();
   return (
-    // `ntr-game` hides the shared teacher and gives the board his room back
-    <div className="ntr-game">
+    // `ntr-game` hides the shared teacher and gives the board his room back;
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="ntr-game tot-wood">
       <NgShell
         title="Number Train"
         voice={VOICE}
@@ -32,7 +34,7 @@ export function NumberTrainGame() {
         modules={MODULES}
         rounds={ROUNDS}
         Mini={ModuleMini}
-        world={<TrainWorld />}
+        world={<TotWorld scene="station" />}
       />
     </div>
   );

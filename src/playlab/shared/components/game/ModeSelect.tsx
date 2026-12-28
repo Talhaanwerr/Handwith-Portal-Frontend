@@ -80,7 +80,7 @@ export function ModeSelect({
       <SceneDecor variant="minimal" />
 
       <motion.h2
-        className="font-rounded text-plum relative z-10 mt-auto text-center text-2xl font-black md:text-3xl"
+        className="pl-title-card font-rounded text-plum relative z-10 mt-auto text-center text-2xl font-black md:text-3xl"
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4 }}
@@ -88,7 +88,10 @@ export function ModeSelect({
         {title}
       </motion.h2>
 
-      <div className="relative z-10 mb-auto flex w-full max-w-lg flex-col gap-5 sm:flex-row sm:justify-center">
+      {/* Side by side whenever the screen is wide rather than tall — not only from
+          640px up: on a phone on its side the stacked pair put the second card
+          past the bottom edge. */}
+      <div className="pl-mode-cards relative z-10 mb-auto flex w-full max-w-lg flex-col gap-5 sm:flex-row sm:justify-center">
         {/* FREE MODE */}
         <motion.button
           onClick={() => onSelect("free")}

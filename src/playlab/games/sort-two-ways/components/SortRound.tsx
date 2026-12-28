@@ -24,7 +24,7 @@ import {
 } from "@shared/audio/sfx";
 import { Picture } from "@shared/art/PictureArt";
 import { Teacher } from "@shared/art/Teacher";
-import { Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { PieceBurst, RoundCheer } from "@shared/kits/puzzles/components/Cheer";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
 import {
@@ -336,7 +336,7 @@ export function SortRound({
 
   return (
     <div ref={rootRef} className={`stw-screen stw-play stw-play--${module}`}>
-      <Playroom />
+      <TotWorld scene="living" />
 
       <div className="stw-trail" role="img" aria-label={`Board ${board + 1} of ${BOARDS}`}>
         {Array.from({ length: BOARDS }, (_, i) => (

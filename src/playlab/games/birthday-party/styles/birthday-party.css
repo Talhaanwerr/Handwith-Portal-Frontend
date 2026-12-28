@@ -5,15 +5,9 @@
  * Only Birthday Party's own boards, props and miniatures live here. The
  * shell, the chrome (teacher, star trail, pills), the title screen and the
  * star card are Count & Match's (`ng-`, ng.css (shared/kits/ng)); the world is
- * Letter Treats' Candy Land (`lt-wash`, `ltw-`, shared/styles/candy.css). Sized in
+ * the toddler series' painted party (`.tot-wood` on `.bdc-game`). Sized in
  * container units of the shared `.ng-root`; portrait at the bottom.
  */
-
-/* ─── The world ────────────────────────────────────────────────────────── */
-.bdc-world {
-  position: absolute;
-  inset: 0;
-}
 
 /* ─── Party hats, heads, the birthday friend ───────────────────────────── */
 .bdc-head,

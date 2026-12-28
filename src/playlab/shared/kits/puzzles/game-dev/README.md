@@ -39,17 +39,17 @@ Full shell (`PuzzleShell` + `usePuzzleBoard` + `createPuzzleStore`):
 
 Parts only (no shell):
 
-| User                                                                                              | What it takes                                                                                                                              |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/playlab/shared/kits/ng/components/NgKit.tsx` (every NgShell game and series card)            | `PieceBurst`, `RoundCheer`                                                                                                                 |
-| `src/playlab/shared/kits/ng/components/NgComplete.tsx`, `NgCheckpoint.tsx`                        | `FinaleRain`, `useFinaleCheer`                                                                                                             |
-| `src/playlab/shared/kits/fruit-puzzles/components/PuzzleRound.tsx` (`fruit-easy`, `fruit-tricky`) | `TrayPiece`, `PieceBurst`, `BURST_MS`, `GlideIn`, `GLIDE_MS`, `IdleHand`, `utils/mat`                                                      |
-| `src/playlab/shared/kits/bricks/BrickShell.tsx` (brick cards)                                     | `Playroom`, `LeavePill`, `useFinaleCheer`                                                                                                  |
-| `src/playlab/shared/kits/show/components/ShowScreens.tsx`                                         | `FinaleRain`, `useFinaleCheer`                                                                                                             |
-| `src/playlab/shared/worlds/NgWorlds.tsx`                                                          | `Playroom` (as `JigsawPlayroom`)                                                                                                           |
-| `src/playlab/games/sort-two-ways`                                                                 | `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`, `Playroom`; re-exports `starsFor` from `constants/jigsaw.ts` (`boards.ts:436`) |
-| `src/playlab/games/on-off`                                                                        | `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`, `Playroom`                                                                     |
-| `src/playlab/games/feed-the-fish`                                                                 | `PieceBurst`, `BURST_MS`, `FinaleRain`, `useFinaleCheer`, `LeavePill`                                                                      |
+| User                                                                                              | What it takes                                                                                                                  |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/playlab/shared/kits/ng/components/NgKit.tsx` (every NgShell game and series card)            | `PieceBurst`, `RoundCheer`                                                                                                     |
+| `src/playlab/shared/kits/ng/components/NgComplete.tsx`, `NgCheckpoint.tsx`                        | `FinaleRain`, `useFinaleCheer`                                                                                                 |
+| `src/playlab/shared/kits/fruit-puzzles/components/PuzzleRound.tsx` (`fruit-easy`, `fruit-tricky`) | `TrayPiece`, `PieceBurst`, `BURST_MS`, `GlideIn`, `GLIDE_MS`, `IdleHand`, `utils/mat`                                          |
+| `src/playlab/shared/kits/bricks/BrickShell.tsx` (brick cards)                                     | `LeavePill`, `useFinaleCheer`                                                                                                  |
+| `src/playlab/shared/kits/show/components/ShowScreens.tsx`                                         | `FinaleRain`, `useFinaleCheer`                                                                                                 |
+| `src/playlab/shared/worlds/NgWorlds.tsx`                                                          | `Playroom` (as `JigsawPlayroom`)                                                                                               |
+| `src/playlab/games/sort-two-ways`                                                                 | `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`; re-exports `starsFor` from `constants/jigsaw.ts` (`boards.ts:436`) |
+| `src/playlab/games/on-off`                                                                        | `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`, `Playroom`                                                         |
+| `src/playlab/games/feed-the-fish`                                                                 | `PieceBurst`, `BURST_MS`, `FinaleRain`, `useFinaleCheer`, `LeavePill`                                                          |
 
 Because `RoundCheer`/`PieceBurst` render `jf-cheer`, `jf-stamp`, `jf-bit` … and those classes are
 defined only in `styles/puzzles.css`, that stylesheet is load-bearing for every NgShell game.

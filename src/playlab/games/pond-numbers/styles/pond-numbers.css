@@ -2,9 +2,9 @@
  * Pond Numbers — class prefix `pn-` (grepped clear across src/playlab; every
  * game's CSS loads on every play page, so nothing here is bare).
  *
- * One calm scene for the whole game: a sunny pond with the teacher on the
- * bank, the round's picture over the water, and the number tiles on a wooden
- * dock. Sized in container units of `.pn-root`; portrait at the bottom.
+ * One calm scene for the whole game: the toddler series' painted garden
+ * (`.tot-wood` on the root), the teacher bottom-left, the round's picture in
+ * the middle and the number tiles along the bottom. Sized in container units of `.pn-root`; portrait at the bottom.
  */
 
 .pn-root {
@@ -35,124 +35,6 @@
   overflow: visible;
 }
 
-/* ─── The pond ─────────────────────────────────────────────────────────── */
-.pn-world {
-  position: absolute;
-  inset: 0;
-}
-.pn-sky {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #8fd3ff 0%, #bfe7ff 45%, #e3f6ff 60%);
-}
-.pn-sun {
-  position: absolute;
-  right: 14cqw;
-  top: 17cqh;
-  width: 13cqh;
-  height: 13cqh;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #fff6b8, #ffd93d 60%, #ffc21a);
-  box-shadow: 0 0 0 2.4cqh rgba(255, 217, 61, 0.22);
-}
-.pn-hill {
-  position: absolute;
-  border-radius: 50% 50% 0 0;
-}
-.pn-hill--far {
-  left: -10cqw;
-  right: 30cqw;
-  top: 38cqh;
-  height: 30cqh;
-  background: #9ed98b;
-}
-.pn-hill--near {
-  left: 40cqw;
-  right: -12cqw;
-  top: 42cqh;
-  height: 26cqh;
-  background: #8fcf7c;
-}
-.pn-bank {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 52cqh;
-  bottom: 0;
-  background: linear-gradient(180deg, #7cc86b, #5fb455);
-}
-.pn-pond {
-  position: absolute;
-  left: 20cqw;
-  right: -6cqw;
-  top: 56cqh;
-  bottom: 12cqh;
-  border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
-  background: linear-gradient(180deg, #6cc6ef 0%, #3fa6dc 100%);
-  box-shadow:
-    inset 0 1.4cqh 0 rgba(255, 255, 255, 0.35),
-    0 0 0 1.2cqh #4ea34a;
-}
-.pn-ripple {
-  position: absolute;
-  height: 1cqh;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.55);
-}
-.pn-ripple--a {
-  left: 16%;
-  top: 34%;
-  width: 11%;
-}
-.pn-ripple--b {
-  left: 62%;
-  top: 70%;
-  width: 8%;
-}
-.pn-pad-decor {
-  position: absolute;
-  display: block;
-}
-.pn-pad-decor--a {
-  left: 24cqw;
-  bottom: 13cqh;
-  width: 10cqw;
-  height: 6cqw;
-}
-.pn-pad-decor--b {
-  right: 3cqw;
-  top: 58cqh;
-  width: 7cqw;
-  height: 4.2cqw;
-  opacity: 0.9;
-}
-.pn-reeds {
-  position: absolute;
-  bottom: 18cqh;
-  display: block;
-  width: 7cqh;
-  height: 22cqh;
-}
-.pn-reeds--l {
-  left: 18cqw;
-}
-.pn-reeds--r {
-  right: 1cqw;
-  bottom: 30cqh;
-}
-.pn-dock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22cqh;
-  border-top: 1.4cqh solid #e2b27a;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9.6cqw, rgba(90, 50, 15, 0.3) 9.6cqw 10cqw),
-    linear-gradient(180deg, #c89056, #a8703a);
-  box-shadow: 0 -0.6cqh 1.2cqh rgba(40, 60, 20, 0.25);
-}
-
 /* ─── The teacher (Key Quest's; his classes are global, so every rule is
    restated under this game's slot and never written bare) ──────────────── */
 .pn-teacher-slot {
@@ -181,7 +63,6 @@
   height: 100%;
   object-fit: contain;
   object-position: bottom;
-  mix-blend-mode: multiply;
 }
 .pn-teacher-slot .dc-teacher-shadow {
   position: absolute;
@@ -479,7 +360,7 @@
   line-height: 1;
 }
 
-/* ─── Number tiles on the dock ─────────────────────────────────────────── */
+/* ─── Number tiles along the bottom ────────────────────────────────────── */
 .pn-tiles {
   position: absolute;
   z-index: 6;
@@ -802,48 +683,6 @@
   .pn-trail {
     top: 68px;
   }
-  .pn-sun {
-    right: 6cqw;
-    top: 22cqh;
-    width: 9cqh;
-    height: 9cqh;
-  }
-  .pn-bank {
-    top: 34cqh;
-  }
-  .pn-hill--far,
-  .pn-hill--near {
-    top: 24cqh;
-    height: 16cqh;
-  }
-  .pn-pond {
-    left: -10cqw;
-    right: -10cqw;
-    top: 36cqh;
-    bottom: 32cqh;
-  }
-  .pn-pad-decor--a {
-    left: 4cqw;
-    bottom: 34cqh;
-    width: 16cqw;
-    height: 10cqw;
-  }
-  .pn-pad-decor--b {
-    right: 4cqw;
-    top: 37cqh;
-    width: 12cqw;
-    height: 7cqw;
-  }
-  .pn-reeds--l {
-    left: 1cqw;
-    bottom: 32cqh;
-  }
-  .pn-reeds--r {
-    bottom: 62cqh;
-  }
-  .pn-dock {
-    height: 30cqh;
-  }
   .pn-teacher-slot {
     left: 1cqw;
     bottom: 2cqh;
@@ -854,24 +693,8 @@
     font-size: clamp(13px, 5cqw, 24px);
   }
 
-  /* a round: the picture over the pond, the tiles as a 3 × 2 grid on a deep
-     dock, the teacher on the dock with his bubble BESIDE him, not above */
-  .pn-play .pn-bank {
-    top: 30cqh;
-  }
-  .pn-play .pn-pond {
-    top: 32cqh;
-    bottom: 44cqh;
-  }
-  .pn-play .pn-pad-decor--a {
-    bottom: 46cqh;
-  }
-  .pn-play .pn-reeds--l {
-    bottom: 44cqh;
-  }
-  .pn-play .pn-dock {
-    height: 46cqh;
-  }
+  /* a round: the picture on top, the tiles as a 3 × 2 grid under it, the
+     teacher bottom-left with his bubble BESIDE him, not above */
   .pn-main {
     left: 3cqw;
     right: 3cqw;

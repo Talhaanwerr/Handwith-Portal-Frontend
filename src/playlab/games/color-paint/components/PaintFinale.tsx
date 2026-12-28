@@ -7,7 +7,8 @@ import { CelebrationSparkles } from "@shared/components/animations/Sparkles";
 import { useElementSize } from "@shared/hooks/useElementSize";
 import { playCelebrationSound } from "@shared/audio/sfx";
 import { playClip, clipText, stopVoice } from "@shared/audio/voice";
-import { CandyScene, Bee } from "@shared/worlds/CandyScene";
+import { Bee } from "@shared/worlds/CandyScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ACTIVITIES, ART_BOX } from "@games/color-paint/constants/activities";
 import { PAINT_COLORS, RAINBOW_ORDER, OUTLINE_INK } from "@shared/art/paintColors";
 import { ObjectOutline } from "@games/color-paint/components/ObjectOutline";
@@ -52,7 +53,7 @@ export function PaintFinale({ onPlayAgain, onExitPortal }: PaintFinaleProps) {
 
   return (
     <div ref={rootRef} className="lt-screen lt-wash pl-screen-shell">
-      <CandyScene variant="soft" />
+      <TotWorld scene="artroom" />
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <CelebrationSparkles active width={dims.w} height={dims.h} />
       </div>

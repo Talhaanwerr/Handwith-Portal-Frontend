@@ -9,7 +9,7 @@ import { cheerSeed } from "@shared/kits/puzzles/constants/levels";
 import type { PuzzleRoundProps } from "@shared/kits/puzzles/components/PuzzleShell";
 import { PuzzleStage, TrayPiece } from "@shared/kits/puzzles/components/PuzzleStage";
 import { usePuzzleBoard } from "@shared/kits/puzzles/hooks/usePuzzleBoard";
-import { Studio } from "@games/tangram-town/components/Studio";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { FigureSvg, TanPiece } from "@games/tangram-town/components/TangramArt";
 import {
   GUIDES,
@@ -25,7 +25,7 @@ import {
   type ModuleId,
 } from "@games/tangram-town/constants/tangram";
 
-const WORLD = <Studio />;
+const WORLD = <TotWorld scene="park" />;
 /** Room round a piece's own box, in tangram units, for its outline. */
 const PIECE_PAD = 0.16;
 /** A figure's name in its clip ids ("tangram-build-big-square"). */

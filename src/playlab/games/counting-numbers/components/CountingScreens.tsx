@@ -2,11 +2,13 @@
 
 import { motion } from "framer-motion";
 import { Character, CHARACTER_NAMES } from "@shared/art/counting/Characters";
-import { Thing, ANT_COLORS } from "@shared/art/counting/CountingArt";
+import { ANT_COLORS } from "@shared/art/counting/CountingArt";
+import { CnThing, CnWorld } from "@games/counting-numbers/components/CnArt";
 import { StarBurst } from "@shared/art/counting/Placement";
 import type { CharacterId } from "@shared/art/counting-numbers/levels";
 import { Confetti } from "@shared/components/game/Confetti";
 import { cssVars } from "@shared/styles/cssVars";
+import { useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
 
 /**
  * The screens around the levels: the title, the friend who pops up between
@@ -18,6 +20,7 @@ import { cssVars } from "@shared/styles/cssVars";
 export function TitleScreen({ onStart }: { onStart: () => void }) {
   return (
     <div className="cn-title cn-scene--field">
+      <CnWorld scene="field" />
       <button type="button" className="cn-tap" onClick={onStart} aria-label="Start" />
       <motion.div
         className="cn-friend cn-title-friend"
@@ -55,7 +58,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
           >
             <span className="cn-title-ant-number font-rounded font-black">{n}</span>
             <span className="cn-title-ant-thing">
-              <Thing theme="ant" />
+              <CnThing theme="ant" />
             </span>
           </motion.span>
         ))}
@@ -99,11 +102,12 @@ export function CelebrationBreak({ id }: { id: CharacterId }) {
 }
 
 /** THE END — what was learned, stars from the middle, confetti all the way
- *  down, and the whole cast dancing. Tap anywhere to play again. */
-export function FinalScreen({ onAgain }: { onAgain: () => void }) {
+ *  down, the whole cast dancing, and the two ways on. */
+export function FinalScreen({ onAgain, onLeave }: { onAgain: () => void; onLeave: () => void }) {
+  useFinaleCheer("cheer-well-done", "count-done");
   return (
     <div className="cn-final">
-      <button type="button" className="cn-tap" onClick={onAgain} aria-label="Play again" />
+      <CnWorld scene="final" />
       <StarBurst delay={0.3} />
       <Confetti count={48} />
       <span className="cn-title-badge font-rounded font-black">
@@ -120,6 +124,18 @@ export function FinalScreen({ onAgain }: { onAgain: () => void }) {
         <br />
         numbers and counting!
       </motion.h1>
+      <div className="cn-final-buttons">
+        <button
+          type="button"
+          className="ng-done-btn ng-done-btn--go font-rounded font-black"
+          onClick={onAgain}
+        >
+          Play again
+        </button>
+        <button type="button" className="ng-done-btn font-rounded font-black" onClick={onLeave}>
+          Back to Games
+        </button>
+      </div>
       <div className="cn-final-cast" aria-hidden="true">
         {(["momo", "dot", "pip", "rusty"] as const).map((id, i) => (
           <motion.span

@@ -3,58 +3,26 @@
 import { memo } from "react";
 import { cssVars } from "@shared/styles/cssVars";
 import { Picture } from "@shared/art/PictureArt";
-import { Playroom as RoomWorld } from "@shared/worlds/Playroom";
 import { Rug } from "@shared/worlds/SceneDecor";
-import { Playroom as PuzzleRoom } from "@shared/kits/puzzles/components/JfStage";
 import { PerchTreeArt } from "@shared/art/SesameArt";
 import { TableAndChair } from "@shared/art/counting/CountingArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import type { BackdropId, Box, SurfaceId } from "@games/on-off/constants/scenes";
 
 /**
  * On & Off draws NOTHING of its own: every world and every piece of
- * furniture is another game's art, imported as is.
+ * furniture is shared art, imported as is.
  *
- *   worlds    room      Rainbow Shapes' playroom (bunting, window,
- *                       art shelf, braided rug, honey floor)
- *             playroom  Jigsaw Fun's puzzle-paper playroom and wooden floor
- *             dining    Play Street Pals' dining room (mint wallpaper, rail,
- *                       checked tiles)
- *             park      Play Street Pals' park (sky, sun, hills, grass) —
- *                       without its drifting clouds, so nothing moves
+ *   worlds    the toddler series' painted rooms: the park for the tree,
+ *             the living room for every indoor world (room, playroom,
+ *             dining) — its wooden floor is low and deep, so furniture
+ *             stands on it at every size
  *   surfaces  bed, box, chair — Twemoji via Picture; tree — Street Pals'
  *             PerchTreeArt; table — Numbers 1 – 5's TableAndChair; rug —
  *             Rainbow Shapes' Rug
- *
- * Each world's floor height is a knob its own stylesheet already has
- * (`--csf-floor-h`, `.jf-table`'s height, `--sa-floor`); on-off.css sets it
- * under `.oo-root` so the furniture stands on the floor at every size.
  */
 export const Backdrop = memo(function Backdrop({ id }: { id: BackdropId }) {
-  if (id === "room")
-    return (
-      <div className="oo-bg oo-bg--room" aria-hidden="true">
-        <RoomWorld />
-      </div>
-    );
-  if (id === "playroom")
-    return (
-      <div className="oo-bg oo-bg--playroom" aria-hidden="true">
-        <PuzzleRoom />
-      </div>
-    );
-  if (id === "dining")
-    return (
-      <div className="oo-bg oo-bg--dining sa-world sa-world--dining" aria-hidden="true">
-        <div className="sa-ground sa-ground--tiles" />
-      </div>
-    );
-  return (
-    <div className="oo-bg oo-bg--park sa-world sa-world--park" aria-hidden="true">
-      <span className="sa-sun" />
-      <div className="sa-hills" />
-      <div className="sa-ground sa-ground--grass" />
-    </div>
-  );
+  return <TotWorld scene={id === "park" ? "park" : "living"} />;
 });
 
 /** One surface drawing, filling its box. */

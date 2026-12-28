@@ -1,8 +1,8 @@
 /**
  * Birthday Party — every round, as data, and the check that proves it fair.
  *
- * One-to-one correspondence and numeral → quantity, 1 to 5, at a party in
- * Candy Land. Two modules of four rounds, each repeating ONE mechanic:
+ * One-to-one correspondence and numeral → quantity, 1 to 5, at a party.
+ * Two modules of four rounds, each repeating ONE mechanic:
  *
  *   • "each"    — ONE FOR EACH. Friends sit at the party table, each with an
  *     empty plate; the tray holds MORE cupcakes than there are friends. Drag

@@ -12,85 +12,22 @@ import { cssVars } from "@shared/styles/cssVars";
  * proportions, nothing realistic.
  */
 
-/** The chef — the game's mascot. `happy` swaps to a celebrating pose. */
+/**
+ * The chef — the game's mascot, a clay figure to match the landing cast
+ * (public/games/asset/cast). `happy` swaps to the celebrating pose. The
+ * picture keeps the old drawing's 200×240 box, standing on its bottom edge,
+ * so every screen that sizes the chef by width still lays out the same.
+ */
 export function ChefArt({ happy = false }: { happy?: boolean }) {
   return (
-    <svg viewBox="0 0 200 240" className="h-full w-full" aria-hidden="true">
-      {/* tall puffy chef hat */}
-      <ellipse cx="100" cy="46" rx="52" ry="34" fill="white" />
-      <circle cx="58" cy="52" r="20" fill="white" />
-      <circle cx="142" cy="52" r="20" fill="white" />
-      <rect x="62" y="62" width="76" height="26" rx="8" fill="#F4F1EA" />
-      <path d="M62 66 Q100 58 138 66" stroke="#E3DED2" strokeWidth="2.5" fill="none" />
-
-      {/* hair peeking out */}
-      <path d="M60 92 Q56 104 62 112 L70 96 Z" fill="#3B2A20" />
-      <path d="M140 92 Q144 104 138 112 L130 96 Z" fill="#3B2A20" />
-
-      {/* face */}
-      <circle cx="100" cy="118" r="38" fill="#FFDDBC" />
-      {/* ears */}
-      <circle cx="62" cy="118" r="8" fill="#FFDDBC" />
-      <circle cx="138" cy="118" r="8" fill="#FFDDBC" />
-      {/* big friendly eyes */}
-      <circle cx="86" cy="112" r="10" fill="white" />
-      <circle cx="114" cy="112" r="10" fill="white" />
-      <circle cx="87" cy="114" r="5" fill="#2B2B3A" />
-      <circle cx="113" cy="114" r="5" fill="#2B2B3A" />
-      <circle cx="89" cy="112" r="1.8" fill="white" />
-      <circle cx="115" cy="112" r="1.8" fill="white" />
-      {/* brows */}
-      <path
-        d="M78 100 Q86 96 94 99"
-        stroke="#3B2A20"
-        strokeWidth="3"
-        fill="none"
-        strokeLinecap="round"
+    <span className="mm-chef-art" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed local cut-out */}
+      <img
+        src={happy ? "/games/asset/cast/chef-happy.webp" : "/games/asset/cast/chef.webp"}
+        alt=""
+        draggable={false}
       />
-      <path
-        d="M106 99 Q114 96 122 100"
-        stroke="#3B2A20"
-        strokeWidth="3"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* rosy cheeks */}
-      <ellipse cx="74" cy="126" rx="7" ry="4.5" fill="#FF9EBC" opacity="0.6" />
-      <ellipse cx="126" cy="126" rx="7" ry="4.5" fill="#FF9EBC" opacity="0.6" />
-      {/* open happy smile */}
-      {happy ? (
-        <path d="M86 132 Q100 148 114 132 Q100 154 86 132 Z" fill="#8A4A3A" />
-      ) : (
-        <path d="M88 132 Q100 144 112 132 Q100 150 88 132 Z" fill="#8A4A3A" />
-      )}
-      <path d="M92 139 Q100 146 108 139 L106 142 Q100 147 94 142 Z" fill="#E8746A" />
-
-      {/* double-breasted coat */}
-      <path d="M58 158 Q100 146 142 158 L150 226 Q100 238 50 226 Z" fill="white" />
-      <path d="M58 158 Q100 146 142 158 L140 172 Q100 160 60 172 Z" fill="#F4F1EA" />
-      <circle cx="86" cy="186" r="4" fill="#D9D2C2" />
-      <circle cx="114" cy="186" r="4" fill="#D9D2C2" />
-      <circle cx="86" cy="206" r="4" fill="#D9D2C2" />
-      <circle cx="114" cy="206" r="4" fill="#D9D2C2" />
-
-      {/* arms: one waving (or raised in celebration), one holding a ladle */}
-      <g transform={happy ? "rotate(-18 52 176)" : undefined}>
-        <path d="M58 168 Q34 158 26 138 Q38 132 48 140 Q58 150 64 164 Z" fill="white" />
-        <circle cx="28" cy="134" r="10" fill="#FFDDBC" />
-      </g>
-      <path d="M142 168 Q160 176 162 196 Q150 200 142 190 Z" fill="white" />
-      {/* ladle */}
-      <rect
-        x="156"
-        y="150"
-        width="6"
-        height="46"
-        rx="3"
-        fill="#8B6547"
-        transform="rotate(14 159 173)"
-      />
-      <ellipse cx="170" cy="200" rx="12" ry="9" fill="#A5B2BE" />
-    </svg>
+    </span>
   );
 }
 

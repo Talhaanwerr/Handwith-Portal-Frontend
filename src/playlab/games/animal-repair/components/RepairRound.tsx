@@ -21,7 +21,7 @@ import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { PlainWorld } from "@games/animal-repair/components/PlainWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import {
   PartCard,
   PartSvg,
@@ -282,7 +282,7 @@ function RepairRound({
     <NgStage
       stageRef={stageRef}
       playClass="arp-play"
-      world={<PlainWorld />}
+      world={<TotWorld scene="barn" />}
       round={round}
       solved={solved}
       say={say(clipText(phase === "fix" ? fixAsk : SILLY_ASK))}

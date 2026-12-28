@@ -9,7 +9,7 @@ import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { StreetBackdrop } from "@shared/art/ShopParts";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { SumStrip, Thing } from "@shared/kits/ng/components/SumParts";
 import {
   DOTS,
@@ -108,7 +108,7 @@ export function BeatRoundOf({
     <NgStage
       stageRef={stageRef}
       playClass="drb-play"
-      world={<StreetBackdrop />}
+      world={<TotWorld scene="park" />}
       round={round}
       solved={solved}
       say={say(prompt)}
