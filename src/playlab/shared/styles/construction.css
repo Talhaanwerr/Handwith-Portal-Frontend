@@ -5,9 +5,7 @@
    `builder` family in tokens.ts.
 
    Scope: put `ct-world` on a screen root to paint the shared case plates
-   (the pp-world / ac-world convention). */
-
-/** Steel panel with a hazard-stripe top edge — the primary surface. */
+   (the pp-world convention). */
 
 /** Blueprint panel — the reading surface (rules, progress, labels). */
 .ct-panel-paper {
@@ -20,23 +18,12 @@
   color: #4a3a10;
 }
 
-/** Hazard trim — yellow/charcoal stripe edge, one per surface at most. */
-.ct-trim-hazard {
-  border-color: #f2b824;
-  box-shadow:
-    inset 0 0 0 3px #33302b,
-    inset 0 3px 0 rgba(255, 255, 255, 0.25),
-    0 10px 26px rgba(35, 41, 47, 0.4);
-}
-
 /** The theme's pill (counters, status chips). */
 .ct-pill {
   background: #f7f2e6;
   color: #4a3a10;
   box-shadow: var(--shadow-soft);
 }
-
-/** Progress fill: dirt to machine yellow — the job getting done. */
 
 /* ── Scoped paint for the SHARED case plates ── */
 .ct-world .pl-cs-title {

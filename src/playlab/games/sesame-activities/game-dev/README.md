@@ -9,7 +9,7 @@ characters only (Percy the chick, Ruby, Bo); no licensed names or art are used. 
 
 ## 1. What the child does
 
-A home screen on the pals' street (sky, sun, clouds, townhouses) with a title plate and two big
+A home screen in the tot kit's painted park (`TotWorld scene="park"`, behind every screen) with a title plate and two big
 module cards. Each module is one activity played for **6 rounds** (`ROUNDS = 6`) with the same
 layout every round; only the content changes.
 
@@ -17,7 +17,7 @@ layout every round; only the content changes.
   speech bubble ("Percy has a red ball. Find the red ball!"); four glossy balls stand on a grassy
   ledge. Tap the ball of the same colour. Right: burst, Percy hops, a cheer word pops up. Wrong:
   "That one is blue." + "Try again!", the ball is crossed out and disabled.
-- **Snack Time** (`snack`) — a dining room. Ruby or Bo (taking turns) thinks of a food in a
+- **Snack Time** (`snack`) — a picnic in the park. Ruby or Bo (taking turns) thinks of a food in a
   thought bubble ("Ruby is hungry! Ruby wants an apple."); four plates sit on the table. Right:
   the food flies into the pal's mouth, "Yum! Thank you!". Wrong: "Not that one. What does Ruby
   want?", the plate is crossed out, disabled and shakes.
@@ -47,7 +47,7 @@ Outside this folder the game also owns `src/playlab/shared/art/sesame-activities
 
 - `SesameActivitiesGame.tsx` — root: screen router, `useGameSession`, lesson guard, the pinned Back / Back to Games pills.
 - `store/sesameActivitiesStore.ts` — zustand + `persist` store (`useSesameActivitiesStore`); only `best` is saved.
-- `components/HomeScreen.tsx` — `HomeScreen` (title + module cards with best stars) and `StreetWorld` (the street backdrop, also used by the finish).
+- `components/HomeScreen.tsx` — `HomeScreen` (title + module cards with best stars) and `StreetWorld` (the painted park, `TotWorld`, also used by the finish).
 - `components/SceneHud.tsx` — `SceneHud` (prompt plate + progress bar), `CheerPop`, and the `RoundProps` type.
 - `components/ColourScene.tsx` — Colour Match: `ColourScene` (park + HUD) and `ColourBoard` (one round, keyed by round).
 - `components/SnackScene.tsx` (215 lines) — Snack Time: `SnackScene`, `SnackBoard`, and the `LAND` / `PORT` flight geometry.
@@ -123,16 +123,16 @@ Local state: `ColourScene` / `SnackScene` keep `cheerRound` (which round is show
 ```
 SesameActivitiesGame
 └─ GameStage
-   └─ .sa-root (size container "sa-root")
+   └─ .sa-root.tot-wood (size container "sa-root")
       ├─ AnimatePresence (cross-fade, SCREEN_TRANSITION)
       │   ├─ HomeScreen { best, onPick=start, only? }
       │   │   └─ .sa-world--street: StreetWorld, RubyArt/BoArt cast, title plate (BirdArt), cards: CardArt + StarRow
       │   ├─ ColourScene { round, onMiss=miss, onNext=next }
-      │   │   └─ .sa-world--park: sun, FloatingClouds, hills, grass, SceneHud, ColourBoard (key=round) { round, cheer, onMiss, onNext, onSolved }
+      │   │   └─ .sa-world: TotWorld park, SceneHud, ColourBoard (key=round) { round, cheer, onMiss, onNext, onSolved }
       │   │        └─ .sa-set: PerchTreeArt, BirdArt, bubble GlossyBall, GrassLedgeArt ×2, 4 × ball button (GlossyBall, CrossMark, Burst), CheerPop
       │   ├─ SnackScene { round, onMiss, onNext }
-      │   │   └─ .sa-world--dining: tiles floor, SceneHud, SnackBoard (key=round)
-      │   │        └─ .sa-set: WindowArt, RubyArt|BoArt, thought bubble (Picture), table, 4 × plate button (PlateArt, Picture, CrossMark), Burst, CheerPop
+      │   │   └─ .sa-world: TotWorld park, SceneHud, SnackBoard (key=round)
+      │   │        └─ .sa-set: RubyArt|BoArt, thought bubble (Picture), table, 4 × plate button (PlateArt, Picture, CrossMark), Burst, CheerPop
       │   └─ CompleteScreen { moduleId, stars, onPlayAgain, onChoose?, onExitPortal }   StreetWorld, Confetti, BirdArt, StarRow
       ├─ NavPillButton (pinned, plum)
       └─ .sa-leave Back to Games (play only)
@@ -142,7 +142,7 @@ SesameActivitiesGame
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`, `useHowToPlay().gate` (module id as key).
 - `@shared/art/SesameArt` — the whole cast and props (see 3); `@shared/art/PictureArt` `Picture` for food (`apple`, `cupcake`, `cheese`, `juice`, `plum`, `cake`, `meat`, `bowl`).
-- `FloatingClouds`, `Burst`, `Confetti`, `StarRow`, `ProgressBar`, `NavPillButton`, shared `.pl-exit-pill`.
+- `TotWorld` (tot kit), `Burst`, `Confetti`, `StarRow`, `ProgressBar`, `NavPillButton`, shared `.pl-exit-pill`.
 - `useSayOnEnter` (welcome line, each round's prompt), `useScheduler` (advance and flight timers), `cssVars`.
 - Audio: `playClip`, `sayAfter`, `clipText`, `stopVoice`, `cheerFor`; SFX `playClickSound`, `playCorrectSound`, `playThudSound`, `playStarPop`, `playCelebrationSound`.
 - Not used: `useIdleHand` / `TeachingHand` (no hint at all), `useDragDrop` (tap only), `shake()` (Snack uses a CSS class instead).
@@ -204,7 +204,6 @@ All ids are in `src/playlab/shared/audio/manifest.json` and every file exists:
 ## 10. Gotchas
 
 - The level data is not in this folder: it is `src/playlab/shared/art/sesame-activities/content.ts`, because the shared `SesameArt.tsx` imports `SA_COLORS` from it.
-- Other games paint with this game's CSS: On & Off's backdrops (`games/on-off/components/OoArt.tsx:47-55`) use `sa-world`, `sa-world--park`, `sa-world--dining`, `sa-sun`, `sa-hills`, `sa-ground*`. A change to those rules here changes On & Off.
 - `SnackScene.tsx:33-48` (`LAND`, `PORT`) and the stylesheet describe the same plate geometry twice; the comment says "Must match the stylesheet".
 - The scene stays mounted across rounds; only the board is keyed by round. State that must reset each round belongs in the board, not the scene.
 - `next()` must keep its `screen !== "play"` guard: a scheduled `onNext` can land after the child pressed Back.
@@ -257,7 +256,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Oversized / mixed responsibilities
 
-- `styles/sesame-activities.css:24-166` — On & Off depends on these backdrop rules (`sa-world*`, `sa-sun`, `sa-hills`, `sa-ground*`) from another game's stylesheet. Move them (and `StreetWorld`) into a shared world (`src/playlab/shared/worlds/` + a shared stylesheet). Medium.
 - `src/playlab/shared/art/sesame-activities/content.ts` — the game's whole level data, clip ids and check live in `shared/art` only because `SesameArt.tsx:3` needs `SA_COLORS`. Move `SA_COLORS` next to `SesameArt` and the rest back into the game folder. Low.
 - `components/SnackScene.tsx:33-48` — plate geometry duplicated between TS and CSS (see 10); derive the CSS positions from the same constants through CSS variables, as `--sa-x` already does for landscape. Low.
 - `styles/sesame-activities.css` — 1,002 lines; well sectioned (backdrops, HUD, feedback, home, colour, snack, star card, upright). Components themselves are small.

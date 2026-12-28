@@ -3,6 +3,7 @@
 import { fluentSrc } from "@shared/constants/fluent3d";
 import { Picture, animalPhoto, type PictureId } from "@shared/art/PictureArt";
 import type { CvcWord } from "@shared/art/cvc-match/words";
+import { usePaintedSrc } from "@shared/art/painted";
 
 /** The ten CVC words whose picture Blend & Seek already serves. Those are
  *  reused from that game rather than downloaded a second time; the other forty
@@ -30,6 +31,7 @@ const ICON_BASE = "/games/cvc-match/icons";
  * family. A word with no 3D picture falls back to its older flat file.
  */
 export function WordPicture({ word }: { word: CvcWord }) {
+  const painted = usePaintedSrc(word);
   if (SHARED.has(word)) return <Picture id={word as PictureId} photo />;
   // real animals (a pup is a dog) are photos, like Jungle Spy's
   const photo = animalPhoto(word);
@@ -48,7 +50,7 @@ export function WordPicture({ word }: { word: CvcWord }) {
     // a static SVG of known size, the way every other game serves these
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={fluentSrc(word) ?? `${ICON_BASE}/${word}.svg`}
+      src={painted ?? fluentSrc(word) ?? `${ICON_BASE}/${word}.svg`}
       alt=""
       className="cv-pic-img"
       draggable={false}

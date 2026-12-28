@@ -28,7 +28,7 @@ import {
   OwlArt,
   PuzzleMagnet as Magnet,
 } from "@games/magnet-match/components/MagnetArt";
-import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { MagnetWin } from "@games/magnet-match/components/MagnetWin";
 
 interface MagnetLevelProps {
@@ -358,7 +358,7 @@ export function MagnetLevel({ groupIndex, onGroupComplete }: MagnetLevelProps) {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <KitchenBackdrop />
+      <TotWorld scene="kitchen" />
 
       {/* ── top bar: back · alphabet progress · owl ── */}
       <div className="relative z-10 flex w-full max-w-2xl items-center gap-2">

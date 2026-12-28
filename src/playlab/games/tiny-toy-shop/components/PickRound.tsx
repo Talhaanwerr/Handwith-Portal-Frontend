@@ -13,7 +13,8 @@ import { shake } from "@shared/utils/shake";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { Basket, ShopCustomer, StreetBackdrop, ToyRow } from "@shared/art/ShopParts";
+import { Basket, ShopCustomer, ToyRow } from "@shared/art/ShopParts";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { PICK_ROUNDS, pickAsk, type ToyId } from "@shared/art/tiny-toy-shop/rounds";
 
 /** Where a toy hopped from, relative to the basket. */
@@ -103,7 +104,7 @@ export function PickRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     <NgStage
       stageRef={stageRef}
       playClass="tys-play"
-      world={<StreetBackdrop />}
+      world={<TotWorld scene="street" />}
       round={round}
       solved={solved}
       say={say(clipText(ask))}

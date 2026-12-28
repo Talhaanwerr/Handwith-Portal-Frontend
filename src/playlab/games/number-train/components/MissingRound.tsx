@@ -10,7 +10,8 @@ import { sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit
 import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { MISSING_ROUNDS, trainOf } from "@games/number-train/constants/rounds";
-import { Carriage, TrainWorld } from "@games/number-train/components/TrainArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
+import { Carriage } from "@games/number-train/components/TrainArt";
 import { Train, YardCar, useChugAway } from "@games/number-train/components/Train";
 import { useTrainDrag } from "@games/number-train/hooks/useTrainDrag";
 
@@ -97,7 +98,7 @@ export function MissingRound({ round, title, onDone, onMiss, onHome, onExitPorta
     <NgStage
       stageRef={stageRef}
       playClass="ntr-play"
-      world={<TrainWorld />}
+      world={<TotWorld scene="station" />}
       round={round}
       solved={solved}
       say={say(clipText(wrong.length > 0 && !leaving ? WRONG : ASK))}

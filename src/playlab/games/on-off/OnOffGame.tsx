@@ -68,7 +68,8 @@ export function OnOffGame() {
 
   return (
     <GameStage>
-      <div className="oo-root">
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className="oo-root tot-wood">
         <AnimatePresence>
           {screen === "home" && (
             <motion.div key="home" className="oo-layer" {...SCREEN_TRANSITION}>

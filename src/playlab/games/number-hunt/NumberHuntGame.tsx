@@ -5,7 +5,7 @@ import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useNumberHuntStore } from "@games/number-hunt/store/numberHuntStore";
 import { MODULES, VOICE, type ModuleId } from "@games/number-hunt/constants/rounds";
-import { RoomWorld } from "@games/number-hunt/components/NhWorlds";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ModuleMini } from "@games/number-hunt/components/NhMinis";
 import { FindRound } from "@games/number-hunt/components/FindRound";
 import { BoxesRound } from "@games/number-hunt/components/BoxesRound";
@@ -29,14 +29,17 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function NumberHuntGame() {
   const store = useNumberHuntStore();
   return (
-    <NgShell
-      title="Number Hunt"
-      voice={VOICE}
-      store={store}
-      modules={MODULES}
-      rounds={ROUNDS}
-      Mini={ModuleMini}
-      world={<RoomWorld />}
-    />
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="nh-game tot-wood">
+      <NgShell
+        title="Number Hunt"
+        voice={VOICE}
+        store={store}
+        modules={MODULES}
+        rounds={ROUNDS}
+        Mini={ModuleMini}
+        world={<TotWorld scene="living" />}
+      />
+    </div>
   );
 }

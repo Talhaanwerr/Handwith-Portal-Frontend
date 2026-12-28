@@ -5,8 +5,8 @@
  * the portal already shares for portrait phones (see .rotate-prompt in
  * shared/styles/utilities.css) — the same convention as Letter Treats and
  * Feed the Shark rather than Key Quest's `--u` container-query rig, because
- * nothing on this screen needs a pixel-exact flight path: the classroom is
- * one full-bleed SVG and everything else is an ordinary centred column.
+ * nothing on this screen needs a pixel-exact flight path: the room is the
+ * painted living room and everything else is an ordinary centred column.
  */
 
 .br-root {
@@ -24,15 +24,6 @@
 
 .br-screen {
   background: #fbe9d6;
-}
-
-.br-scene {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 /* ── Title screen ─────────────────────────────────────────────────────────── */
@@ -543,4 +534,15 @@
   object-fit: cover;
   border-radius: 14%;
   box-shadow: 0 2px 6px rgba(30, 40, 60, 0.18);
+}
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ───────────────── */
+/* the level tiles and the pictures stand on see-through white boards, so the
+   busy painted room never mixes with them */
+.tot-wood :is(.br-menu-grid, .br-grid-wrap) {
+  padding: clamp(8px, 2vmin, 18px);
+  border: var(--tw-board-rim);
+  border-radius: clamp(18px, 4vmin, 36px);
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

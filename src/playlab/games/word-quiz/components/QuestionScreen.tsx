@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { QuizPicture } from "@games/word-quiz/components/QuizArt";
-import { IceScene } from "@games/word-quiz/components/IceScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { QuizProgress } from "@games/word-quiz/components/QuizProgress";
 import { QUESTIONS, TOTAL_QUESTIONS } from "@games/word-quiz/constants/questions";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
@@ -85,7 +85,7 @@ export function QuestionScreen({ index, onAnswer, onBack, onExitPortal }: Questi
 
   return (
     <div className="wq-screen">
-      <IceScene />
+      <TotWorld scene="camp" />
 
       <NavPillButton
         label="Back"

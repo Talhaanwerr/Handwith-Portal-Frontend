@@ -25,81 +25,15 @@ import { StartOptions } from "@shared/components/ui/StartOptions";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { ANIMAL_ART } from "@shared/components/illustrations/AnimalArt";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /** Four familiar faces flanking the title — existing art, no new assets. */
 const JSP_TITLE_ANIMALS = ["monkey", "lion", "giraffe", "elephant"] as const;
 
-/** Soft jungle backdrop: layered pastel leaves and vines in the margins.
- *  Decorative only — pointer-events none, calm slow sway. */
+/** The jungle's backdrop: the toddler series' painted park, behind every
+ *  screen. Decorative only. */
 export function JungleBackdrop() {
-  const leaves = [
-    { x: "-3%", y: "-4%", r: -30, w: "clamp(90px, 15vw, 190px)", c: "#8FD6A8", d: 9 },
-    { x: "82%", y: "-6%", r: 140, w: "clamp(80px, 13vw, 170px)", c: "#A8E3BC", d: 11 },
-    { x: "-5%", y: "72%", r: 40, w: "clamp(84px, 14vw, 180px)", c: "#A8E3BC", d: 10 },
-    { x: "84%", y: "70%", r: -140, w: "clamp(90px, 15vw, 190px)", c: "#8FD6A8", d: 12 },
-  ];
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {leaves.map((l, i) => (
-        <motion.svg
-          key={i}
-          viewBox="0 0 100 100"
-          className="pl-at pl-width absolute"
-          style={cssVars({ "--pl-x": l.x, "--pl-y": l.y, "--pl-size": l.w })}
-          animate={{ rotate: [l.r, l.r + 3, l.r] }}
-          transition={{ duration: l.d, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <path
-            d="M50 96 Q10 70 14 30 Q16 6 50 4 Q84 6 86 30 Q90 70 50 96 Z"
-            fill={l.c}
-            opacity="0.5"
-          />
-          <path
-            d="M50 90 L50 12 M50 34 Q34 40 26 32 M50 34 Q66 40 74 32 M50 58 Q32 64 24 54 M50 58 Q68 64 76 54"
-            stroke="#5FAE7E"
-            strokeWidth="2.4"
-            fill="none"
-            opacity="0.45"
-            strokeLinecap="round"
-          />
-        </motion.svg>
-      ))}
-      {/* hanging vine */}
-      <motion.svg
-        viewBox="0 0 40 160"
-        className="jsp-vine absolute"
-        animate={{ rotate: [-2, 2, -2] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <path
-          d="M20 0 Q10 40 24 80 Q34 112 18 156"
-          stroke="#5FAE7E"
-          strokeWidth="4"
-          fill="none"
-          strokeLinecap="round"
-          opacity="0.5"
-        />
-        <ellipse
-          cx="12"
-          cy="52"
-          rx="9"
-          ry="5"
-          fill="#8FD6A8"
-          opacity="0.6"
-          transform="rotate(-30 12 52)"
-        />
-        <ellipse
-          cx="30"
-          cy="104"
-          rx="9"
-          ry="5"
-          fill="#8FD6A8"
-          opacity="0.6"
-          transform="rotate(28 30 104)"
-        />
-      </motion.svg>
-    </div>
-  );
+  return <TotWorld scene="park" />;
 }
 
 /** Splash: title + pick a case (ABC / abc) */
@@ -139,56 +73,8 @@ export function JungleSplash({ onExitPortal }: { onExitPortal?: () => void }) {
         />
       )}
 
-      {/* Jungle sun */}
-      <motion.svg
-        viewBox="0 0 60 60"
-        className="jsp-sun pointer-events-none absolute top-[5%] right-[6%] z-0"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-        aria-hidden="true"
-      >
-        <circle cx="30" cy="30" r="14" fill="#FFD93D" />
-        {Array.from({ length: 8 }).map((_, i) => {
-          const a = (i * Math.PI) / 4;
-          return (
-            <line
-              key={i}
-              x1={30 + Math.cos(a) * 19}
-              y1={30 + Math.sin(a) * 19}
-              x2={30 + Math.cos(a) * 26}
-              y2={30 + Math.sin(a) * 26}
-              stroke="#FFD93D"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-          );
-        })}
-      </motion.svg>
-
-      {/* Fluttering butterflies */}
-      {[
-        { x: "10%", y: "18%", w: "clamp(26px, 4.5vw, 46px)", c: "#FF9EBC", d: 7 },
-        { x: "84%", y: "40%", w: "clamp(22px, 4vw, 40px)", c: "#C9A9F5", d: 8.5 },
-      ].map((b, i) => (
-        <motion.svg
-          key={i}
-          viewBox="0 0 40 30"
-          className="pl-at pl-width pointer-events-none absolute z-0"
-          style={cssVars({ "--pl-x": b.x, "--pl-y": b.y, "--pl-size": b.w })}
-          animate={{ y: [0, -12, 0], x: [0, i ? -10 : 10, 0], rotate: [-4, 4, -4] }}
-          transition={{ duration: b.d, repeat: Infinity, ease: "easeInOut" }}
-          aria-hidden="true"
-        >
-          <ellipse cx="13" cy="12" rx="10" ry="8" fill={b.c} opacity="0.85" />
-          <ellipse cx="27" cy="12" rx="10" ry="8" fill={b.c} opacity="0.85" />
-          <ellipse cx="14" cy="22" rx="7" ry="5" fill={b.c} opacity="0.6" />
-          <ellipse cx="26" cy="22" rx="7" ry="5" fill={b.c} opacity="0.6" />
-          <ellipse cx="20" cy="15" rx="2.4" ry="9" fill="#6B5B7B" />
-        </motion.svg>
-      ))}
-
-      {/* Canopy, sun and leaves are all `absolute z-0` and stay OUTSIDE this
-          scroller, so they cover the whole screen instead of one screenful
+      {/* The backdrop is `absolute` and stays OUTSIDE this
+          scroller, so it covers the whole screen instead of one screenful
           with the shell's white showing under the rest. The mt-auto/mb-auto
           pair that used to centre this column also centred its overflow —
           pushing the title above scroll origin — and is replaced by
@@ -207,15 +93,17 @@ export function JungleSplash({ onExitPortal }: { onExitPortal?: () => void }) {
               <Frog />
             </div>
           </div>
-          <h1 className="font-rounded text-plum text-center text-4xl font-black md:text-5xl">
-            Jungle ABC Spy
-          </h1>
-          <p className="font-rounded text-plum/55 text-sm font-semibold md:text-base">
-            Spy the hiding letters!
-          </p>
+          <div className="pl-title-card">
+            <h1 className="font-rounded text-plum text-center text-4xl font-black md:text-5xl">
+              Jungle ABC Spy
+            </h1>
+            <p className="font-rounded text-plum/70 text-sm font-bold md:text-base">
+              Spy the hiding letters!
+            </p>
+          </div>
         </motion.div>
 
-        <div className="relative z-10 flex gap-5">
+        <div className="jsp-case-row relative z-10 flex gap-5">
           {[
             { c: "upper" as const, label: "ABC", aria: "Play with uppercase letters" },
             { c: "lower" as const, label: "abc", aria: "Play with lowercase letters" },

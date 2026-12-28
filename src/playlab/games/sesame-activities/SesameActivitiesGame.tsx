@@ -37,7 +37,7 @@ function toBucket(screen: SesameScreen): "menu" | "play" {
  * rounds with the same layout every round (the Math Maze / Number Safari
  * pattern): home → pick a module → six rounds → star card.
  *
- *   Colour Match — match the ball Percy is holding (the park)
+ *   Colour Match — match the ball Percy is holding (the street)
  *   Snack Time   — give the hungry pal the food they're thinking of (the table)
  *
  * Every character — Percy the chick, Ruby, Bo — is original art invented for
@@ -92,7 +92,8 @@ export function SesameActivitiesGame() {
 
   return (
     <GameStage>
-      <div className="sa-root">
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className="sa-root tot-wood">
         <AnimatePresence>
           {screen === "home" && (
             <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>

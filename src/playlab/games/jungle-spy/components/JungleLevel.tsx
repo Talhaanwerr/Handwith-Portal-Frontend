@@ -17,7 +17,7 @@ import { AnimalDisplay } from "@games/jungle-spy/components/AnimalDisplay";
 import { ANIMAL_ART } from "@shared/components/illustrations/AnimalArt";
 import { CelebrationOverlay } from "@shared/components/game/CelebrationOverlay";
 import { CelebrationMotif } from "@shared/components/game/CelebrationMotif";
-import { GardenScene } from "@shared/components/animations/GardenScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { HomeEnvironment } from "@shared/components/animations/HomeEnvironment";
 import { unit } from "@shared/utils/hash";
 import { useElementSize } from "@shared/hooks/useElementSize";
@@ -887,12 +887,12 @@ export function JungleLevel() {
             size={dims}
             sparkles={false}
           >
-            {/* THE GARDEN. The celebration is set in Letter Tracing's garden —
-                the full scene, birds and butterflies included — rather than
-                on a wash over the board. A light veil on top keeps the door
+            {/* THE GARDEN. The celebration is set in the painted garden, with
+                Letter Tracing's birds and butterflies, rather than on a wash
+                over the board. A light veil on top keeps the door
                 and the words legible over it. */}
             <div className="jsp-win-garden" aria-hidden="true">
-              <GardenScene />
+              <TotWorld scene="garden" />
               <HomeEnvironment />
             </div>
 

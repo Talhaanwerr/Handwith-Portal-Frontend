@@ -27,7 +27,8 @@ function makeColours<M extends ModuleId>(theme: M, title: string, storeKey: stri
   function ColoursGame() {
     const store = useStore();
     return (
-      <div className="apa-game mgc-game">
+      // `tot-wood`: the toddler series' painted look (white boards and cards)
+      <div className="apa-game mgc-game tot-wood">
         <NgShell
           title={title}
           guided

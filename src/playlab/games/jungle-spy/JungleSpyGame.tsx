@@ -62,28 +62,31 @@ export function JungleSpyGame() {
 
   return (
     <GameStage>
-      <AnimatePresence>
-        {screen === "splash" && (
-          <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <JungleSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-        {screen === "grid" && (
-          <motion.div key="grid" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <JungleGrid onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-        {screen === "level" && (
-          <motion.div key="level" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <JungleLevel />
-          </motion.div>
-        )}
-        {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <JungleComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="jsp-game tot-wood">
+        <AnimatePresence>
+          {screen === "splash" && (
+            <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <JungleSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+          {screen === "grid" && (
+            <motion.div key="grid" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <JungleGrid onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+          {screen === "level" && (
+            <motion.div key="level" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <JungleLevel />
+            </motion.div>
+          )}
+          {screen === "complete" && (
+            <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <JungleComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </GameStage>
   );
 }

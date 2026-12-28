@@ -1,11 +1,11 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { playPickUpSound, playStarPop } from "@shared/audio/sfx";
 import { clipText, playClip } from "@shared/audio/voice";
 import { cssVars } from "@shared/styles/cssVars";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import {
@@ -65,7 +65,7 @@ function Rig({
       <span className="tri-set" />
       {HELPERS[id].map((h) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={h} src={fluentSrc(h) ?? ""} alt="" className={`tri-help tri-help--${h}`} />
+        <img key={h} src={artSrc(h) ?? ""} alt="" className={`tri-help tri-help--${h}`} />
       ))}
       <span key={thing} className="tri-thing">
         <Pic thing={thing} />

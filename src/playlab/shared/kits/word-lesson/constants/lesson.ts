@@ -20,7 +20,7 @@
  */
 
 import { fluentSrc } from "@shared/constants/fluent3d";
-import { animalPhoto } from "@shared/art/PictureArt";
+import { paintedSrc, totPhoto } from "@shared/kits/tot-kit/components/TotArt";
 import { wordClip } from "@shared/audio/wordClips";
 import { distinct, type GameVoice, type ModuleInfo } from "@shared/kits/ng/constants/kit";
 
@@ -118,7 +118,7 @@ export const PUZZLE = "jigsaw-pieces-4";
 /** A word's picture (every lesson word has one — `checkLesson`). */
 /** A word's picture: the real photo for an animal that has one (the
  *  portal's own photos), else its Fluent 3D picture. */
-export const picOf = (w: string): string => animalPhoto(w) ?? fluentSrc(w) ?? "";
+export const picOf = (w: string): string => totPhoto(w) ?? paintedSrc(w) ?? fluentSrc(w) ?? "";
 /** The Fluent 3D picture only — for the shadow page, whose dark outlines
  *  need a cut-out picture, not a photo. */
 export const shapeOf = (w: string): string => fluentSrc(w) ?? "";

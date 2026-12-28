@@ -1,8 +1,8 @@
 /**
  * Number Safari — a counting game in the shape of a children's TV activity.
  *
- * ONE WIDESCREEN CANVAS in the middle of the stage with the scene's colour
- * blurred either side of it, and everything inside sized in HEIGHT container
+ * ONE WIDESCREEN CANVAS in the middle of the stage, over the level's painting
+ * (one full-bleed `TotWorld` behind it, under `.tot-wood`), and everything inside sized in HEIGHT container
  * units (cqh). The canvas is 16:9, so a thing sized off the width is nearly
  * twice as big against the height — that is what ran the first cut of the
  * ant line off the bottom of the screen. 1cqh is 1% of the canvas height, and
@@ -23,44 +23,6 @@
   justify-content: center;
   overflow: hidden;
   container-type: size;
-  background: var(--ns-side-a, #b9cf2e);
-}
-.ns-side {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  width: 34%;
-  pointer-events: none;
-  filter: blur(22px);
-  background:
-    radial-gradient(60% 50% at 50% 30%, var(--ns-side-b, #d7e85a), transparent 72%),
-    radial-gradient(70% 60% at 50% 82%, var(--ns-side-c, #8fae22), transparent 72%);
-}
-.ns-side--l {
-  left: -6%;
-}
-.ns-side--r {
-  right: -6%;
-}
-.ns-root[data-scene="leaf"] {
-  --ns-side-a: #96c21f;
-  --ns-side-b: #c4e85a;
-  --ns-side-c: #6f9c14;
-}
-.ns-root[data-scene="meadow"] {
-  --ns-side-a: #6fb043;
-  --ns-side-b: #9ad06a;
-  --ns-side-c: #3c6e9c;
-}
-.ns-root[data-scene="shelf"] {
-  --ns-side-a: #e0c39a;
-  --ns-side-b: #f6e8d2;
-  --ns-side-c: #b08a58;
-}
-.ns-root[data-scene="sky"] {
-  --ns-side-a: #6fa8dc;
-  --ns-side-b: #b9d9f4;
-  --ns-side-c: #3f6fbf;
 }
 
 /** The canvas keeps its own 16:9 whatever the screen — as wide as the stage on
@@ -77,7 +39,6 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   container-type: size;
-  background: #ffffff;
   user-select: none;
   -webkit-user-select: none;
   /* the number circle — every layout below is built around it */
@@ -89,49 +50,24 @@
   overflow: hidden;
 }
 
-/* ── The scenes ──────────────────────────────────────────────────────────── */
+/* ── A level ─────────────────────────────────────────────────────────────── */
 
 .ns-level {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-
-/** The leaf: a big dark-green leaf blade across the top-left, a sun in the
- *  far corner, and the lighter blade below with its veins running across. */
-.ns-scene--leaf {
-  background:
-    radial-gradient(circle at 90% 12%, #ffe36a 0 6.5cqh, transparent calc(6.5cqh + 1px)),
-    radial-gradient(52% 44% at 22% 14%, #7fa81c 0 62%, transparent 63%),
-    radial-gradient(64% 26% at 16% 104%, #9ec624 0 60%, transparent 61%),
-    radial-gradient(72% 30% at 82% 108%, #a8d229 0 60%, transparent 61%),
-    repeating-linear-gradient(108deg, transparent 0 9cqw, rgba(105, 140, 24, 0.14) 9cqw 9.5cqw),
-    #b4dc2e;
+/* the line of creatures and the things to count sit on a see-through white
+   board, so the painting never mixes with them */
+.tot-wood .ns-line,
+.tot-wood .ns-count-things {
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
-/** The meadow: sky over grass, a path, and a sun. */
-.ns-scene--meadow {
-  background:
-    radial-gradient(circle at 14% 16%, #ffe36a 0 6cqh, transparent calc(6cqh + 1px)),
-    radial-gradient(ellipse 9cqh 5cqh at 42% 18%, #ffffff 0 99%, transparent 100%),
-    radial-gradient(ellipse 7cqh 4cqh at 48% 13%, #ffffff 0 99%, transparent 100%),
-    radial-gradient(ellipse 8cqh 4.5cqh at 68% 24%, #ffffff 0 99%, transparent 100%),
-    linear-gradient(#a9d8f5 0 38%, #7fc24f 38% 100%);
-}
-/** The shelf: a warm room with a wooden ledge the things sit along. */
-.ns-scene--shelf {
-  background:
-    linear-gradient(#c08a4e, #a3703c) bottom / 100% 16cqh no-repeat,
-    radial-gradient(70% 56% at 50% 34%, #fff6e4 0 52%, #f6e6cc 100%);
-}
-/** The sky: deep blue at the top fading down, for the stars. */
-.ns-scene--sky {
-  background:
-    radial-gradient(
-      circle at 84% 18%,
-      rgba(255, 255, 255, 0.5) 0 4cqh,
-      transparent calc(4cqh + 1px)
-    ),
-    linear-gradient(#4f86c6 0 42%, #8fbde6 76%, #cfe6f7 100%);
+.tot-wood .ns-line {
+  padding: 2cqh 2cqw;
 }
 
 /* ── The numbers ─────────────────────────────────────────────────────────── */
@@ -637,10 +573,6 @@
   justify-content: center;
   gap: 3cqh;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 88% 14%, #ffe36a 0 7cqh, transparent calc(7cqh + 1px)),
-    radial-gradient(58% 46% at 26% 16%, #7fa81c 0 62%, transparent 63%),
-    radial-gradient(74% 30% at 50% 112%, #9ec624 0 60%, transparent 61%), #b4dc2e;
 }
 .ns-splash-head {
   position: relative;
@@ -747,9 +679,9 @@
 .ns-pick {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(60% 50% at 50% 18%, #cfe86a 0 55%, transparent 56%),
-    linear-gradient(#b4dc2e, #8fb81f);
+}
+.ns-pick {
+  --pl-cs-ink: #2f4a08;
 }
 .ns-pick .pl-cs-title {
   font-size: 8cqh;
@@ -812,9 +744,6 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background:
-    radial-gradient(60% 60% at 50% 30%, #ffd97a 0 50%, transparent 51%),
-    linear-gradient(#f6b93b, #e58e26);
 }
 .ns-done-card {
   position: relative;
@@ -927,10 +856,6 @@
        creature off the screen on every phone held upright */
     --ns-bubble: min(14cqh, 17cqw);
   }
-  .ns-side {
-    display: none;
-  }
-
   /* the bar drops below the two pinned pills instead of running under them */
   .ns-progress {
     top: auto;
@@ -1076,4 +1001,11 @@
     width: min(26cqh, 30cqw);
     height: min(48cqh, 55cqw);
   }
+}
+
+/* The title and its line sit on the white title card (.pl-title-card): the
+   white sky lettering takes the ink of its old shadow. */
+.ns-splash-head .ns-title {
+  color: #3f6a0a;
+  text-shadow: none;
 }

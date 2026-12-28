@@ -45,9 +45,13 @@
   position: relative;
   display: grid;
   place-items: center;
+  /* the picture fits the square whatever its own shape: a tall one must not stretch it */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   width: min(27cqh, 17cqw);
   aspect-ratio: 1;
   min-width: 64px;
+  min-height: 0;
   padding: 2.2cqh;
   border: 0.8cqh solid var(--odd-rim, #c9a7e8);
   border-radius: 3.4cqh;
@@ -180,4 +184,15 @@
   .odd-hear {
     font-size: min(12cqh, 22cqw);
   }
+}
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ───────────────── */
+/* the pictures stand on one see-through white board, so the busy party
+   stage never mixes with them */
+.tot-wood .odd-pictures {
+  padding: 1.6cqh 2.4cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

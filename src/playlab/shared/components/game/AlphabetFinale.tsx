@@ -90,7 +90,7 @@ export function AlphabetFinale({
       {/* m-auto: short landscape viewports scroll from the top instead of clipping */}
       <div className="relative z-10 m-auto flex w-full max-w-2xl flex-col items-center gap-4">
         <motion.div
-          className="text-center"
+          className="alpha-finale-text text-center"
           initial={{ y: -18, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5 }}

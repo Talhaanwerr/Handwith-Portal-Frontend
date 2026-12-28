@@ -76,7 +76,8 @@ export function FindTheMouseGame() {
 
   return (
     <GameStage>
-      <div className="ftm-root">
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className="ftm-root tot-wood">
         <AnimatePresence>
           {screen === "picker" && (
             <motion.div key="picker" className="ftm-layer" {...SCREEN_TRANSITION}>

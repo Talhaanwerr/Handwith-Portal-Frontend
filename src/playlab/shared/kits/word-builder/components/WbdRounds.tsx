@@ -11,7 +11,7 @@ import { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { slideBack } from "@shared/utils/slideBack";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
-import { SiteScene } from "@shared/worlds/SiteScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { WordPicture } from "@shared/art/words/WordPicture";
 import {
   BUILD,
@@ -78,7 +78,7 @@ function Frame({
     <NgStage
       stageRef={p.stageRef}
       playClass={`wbd-play wbd-play--${page}`}
-      world={<SiteScene calm />}
+      world={<TotWorld scene="garage" />}
       round={rp.round}
       solved={p.solved}
       say={p.say(say)}

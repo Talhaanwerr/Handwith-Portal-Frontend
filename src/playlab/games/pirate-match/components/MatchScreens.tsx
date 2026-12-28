@@ -108,6 +108,7 @@ export function MatchCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
   return (
     <div className="pm-screen pp-world relative h-full w-full">
       <CaseSelectScreen
+        keepLook
         title="Which letters?"
         subtitle="Match each letter to its treasure picture"
         backdrop={<PirateWorld />}
@@ -164,6 +165,7 @@ export function MatchDifficultySelect() {
   return (
     <div className="pm-screen pp-world relative h-full w-full">
       <ChoiceScreen<MatchDifficulty>
+        keepLook
         title="How tricky?"
         subtitle="Easy keeps the other letters from earlier in the alphabet"
         backdrop={<PirateWorld />}
@@ -241,6 +243,7 @@ export function MatchStart() {
           </div>
 
           <StartOptions
+            keepLook
             hasProgress={hasProgress || runComplete}
             onContinue={
               runComplete

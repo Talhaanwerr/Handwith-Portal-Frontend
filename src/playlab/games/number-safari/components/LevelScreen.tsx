@@ -279,7 +279,7 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
   ));
 
   return (
-    <div ref={rootRef} className={`ns-level ns-scene--${level.scene}`}>
+    <div ref={rootRef} className="ns-level">
       <div className="ns-progress" role="status" aria-label={`Level ${index + 1} of ${total}`}>
         <ProgressBar
           value={(index + (done ? 1 : 0)) / total}

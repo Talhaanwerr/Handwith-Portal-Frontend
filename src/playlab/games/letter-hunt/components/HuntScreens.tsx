@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useHuntStore, completedFor } from "@games/letter-hunt/store/huntStore";
 import { PencilPal } from "@games/letter-hunt/components/PennyArt";
 import { HomeEnvironment } from "@shared/components/animations/HomeEnvironment";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
 import { cssVars } from "@shared/styles/cssVars";
@@ -30,6 +31,7 @@ export function HuntSplash() {
       onClick={() => setScreen("home")}
       aria-label="Letter Hunt — tap to start"
     >
+      <TotWorld scene="park" />
       <HomeEnvironment />
       {/* drifting alphabet letters */}
       {[
@@ -127,7 +129,8 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
   const hasProgress = (currentIndex > 0 || completed.length > 0) && !runComplete;
 
   return (
-    <div className="bg-wash-mint relative flex h-full w-full flex-col overflow-x-hidden overflow-y-auto px-6 py-6">
+    <div className="hunt-home-screen bg-wash-mint relative flex h-full w-full flex-col overflow-x-hidden overflow-y-auto px-6 py-6">
+      <TotWorld scene="park" />
       <HomeEnvironment />
 
       {onExitPortal && (
@@ -147,8 +150,8 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
       {/* m-auto wrapper: the whole selection column sits at the VERTICAL
           CENTER of the viewport (was pinned high), and on short screens it
           scrolls cleanly from the top instead of clipping */}
-      <div className="relative z-10 m-auto flex w-full flex-col items-center gap-4">
-        <div className="relative z-10 flex flex-col items-center gap-1">
+      <div className="hunt-home relative z-10 m-auto flex w-full flex-col items-center gap-4">
+        <div className="hunt-home-title pl-title-card relative z-10">
           <h1 className="font-rounded text-plum text-3xl font-black md:text-4xl">Letter Hunt</h1>
           {/* One instruction, not two. The second line ("Find the matching
               letters!") said the same thing as the first in weaker words —
@@ -170,7 +173,7 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
         {/* BIG letters / little letters — the same picker Jungle Spy uses, so
           switching case works the same way in both alphabet games */}
         <div
-          className={`shadow-soft relative z-10 ${inLesson ? "hidden" : "flex"} items-center gap-1 rounded-full bg-white/70 p-1`}
+          className={`hunt-home-case shadow-soft relative z-10 ${inLesson ? "hidden" : "flex"} items-center gap-1 rounded-full bg-white/70 p-1`}
           role="group"
           aria-label="Letter style"
         >
@@ -195,7 +198,7 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
         </div>
 
         {/* soft progress */}
-        <div className="relative z-10 w-full max-w-xs">
+        <div className="hunt-home-progress relative z-10 w-full max-w-xs">
           <ProgressBar
             value={completed.length / 26}
             trackClassName="h-3 w-full rounded-full bg-white/70"
@@ -207,9 +210,28 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
           </p>
         </div>
 
+        {/* Unified start flow, the same shared control as the other games. It sits
+            ABOVE the letter grid: below it, Start was past the bottom edge on
+            every phone, and a child does not know to scroll for it. */}
+        <div className="hunt-home-start relative z-10">
+          <StartOptions
+            hasProgress={hasProgress || runComplete}
+            onContinue={
+              runComplete
+                ? () => {
+                    playClickSound();
+                    setScreen("complete");
+                  }
+                : continueRun
+            }
+            continueLabel={runComplete ? "See my alphabet!" : `Continue · ${cased(continueAt)}`}
+            onStartFromA={startFromA}
+          />
+        </div>
+
         {/* The letter list, right on this page — no separate screen to visit */}
         <motion.div
-          className="relative z-10 w-full max-w-md rounded-3xl bg-white/75 p-4 shadow-lg backdrop-blur-sm md:max-w-2xl"
+          className="hunt-home-grid relative z-10 w-full max-w-md rounded-3xl bg-white/75 p-4 shadow-lg backdrop-blur-sm md:max-w-2xl"
           initial={{ scale: 0.94, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.1, duration: 0.35 }}
@@ -241,21 +263,6 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
             })}
           </div>
         </motion.div>
-
-        {/* Unified start flow — beneath the grid, same shared control as the other games */}
-        <StartOptions
-          hasProgress={hasProgress || runComplete}
-          onContinue={
-            runComplete
-              ? () => {
-                  playClickSound();
-                  setScreen("complete");
-                }
-              : continueRun
-          }
-          continueLabel={runComplete ? "See my alphabet!" : `Continue · ${cased(continueAt)}`}
-          onStartFromA={startFromA}
-        />
       </div>
     </div>
   );

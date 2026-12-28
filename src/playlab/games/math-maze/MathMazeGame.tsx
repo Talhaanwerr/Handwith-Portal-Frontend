@@ -8,7 +8,7 @@ import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
-import { SiteScene } from "@shared/worlds/SiteScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useMazeStore, type MazeScreen } from "@games/math-maze/store/mazeStore";
 import { LEVEL_ORDER, mazeFor, starsFor, type LevelId } from "@games/math-maze/constants/mazes";
@@ -36,7 +36,7 @@ function toBucket(screen: MazeScreen): "menu" | "pick" | "play" {
  *
  * Four runs a child picks between — 1 → 5 on a small board, the reference's
  * 1 → 10, 10 → 1 counting down, and 2 → 20 in twos — with three mazes in
- * each, dealt in turn so a replay is a new walk. The building site is Word Site's, the
+ * each, dealt in turn so a replay is a new walk. The painted garage is Word Site's, the
  * builder is the shared construction crew's, the confetti puff is Numbers
  * 1 – 5's, the prize and the start are Blend & Seek's pictures, and the hand,
  * the bar, the stars and the picker are the portal's shared kit — this game
@@ -94,11 +94,10 @@ export function MathMazeGame() {
 
   return (
     <GameStage>
-      <div className="mz-root">
-        {/* Word Site's building site — sky, city, crane, digger — behind every
-            screen; its own bricklayer steps aside (see the stylesheet) because
-            the maze's builder is the one who reacts to the child */}
-        <SiteScene />
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="mz-root tot-wood">
+        {/* Word Site's painted garage, behind every screen */}
+        <TotWorld scene="garage" />
         <AnimatePresence>
           {screen === "splash" && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>

@@ -4,35 +4,6 @@
  * Sized in container units of the shared stage.
  */
 
-/* ─── The garden (Which Way?'s GardenScene) ────────────────────────────── */
-.ntr-world {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.ntr-sky {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#bfe8ff, #e9f7ff 62%);
-}
-.ntr-hill {
-  position: absolute;
-  right: -10%;
-  bottom: 30%;
-  left: -10%;
-  height: 22%;
-  border-radius: 50% 50% 0 0;
-  background: #b7e29a;
-}
-.ntr-grass {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 34%;
-  background: linear-gradient(#9fd67f, #86c866);
-}
-
 /* ─── The board: the railway on top, the yard below ─────────────────────── */
 .ntr-play {
   /* one carriage: wide enough for five plus the engine across the board */
@@ -185,6 +156,13 @@
 }
 .ntr-yard--choices {
   gap: 6cqw;
+}
+/* on the painted station the yard is a see-through white board */
+.tot-wood .ntr-yard {
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
 .ntr-piece {
   width: var(--ntr-c);

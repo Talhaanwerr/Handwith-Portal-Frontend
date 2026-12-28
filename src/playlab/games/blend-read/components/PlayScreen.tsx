@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ClassroomScene } from "@shared/worlds/ClassroomScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { PhonicsQuestion } from "@games/blend-read/components/PhonicsQuestion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { Teacher } from "@shared/art/Teacher";
@@ -16,11 +16,9 @@ interface PlayScreenProps {
   onCorrect: () => void;
 }
 
-/** State 4 — the puzzle screen every word reuses: the classroom (its board
- *  and desk hidden — see `ClassroomScene`'s `bare` prop — so nothing behind
- *  the word card and picture grid competes with them), the pinned Back pill,
- *  Key Quest's own teacher watching from the side, and the question engine
- *  itself. */
+/** State 4 — the puzzle screen every word reuses: the painted living room,
+ *  the pinned Back pill, Key Quest's own teacher watching from the side, and
+ *  the question engine itself. */
 export function PlayScreen({
   question,
   questionNumber,
@@ -37,7 +35,7 @@ export function PlayScreen({
 
   return (
     <div className="br-screen pl-screen-shell">
-      <ClassroomScene bare calm />
+      <TotWorld scene="living" />
 
       <NavPillButton
         label="Back"

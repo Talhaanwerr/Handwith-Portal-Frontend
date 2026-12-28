@@ -287,8 +287,10 @@ function Splash({
             <ModelView bricks={hero} plate={heroPlate} size={420} />
           </motion.div>
         )}
-        <h1 className="bk-title font-rounded font-black">{title}</h1>
-        <p className="bk-tagline font-rounded font-bold">{tagline}</p>
+        <div className="pl-title-card">
+          <h1 className="bk-title font-rounded font-black">{title}</h1>
+          <p className="bk-tagline font-rounded font-bold">{tagline}</p>
+        </div>
         {modules ? (
           <div className="bk-modules">
             {modules.map((m, i) => (

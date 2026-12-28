@@ -757,7 +757,7 @@ const WHOLE_GAMES: readonly GameMeta[] = [
     id: "our-world-animals",
     category: "cognitive",
     title: "Our World: Animals",
-    description: "Sort farm animals and jungle animals",
+    description: "Sort farm animals and wild animals",
     glyph: "🐄",
     route: "/play/our-world-animals",
     colors: { bg: "#E6F5EA", border: "#2E7D46", text: "#0F3F1F" },

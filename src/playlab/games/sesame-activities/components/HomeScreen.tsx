@@ -1,14 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FloatingClouds } from "@shared/components/animations/FloatingClouds";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { playClickSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { Picture } from "@shared/art/PictureArt";
-import { BirdArt, BoArt, GlossyBall, PlateArt, RubyArt, StreetArt } from "@shared/art/SesameArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
+import { BirdArt, BoArt, GlossyBall, PlateArt, RubyArt } from "@shared/art/SesameArt";
 import {
   MODULE_IDS,
   MODULES,
@@ -16,20 +16,10 @@ import {
   type ModuleId,
 } from "@shared/art/sesame-activities/content";
 
-/** The pals' street: sky, sun, drifting clouds, a row of townhouses with
- *  trees and a lamppost, and the pavement. The home screen and the finish
- *  both stand in it. */
+/** The pals' world: the tot kit's painted town street. The home screen and the
+ *  finish both stand in it. */
 export function StreetWorld() {
-  return (
-    <>
-      <span className="sa-sun" aria-hidden="true" />
-      <FloatingClouds />
-      <div className="sa-street" aria-hidden="true">
-        <StreetArt />
-      </div>
-      <div className="sa-ground sa-ground--street" aria-hidden="true" />
-    </>
-  );
+  return <TotWorld scene="street" />;
 }
 
 /** Each module's card picture: its scene in miniature. */

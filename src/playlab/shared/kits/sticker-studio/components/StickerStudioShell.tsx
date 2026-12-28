@@ -1,10 +1,10 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import type { ComponentType } from "react";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import {
   LESSONS,
   MODULES,
@@ -21,7 +21,7 @@ function StkMini({ id }: { id: ModuleId }) {
       {LESSONS[id].stickers.slice(0, 3).map((s) => (
         <span key={s} className="stk-mini-pic">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fluentSrc(s) ?? ""} alt="" draggable={false} />
+          <img src={artSrc(s) ?? ""} alt="" draggable={false} />
         </span>
       ))}
     </span>
@@ -45,7 +45,7 @@ export function makeStickerStudio(id: ModuleId): ComponentType {
   return function StickerStudioLesson() {
     const store = useStore();
     return (
-      <div className="apa-game stk-game">
+      <div className="apa-game stk-game tot-wood">
         <NgShell
           title={LESSONS[id].title}
           guided
@@ -95,7 +95,7 @@ export function StickerStudioIcon({ id }: { id: ModuleId }) {
         {l.stickers.slice(0, 3).map((s, i) => (
           <image
             key={s}
-            href={fluentSrc(s) ?? ""}
+            href={artSrc(s) ?? ""}
             x={spots[i][0]}
             y={spots[i][1]}
             width={spots[i][2]}

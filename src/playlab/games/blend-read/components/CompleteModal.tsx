@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ClassroomScene } from "@shared/worlds/ClassroomScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Confetti } from "@shared/components/game/Confetti";
 import { playClickSound, playCelebrationSound } from "@shared/audio/sfx";
 import { playClip } from "@shared/audio/voice";
@@ -23,7 +23,7 @@ export function CompleteModal({ onHome, onReplay }: CompleteModalProps) {
 
   return (
     <div className="br-screen pl-screen-shell">
-      <ClassroomScene calm />
+      <TotWorld scene="living" />
       <Confetti count={44} />
 
       <div className="br-modal-tint absolute inset-0 z-30 flex items-center justify-center px-6">

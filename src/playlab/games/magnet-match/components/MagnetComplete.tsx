@@ -10,7 +10,7 @@ import { playClip, clipText, stopVoice } from "@shared/audio/voice";
 import { LOWERCASE, caseLetter } from "@games/magnet-match/constants/letters";
 import { useMagnetStore } from "@games/magnet-match/store/magnetStore";
 import { ChefArt } from "@games/magnet-match/components/MagnetArt";
-import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 interface MagnetCompleteProps {
   onPlayAgain: () => void;
@@ -42,7 +42,7 @@ export function MagnetComplete({ onPlayAgain, onExitPortal }: MagnetCompleteProp
 
   return (
     <div ref={containerRef} className="mm-stage pl-screen-shell">
-      <KitchenBackdrop />
+      <TotWorld scene="kitchen" />
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <CelebrationSparkles active width={dims.w} height={dims.h} />
       </div>
@@ -52,7 +52,7 @@ export function MagnetComplete({ onPlayAgain, onExitPortal }: MagnetCompleteProp
       <div className="pl-screen-scroll pl-safe-center flex flex-col items-center px-6 py-6">
         <div className="relative z-10 flex w-full flex-col items-center gap-4">
           <motion.div
-            className="text-center"
+            className="alpha-finale-text text-center"
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
           >
@@ -78,7 +78,7 @@ export function MagnetComplete({ onPlayAgain, onExitPortal }: MagnetCompleteProp
 
           {/* the finished alphabet, lowercase — this game's whole point */}
           <motion.div
-            className="shadow-card flex max-w-[360px] flex-wrap justify-center gap-1.5 rounded-4xl bg-white/90 p-4"
+            className="shadow-card flex max-w-[360px] flex-wrap justify-center gap-1.5 rounded-4xl bg-white/90 p-4 sm:max-w-[440px]"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.25 }}

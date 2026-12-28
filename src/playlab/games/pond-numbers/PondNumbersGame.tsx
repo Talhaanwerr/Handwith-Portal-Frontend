@@ -68,7 +68,8 @@ export function PondNumbersGame() {
 
   return (
     <GameStage>
-      <div className="pn-root">
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className="pn-root tot-wood">
         <AnimatePresence>
           {screen === "home" && (
             <motion.div key="home" className="pn-layer" {...SCREEN_TRANSITION}>

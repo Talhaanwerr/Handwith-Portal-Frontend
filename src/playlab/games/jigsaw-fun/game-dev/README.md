@@ -11,7 +11,7 @@ folder, not here.
 
 ## 1. What the child does
 
-A quiet playroom (wall, window, shelf of toys, wooden table). The home shows six picture cards —
+The painted park (`TotWorld scene="park"` from the tot kit) behind every screen. The home shows six picture cards —
 lion, whale, unicorn, train, cake, planet (`MODULES` in
 `src/playlab/shared/kits/puzzles/constants/jigsaw.ts`) — each drawn as its finished Hard jigsaw with
 cut lines and the best stars at any level. The child picks a picture, then "How many pieces?":
@@ -94,7 +94,7 @@ From `src/playlab/shared/kits/puzzles/constants/jigsaw.ts`:
 ### 4.4 Component tree
 
 ```
-JigsawFunGame → PuzzleShell { prefix: "jf", tone: "kitchen", world: <Playroom roomy />,
+JigsawFunGame → PuzzleShell { prefix: "jf", tone: "kitchen", world: <TotWorld scene="park" />,
                               cards: CARDS, Levels: JfLevels, Round: JigsawRound,
                               finale, starsFor, voice: VOICE }
   JfLevels { module, best, onPick, onBack, onExitPortal, gated }
@@ -109,7 +109,7 @@ Home card art: `<JigsawBoard module level="hard" placed={all} idPrefix="jf-h" />
 
 ### 4.5 Shared code used
 
-The puzzles kit (shell, store, board hook, stage, cheers, playroom, `svgUrl`); `ChoiceScreen`;
+The puzzles kit (shell, store, board hook, stage, cheers, `svgUrl`); `TotWorld`; `ChoiceScreen`;
 `Picture` (`@shared/art/PictureArt`) for the cast and hero; `useSayOnEnter`, `useHowToPlay`;
 `clipText`, `playClip`, `cheerFor` with `cheerSeed`; `cssVars`.
 

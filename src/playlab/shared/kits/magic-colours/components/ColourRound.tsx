@@ -19,7 +19,7 @@ import {
   type ModuleId,
 } from "@shared/kits/magic-colours/constants/rounds";
 import { VehiclePicture, type PopAt } from "@shared/kits/magic-colours/components/VehiclePicture";
-import { WORLDS } from "@shared/kits/magic-colours/components/McWorlds";
+import { SeaWorld, THEME_WORLD } from "@shared/kits/magic-colours/components/McWorlds";
 
 /** From the last part's colour to its name showing in the bar. */
 const NAME_MS = 900;
@@ -169,12 +169,12 @@ export function ColourRoundOf({
     return () => cancelAnimationFrame(raf);
   }, [idle, next]);
 
-  const World = WORLDS[vehicle.terrain];
+  const World = vehicle.terrain === "sea" ? SeaWorld : THEME_WORLD[module];
 
   return (
     <NgStage
       stageRef={stageRef}
-      playClass={`mgc-play ${vehicle.grounded ? "mgc-play--ground" : "mgc-play--air"}`}
+      playClass={`mgc-play mgc-play--${vehicle.terrain} ${vehicle.grounded ? "mgc-play--ground" : "mgc-play--air"}`}
       world={<World />}
       round={round}
       solved={solved}

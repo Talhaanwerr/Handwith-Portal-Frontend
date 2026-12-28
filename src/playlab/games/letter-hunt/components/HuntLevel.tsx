@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useHuntStore } from "@games/letter-hunt/store/huntStore";
 import { LETTERS } from "@games/letter-hunt/components/HuntScreens";
 import { PencilPal, Notebook } from "@games/letter-hunt/components/PennyArt";
-import { HomeEnvironment } from "@shared/components/animations/HomeEnvironment";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { shuffle } from "@shared/utils/random";
 import {
   playCorrectSound,
@@ -506,9 +506,10 @@ export function HuntLevel() {
       ref={rootRef}
       className="bg-wash-mint relative flex h-full w-full flex-col items-center overflow-hidden px-4 py-4"
     >
-      {/* Scenery only — no birds or butterflies. This screen asks the child to
-          scan for letters, and drifting creatures pull the eye away from that. */}
-      <HomeEnvironment creatures={false} />
+      {/* The painted park, still — no birds or butterflies. This screen asks
+          the child to scan for letters, and drifting creatures pull the eye
+          away from that. */}
+      <TotWorld scene="park" />
 
       {/* The alphabet soup the hunt happens inside — ~65 faint letters filling
           the screen, z-0 and pointer-events-none so they sit strictly behind

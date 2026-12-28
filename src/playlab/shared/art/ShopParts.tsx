@@ -6,19 +6,10 @@ import { Picture } from "@shared/art/PictureArt";
 import type { Customer, ToyId } from "@shared/art/tiny-toy-shop/rounds";
 
 /**
- * TINY TOY SHOP'S PARTS — a plain, calm backdrop (one warm wall, one floor
- * band, nothing to look at), the
- * customer at the counter with a picture bubble, and the shop's one missing
- * prop, a wicker basket, drawn simply in CSS. Nothing here moves by itself.
+ * TINY TOY SHOP'S PARTS — the customer at the counter with a picture bubble,
+ * and the shop's one missing prop, a wicker basket, drawn simply in CSS.
+ * Nothing here moves by itself.
  */
-
-export const StreetBackdrop = memo(function StreetBackdrop() {
-  return (
-    <div className="tys-world tys-plain" aria-hidden="true">
-      <div className="tys-plain-floor" />
-    </div>
-  );
-});
 
 /** The customer, cheering once served, with what they want in a bubble. */
 export const ShopCustomer = memo(function ShopCustomer({

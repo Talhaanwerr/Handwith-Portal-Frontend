@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import { fluentSrc } from "@shared/constants/fluent3d";
+import { paintedSrc } from "@shared/kits/tot-kit/components/TotArt";
 import { cssVars } from "@shared/styles/cssVars";
 
 /**
@@ -14,9 +15,10 @@ import { cssVars } from "@shared/styles/cssVars";
  * covers exactly three cubes.
  */
 
-/** A picture from the Fluent 3D set; `hue` turns its colour (Same & Different). */
+/** A thing's picture, painted where the toddler set has it, else Fluent 3D;
+ *  `hue` turns its colour (Same & Different). */
 export function Pic({ thing, hue = 0, cls = "" }: { thing: string; hue?: number; cls?: string }) {
-  const src = fluentSrc(thing);
+  const src = paintedSrc(thing) ?? fluentSrc(thing);
   if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element

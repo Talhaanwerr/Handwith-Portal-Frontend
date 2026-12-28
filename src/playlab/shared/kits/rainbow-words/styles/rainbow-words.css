@@ -3,17 +3,6 @@
    lesson. Every class is `rbw-`. Sizes come from the stage (`cqh` / `cqw`);
    the lesson's colour arrives as --rbw-accent / --rbw-edge on the board.
    ───────────────────────────────────────────────────────────────────────── */
-.rbw-world {
-  position: absolute;
-  inset: 0;
-  background: #bfe7fa;
-}
-.rbw-world svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 .rbw-play {
   /* a word card's height; its width follows */
   --rbw-h: min(24cqh, 13cqw);
@@ -286,4 +275,15 @@
   .rbw-line {
     max-width: 92cqw;
   }
+}
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* a row of word cards stands on one see-through white board, so the busy
+   park never mixes with them (the clouds stay on the sky: they are white) */
+.tot-wood .rbw-row {
+  padding: 2.4cqh 3cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

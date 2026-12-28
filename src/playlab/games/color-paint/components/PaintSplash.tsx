@@ -3,7 +3,8 @@
 import { motion } from "framer-motion";
 import { playClickSound } from "@shared/audio/sfx";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { CandyScene, Bee } from "@shared/worlds/CandyScene";
+import { Bee } from "@shared/worlds/CandyScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Sparkle, CANDY } from "@shared/art/candy/CandyArt";
 
 const TITLE = ["C", "o", "l", "o", "r"];
@@ -17,14 +18,14 @@ interface PaintSplashProps {
 /**
  * Splash — Candy Land's own splash system, with this game's name on it.
  *
- * Same scene, same Bee, same letter-by-letter title and same big Play as
- * Candy ABC, because the child is walking into the same world. The tap is
+ * Same Bee, same letter-by-letter title and same big Play as Candy ABC, in
+ * the painted garden every screen of this game shares. The tap is
  * the browser gesture that unlocks music and voice for the session.
  */
 export function PaintSplash({ onPlay, onExitPortal }: PaintSplashProps) {
   return (
     <div className="lt-screen lt-wash relative flex h-full w-full flex-col items-center justify-center">
-      <CandyScene />
+      <TotWorld scene="artroom" />
 
       <NavPillButton
         label="Back to Games"
@@ -47,34 +48,36 @@ export function PaintSplash({ onPlay, onExitPortal }: PaintSplashProps) {
         <Bee mood="cheer" />
       </motion.div>
 
-      <h1
-        className="lt-title font-rounded relative z-10 flex items-baseline font-black"
-        aria-label="Color and Paint"
-      >
-        {TITLE.map((ch, i) => (
-          <motion.span
-            key={`a${i}`}
-            className={`lt-title-letter lt-title-letter--${(i % 6) + 1}`}
-            initial={{ y: -120, opacity: 0, rotate: -20 }}
-            animate={{ y: 0, opacity: 1, rotate: 0 }}
-            transition={{ delay: 0.15 + i * 0.08, type: "spring", stiffness: 420, damping: 16 }}
-          >
-            {ch}
-          </motion.span>
-        ))}
-        <span className="lt-title-gap" />
-        {TITLE_B.map((ch, i) => (
-          <motion.span
-            key={`b${i}`}
-            className={`lt-title-letter lt-title-letter--${((i + 3) % 6) + 1}`}
-            initial={{ y: -140, opacity: 0, rotate: 16 }}
-            animate={{ y: 0, opacity: 1, rotate: 0 }}
-            transition={{ delay: 0.6 + i * 0.08, type: "spring", stiffness: 420, damping: 16 }}
-          >
-            {ch}
-          </motion.span>
-        ))}
-      </h1>
+      <div className="pl-title-card relative z-10">
+        <h1
+          className="lt-title font-rounded relative z-10 flex items-baseline font-black"
+          aria-label="Color and Paint"
+        >
+          {TITLE.map((ch, i) => (
+            <motion.span
+              key={`a${i}`}
+              className={`lt-title-letter lt-title-letter--${(i % 6) + 1}`}
+              initial={{ y: -120, opacity: 0, rotate: -20 }}
+              animate={{ y: 0, opacity: 1, rotate: 0 }}
+              transition={{ delay: 0.15 + i * 0.08, type: "spring", stiffness: 420, damping: 16 }}
+            >
+              {ch}
+            </motion.span>
+          ))}
+          <span className="lt-title-gap" />
+          {TITLE_B.map((ch, i) => (
+            <motion.span
+              key={`b${i}`}
+              className={`lt-title-letter lt-title-letter--${((i + 3) % 6) + 1}`}
+              initial={{ y: -140, opacity: 0, rotate: 16 }}
+              animate={{ y: 0, opacity: 1, rotate: 0 }}
+              transition={{ delay: 0.6 + i * 0.08, type: "spring", stiffness: 420, damping: 16 }}
+            >
+              {ch}
+            </motion.span>
+          ))}
+        </h1>
+      </div>
 
       <motion.button
         onClick={() => {

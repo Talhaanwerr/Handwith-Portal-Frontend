@@ -8,7 +8,8 @@ import { playCelebrationSound, playClickSound } from "@shared/audio/sfx";
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
 import { Teacher } from "@shared/art/Teacher";
-import { Frog, Pond } from "@shared/art/PondArt";
+import { Frog } from "@shared/art/PondArt";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ROUND_COUNT, starsFor, type ModuleId } from "@shared/art/pond-numbers/rounds";
 
 /**
@@ -58,7 +59,7 @@ export function PnComplete({
 
   return (
     <div className="pn-screen pn-done">
-      <Pond />
+      <TotWorld scene="garden" />
       <Confetti count={48} />
 
       <div className="pn-teacher-slot" aria-hidden="true">

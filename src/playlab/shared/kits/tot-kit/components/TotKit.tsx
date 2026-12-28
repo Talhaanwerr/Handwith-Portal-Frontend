@@ -1,14 +1,16 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import { useCallback, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { playStarPop } from "@shared/audio/sfx";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import type { GameVoice, ModuleInfo } from "@shared/kits/ng/constants/kit";
 import type { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
+import { paintedSrc, totPhoto } from "@shared/kits/tot-kit/components/TotArt";
+import { animalPhoto } from "@shared/art/PictureArt";
 
 /**
  * TOT KIT — what the five games for two-to-four-year-olds share (Feed Me,
@@ -20,13 +22,20 @@ import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
 
 type Page = ReturnType<typeof usePlayPage>;
 
-/** A picture from the Fluent 3D set. */
+/** A thing's picture: an animal's real photo, else the painted one, else
+ *  the Fluent 3D one. */
 export function TotPic({ thing, cls = "" }: { thing: string; cls?: string }) {
-  const src = fluentSrc(thing);
+  const photo = animalPhoto(thing);
+  const src = totPhoto(thing) ?? paintedSrc(thing) ?? artSrc(thing);
+  // every animal photo is a cut-out (transparent round the animal); standing
+  // on the scene it gets a white frame so it never melts into the painting
+  const frame = photo ? "tot-photo-box tot-photo-cut" : "";
   // no picture: nothing, never an <img src=""> (which re-requests the page)
   if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" className={`owd-pic ${cls}`} draggable={false} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" className={`owd-pic ${frame} ${cls}`} draggable={false} />
+  );
 }
 
 /**
@@ -134,7 +143,7 @@ export function makeLessonGame<Id extends string>({
   return function TotLesson() {
     const store = useStore();
     return (
-      <div className={`apa-game owd-game ${cls}`}>
+      <div className={`apa-game owd-game tot-wood ${cls}`}>
         <NgShell
           title={title}
           guided
@@ -173,9 +182,9 @@ export function TotIcon({
       <svg viewBox="0 0 100 100" className="absolute inset-0 block h-full w-full">
         <rect width="100" height="100" fill={accent} />
         <ellipse cx="50" cy="96" rx="70" ry="24" fill={edge} />
-        <image href={fluentSrc(big) ?? ""} x="8" y="14" width="58" height="58" />
+        <image href={artSrc(big) ?? ""} x="8" y="14" width="58" height="58" />
         <circle cx="74" cy="66" r="20" fill="#FFFFFF" />
-        <image href={fluentSrc(small) ?? ""} x="60" y="52" width="28" height="28" />
+        <image href={artSrc(small) ?? ""} x="60" y="52" width="28" height="28" />
       </svg>
     </div>
   );

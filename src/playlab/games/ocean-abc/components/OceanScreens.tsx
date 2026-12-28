@@ -134,6 +134,7 @@ export function OceanPopModeSelect() {
   return (
     <div className="oab-screen relative h-full w-full">
       <ChoiceScreen<PopMode>
+        keepLook
         title="Bubble Pop"
         subtitle="5 Times pops five correct bubbles · Unlimited keeps going"
         backdrop={<OceanWorld />}
@@ -440,6 +441,7 @@ export function OceanGrid() {
 
         <div className="relative z-10">
           <StartOptions
+            keepLook
             hasProgress={hasProgress || runComplete}
             onContinue={
               runComplete

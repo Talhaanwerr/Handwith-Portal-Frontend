@@ -39,7 +39,7 @@ export function NgHome<Id extends string>({
   single = false,
 }: {
   title: string;
-  /** Said as the screen lands, before "Pick one!". */
+  /** Said as the screen lands, before "Pick one!" ("" for none). */
   welcomeClip: string;
   modules: readonly ModuleInfo<Id>[];
   Mini: ComponentType<{ id: Id }>;
@@ -55,7 +55,9 @@ export function NgHome<Id extends string>({
 }) {
   const only = single ? modules[0] : undefined;
   const ask = only ? PLAY_CLIP : "mouse-pick-one";
-  useSayOnEnter(only ? [welcomeClip, only.clip, PLAY_CLIP] : [welcomeClip, ask]);
+  useSayOnEnter(
+    (only ? [welcomeClip, only.clip, PLAY_CLIP] : [welcomeClip, ask]).filter((id) => id !== "")
+  );
   const { gate } = useHowToPlay();
 
   return (
@@ -73,7 +75,12 @@ export function NgHome<Id extends string>({
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 210, damping: 18 }}
         >
-          <h1 className="ng-title font-rounded font-black">{title}</h1>
+          <h1
+            className="ng-title font-rounded font-black"
+            style={cssVars({ "--ng-title-n": title.length })}
+          >
+            {title}
+          </h1>
         </motion.div>
 
         {only ? (

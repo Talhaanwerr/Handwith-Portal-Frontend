@@ -132,13 +132,14 @@ export function HuntCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: () 
         <>
           {/* the lesson's home: its pill leaves the game */}
           <ChoiceScreen<LetterCase>
+            keepLook
             {...screen}
             backLabel="Back to Games"
             options={LESSON_CASES.filter((o) => o.value === lesson)}
           />
         </>
       ) : (
-        <CaseSelectScreen {...screen} />
+        <CaseSelectScreen {...screen} keepLook />
       )}
     </div>
   );
@@ -234,6 +235,7 @@ export function HuntStart() {
           transition={{ delay: 0.2 }}
         >
           <StartOptions
+            keepLook
             hasProgress={hasProgress || runComplete}
             onContinue={
               runComplete

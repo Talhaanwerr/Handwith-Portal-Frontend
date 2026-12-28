@@ -11,7 +11,7 @@ import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { CandyDefs } from "@shared/art/candy/CandyDefs";
-import { KitchenBackdrop } from "@shared/worlds/KitchenBackdrop";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { useFoodSortStore, type FoodScreen } from "@games/food-sort/store/foodSortStore";
 import { MODULE_IDS, moduleById, type ModuleId } from "@games/food-sort/constants/activities";
 import { SortingBoard } from "@games/food-sort/components/SortingBoard";
@@ -105,12 +105,12 @@ export function FoodSortGame() {
 
   return (
     <GameStage>
-      <div className="sf-root">
+      <div className="sf-root tot-wood">
         {/* the fruit art's gradients, once for the whole game */}
         <CandyDefs />
-        {/* Magnet Match's kitchen — wall, stove, shelves, counter — behind
-            every screen; each table is a crisp panel standing in front of it */}
-        <KitchenBackdrop />
+        {/* the painted kitchen (the toddler series' room) behind every screen;
+            each table is a see-through white board standing in front of it */}
+        <TotWorld scene="kitchen" />
 
         <AnimatePresence>
           {screen === "splash" && (

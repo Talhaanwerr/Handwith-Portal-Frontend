@@ -25,6 +25,7 @@
  */
 
 import { fluentSrc } from "@shared/constants/fluent3d";
+import { usePaintedSrc } from "@shared/art/painted";
 
 const ICON_BASE = "/games/blend-read/icons";
 
@@ -161,9 +162,17 @@ export type PictureId =
 
 /** Every id EXCEPT the two special-cased below is a plain Twemoji file. */
 function IconImg({ id }: { id: PictureId }) {
+  // a game in the painted look shows the painted picture when there is one
+  const painted = usePaintedSrc(id);
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={iconSrc(id)} alt="" className="br-pic-img" draggable={false} aria-hidden="true" />
+    <img
+      src={painted ?? iconSrc(id)}
+      alt=""
+      className="br-pic-img"
+      draggable={false}
+      aria-hidden="true"
+    />
   );
 }
 

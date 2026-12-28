@@ -66,7 +66,8 @@ export function PhonicsShowGame() {
 
   return (
     <GameStage>
-      <div className="pgs-root">
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="pgs-root tot-wood">
         <AnimatePresence>
           {screen === "splash" && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>

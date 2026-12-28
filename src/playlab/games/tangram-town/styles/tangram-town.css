@@ -1,11 +1,11 @@
 /**
  * Tangram Town — class prefix `tt-` (grepped clear across src/playlab). The
  * celebrations (burst, cheer, stamp, rain) and the glide into place are Jigsaw
- * Fun's shared `jf-` classes; this file is the studio and the tangram pieces.
+ * Fun's shared `jf-` classes; this file is the tangram pieces and their frame.
  *
- * A quiet art studio: a pale wall papered with faint tangram shapes, a desk,
- * the figure on a drawing board, the pieces in an art box the picture's
- * colour. Nothing behind the puzzle moves. Container units of `.tt-root`.
+ * The painted park behind (`TotWorld`), the figure on a drawing board, the
+ * pieces in an art box the picture's colour. Nothing behind the puzzle moves.
+ * Container units of `.tt-root`.
  */
 
 .tt-root {
@@ -20,132 +20,6 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-/* ─── The studio ───────────────────────────────────────────────────────── */
-.tt-world {
-  position: absolute;
-  inset: 0;
-}
-.tt-wall {
-  position: absolute;
-  inset: 0;
-  background-color: #eef1ff;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M14 40 L44 40 L29 25 Z' fill='%238E5BD9' fill-opacity='0.08'/%3E%3Cpath d='M70 20 L86 20 L78 36 L62 36 Z' fill='%232E7FD6' fill-opacity='0.08'/%3E%3Cpath d='M86 76 L98 88 L86 100 L74 88 Z' fill='%23E5484D' fill-opacity='0.07'/%3E%3Cpath d='M20 84 L44 84 L20 108 Z' fill='%233DAB72' fill-opacity='0.08'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #f4f6ff 0%, #e3e8fb 100%);
-  background-size:
-    22cqh 22cqh,
-    100% 100%;
-}
-.tt-desk {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 24cqh;
-  border-top: 1.4cqh solid #9fc3ea;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 14cqw, rgba(20, 50, 100, 0.1) 14cqw 14.25cqw),
-    linear-gradient(180deg, #6fa3dc, #4a7fbe);
-  box-shadow: 0 -0.6cqh 1.6cqh rgba(20, 40, 90, 0.16);
-}
-
-/* pinboard and shelf — only where there is wall to see them */
-.tt-pinboard {
-  position: absolute;
-  left: 4cqw;
-  top: 17cqh;
-  display: flex;
-  gap: 1.4cqh;
-  padding: 1.6cqh;
-  border: 0.9cqh solid #d9a066;
-  border-radius: 1.2cqh;
-  background: #e5c79a;
-  box-shadow: 0 1cqh 2cqh rgba(40, 40, 80, 0.16);
-}
-.tt-pin-card {
-  position: relative;
-  display: block;
-  width: 9cqh;
-  height: 9cqh;
-  padding: 0.6cqh;
-  border-radius: 0.6cqh;
-  background: #ffffff;
-  box-shadow: 0 0.4cqh 0.8cqh rgba(0, 0, 0, 0.12);
-}
-.tt-pin-card::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -0.8cqh;
-  width: 1.6cqh;
-  height: 1.6cqh;
-  margin-left: -0.8cqh;
-  border-radius: 50%;
-  background: #e5484d;
-}
-.tt-pin-card--0 {
-  transform: rotate(-4deg);
-}
-.tt-pin-card--2 {
-  transform: rotate(5deg);
-}
-.tt-shelf {
-  position: absolute;
-  right: 4cqw;
-  top: 30cqh;
-  width: 18cqw;
-  height: 1.8cqh;
-  border-radius: 0.6cqh;
-  background: linear-gradient(#d9a066, #b97b40);
-  box-shadow: 0 0.8cqh 1.4cqh rgba(40, 40, 80, 0.2);
-}
-.tt-shelf-cup {
-  position: absolute;
-  left: 10%;
-  bottom: 100%;
-  width: 7cqh;
-  height: 8cqh;
-  border-radius: 0 0 1cqh 1cqh;
-  background: #e5484d;
-  z-index: 1;
-}
-.tt-shelf-pencil {
-  position: absolute;
-  bottom: calc(100% + 5cqh);
-  width: 1.4cqh;
-  height: 8cqh;
-  border-radius: 0.6cqh 0.6cqh 0 0;
-}
-.tt-shelf-pencil--a {
-  left: calc(10% + 1.2cqh);
-  background: #ffd93d;
-}
-.tt-shelf-pencil--b {
-  left: calc(10% + 3cqh);
-  height: 10cqh;
-  background: #3dab72;
-}
-.tt-shelf-pencil--c {
-  left: calc(10% + 4.8cqh);
-  background: #2e7fd6;
-}
-.tt-shelf-book {
-  position: absolute;
-  bottom: 100%;
-  width: 3cqh;
-  border-radius: 0.4cqh;
-}
-.tt-shelf-book--a {
-  right: 22%;
-  height: 11cqh;
-  background: #8e5bd9;
-}
-.tt-shelf-book--b {
-  right: calc(22% + 3.4cqh);
-  height: 9cqh;
-  background: #f08a24;
 }
 
 /* ─── Chrome ───────────────────────────────────────────────────────────── */
@@ -522,10 +396,6 @@
 }
 
 /* ─── The finale ───────────────────────────────────────────────────────── */
-/* the framed figure takes the pinboard's corner of the wall */
-.tt-done .tt-pinboard {
-  display: none;
-}
 .tt-done-row {
   position: absolute;
   inset: 0;
@@ -639,9 +509,6 @@
   .tt-tray {
     --tu: min(4.4cqh, 7cqw);
   }
-  .tt-desk {
-    height: 18cqh;
-  }
   .tt-home-col {
     padding-top: 64px;
     justify-content: safe center;
@@ -656,10 +523,6 @@
   .tt-cards {
     --cw: min(21cqh, 40cqw);
     gap: 2.4cqh 4cqw;
-  }
-  .tt-pinboard,
-  .tt-shelf {
-    display: none;
   }
   /* the three plates stacked, each a wide row: sample, word, level */
   .tt-pick .pl-cs-title {

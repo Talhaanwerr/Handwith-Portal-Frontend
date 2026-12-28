@@ -26,6 +26,7 @@ import {
 import { DoorLevel } from "@games/door-count/components/DoorLevel";
 import { CorridorClear, DoorFinal, DoorHome } from "@games/door-count/components/DoorScreens";
 import { Teacher } from "@shared/art/Teacher";
+import { PaintedArt, TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { FlyingKey, Vault, type KeyFlight } from "@games/door-count/components/Vault";
 
 /** Coarse history bucket: the home screen is "menu", the doors and the end
@@ -257,99 +258,105 @@ export function DoorCountGame() {
 
   return (
     <GameStage>
-      <div className="dc-root">
-        <div className="dc-canvas" ref={canvasRef}>
-          {/* Everything lives inside the stage, because a container query
+      {/* `tot-wood` + painted pictures: the toddler series' look */}
+      <PaintedArt value={true}>
+        <div className="dc-root tot-wood">
+          <div className="dc-canvas" ref={canvasRef}>
+            {/* Everything lives inside the stage, because a container query
               cannot style the container it is asking about — and the stage is
               where the design unit is declared, so the question about the
               shape of the screen and the answer are about the same box. */}
-          <div className="dc-stage">
-            <AnimatePresence initial={false}>
-              {screen === "home" && (
-                <motion.div key="home" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
-                  <DoorHome
-                    progress={progress}
-                    only={lesson}
-                    onOpen={(id) => gate(() => open(id), id)}
-                  />
-                </motion.div>
-              )}
+            <div className="dc-stage">
+              {/* the painted hallway (the toddler series' scene) behind every
+                screen; its floor meets the wall where the doors stand */}
+              <TotWorld scene="hall" />
+              <AnimatePresence initial={false}>
+                {screen === "home" && (
+                  <motion.div key="home" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
+                    <DoorHome
+                      progress={progress}
+                      only={lesson}
+                      onOpen={(id) => gate(() => open(id), id)}
+                    />
+                  </motion.div>
+                )}
+
+                {playing && (
+                  <motion.div key="play" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
+                    {/* the doors slide door-to-door inside the screen; the teacher
+                      and the vault below stay put while they do */}
+                    <AnimatePresence mode="sync" initial={false}>
+                      <motion.div key={`${moduleId}-${levelIndex}`} className="dc-slide" {...SLIDE}>
+                        <DoorLevel
+                          level={level}
+                          moduleId={moduleId}
+                          index={levelIndex}
+                          locked={clearing}
+                          onCorrect={handleCorrect}
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+                  </motion.div>
+                )}
+
+                {screen === "final" && (
+                  <motion.div key="final" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
+                    <DoorFinal
+                      moduleId={moduleId}
+                      onAgain={() => {
+                        interrupt();
+                        restartModule(moduleId);
+                      }}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {playing && (
-                <motion.div key="play" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
-                  {/* the doors slide door-to-door inside the screen; the teacher
-                      and the vault below stay put while they do */}
-                  <AnimatePresence mode="sync" initial={false}>
-                    <motion.div key={`${moduleId}-${levelIndex}`} className="dc-slide" {...SLIDE}>
-                      <DoorLevel
-                        level={level}
-                        moduleId={moduleId}
-                        index={levelIndex}
-                        locked={clearing}
-                        onCorrect={handleCorrect}
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </motion.div>
-              )}
-
-              {screen === "final" && (
-                <motion.div key="final" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
-                  <DoorFinal
-                    moduleId={moduleId}
-                    onAgain={() => {
-                      interrupt();
-                      restartModule(moduleId);
-                    }}
+                <>
+                  <Teacher cheer={cheer} say={cheer ? clipText(cheerFor(levelIndex)) : undefined} />
+                  <Vault
+                    keys={keys}
+                    open={vaultOpen}
+                    flash={flash}
+                    mouthRef={(el) => (mouthRef.current = el)}
                   />
-                </motion.div>
+                  {flight && <FlyingKey flight={flight} onArrive={handleKeyArrive} />}
+                </>
               )}
-            </AnimatePresence>
 
-            {playing && (
-              <>
-                <Teacher cheer={cheer} say={cheer ? clipText(cheerFor(levelIndex)) : undefined} />
-                <Vault
-                  keys={keys}
-                  open={vaultOpen}
-                  flash={flash}
-                  mouthRef={(el) => (mouthRef.current = el)}
-                />
-                {flight && <FlyingKey flight={flight} onArrive={handleKeyArrive} />}
-              </>
-            )}
-
-            <AnimatePresence>{clearing && <CorridorClear key="clear" />}</AnimatePresence>
+              <AnimatePresence>{clearing && <CorridorClear key="clear" />}</AnimatePresence>
+            </div>
           </div>
-        </div>
 
-        {/* The portal's own control, where every game puts it, and it goes
+          {/* The portal's own control, where every game puts it, and it goes
             back ONE step: out of a module to the two doors, and out of the
             two doors to the Library. Kitchen is the tone whose ink (#8A5A2E)
             is already the corridor's woodwork. */}
-        <NavPillButton
-          label={atHome ? "Back to Games" : "Back"}
-          ariaLabel={
-            atHome
-              ? "Back to the game portal"
-              : lesson
-                ? "Back to the door"
-                : "Back to the two doors"
-          }
-          tone="kitchen"
-          surface="strong"
-          pinned
-          onClick={() => {
-            playClickSound();
-            if (atHome) {
-              router.replace(PORTAL_ROUTE);
-              return;
+          <NavPillButton
+            label={atHome ? "Back to Games" : "Back"}
+            ariaLabel={
+              atHome
+                ? "Back to the game portal"
+                : lesson
+                  ? "Back to the door"
+                  : "Back to the two doors"
             }
-            interrupt();
-            setScreen("home");
-          }}
-        />
-      </div>
+            tone="kitchen"
+            surface="strong"
+            pinned
+            onClick={() => {
+              playClickSound();
+              if (atHome) {
+                router.replace(PORTAL_ROUTE);
+                return;
+              }
+              interrupt();
+              setScreen("home");
+            }}
+          />
+        </div>
+      </PaintedArt>
     </GameStage>
   );
 }

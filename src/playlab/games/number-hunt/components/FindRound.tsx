@@ -11,7 +11,7 @@ import { shake } from "@shared/utils/shake";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { RoomWorld } from "@games/number-hunt/components/NhWorlds";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { FIND_ROUNDS, findTargets } from "@games/number-hunt/constants/rounds";
 
 /** Said (after the number) when only one is left to find. */
@@ -82,7 +82,7 @@ export function FindRound({ round, title, onDone, onMiss, onHome, onExitPortal }
     <NgStage
       stageRef={stageRef}
       playClass="nh-play--find"
-      world={<RoomWorld />}
+      world={<TotWorld scene="living" />}
       round={round}
       solved={solved}
       say={say(clipText(targets.length - found.length === 1 ? ONE_MORE : ask))}

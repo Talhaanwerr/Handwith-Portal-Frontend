@@ -8,10 +8,8 @@
  * carried pieces and tray, GroupFace, the title screen and the star card.
  * Number Hunt's own modules are styled in number-hunt.css under `nh-`.
  *
- * The worlds are other games' backdrops reused as they are (see NgWorlds.tsx)
- * — where their rules belong to another game's set, the paint is restated
- * here under `ng-`. Sized in container units of `.ng-root`; portrait at the
- * bottom.
+ * The world is the toddler series' painted room (see NgWorlds.tsx). Sized in
+ * container units of `.ng-root`; portrait at the bottom.
  */
 
 .ng-root {
@@ -49,60 +47,6 @@
   height: 100%;
 }
 
-/* ─── The park (Play Street Pals' park paint, restated) ────────────────── */
-.ng-park {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #6cc3f5 0%, #a6dcfb 45%, #dff4ff 100%);
-}
-.ng-park-sun {
-  position: absolute;
-  top: max(64px, 14cqh);
-  right: 20cqw;
-  width: clamp(38px, 13cqh, 110px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #fff7c2 0 30%, #ffd84d 62%, #ffc22e 100%);
-  box-shadow:
-    0 0 0 clamp(6px, 2cqh, 16px) rgba(255, 226, 110, 0.35),
-    0 0 0 clamp(12px, 4cqh, 34px) rgba(255, 226, 110, 0.18);
-}
-.ng-park-hills {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(46cqh - 2px);
-  height: 22cqh;
-  background:
-    radial-gradient(38% 100% at 18% 100%, #8fd07e 98%, transparent 100%),
-    radial-gradient(44% 86% at 70% 100%, #a3dc8f 98%, transparent 100%),
-    radial-gradient(30% 70% at 100% 100%, #8fd07e 98%, transparent 100%);
-}
-.ng-park-grass {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 46cqh;
-  background:
-    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.07) 0 26px, transparent 26px 60px),
-    linear-gradient(180deg, #74c96b 0%, #5db55a 55%, #4fa54f 100%);
-  box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.22);
-}
-.ng-park-tree {
-  position: absolute;
-  right: -7cqw;
-  bottom: 40cqh;
-  width: 30cqh;
-  height: 42cqh;
-  transform: scaleX(-1);
-}
-.ng-park-tree svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ─── The teacher (Key Quest's; his classes are global, so every rule is
    restated under this game's slot and never written bare) ──────────────── */
 .ng-teacher-slot {
@@ -130,7 +74,6 @@
   height: 100%;
   object-fit: contain;
   object-position: bottom;
-  mix-blend-mode: multiply;
 }
 .ng-teacher-slot .dc-teacher-shadow {
   position: absolute;
@@ -922,26 +865,6 @@
     bottom: 25cqh;
   }
 
-  /* the park: a taller sky, the grass under the board */
-  .ng-park-hills {
-    bottom: calc(52cqh - 2px);
-    height: 12cqh;
-  }
-  .ng-park-grass {
-    height: 52cqh;
-  }
-  .ng-park-tree {
-    right: -12cqw;
-    bottom: 46cqh;
-    width: 22cqh;
-    height: 30cqh;
-  }
-  .ng-park-sun {
-    top: 130px;
-    right: 8cqw;
-    width: 15cqw;
-  }
-
   /* the picnic upright: a deep table top seen from above, the plates two
      at the back and one at the front, big */
   .ng-play--plates {
@@ -988,6 +911,11 @@
   }
   .ng-title {
     font-size: clamp(20px, 8cqw, 40px);
+  }
+  /* a long name shrinks to fit on its one line (a one-module game's wraps
+     instead): `--ng-title-n` is how many letters it has, from NgHome */
+  .ng-home:not(.ng-home--solo) .ng-title {
+    font-size: clamp(15px, min(8cqw, calc(124cqw / var(--ng-title-n, 1))), 40px);
   }
   /* upright: the two cards stacked, wide */
   .ng-modes {

@@ -12,7 +12,7 @@ import {
   type ModuleId,
 } from "@shared/kits/rainbow-words/constants/rounds";
 import { RbwMini } from "@shared/kits/rainbow-words/components/RbwMini";
-import { RbwWorld } from "@shared/kits/rainbow-words/components/RbwWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { makeRound } from "@shared/kits/rainbow-words/components/RbwRounds";
 
 /**
@@ -23,7 +23,7 @@ import { makeRound } from "@shared/kits/rainbow-words/components/RbwRounds";
  * (Continue / Back) follows every word.
  *
  * Kit folder, not a game. Count & Match's shell, guided and `single` (the
- * title and one Play button); the meadow and its rainbow are drawn here.
+ * title and one Play button), on the toddler series' painted park.
  */
 export function makeRainbowWords(id: ModuleId): ComponentType {
   const info = MODULES.filter((m) => m.id === id);
@@ -32,7 +32,8 @@ export function makeRainbowWords(id: ModuleId): ComponentType {
   return function RainbowWordsLesson() {
     const store = useStore();
     return (
-      <div className="apa-game rbw-game">
+      // `tot-wood`: the toddler series' painted look (white boards and cards)
+      <div className="apa-game rbw-game tot-wood">
         <NgShell
           title={titleOf(id)}
           guided
@@ -44,7 +45,7 @@ export function makeRainbowWords(id: ModuleId): ComponentType {
           modules={info}
           rounds={rounds}
           Mini={RbwMini}
-          world={<RbwWorld lesson={id} />}
+          world={<TotWorld scene="park" />}
         />
       </div>
     );

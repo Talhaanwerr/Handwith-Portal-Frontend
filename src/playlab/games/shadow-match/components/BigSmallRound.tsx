@@ -14,7 +14,7 @@ import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { ClassroomWorld } from "@games/shadow-match/components/ShmWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Shadow } from "@games/shadow-match/components/Shadow";
 import { useHandAt } from "@shared/hooks/useHandAt";
 import { SIZE_ROUNDS, sizeAnswer } from "@games/shadow-match/constants/rounds";
@@ -94,7 +94,7 @@ export function BigSmallRound({ round, title, onDone, onMiss, onHome, onExitPort
     <NgStage
       stageRef={stageRef}
       playClass="shm-play--size"
-      world={<ClassroomWorld />}
+      world={<TotWorld scene="living" />}
       round={round}
       solved={solved}
       say={say(right ? `Yes! The ${r.ask} one.` : wrong !== null ? clipText(WRONG) : askText)}

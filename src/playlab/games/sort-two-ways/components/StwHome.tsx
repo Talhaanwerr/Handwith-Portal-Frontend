@@ -8,7 +8,7 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { Teacher } from "@shared/art/Teacher";
-import { Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
 import { MODULES, slotsOf, type ModuleId } from "@games/sort-two-ways/constants/boards";
 
@@ -43,7 +43,7 @@ export function StwHome({
 
   return (
     <div className="stw-screen stw-home">
-      <Playroom roomy />
+      <TotWorld scene="living" />
 
       <div className="stw-teacher-slot stw-teacher-slot--home" aria-hidden="true">
         <Teacher cheer={false} say={clipText("mouse-pick-one")} />

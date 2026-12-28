@@ -11,7 +11,7 @@ Unlike Jigsaw Fun, this game keeps its own data and stylesheet in its folder.
 
 ## 1. What the child does
 
-A quiet art studio (a pinboard of tangram cards, a shelf with a cup of pencils and books, a desk).
+The painted park (`TotWorld scene="park"` from the tot kit) behind every screen.
 The home shows five picture cards, each the finished tangram in the seven classic colours:
 house, fish, cat, arrow, big square (`FIGURES` in `constants/tangram.ts`). The child picks one,
 then "How much help?":
@@ -55,7 +55,6 @@ star card: stars (0–1 misses → 3, 2–4 → 2, more → 1), "Play again", "T
 - `components/TtLevels.tsx` (77) — "How much help?" on the shared `ChoiceScreen`.
 - `components/TangramArt.tsx` (162) — `guideShapes` (one source for board and plates), `FigureSvg`,
   `guideImage` (a guide as a CSS image), `TanPiece`.
-- `components/Studio.tsx` (39) — the studio world (`roomy` adds pinboard and shelf).
 - `components/TangramTownIcon.tsx` (49) — Library card picture.
 - `styles/tangram-town.css` (706) — every `tt-` rule.
 
@@ -103,13 +102,13 @@ today after any change to `FIGURES` and expect `[]`.
 ### 4.4 Component tree
 
 ```
-TangramTownGame → PuzzleShell { prefix: "tt", tone: "ocean", world: <Studio roomy />,
+TangramTownGame → PuzzleShell { prefix: "tt", tone: "ocean", world: <TotWorld scene="park" />,
      title: "Tangram Town", subtitle: "Pick a picture to build", cards: CARDS,
      Levels: TtLevels, Round: TangramRound, finale, starsFor, voice: { welcome: "tangram-welcome" } }
   TtLevels { module, best, onPick, onBack, onExitPortal, gated }
     └─ .tt-pick (CSS vars --tt-guide-easy|medium|hard) > ChoiceScreen + LeavePill
   TangramRound { module, level, onMiss, onSolved, onHome, onExitPortal }
-    └─ usePuzzleBoard(...) → PuzzleStage { prefix: "tt", tone: "ocean", world: <Studio />,
+    └─ usePuzzleBoard(...) → PuzzleStage { prefix: "tt", tone: "ocean", world: <TotWorld scene="park" />,
          board: <FigureSvg fig filled guide svgRef />, tray: .tt-tray of TrayPiece(TanPiece),
          children: board.layers }
 ```
@@ -155,12 +154,11 @@ SFX from the kit; no music. Nothing unrecorded.
 
 `styles/tangram-town.css`, prefix `tt-` (unique). It styles the kit's prefixed classes
 (`tt-root`, `tt-plate`, `tt-dots`, `tt-mat`, `tt-box`, `tt-tpiece`, `tt-home-col`, `tt-cards`,
-`tt-card`, `tt-done-*`, `tt-frame*`) plus its own (`tt-world`, `tt-wall`, `tt-desk`, `tt-pinboard`,
-`tt-shelf`, `tt-figure`, `tt-placed`, `tt-tan`, `tt-tray`, `tt-pick`). Accent from
+`tt-card`, `tt-done-*`, `tt-frame*`) plus its own (`tt-figure`, `tt-placed`, `tt-tan`, `tt-tray`, `tt-pick`). Accent from
 `--tt-accent`. Layout in `cqh`/`cqw`: board (`.tt-mat`) left 3cqw → right 40cqw, box (`.tt-box`) from
 62cqw; tray pieces sized by `--w`/`--h` (board units) × `--tu`. Portrait
-(`@media (orientation: portrait)`, `tangram-town.css:621`): board on top (to 44cqh from the bottom),
-box from 58cqh, pinboard and shelf hidden, level plates as wide rows. Animations: `tt-wave`
+(`@media (orientation: portrait)`, `tangram-town.css:491`): board on top (to 44cqh from the bottom),
+box from 58cqh, level plates as wide rows. Animations: `tt-wave`
 (finale bob), `tt-sweep` (shine on solve). `.jf-cast > .tt-tan` sizes the raining pieces.
 
 ## 9. How to extend

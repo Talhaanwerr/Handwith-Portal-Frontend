@@ -7,7 +7,7 @@ import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
-import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ENTER, Frame, castOf } from "@shared/kits/our-world/components/OwdRounds";
 import { TotIcon, TotPic, makeLessonGame } from "@shared/kits/tot-kit/components/TotKit";
 import {
@@ -103,7 +103,7 @@ function PeekPage(props: RoundProps & { lesson: Lesson }) {
   return (
     <Frame
       page="peek"
-      rp={{ ...props, cls: "tot-play pkb-play", world: <LessonWorld scene={lesson.scene} /> }}
+      rp={{ ...props, cls: "tot-play pkb-play", world: <TotWorld scene={lesson.scene} /> }}
       p={p}
       say={clipText(showing ? WATCH : ASK)}
       hand={hand}
@@ -114,7 +114,9 @@ function PeekPage(props: RoundProps & { lesson: Lesson }) {
         onClick={() => void playClip(sayOf(want))}
         aria-label={`Find the ${want}`}
         initial={{ opacity: 0, scale: 0.7 }}
-        animate={{ opacity: 1, scale: 1 }}
+        // hidden while every cover is up, so it never seems to hide there too
+        // (an inline opacity would beat the is-waiting class)
+        animate={{ opacity: showing ? 0 : 1, scale: 1 }}
         transition={ENTER}
       >
         <TotPic thing={want} />
@@ -167,7 +169,7 @@ export function makePeekABoo(id: ModuleId): ComponentType {
     voice: VOICE,
     Round,
     pics: [lesson.covers[0], lesson.animals[0]],
-    world: <LessonWorld scene={lesson.scene} />,
+    world: <TotWorld scene={lesson.scene} />,
     cls: "pkb-game",
   });
 }

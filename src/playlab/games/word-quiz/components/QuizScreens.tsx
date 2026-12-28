@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { QuizPicture } from "@games/word-quiz/components/QuizArt";
-import { IceScene } from "@games/word-quiz/components/IceScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ScoreDonut } from "@games/word-quiz/components/ScoreDonut";
 import {
   QUESTIONS,
@@ -35,8 +35,7 @@ export function SplashScreen({
   useSayOnEnter(["instr-tap-play"]);
   return (
     <div className="wq-splash">
-      {/* the full ice: igloo, pine, penguin and bear, with snow falling */}
-      <IceScene crowd />
+      <TotWorld scene="camp" />
 
       <NavPillButton
         label="Back to Games"
@@ -51,7 +50,7 @@ export function SplashScreen({
       />
 
       <motion.div
-        className="wq-splash-head"
+        className="wq-splash-head pl-title-card"
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 200, damping: 18 }}
@@ -132,7 +131,7 @@ export function ReviewScreen({ answers, score, onAgain, onExitPortal }: ReviewPr
 
   return (
     <div className="wq-review">
-      <IceScene />
+      <TotWorld scene="camp" />
       <Confetti count={44} />
 
       <NavPillButton

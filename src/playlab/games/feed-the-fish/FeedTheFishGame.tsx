@@ -153,6 +153,7 @@ function Pick({
   useSayOnEnter([WELCOME_CLIP]);
   return (
     <ChoiceScreen
+      keepLook
       title="Feed the Fish"
       subtitle={only ? undefined : "Pick a game!"}
       backdrop={<FtfWorld />}

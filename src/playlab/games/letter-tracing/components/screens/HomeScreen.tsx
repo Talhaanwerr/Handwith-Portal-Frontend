@@ -4,12 +4,10 @@ import { motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
 import { StartOptions } from "@shared/components/ui/StartOptions";
 import { HomeEnvironment } from "@shared/components/animations/HomeEnvironment";
-import { GardenScene } from "@shared/components/animations/GardenScene";
 import { symbolsFor } from "@games/letter-tracing/constants/symbols";
 import { playClip, clipText } from "@shared/audio/voice";
 import { useEffect } from "react";
 import { useGameStore } from "@games/letter-tracing/store/gameStore";
-import { getThemeColors } from "@games/letter-tracing/constants/rewards";
 
 interface HomeScreenProps {
   onContinue: () => void;
@@ -34,7 +32,6 @@ export function HomeScreen({ onContinue, onStartFromA, onSelectLetter, onBack }:
   const allLetters = symbolsFor(module);
   const total = allLetters.length;
   const currentLetter = allLetters[currentProgress.currentLetterIndex] ?? allLetters[0];
-  const [bg1, bg2] = getThemeColors(currentProgress.currentTheme);
 
   // Spoken prompt matches the on-screen "Pick a letter/number" label exactly
   useEffect(() => {
@@ -46,13 +43,10 @@ export function HomeScreen({ onContinue, onStartFromA, onSelectLetter, onBack }:
   }, [module]);
 
   return (
-    <div
-      className="lt-bg-theme relative flex h-full w-full flex-col items-center gap-4 overflow-x-hidden overflow-y-auto"
-      style={cssVars({ "--pl-theme-1": bg1, "--pl-theme-2": bg2 })}
-    >
-      {/* ── The garden (shared — see GardenScene), and its birds and
-          butterflies in the outer bands ── */}
-      <GardenScene />
+    // The painted garden behind the shelf is the game's (LetterTracingGame);
+    // the reward theme's colour tint it used to carry is hidden under it.
+    <div className="relative flex h-full w-full flex-col items-center gap-4 overflow-x-hidden overflow-y-auto">
+      {/* Birds and butterflies in the outer bands, over the painting */}
       <HomeEnvironment />
 
       {/* Back to the main menu */}
@@ -77,9 +71,9 @@ export function HomeScreen({ onContinue, onStartFromA, onSelectLetter, onBack }:
 
       {/* ── Content ──────────────────────────────────────────────────────── */}
       <div className="relative z-10 mt-auto flex w-full flex-col items-center px-6 pt-6">
-        {/* Logo */}
+        {/* Logo — on a white board so the title reads on the painting */}
         <motion.div
-          className="mb-5 flex flex-col items-center gap-2"
+          className="pl-title-card mb-5 gap-2"
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5 }}
@@ -110,7 +104,7 @@ export function HomeScreen({ onContinue, onStartFromA, onSelectLetter, onBack }:
             ))}
           </div>
           <h1 className="font-rounded text-plum text-2xl font-black">Letter Tracing</h1>
-          <p className="font-rounded text-plum/50 text-sm font-semibold">
+          <p className="font-rounded text-plum/70 text-sm font-bold">
             {module === "lowercase"
               ? "Lowercase Letters"
               : module === "numbers"

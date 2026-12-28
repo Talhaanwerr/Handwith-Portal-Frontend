@@ -7,9 +7,8 @@
  * SURFACE is the portal's. Fat coloured tiles with a rim and a lip they press
  * onto, the instruction on a ribbon, the picture on its own plate.
  *
- * The world is the shared ARCTIC theme: sky, aurora, cliff, bergs, snow
- * ground, and on the home screen an igloo with a penguin and a bear. This file
- * places those pieces and owns nothing else about them.
+ * The world is the toddler series' painted camp (`TotWorld`), the same on
+ * every screen.
  *
  * LAYOUT RULE that drives most of the sizes below: the two pinned pills (Back,
  * Back to Games) live in the top corners, so every screen keeps its content
@@ -25,95 +24,6 @@
   inset: 0;
   overflow: hidden;
   container: wq / size;
-}
-
-/* ── The ice ─────────────────────────────────────────────────────────────── */
-
-.wq-ice {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.wq-ice-sky {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.wq-ice-aurora {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  width: 100%;
-  height: 46%;
-  opacity: 0.75;
-}
-.wq-ice-cloud {
-  position: absolute;
-  width: clamp(70px, 18cqw, 230px);
-}
-.wq-ice-cloud--a {
-  left: 6%;
-  top: 9%;
-}
-.wq-ice-cloud--b {
-  right: 8%;
-  top: 17%;
-  opacity: 0.8;
-}
-.wq-ice-cliff {
-  position: absolute;
-  left: 0;
-  bottom: 26%;
-  width: clamp(120px, 30cqw, 420px);
-  opacity: 0.9;
-}
-.wq-ice-berg {
-  position: absolute;
-  bottom: 27%;
-}
-.wq-ice-berg--a {
-  right: 4%;
-  width: clamp(80px, 20cqw, 280px);
-}
-.wq-ice-berg--b {
-  right: 26%;
-  width: clamp(56px, 13cqw, 180px);
-  opacity: 0.85;
-}
-.wq-ice-ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 30%;
-}
-.wq-ice-igloo {
-  position: absolute;
-  left: 4%;
-  bottom: 4%;
-  width: clamp(90px, 21cqw, 300px);
-}
-.wq-ice-pine {
-  position: absolute;
-  right: 20%;
-  bottom: 20%;
-  width: clamp(40px, 9cqw, 120px);
-}
-.wq-ice-penguin {
-  position: absolute;
-  left: 27%;
-  bottom: 3%;
-  width: clamp(44px, 10cqw, 140px);
-}
-.wq-ice-bear {
-  position: absolute;
-  right: 3%;
-  bottom: 3%;
-  width: clamp(80px, 19cqw, 260px);
 }
 
 /* ── The room every screen sits in ───────────────────────────────────────── */
@@ -693,9 +603,8 @@
 }
 
 /* ── Phones and portrait ─────────────────────────────────────────────────
-   The picture goes ON TOP of the words rather than beside them, the ice keeps
-   only its sky and ground so nothing crowds the card, and the review becomes
-   one column with the score above the list. */
+   The picture goes ON TOP of the words rather than beside them, and the
+   review becomes one column with the score above the list. */
 @container wq (orientation: portrait) {
   .wq-body {
     grid-template-columns: minmax(0, 1fr);
@@ -708,19 +617,6 @@
   .wq-option {
     padding: clamp(10px, 2cqmin, 18px) clamp(12px, 2.2cqmin, 20px);
     font-size: clamp(17px, 5cqw, 30px);
-  }
-  .wq-ice-cliff,
-  .wq-ice-berg,
-  .wq-ice-igloo,
-  .wq-ice-pine,
-  .wq-ice-bear,
-  .wq-ice-cloud {
-    display: none;
-  }
-  .wq-ice-penguin {
-    left: auto;
-    right: 4%;
-    width: clamp(40px, 13cqw, 90px);
   }
   .wq-splash-card {
     width: clamp(64px, 24cqw, 120px);
@@ -779,4 +675,29 @@
   height: 100%;
   object-fit: cover;
   border-radius: clamp(12px, 2.4cqmin, 26px);
+}
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ───────────────── */
+/* the home screen's three snow tiles stand on one see-through white board,
+   so the busy camp never mixes with them (the other screens have cards) */
+.tot-wood .wq-splash-row {
+  padding: clamp(10px, 2.4cqmin, 28px) clamp(12px, 3cqmin, 36px);
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+
+/* The title and its line sit on the white title card (.pl-title-card): the
+   white sky lettering takes the ink of its old shadow, and the line
+   sheds its own pill — the card is the pill now. */
+.wq-splash-head .wq-title {
+  color: #245f82;
+  text-shadow: none;
+}
+.wq-splash-head .wq-subtitle {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }

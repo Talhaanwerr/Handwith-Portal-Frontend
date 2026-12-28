@@ -15,7 +15,7 @@ import { clipText, sayAfter, stopVoice } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
 import { useMatchStore, type MatchScreen } from "@games/number-match/store/matchStore";
 import { ROUNDS, TOTAL_ROUNDS, completesPage, pageOf } from "@shared/art/numbers/matchRounds";
-import { Drift } from "@shared/art/numbers/MatchArt";
+import { PaintedArt, TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { RoundBoard } from "@games/number-match/components/RoundBoard";
 import { MatchFinal, MatchHome } from "@games/number-match/components/MatchScreens";
 import { PageTurn, StickerReward } from "@games/number-match/components/StickerBook";
@@ -170,91 +170,94 @@ export function NumberMatchGame() {
 
   return (
     <GameStage>
-      <div className="nm-root">
-        <div className="nm-canvas">
-          {/* Everything lives inside the stage, because a container query
+      {/* `tot-wood` + painted pictures: the toddler series' look */}
+      <PaintedArt value={true}>
+        <div className="nm-root tot-wood">
+          <div className="nm-canvas">
+            {/* Everything lives inside the stage, because a container query
               cannot style the container it is asking about — and the stage is
               where the design unit is declared, so the question and the answer
               are about the same box. */}
-          <div className="nm-stage">
-            {/* the sky drifts behind every screen, so it never restarts when
-                one screen replaces another */}
-            <Drift />
+            <div className="nm-stage">
+              {/* the painted party room behind every screen, so it never
+                restarts when one screen replaces another */}
+              <TotWorld scene="party" />
 
-            <AnimatePresence initial={false}>
-              {screen === "home" && (
-                <motion.div key="home" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
-                  <MatchHome
-                    done={done}
-                    onStart={() => gate(open)}
-                    onRestart={() =>
-                      gate(() => {
+              <AnimatePresence initial={false}>
+                {screen === "home" && (
+                  <motion.div key="home" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
+                    <MatchHome
+                      done={done}
+                      onStart={() => gate(open)}
+                      onRestart={() =>
+                        gate(() => {
+                          interrupt();
+                          restart();
+                        })
+                      }
+                    />
+                  </motion.div>
+                )}
+
+                {playing && (
+                  <motion.div key="play" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
+                    {/* the cards slide round to round inside the screen; the two
+                      friends below stay where they are while they do */}
+                    <AnimatePresence mode="sync" initial={false}>
+                      <motion.div key={done} className="nm-slide" {...SLIDE}>
+                        <RoundBoard
+                          round={round}
+                          index={done}
+                          locked={cheer || reward || turning}
+                          onSolved={handleSolved}
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+                  </motion.div>
+                )}
+
+                {screen === "final" && (
+                  <motion.div key="final" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
+                    <MatchFinal
+                      onAgain={() => {
                         interrupt();
                         restart();
-                      })
-                    }
-                  />
-                </motion.div>
-              )}
+                      }}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-              {playing && (
-                <motion.div key="play" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
-                  {/* the cards slide round to round inside the screen; the two
-                      friends below stay where they are while they do */}
-                  <AnimatePresence mode="sync" initial={false}>
-                    <motion.div key={done} className="nm-slide" {...SLIDE}>
-                      <RoundBoard
-                        round={round}
-                        index={done}
-                        locked={cheer || reward || turning}
-                        onSolved={handleSolved}
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </motion.div>
-              )}
+              {playing && <Pal cheer={cheer} say={say} />}
 
-              {screen === "final" && (
-                <motion.div key="final" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
-                  <MatchFinal
-                    onAgain={() => {
-                      interrupt();
-                      restart();
-                    }}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {playing && <Pal cheer={cheer} say={say} />}
-
-            <AnimatePresence>
-              {reward && <StickerReward key="reward" index={done} />}
-              {turning && <PageTurn key="turn" page={pageOf(done)} />}
-            </AnimatePresence>
+              <AnimatePresence>
+                {reward && <StickerReward key="reward" index={done} />}
+                {turning && <PageTurn key="turn" page={pageOf(done)} />}
+              </AnimatePresence>
+            </div>
           </div>
-        </div>
 
-        {/* The portal's own control, where every game puts it. It goes back
+          {/* The portal's own control, where every game puts it. It goes back
             ONE step: out of the cards to the start screen, and out of the
             start screen to the Library. */}
-        <NavPillButton
-          label={atHome ? "Back to Games" : "Back"}
-          ariaLabel={atHome ? "Back to the game portal" : "Back to the start screen"}
-          tone="plum"
-          surface="strong"
-          pinned
-          onClick={() => {
-            playClickSound();
-            if (atHome) {
-              router.replace(PORTAL_ROUTE);
-              return;
-            }
-            interrupt();
-            setScreen("home");
-          }}
-        />
-      </div>
+          <NavPillButton
+            label={atHome ? "Back to Games" : "Back"}
+            ariaLabel={atHome ? "Back to the game portal" : "Back to the start screen"}
+            tone="plum"
+            surface="strong"
+            pinned
+            onClick={() => {
+              playClickSound();
+              if (atHome) {
+                router.replace(PORTAL_ROUTE);
+                return;
+              }
+              interrupt();
+              setScreen("home");
+            }}
+          />
+        </div>
+      </PaintedArt>
     </GameStage>
   );
 }

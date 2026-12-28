@@ -4,6 +4,7 @@ import { AlphabetFinale } from "@shared/components/game/AlphabetFinale";
 import { PencilPal } from "@games/letter-hunt/components/PennyArt";
 import { useHuntStore } from "@games/letter-hunt/store/huntStore";
 import { clipText } from "@shared/audio/voice";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const LOWER = "abcdefghijklmnopqrstuvwxyz".split("");
@@ -36,6 +37,7 @@ export function HuntComplete({ onExitPortal }: HuntCompleteProps) {
           : "You hunted down every uppercase letter!"
       }
       clipId="cheer-amazing"
+      backdrop={<TotWorld scene="park" />}
       mascot={
         <div className="hunt-finale-mascot">
           <PencilPal />

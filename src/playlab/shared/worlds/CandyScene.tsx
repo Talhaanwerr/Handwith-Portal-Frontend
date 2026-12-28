@@ -2,27 +2,7 @@
 
 import { motion } from "framer-motion";
 
-import { CandyWorld, type WorldVariant } from "@shared/worlds/candy-world/CandyWorld";
-import { CandyDefs, F, Spec, Shade } from "@shared/art/candy/CandyDefs";
-
-/**
- * CandyScene - the backdrop every Letter Treats screen mounts.
- *
- * Kept as the single entry point the screens already import; the actual
- * environment (sky atmosphere, clouds, castle, hills, path, trees, sweets)
- * lives in ./candy-world so the layers can be tuned without touching any
- * screen. The wrapper sits at z-0, is pointer-events-none and aria-hidden,
- * so nothing in it can intercept a tap or be read out by a screen reader.
- */
-export function CandyScene({ variant = "full" }: { variant?: WorldVariant }) {
-  return (
-    <div className="lt-candy-scene pointer-events-none absolute inset-0" aria-hidden="true">
-      {/* the shared gradients/patterns every SVG on the screen references */}
-      <CandyDefs />
-      <CandyWorld variant={variant} />
-    </div>
-  );
-}
+import { F, Spec, Shade } from "@shared/art/candy/CandyDefs";
 
 /**
  * Bee - the guide. One component, three poses, used on every screen so the
@@ -32,6 +12,9 @@ export function CandyScene({ variant = "full" }: { variant?: WorldVariant }) {
  * brief asked for short, soft, purposeful and predictable, and a mascot that
  * wanders continuously is exactly the peripheral motion that pulls a young
  * child's eye off the task. Bee holds position and lets the letter lead.
+ *
+ * Bee is painted with CandyDefs' gradients, so the game root must mount
+ * <CandyDefs /> once.
  */
 export function Bee({
   mood = "idle",

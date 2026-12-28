@@ -17,7 +17,7 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 
 /**
  * THE MISSING SOCK CASE — matching pairs and the odd one out, as a gentle
- * detective story. Two modules of four rounds in Jigsaw Fun's playroom, with
+ * detective story. Two modules of four rounds in the painted living room, with
  * a washing line and a laundry basket: Find the Pair (drag the matching sock
  * onto the empty peg) and The Odd Sock (tap the sock with no partner; the
  * magnifying glass solves the case and the pairs are counted). Shell, chrome,
@@ -29,19 +29,22 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
 export function SockCaseGame() {
   const store = useSockCaseStore();
   return (
-    <NgShell
-      title="The Missing Sock Case"
-      guided
-      voice={VOICE}
-      store={store}
-      modules={MODULES}
-      rounds={ROUNDS}
-      Mini={ModuleMini}
-      world={
-        <div className="skc-world" aria-hidden="true">
-          <PlayroomWorld roomy />
-        </div>
-      }
-    />
+    // `tot-wood`: the toddler series' painted look (white boards and cards)
+    <div className="skc-game tot-wood">
+      <NgShell
+        title="The Missing Sock Case"
+        guided
+        voice={VOICE}
+        store={store}
+        modules={MODULES}
+        rounds={ROUNDS}
+        Mini={ModuleMini}
+        world={
+          <div className="skc-world" aria-hidden="true">
+            <PlayroomWorld />
+          </div>
+        }
+      />
+    </div>
   );
 }

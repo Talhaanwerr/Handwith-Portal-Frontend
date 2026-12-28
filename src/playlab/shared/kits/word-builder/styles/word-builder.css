@@ -246,3 +246,14 @@
     gap: 4cqh;
   }
 }
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* the word's slots and its letters sit on one see-through white board, so
+   the busy garage never mixes with them */
+.tot-wood .wbd-side {
+  padding: 3cqh 3cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}

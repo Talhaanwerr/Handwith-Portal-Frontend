@@ -1,44 +1,134 @@
 "use client";
 
-import type { ComponentType } from "react";
-import { CandyDefs } from "@shared/art/candy/CandyDefs";
+import { useCallback, type ComponentType } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { GameStage } from "@shared/components/game/GameStage";
+import { useGameSession } from "@shared/hooks/useGameSession";
+import { SCREEN_TRANSITION } from "@shared/constants/transitions";
+import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { useGameLesson } from "@shared/lesson/GameLesson";
+import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
+import type { ModuleScreen } from "@shared/kits/ng/store/createModuleStore";
+import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useNumberGroupsStore } from "@games/number-groups/store/numberGroupsStore";
-import { MODULES, VOICE, type ModuleId } from "@games/number-groups/constants/rounds";
-import { NgShell } from "@shared/kits/ng/components/NgShell";
-import { PlayroomWorld } from "@shared/worlds/NgWorlds";
-import { ModuleMini } from "@games/number-groups/components/NgMinis";
+import { MODULES, MODULE_IDS, VOICE, type ModuleId } from "@games/number-groups/constants/rounds";
 import { PlatesRound } from "@games/number-groups/components/PlatesRound";
 import { CardsRound } from "@games/number-groups/components/CardsRound";
-import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { CmDone, CmHome } from "@games/number-groups/components/CmScreens";
+import { CmWorld } from "@games/number-groups/components/CmWorld";
+
+const TITLE = "Count & Match";
 
 const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
   plates: PlatesRound,
   cards: CardsRound,
 };
 
+/** GAME_DEV: no `mode="wait"` on the screen router; the leaving screen takes no taps. */
+
+function toBucket(screen: ModuleScreen): "menu" | "play" {
+  return screen === "home" ? "menu" : "play";
+}
+
 /**
  * COUNT & MATCH (game id `number-groups`) — a number and the quantity it
  * names, 1 to 5, with real things to count. Two modules, each ONE mechanic
- * for four rounds: Count the Plates (tap the plate with that many) and
+ * for four rounds: Count the Plates (tap a plate and count its fruit) and
  * Number Cards (drag each numeral to the card with that many).
  *
- * The shell, the chrome, the celebrations and the drag are shared with
- * Number Hunt, which imports them from this folder.
+ * Painted art (`CmArt`, WebP in `public/games/number-groups/`) on one
+ * meadow (`CmWorld`), with the Wood UI kit for every control
+ * (`@shared/kits/wood-ui`, wrapped in `CmKit`). It runs on the shared
+ * module store, round data checks, drag (`useMatchDrag`), session and lesson
+ * plumbing — the same flow as the `NgShell` games: title screen → four
+ * rounds of one module → the finish.
  */
 export function NumberGroupsGame() {
-  const store = useNumberGroupsStore();
+  const router = useRouter();
+  /** Opened as ONE LESSON (one module): the game is that module alone — its
+   *  own name on the ribbon and one Play button. */
+  const lessonKey = useGameLesson();
+  const lessonModule = MODULES.find((m) => m.id === lessonKey);
+  const lessonId: ModuleId | undefined = MODULE_IDS.find((id) => id === lessonKey);
+  const modules = lessonModule ? [lessonModule] : MODULES;
+  const title = lessonModule?.name ?? TITLE;
+
+  const { screen, module, round, misses, best } = useNumberGroupsStore();
+  const { setScreen, toHome, start, advance, miss, restart, record } = useNumberGroupsStore();
+
+  const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
+
+  const handlePop = useCallback(
+    (bucket: string) => {
+      // in a lesson, only ever this lesson's own module (the store may still
+      // hold another lesson of the same game)
+      const mine = !lessonId || module === lessonId;
+      if (bucket === "play" && module && mine)
+        setScreen(round >= ROUND_COUNT ? "complete" : "play");
+      else setScreen("home");
+    },
+    [setScreen, module, round, lessonId]
+  );
+
+  useGameSession({
+    screen,
+    step: toBucket(screen),
+    onHistoryPop: handlePop,
+    onEnter: () => toHome(),
+    silentScreen: "home",
+  });
+
+  const Round = module ? ROUNDS[module] : null;
+  const info = modules.find((m) => m.id === module);
+  const solo = modules.length === 1;
+
   return (
-    <NgShell
-      title="Count & Match"
-      voice={VOICE}
-      store={store}
-      modules={MODULES}
-      rounds={ROUNDS}
-      Mini={ModuleMini}
-      world={<PlayroomWorld roomy />}
-    >
-      {/* Letter Treats' fruit gradients, mounted once for the picnic */}
-      <CandyDefs />
-    </NgShell>
+    <GameStage>
+      <CmWorld table={screen === "play"}>
+        <AnimatePresence>
+          {screen === "home" && (
+            <motion.div key="home" className="cm-layer" {...SCREEN_TRANSITION}>
+              <CmHome
+                title={title}
+                welcomeClip={VOICE.welcome}
+                modules={modules}
+                best={best}
+                solo={solo}
+                onPick={start}
+                onExitPortal={exitPortal}
+              />
+            </motion.div>
+          )}
+          {screen === "play" && Round && round < ROUND_COUNT && (
+            <motion.div key={`${module}-${round}`} className="cm-layer" {...SCREEN_TRANSITION}>
+              <Round
+                round={round}
+                title={title}
+                onDone={advance}
+                onMiss={miss}
+                onHome={toHome}
+                onExitPortal={exitPortal}
+              />
+            </motion.div>
+          )}
+          {screen === "complete" && info && (
+            <motion.div key="complete" className="cm-layer" {...SCREEN_TRANSITION}>
+              <CmDone
+                info={info}
+                cheerSeed={modules.indexOf(info) + misses + 2}
+                doneClip={VOICE.done}
+                misses={misses}
+                solo={solo}
+                onPlayAgain={restart}
+                onChoose={toHome}
+                onExitPortal={exitPortal}
+                onRecord={record}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </CmWorld>
+    </GameStage>
   );
 }

@@ -29,7 +29,8 @@ export type Difficulty = "easy" | "medium" | "hard";
 /** The colour a run's number bubbles wear. */
 export type Tone = "blue" | "purple" | "cyan" | "white";
 
-/** The backdrop a level is set in — painted in the stylesheet. */
+/** The backdrop a level is set in — a toddler-series painting (see the game's
+ *  `PAINTED`). */
 export type Scene = "leaf" | "meadow" | "shelf" | "sky";
 
 /** What the child is counting. `ant` is drawn by Numbers 1 – 5's `Thing`;
@@ -99,7 +100,7 @@ const EASY: readonly Level[] = [
     theme: "ant",
     tone: "blue",
     count: 3,
-    choices: [3, 1],
+    choices: [1, 3],
     panel: "right",
     teacher: true,
   },
@@ -138,7 +139,7 @@ const EASY: readonly Level[] = [
     start: 1,
     length: 3,
     missing: 3,
-    choices: [3, 1],
+    choices: [1, 3],
     choicesAt: "top-left",
   },
   {
@@ -149,7 +150,7 @@ const EASY: readonly Level[] = [
     theme: "cake",
     tone: "white",
     count: 4,
-    choices: [4, 2],
+    choices: [2, 4],
     panel: "right",
   },
   {
@@ -180,7 +181,7 @@ const MEDIUM: readonly Level[] = [
     start: 1,
     length: 5,
     missing: 4,
-    choices: [4, 5, 3],
+    choices: [5, 4, 3],
     choicesAt: "top-left",
   },
   {
@@ -191,7 +192,7 @@ const MEDIUM: readonly Level[] = [
     theme: "star",
     tone: "white",
     count: 7,
-    choices: [7, 9, 5],
+    choices: [9, 5, 7],
     panel: "right",
     teacher: true,
   },
@@ -217,7 +218,7 @@ const MEDIUM: readonly Level[] = [
     theme: "ant",
     tone: "blue",
     count: 10,
-    choices: [10, 8, 6],
+    choices: [8, 6, 10],
     panel: "right",
     teacher: true,
   },
@@ -231,7 +232,7 @@ const MEDIUM: readonly Level[] = [
     start: 6,
     length: 5,
     missing: 10,
-    choices: [10, 9, 8],
+    choices: [9, 10, 8],
     choicesAt: "bottom-right",
   },
   {
@@ -262,7 +263,7 @@ const HARD: readonly Level[] = [
     length: 5,
     step: 10,
     missing: 30,
-    choices: [30, 40, 20, 50],
+    choices: [40, 20, 30, 50],
     choicesAt: "top-left",
   },
   {
@@ -273,7 +274,7 @@ const HARD: readonly Level[] = [
     theme: "star",
     tone: "white",
     count: 20,
-    choices: [20, 30, 10, 40],
+    choices: [30, 20, 10, 40],
     panel: "right",
     teacher: true,
   },
@@ -288,7 +289,7 @@ const HARD: readonly Level[] = [
     length: 4,
     step: 5,
     missing: 35,
-    choices: [35, 30, 40, 45],
+    choices: [30, 40, 45, 35],
     choicesAt: "bottom-right",
   },
   {
@@ -314,7 +315,7 @@ const HARD: readonly Level[] = [
     length: 5,
     step: 5,
     missing: 45,
-    choices: [45, 40, 50, 35],
+    choices: [40, 45, 50, 35],
     choicesAt: "bottom-right",
   },
   {
@@ -325,8 +326,7 @@ const HARD: readonly Level[] = [
     theme: "ball",
     tone: "white",
     count: 10,
-    decoy: { theme: "acorn", count: 2 },
-    choices: [10, 20, 30, 40],
+    choices: [20, 30, 40, 10],
     panel: "left",
     teacher: true,
   },

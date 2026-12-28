@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { Confetti } from "@shared/components/game/Confetti";
-import { SiteScene } from "@shared/worlds/SiteScene";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
@@ -22,7 +22,7 @@ export function SplashScreen({
   useSayOnEnter(["instr-tap-play"]);
   return (
     <div className="cv-splash ct-world">
-      <SiteScene calm />
+      <TotWorld scene="site" />
 
       <NavPillButton
         label="Back to Games"
@@ -37,7 +37,7 @@ export function SplashScreen({
       />
 
       <motion.div
-        className="cv-splash-head"
+        className="cv-splash-head pl-title-card"
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
@@ -90,7 +90,7 @@ export function ModuleScreen({
   useSayOnEnter(["instr-site-pick-vowel"]);
   return (
     <div className="cv-pick ct-world">
-      <SiteScene calm />
+      <TotWorld scene="site" />
       <ChoiceScreen<string>
         title="Which sound?"
         subtitle="Every sound has its own set of words"
@@ -168,7 +168,7 @@ export function AllDone({
   useSayOnEnter(["instr-site-built"]);
   return (
     <div className="cv-done ct-world">
-      <SiteScene cheer calm />
+      <TotWorld scene="site" />
 
       <Confetti count={54} />
 
@@ -178,7 +178,7 @@ export function AllDone({
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 220, damping: 18 }}
       >
-        <h2 className="cv-modal-title font-rounded font-black">The house is built!</h2>
+        <h2 className="cv-modal-title font-rounded font-black">The site is built!</h2>
         <p className="cv-modal-line font-rounded font-bold">{totalStars} stars earned</p>
         <div className="cv-done-buttons">
           <button

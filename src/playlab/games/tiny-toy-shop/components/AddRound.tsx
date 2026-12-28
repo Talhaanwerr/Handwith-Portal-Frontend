@@ -13,7 +13,8 @@ import { shake } from "@shared/utils/shake";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { Basket, ShopCustomer, StreetBackdrop, ToyRow } from "@shared/art/ShopParts";
+import { Basket, ShopCustomer, ToyRow } from "@shared/art/ShopParts";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { useAddLevel } from "@games/tiny-toy-shop/store/addLevelStore";
 import {
   ADD_LEVELS,
@@ -128,7 +129,7 @@ function AddRoundOf({
     <NgStage
       stageRef={stageRef}
       playClass="tys-play"
-      world={<StreetBackdrop />}
+      world={<TotWorld scene="street" />}
       round={round}
       solved={solved}
       say={say(askText)}

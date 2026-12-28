@@ -1,8 +1,7 @@
 "use client";
 
 /**
- * The props of Space ABC's celebration — a little rocket and a star — in the
- * scene's own palette (see SpaceScene).
+ * The props of Space ABC's celebration — a little rocket and a star.
  */
 
 /** A small rocket, nose UP at rest; the celebration turns it to face the way

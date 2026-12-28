@@ -13,10 +13,9 @@ import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { slideBack } from "@shared/utils/slideBack";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
 import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
-import { RymWorld } from "@shared/worlds/RymWorld";
 import { RrkWorld } from "@shared/worlds/RrkWorld";
 import { RyhWorld } from "@shared/worlds/RyhWorld";
-import { RynWorld } from "@shared/worlds/RynWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import {
   ASKED,
   FREE,
@@ -39,7 +38,7 @@ const ENTER = { type: "spring", stiffness: 240, damping: 17 } as const;
 export function StkWorld({ id }: { id: ModuleId }): ReactNode {
   switch (id) {
     case "garden":
-      return <RymWorld />;
+      return <TotWorld scene="garden" />;
     case "space":
       return <RrkWorld />;
     case "farm":
@@ -49,7 +48,7 @@ export function StkWorld({ id }: { id: ModuleId }): ReactNode {
     case "street":
       return <RyhWorld />;
     default:
-      return <RynWorld />;
+      return <TotWorld scene="party" />;
   }
 }
 

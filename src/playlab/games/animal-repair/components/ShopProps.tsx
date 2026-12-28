@@ -3,8 +3,7 @@
 import { memo } from "react";
 
 /**
- * THE REPAIR SHOP'S FURNITURE, in front of Number Hunt's playroom (Berry's
- * room from Color & Shape Friends, reused as it is — see NhWorlds):
+ * THE REPAIR SHOP'S FURNITURE, in front of the painted farmyard:
  *
  *   • the workbench — Play Street Pals' wooden dining table (restated in
  *     ng.css (shared/kits/ng) as `.ng-table`), given a drawer apron so it reads as

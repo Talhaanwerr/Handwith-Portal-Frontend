@@ -2,10 +2,10 @@
  * Sort Two Ways — class prefix `stw-` (grepped clear across src/playlab;
  * every game's CSS loads on every play page, so nothing here is bare).
  *
- * The scene is Jigsaw Fun's playroom, reused as is (its `jf-world` rules are
- * global). On it: a checked board holding two grey trays stacked top and
- * bottom, and beside it the teacher's bubble over the bank of four white
- * round buttons and the teacher himself. Sized in container units of
+ * The scene is the tot kit's painted living room (`TotWorld`). On it: a
+ * checked board holding two grey trays stacked top and bottom, and beside it
+ * the teacher's bubble over the bank of four white round buttons and the
+ * teacher himself. Sized in container units of
  * `.stw-root`; portrait at the bottom.
  */
 
@@ -332,6 +332,14 @@
   display: grid;
   grid-template-columns: repeat(2, var(--btn));
   gap: calc(var(--slot) * 0.16);
+}
+/* on a see-through white card, so the buttons never mix with the painting */
+.tot-wood .stw-bank {
+  padding: calc(var(--slot) * 0.16);
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
 .stw-source {
   position: relative;

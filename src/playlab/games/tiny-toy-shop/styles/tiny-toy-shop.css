@@ -1,18 +1,9 @@
 /**
  * Tiny Toy Shop — class prefix `tys-`. The stage chrome (teacher, star trail,
- * pills, crosses, minis) is Count & Match's (`ng-`); the street is Sesame
- * Street's (`sa-`). Here: the shop — customer, shelf, counter, basket, number
+ * pills, crosses, minis) is Count & Match's (`ng-`); the world is the toddler
+ * series' painted station (`TotWorld`). Here: the shop — customer, shelf, counter, basket, number
  * buttons. Sized in container units of the shared `.ng-root`.
  */
-
-/* ─── The street ───────────────────────────────────────────────────────── */
-.tys-world {
-  position: absolute;
-  inset: 0;
-}
-.tys-world.sa-root {
-  height: 100%;
-}
 
 /* ─── The board ────────────────────────────────────────────────────────── */
 .tys-play {
@@ -350,7 +341,7 @@
   }
 }
 
-/* A plain backdrop and no teacher. */
+/* No teacher. */
 .tys-game {
   position: relative;
   width: 100%;
@@ -361,17 +352,6 @@
 }
 .tys-game .ng-main {
   left: 3cqw;
-}
-.tys-plain {
-  background: linear-gradient(#fff6dc, #ffe9bd);
-}
-.tys-plain-floor {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 22%;
-  background: linear-gradient(#f3cf93, #e9b96f);
 }
 
 /* With no teacher on the left, the title and cards use the whole width. */

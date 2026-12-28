@@ -15,7 +15,7 @@ import { TrayPiece } from "@shared/kits/puzzles/components/PuzzleStage";
 import { BURST_MS, PieceBurst } from "@shared/kits/puzzles/components/Cheer";
 import { GLIDE_MS, GlideIn, IdleHand } from "@shared/kits/puzzles/components/PieceMotion";
 import { centreIn, fromMat, measureMat, toMat, type MatFit } from "@shared/kits/puzzles/utils/mat";
-import { FrpWorld } from "@shared/kits/fruit-puzzles/components/FrpWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { FruitBoard, FruitPieceSvg } from "@shared/kits/fruit-puzzles/components/FruitArt";
 import {
   PUT_CLIP,
@@ -29,7 +29,7 @@ import {
   type ModuleId,
 } from "@shared/kits/fruit-puzzles/constants/rounds";
 
-const WORLD = <FrpWorld />;
+const WORLD = <TotWorld scene="park" />;
 /** Nothing in the drag engine's target map: where a piece goes is worked out
  *  from the plate's own units (`snapsIn`), not from elements. */
 const NO_TARGETS = new Map<string, HTMLElement>();

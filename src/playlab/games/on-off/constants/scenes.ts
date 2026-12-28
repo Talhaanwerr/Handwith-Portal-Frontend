@@ -28,8 +28,9 @@
  * baseline is the bottom edge, lifted by half of any height the stage has
  * beyond the design's (100u landscape, 217u portrait) — a 4:3 tablet or a
  * very tall phone gets the scene in the middle, not sunk to the bottom with
- * bare wall above it. Each scene also says where ITS floor line is, and the
- * world's floor is drawn to that line, so furniture always stands on it.
+ * bare wall above it. Each scene also says where ITS floor line is (at or
+ * below the top of the painted floor), and the checks keep furniture and OFF
+ * spots below it, so they always stand on the floor.
  *
  * `checkScenes()` proves the data fair: the round order keeps the mix rules,
  * and at the real screen sizes every ON spot lies on its surface's top,

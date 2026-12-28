@@ -94,7 +94,8 @@ export function BlendReadGame() {
 
   return (
     <GameStage>
-      <div className="br-root">
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="br-root tot-wood">
         <AnimatePresence initial={false}>
           {screen === "splash" && (
             <motion.div key="splash" className="br-screen-wrap" {...SCREEN_TRANSITION}>

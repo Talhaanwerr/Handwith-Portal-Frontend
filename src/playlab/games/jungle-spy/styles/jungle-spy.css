@@ -10,9 +10,6 @@
 
 /* ── Splash ── */
 
-.jsp-sun {
-  width: clamp(48px, 8vw, 90px);
-}
 .jsp-mascot-lg {
   width: clamp(52px, 9vmin, 84px);
 }
@@ -439,7 +436,7 @@
   background: rgba(232, 248, 238, 0.92);
 }
 /** The garden the celebration is set in — sky above, meadow below, with the
- *  shared GardenScene and HomeEnvironment drawn over it, and a light veil on
+ *  painted garden (`TotWorld`) and HomeEnvironment over it, and a light veil on
  *  top so the door, the animal and the words stay the subject. Bottom of
  *  the stack; everything else in the overlay is positioned above it. */
 .jsp-win-garden {
@@ -466,12 +463,6 @@
 }
 
 /** The hanging vine on the splash's canopy. */
-.jsp-vine {
-  left: 30%;
-  top: -2%;
-  width: clamp(20px, 3vw, 36px);
-}
-
 /* ── Finale ── */
 
 .jsp-finale-heading {
@@ -479,4 +470,20 @@
 }
 .jsp-finale-mascot {
   width: clamp(88px, 20vmin, 150px);
+}
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ── */
+.jsp-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/* the letter tiles stand on one see-through white board, so the busy park
+   never mixes with them */
+.tot-wood .jsp-letter-grid {
+  padding: clamp(10px, 2.4vmin, 22px);
+  border: var(--tw-board-rim);
+  border-radius: clamp(18px, 4vmin, 36px);
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

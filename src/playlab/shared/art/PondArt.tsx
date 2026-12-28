@@ -1,44 +1,13 @@
 "use client";
 
-import { FloatingClouds } from "@shared/components/animations/FloatingClouds";
 import { cssVars } from "@shared/styles/cssVars";
 import { Picture } from "@shared/art/PictureArt";
 import { DICE } from "@shared/art/pond-numbers/rounds";
 
 /**
- * The world: a sunny pond. Sky, hills, a grassy bank, the water, reeds and
- * lily pads, and a wooden dock along the bottom where the number tiles sit.
- * Pure paint — nothing here takes a tap.
+ * Pond Numbers' pieces: the lily pad, the frog, and the Quick Look card's
+ * dot face and back. The pond itself is now a painted picture.
  */
-export function Pond() {
-  return (
-    <div className="pn-world" aria-hidden="true">
-      <div className="pn-sky" />
-      <span className="pn-sun" />
-      <FloatingClouds />
-      <span className="pn-hill pn-hill--far" />
-      <span className="pn-hill pn-hill--near" />
-      <div className="pn-bank" />
-      <div className="pn-pond">
-        <span className="pn-ripple pn-ripple--a" />
-        <span className="pn-ripple pn-ripple--b" />
-      </div>
-      <span className="pn-pad-decor pn-pad-decor--a">
-        <LilyPad flower />
-      </span>
-      <span className="pn-pad-decor pn-pad-decor--b">
-        <LilyPad />
-      </span>
-      <span className="pn-reeds pn-reeds--l">
-        <Reeds />
-      </span>
-      <span className="pn-reeds pn-reeds--r">
-        <Reeds />
-      </span>
-      <div className="pn-dock" />
-    </div>
-  );
-}
 
 /** A lily pad with its notch, optionally with a pink flower on it. */
 export function LilyPad({ flower = false }: { flower?: boolean }) {
@@ -60,22 +29,6 @@ export function LilyPad({ flower = false }: { flower?: boolean }) {
           <circle cx="38" cy="21" r="4" fill="#FFD93D" />
         </g>
       )}
-    </svg>
-  );
-}
-
-/** A clump of reeds and bulrushes for the pond's edges. */
-function Reeds() {
-  return (
-    <svg viewBox="0 0 60 100" className="pn-svg" preserveAspectRatio="xMidYMax meet">
-      <g stroke="#3E8E3F" strokeWidth="3.4" strokeLinecap="round" fill="none">
-        <path d="M14 100 Q12 60 18 30" />
-        <path d="M28 100 Q30 55 26 14" />
-        <path d="M42 100 Q44 70 50 40" />
-        <path d="M22 100 Q8 80 4 58" />
-      </g>
-      <rect x="21" y="10" width="9" height="24" rx="4.5" fill="#8A5A2E" />
-      <rect x="46" y="34" width="8" height="20" rx="4" fill="#8A5A2E" />
     </svg>
   );
 }

@@ -6,8 +6,8 @@
 
 ## 1. What the child does
 
-The child is in a playroom (Jigsaw Fun's `Playroom`, from the puzzles kit) with the shared
-teacher. A checked board holds two grey trays, one above the other. Each tray opens with one
+The child is in a painted living room (`TotWorld scene="living"`, from the tot kit) with the
+shared teacher. A checked board holds two grey trays, one above the other. Each tray opens with one
 worked example and a black silhouette for each thing still to come. Beside the board: the
 teacher's speech bubble ("Let's sort them by colour!"), a 2 × 2 bank of four white round
 buttons with the loose things, and the teacher. The child drags each thing into its tray.
@@ -141,17 +141,17 @@ was run from an outside harness when the boards were written, and today it must 
 
 ```
 SortTwoWaysGame
-└─ GameStage > .stw-root (container "stw") > CandyDefs, AnimatePresence
+└─ GameStage > .stw-root.tot-wood (container "stw") > CandyDefs, AnimatePresence
    ├─ StwHome {best, only?, onPick, onExitPortal}
-   │    Playroom roomy, Teacher ("Pick one!"), title plate, one .stw-mode card per module
+   │    TotWorld living, Teacher ("Pick one!"), title plate, one .stw-mode card per module
    │    (mini trays via slotsOf + ThingArt, StarRow best), NavPillButton "Back to Games"
    ├─ SortRound {module, board, onAdvance, onMiss, onHome, onExitPortal}
-   │    Playroom, .stw-trail (4 stars), .stw-board (2 .stw-tray → .stw-slot → ThingArt / ThingArt shadow),
+   │    TotWorld living, .stw-trail (4 stars), .stw-board (2 .stw-tray → .stw-slot → ThingArt / ThingArt shadow),
    │    .stw-side (bubble with clipText, .stw-bank → BankButton ×4, Teacher),
    │    GlideThing per glide, PieceBurst per burst, drag ghost, TeachingHand,
    │    RoundCheer (phase "set"), FigureBreak + Teacher (phase "break"), NavPillButton "Back", .stw-leave
    └─ StwComplete {module, misses, onPlayAgain, onChoose?, onExitPortal, onRecord}
-        Playroom roomy, FinaleRain, Teacher (cheer), card: title, both sorts of set B as mini trays, StarRow, buttons
+        TotWorld living, FinaleRain, Teacher (cheer), card: title, both sorts of set B as mini trays, StarRow, buttons
 ```
 
 `ThingArt { thing, shadow? }` picks the drawing: `ShapeGlyph` with `SHAPE_HUE[colour]`;
@@ -162,8 +162,7 @@ SortTwoWaysGame
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`,
   `useHowToPlay().gate` (called in `StwHome`, not the root).
-- Puzzles kit pieces (see `../../../shared/kits/puzzles/game-dev/README.md`): `Playroom` from
-  `kits/puzzles/components/JfStage`, `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`
+- Puzzles kit pieces (see `../../../shared/kits/puzzles/game-dev/README.md`): `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`
   from `kits/puzzles/components/Cheer`, and `starsFor` from `kits/puzzles/constants/jigsaw`
   (re-exported by `boards.ts:436`).
 - `Teacher` (`@shared/art/Teacher`), `FigureBreak`, `TeachingHand`, `NavPillButton` (tone `kitchen`), `StarRow`.
@@ -284,7 +283,6 @@ All ids exist in `src/playlab/shared/audio/manifest.json` with MP3s on disk:
 - Glides finish through a `setTimeout` backstop (`GLIDE_MS + 60`) because a throttled tab may never
   fire the animation's `finish`; landings are counted in `landedRef` so two in one frame both count.
 - `CandyDefs` must stay mounted in the root for the peppermint/gumdrop gradients.
-- The Playroom's `jf-` rules are global (puzzles kit CSS); do not restyle them bare from here.
 - The demo hand on board 0 is timed by its own 900 ms timer as well as `useIdleHand`; both are
   gated by `phase === "play"`.
 

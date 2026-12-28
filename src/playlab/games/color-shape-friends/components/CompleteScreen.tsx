@@ -21,7 +21,7 @@ interface CompleteScreenProps {
 
 /**
  * The end of a module, in the portal's house style (Math Maze's and Number
- * Safari's prize card): confetti over the playroom, a white star card with
+ * Safari's prize card): confetti over the park, a white star card with
  * the `cheerFor()` praise, the stars this run earned, and the three ways on —
  * Play again (the same module from round one), Choose another (the title
  * screen) and Back to Games (the root's PORTAL_ROUTE exit). Berry and his

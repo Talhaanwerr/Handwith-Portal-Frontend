@@ -17,6 +17,7 @@
  */
 
 import { fluentSrc } from "@shared/constants/fluent3d";
+import { paintedSrc, totPhoto } from "@shared/kits/tot-kit/components/TotArt";
 import { wordClip } from "@shared/audio/wordClips";
 import { distinct } from "@shared/kits/ng/constants/kit";
 import type { GameVoice, ModuleInfo } from "@shared/kits/ng/constants/kit";
@@ -243,7 +244,8 @@ export const buildClip = (s: LessonId) => `msh-build-${s}`;
 /** A real thing's spoken word (only words that have a recording are used). */
 export const wordOf = (w: string): string => wordClip(w) ?? TRY;
 /** A real thing's 3D picture. */
-export const pictureOf = (w: string): string => fluentSrc(w) ?? "";
+/** A real thing's picture: an animal's photo, else the painted one, else 3D. */
+export const pictureOf = (w: string): string => totPhoto(w) ?? paintedSrc(w) ?? fluentSrc(w) ?? "";
 
 /* ─── What NgShell needs ────────────────────────────────────────────────── */
 

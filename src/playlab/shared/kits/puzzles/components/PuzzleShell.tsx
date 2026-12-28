@@ -159,7 +159,8 @@ export function PuzzleShell<M extends string>({
 
   return (
     <GameStage>
-      <div className={`${prefix}-root`}>
+      {/* `tot-wood`: the toddler series' painted look */}
+      <div className={`${prefix}-root tot-wood`}>
         <AnimatePresence>
           {screen === "home" && (
             <motion.div key="home" className={`${prefix}-layer`} {...SCREEN_TRANSITION}>

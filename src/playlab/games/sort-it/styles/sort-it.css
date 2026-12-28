@@ -1,12 +1,11 @@
 /**
  * Sort It — two boards, a pile of things, and a rule nobody states.
  *
- * The reference's look is almost entirely restraint: a very pale sky-blue
- * stage, two big white cards, enormous objects, and no chrome. The background
- * is deliberately EMPTY — the things being sorted are the only busy part of
- * the screen, which is what lets a three-year-old see the grouping at all. So
- * there is no scenery layer in this file, and that is the design, not an
- * omission.
+ * The reference's look is almost entirely restraint: two big white cards,
+ * enormous objects, and no chrome. Every screen stands in the toddler series'
+ * painted park (one `TotWorld` behind them all, under `.tot-wood`); the pile
+ * sits on a see-through white board so the painting never mixes with the
+ * things being sorted.
  *
  * Sized in `vmin` clamps like Blend & Seek (the screen is the board; there is
  * no fixed canvas here), with ONE shared item size so a big thing and a small
@@ -35,17 +34,7 @@
   /* 64px clears the pinned pills (16px + 44px) at every size; 50px let the
      Back pill sit on the first board on a phone held sideways */
   padding: clamp(64px, 9vmin, 84px) clamp(10px, 2.4vw, 32px) clamp(14px, 3vmin, 34px);
-  /* the reference's pale preschool blue, flat on purpose */
-  background: #b4ddf0;
   touch-action: none;
-}
-/* the picnic cloth, for the sort-by-kind rounds — the ONE decorated
-   background in the game, and still only two colours */
-.so-play--category {
-  background:
-    repeating-linear-gradient(90deg, rgba(224, 96, 96, 0.22) 0 8vmin, transparent 8vmin 16vmin),
-    repeating-linear-gradient(0deg, rgba(224, 96, 96, 0.22) 0 8vmin, transparent 8vmin 16vmin),
-    #f4f1ea;
 }
 
 /* ── The bar along the top ───────────────────────────────────────────────── */
@@ -300,6 +289,13 @@
   min-height: clamp(76px, 16vmin, 160px);
   padding: 0 clamp(8px, 2vw, 28px);
 }
+.tot-wood .so-tray {
+  padding: clamp(4px, 1vmin, 12px) clamp(8px, 2vw, 28px);
+  border: var(--tw-board-rim);
+  border-radius: clamp(16px, 4vmin, 40px);
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
 .so-tray-slot {
   display: flex;
   min-width: 0;
@@ -321,9 +317,6 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background:
-    radial-gradient(70% 55% at 50% 16%, #d9f0fb 0 55%, transparent 56%),
-    linear-gradient(#b4ddf0, #8dc8e6);
 }
 /* same reasoning as Word Site's picker: safe centring only centres when the
    column fits, so the column is kept short */
@@ -602,4 +595,11 @@
   .so-board-label {
     font-size: clamp(11px, 3vmin, 16px);
   }
+}
+
+/* The title and its line sit on the white title card (.pl-title-card): the
+   white sky lettering takes the ink of its old shadow. */
+.so-splash-head .so-title {
+  color: #2a6f95;
+  text-shadow: none;
 }

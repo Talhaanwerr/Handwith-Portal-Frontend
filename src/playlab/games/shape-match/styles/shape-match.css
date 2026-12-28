@@ -1364,3 +1364,10 @@
   width: 100%;
   aspect-ratio: 2 / 3;
 }
+
+/* The home title sits on the white title card (.pl-title-card): the white
+   sky lettering takes the ink of its old shadow. */
+.sm-screen .sm-title {
+  color: #7a35c4;
+  text-shadow: none;
+}

@@ -1,7 +1,7 @@
 /**
  * Math Maze — tap the numbers in order to reach the prize.
  *
- * A clean board of orange numbers standing on Word Site's building site, a
+ * A clean board of orange numbers standing in Word Site's painted garage, a
  * green progress bar, and the construction crew's builder, who gives a
  * thumbs-up when a number is right, shakes his head when it is not, and comes
  * up to cheer at halfway and at the prize. The confetti puff
@@ -15,19 +15,13 @@
  * nothing tappable ever sits under them.
  */
 
-/* The backdrop is Word Site's building site (`SiteScene`, full-bleed and
-   decorative, painted by its own `.cv-*` rules); this sky colour only shows
-   for the moment before it draws. */
+/* The backdrop is Word Site's painted garage (`TotWorld`, full-bleed and
+   decorative); this sky colour only shows for the moment before it draws. */
 .mz-root {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: #6fc0e8;
-}
-/* The site's own bricklayer steps aside: the maze has its builder, who
-   reacts to the child, and two builders read as a crowd. */
-.mz-root .cv-site-crew {
-  display: none;
 }
 
 /* ── The builder ─────────────────────────────────────────────────────────
@@ -313,6 +307,9 @@
   position: absolute;
   inset: 0;
 }
+.mz-pick {
+  --pl-cs-ink: #4b2f99;
+}
 .mz-pick .pl-cs-title {
   font-size: clamp(24px, 6vmin, 56px);
   color: #ffffff;
@@ -404,7 +401,7 @@
   flex: none;
 }
 
-/* over the busy skyline the title sits on a soft white pill, or it is lost */
+/* over the busy painting the title sits on a soft white pill, or it is lost */
 .mz-side .mz-title {
   padding: 0.2em 0.6em;
   border-radius: 999px;

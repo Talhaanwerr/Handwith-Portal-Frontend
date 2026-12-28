@@ -1,7 +1,7 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import type { ReactNode } from "react";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import { KID_SRC, type KidId } from "@shared/kits/compare/components/KidGuide";
 
 /**
@@ -60,7 +60,7 @@ export function IconPic({
 }) {
   return (
     <image
-      href={fluentSrc(thing) ?? ""}
+      href={artSrc(thing) ?? ""}
       x={x}
       y={y}
       width={size}

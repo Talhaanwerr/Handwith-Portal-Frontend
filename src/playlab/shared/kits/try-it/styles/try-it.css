@@ -64,31 +64,46 @@
   animation: tri-float 1.8s ease-out forwards;
 }
 .tri-rig--float.is-b .tri-thing {
-  animation: tri-sink 1.8s ease-in forwards;
+  animation: tri-sink 1.8s forwards;
 }
+/* the water's top is at 46% of the rig and the thing starts at 3%, so these
+   offsets are worked out from the rig's height (--tri-h) and the thing's own
+   size (--tri-thing): a floater ends riding ON the water, only its bottom
+   fifth under; a sinker hits the water, then goes slowly all the way down
+   and rests on the floor of the tub. */
 @keyframes tri-float {
   0% {
     transform: translateY(0);
   }
   35% {
-    transform: translateY(calc(var(--tri-h) * 0.42));
+    /* splash: half under */
+    transform: translateY(calc(var(--tri-h) * 0.43 - var(--tri-thing) * 0.5));
   }
-  55% {
-    transform: translateY(calc(var(--tri-h) * 0.2));
+  60% {
+    /* bobs up above the line */
+    transform: translateY(calc(var(--tri-h) * 0.43 - var(--tri-thing) * 0.95));
   }
-  75% {
-    transform: translateY(calc(var(--tri-h) * 0.3));
+  80% {
+    transform: translateY(calc(var(--tri-h) * 0.43 - var(--tri-thing) * 0.72));
   }
   100% {
-    transform: translateY(calc(var(--tri-h) * 0.25));
+    /* rides on top: only the bottom fifth is in the water */
+    transform: translateY(calc(var(--tri-h) * 0.43 - var(--tri-thing) * 0.8));
   }
 }
 @keyframes tri-sink {
   0% {
     transform: translateY(0);
+    animation-timing-function: ease-in;
+  }
+  30% {
+    /* hits the water */
+    transform: translateY(calc(var(--tri-h) * 0.43 - var(--tri-thing) * 0.6));
+    animation-timing-function: ease-in-out;
   }
   100% {
-    transform: translateY(calc(var(--tri-h) * 0.56)) rotate(14deg);
+    /* down, down, down: resting on the floor of the tub */
+    transform: translateY(calc(var(--tri-h) * 0.9 - var(--tri-thing))) rotate(10deg);
   }
 }
 

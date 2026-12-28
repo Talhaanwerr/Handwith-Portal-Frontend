@@ -122,6 +122,7 @@ export function StonesStart() {
             transition={{ delay: 0.3 }}
           >
             <StartOptions
+              keepLook
               hasProgress={inProgress}
               onContinue={() => {
                 playClickSound();

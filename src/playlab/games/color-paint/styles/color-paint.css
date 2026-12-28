@@ -1,7 +1,8 @@
 /**
  * Color & Paint — game-specific structure only.
  *
- * The world around the easel is Candy Land, borrowed wholesale: `lt-screen`,
+ * The scene is the toddler series' painted garden (TotWorld); the screens
+ * around the easel are Candy Land's, borrowed wholesale: `lt-screen`,
  * `lt-wash`, `lt-title`, `lt-go`, `lt-question`, `lt-hint`, `lt-primary`,
  * `lt-secondary` and `lt-celebrate-tint` all come from shared/styles/candy.css and
  * are used here unchanged. What this file adds is the EASEL — the painting
@@ -13,6 +14,13 @@
  */
 
 /* ── Layout ── */
+
+/* the wrapper that carries `tot-wood` (the painted look) round the stage */
+.cp-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 
 /** The play column: prompt, easel, crayons. Always stacked; the easel takes
  *  the most room and the crayon row wraps under it on a narrow screen. */
@@ -75,6 +83,15 @@
   align-items: flex-end;
   justify-content: center;
   gap: clamp(12px, 3vmin, 28px);
+}
+/* the crayons stand on a see-through white board, clear of the painted
+   garden (the picture is already on its white card) */
+.tot-wood .cp-crayons {
+  padding: clamp(8px, 1.6vmin, 16px) clamp(12px, 2.4vmin, 24px);
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }
 
 /** One crayon. A tall, fat, upright stick with its name underneath — the tap
@@ -173,14 +190,49 @@
   overflow: hidden;
 }
 
-/* Short landscape: the easel leans on height and the crayons go single-row */
+/* Short landscape (a phone on its side): stacked, the crayons fell off the
+   bottom of the screen. So the card takes the left and the full height, and
+   the ask, the crayons (three to a row, so free play's six make two rows) and
+   the free-play buttons share the column beside it. The crayon drawing is
+   capped by height, so a crayon is a shorter stick here, not a thinner one. */
 @media (orientation: landscape) and (max-height: 560px) {
-  .cp-frame {
-    width: min(80vw, 54vh, 460px);
+  .cp-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, auto);
+    grid-template-areas:
+      "frame ask"
+      "frame crayons"
+      "frame actions";
+    grid-template-rows: auto auto 1fr;
+    justify-content: center;
+    align-items: start;
+    column-gap: clamp(14px, 4vw, 40px);
+    row-gap: clamp(6px, 2vh, 14px);
+  }
+  .cp-stage > .lt-question {
+    grid-area: ask;
+    align-self: end;
+  }
+  .cp-stage > .cp-frame {
+    grid-area: frame;
+    width: min(46vw, calc(100dvh - 96px), 460px);
+  }
+  .cp-stage > .cp-crayons {
+    grid-area: crayons;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    gap: clamp(8px, 2vw, 16px);
+  }
+  .cp-stage > .cp-actions {
+    grid-area: actions;
   }
   .cp-crayon {
-    width: clamp(64px, 12vmin, 96px);
+    width: clamp(56px, 11vw, 96px);
     padding: 4px 3px 6px;
+  }
+  .cp-crayon-art {
+    height: clamp(44px, 16vh, 120px);
   }
   .cp-rainbow {
     width: min(70vw, 48vh, 460px);

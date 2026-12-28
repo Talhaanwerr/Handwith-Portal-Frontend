@@ -12,160 +12,14 @@
  * column width, which is what makes the word obviously belong to the picture
  * above it.
  *
- * Every illustration on screen comes from the shared construction theme via
- * `SiteScene`; this file owns the LAYOUT, the drop-zone states, and the one
- * thing the theme has no piece for — a flat city skyline.
+ * The world behind every screen is the toddler series' painted building site
+ * (`TotWorld`); this file owns the LAYOUT and the drop-zone states.
  */
 
 .cv-root {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-/* ── The site behind everything ──────────────────────────────────────────
-   Laid out to the reference: blue sky, a grey city on the horizon, a
-   half-built frame with scaffolding, a crane STANDING ON THE GROUND with its
-   jib across the frame, a big tracked digger in front, and the bricklayer at
-   his wall on the right. The dirt takes the bottom third, and every machine
-   is anchored to the top of it so nothing floats. */
-
-.cv-site {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  /* the sky is painted here rather than by the shared SiteSky, whose big
-     yellow sun the reference does not have */
-  background: linear-gradient(#2f8fd0 0%, #6fc0e8 38%, #b9e2f4 70%, #dcf0fa 100%);
-  /* where the dirt starts — every machine below is anchored to it */
-  --cv-ground: 33%;
-}
-
-/** The city: flat towers with window grids along the horizon, the one thing
- *  the construction theme has no piece for. Rectangles, because that is all
- *  they are. */
-.cv-skyline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--cv-ground);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(4px, 1vw, 14px);
-  height: 46%;
-  opacity: 0.55;
-}
-.cv-tower {
-  display: block;
-  width: clamp(30px, 7vw, 110px);
-  border-radius: 3px 3px 0 0;
-  /* two repeating gradients make the window grid: rows across, columns down */
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 22%,
-      rgba(255, 255, 255, 0.55) 22% 44%,
-      transparent 44% 100%
-    ),
-    repeating-linear-gradient(180deg, transparent 0 9%, rgba(255, 255, 255, 0.4) 9% 15%), #8fa6b8;
-}
-.cv-tower--a {
-  height: 52%;
-}
-.cv-tower--b {
-  height: 74%;
-  background-color: #7f97ab;
-}
-.cv-tower--c {
-  height: 40%;
-}
-.cv-tower--d {
-  height: 88%;
-  background-color: #869eb1;
-}
-.cv-tower--e {
-  height: 58%;
-}
-.cv-tower--f {
-  height: 70%;
-  background-color: #7a92a6;
-}
-
-.cv-site-ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: var(--cv-ground);
-}
-
-/** The crane STANDS. Its foot is on the dirt and its mast runs most of the
- *  screen, the way a tower crane actually works — the first cut of this had
- *  it pinned to the top corner with nothing underneath. */
-.cv-site-crane {
-  position: absolute;
-  left: 1%;
-  bottom: calc(var(--cv-ground) - 3%);
-  width: clamp(150px, 34vmin, 420px);
-}
-.cv-site-frame {
-  position: absolute;
-  left: 26%;
-  bottom: calc(var(--cv-ground) - 2%);
-  width: clamp(130px, 30vmin, 380px);
-}
-.cv-site-scaffold {
-  position: absolute;
-  left: 22%;
-  bottom: calc(var(--cv-ground) - 2%);
-  width: clamp(110px, 25vmin, 320px);
-  opacity: 0.95;
-}
-
-/** The digger is the biggest thing on the site, as it is in the reference. */
-.cv-site-digger {
-  position: absolute;
-  left: 4%;
-  bottom: 2%;
-  width: clamp(190px, 44vmin, 560px);
-}
-.cv-site-cone {
-  position: absolute;
-  bottom: 1%;
-  width: clamp(26px, 5.5vmin, 68px);
-}
-.cv-site-cone--l {
-  left: 40%;
-}
-.cv-site-cone--r {
-  left: 50%;
-}
-
-/**
- * The engineer, big, down the right-hand side with his wall.
- *
- * He is the one figure on this screen who DOES anything — he carries a brick
- * while the child works and throws a thumbs-up when a word lands — so he is
- * sized to be watched rather than tucked into a corner. The board keeps the
- * middle; he gets the side, standing on the dirt.
- */
-.cv-site-crew {
-  position: absolute;
-  right: 0.5%;
-  bottom: 1%;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(2px, 0.5vw, 8px);
-}
-.cv-site-worker {
-  width: clamp(120px, 30vmin, 380px);
-}
-.cv-site-wall {
-  width: clamp(80px, 19vmin, 240px);
 }
 
 /* ── The board ───────────────────────────────────────────────────────────── */
@@ -209,8 +63,8 @@
   overflow: hidden;
   border: clamp(2px, 0.4vmin, 4px) solid #8a5a1e;
   border-radius: 999px;
-  /* opaque, not tinted: the crane stands right behind this corner, and a
-     see-through track turns the progress bar into a window onto a machine */
+  /* opaque, not tinted: a see-through track turns the progress bar into a
+     window onto the busy painting behind it */
   background: #f6efe2;
 }
 .cv-progress-fill {
@@ -450,6 +304,9 @@
 .cv-pick .flex-wrap {
   gap: clamp(6px, 1.4vmin, 18px);
 }
+.cv-pick {
+  --pl-cs-ink: #6b4212;
+}
 .cv-pick .pl-cs-title {
   font-size: clamp(22px, 5vmin, 52px);
   color: #ffffff;
@@ -658,29 +515,23 @@
   }
 }
 
-/* ── Narrow screens ──────────────────────────────────────────────────────
-   Four columns is the composition — a picture with its word under it only
-   reads if both are the same width — so the columns stay and the machines,
-   which are scenery, step out of the way instead. */
-@media (max-width: 560px), (orientation: portrait) {
-  .cv-site-crane,
-  .cv-site-digger,
-  .cv-site-scaffold,
-  .cv-site-frame,
-  .cv-site-cone {
-    display: none;
-  }
-  .cv-site-worker {
-    width: clamp(70px, 22vmin, 140px);
-  }
-  .cv-site-wall {
-    width: clamp(50px, 15vmin, 110px);
-  }
-}
-
 /* Real animal photos (Jungle Spy's): fill the picture box, rounded corners. */
 .cv-card-pic img.cv-pic-photo {
   object-fit: cover;
   border-radius: 14%;
   box-shadow: 0 2px 6px rgba(30, 40, 60, 0.18);
+}
+
+/* The title and its line sit on the white title card (.pl-title-card): the
+   white sky lettering takes the ink of its old shadow, and the line
+   sheds its own pill — the card is the pill now. */
+.cv-splash-head .cv-title {
+  color: #7a4c16;
+  text-shadow: none;
+}
+.cv-splash-head .cv-subtitle {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }

@@ -9,8 +9,7 @@ The card title is "Rainbow Shapes"; the folder, game id and older comments still
 
 ## 1. What the child does
 
-Everything happens in Berry's playroom (a painted wall, bunting, a window, an art shelf, a
-wooden floor with a rug). Berry is an original red furry character who hosts every screen.
+Everything happens in the tot kit's painted park (`TotWorld scene="park"`). Berry is an original red furry character who hosts every screen.
 
 The title screen says "Hi! I'm Berry. Welcome to Rainbow Shapes!" and "Pick a game!", and
 shows three big cards. Each card has a small picture of its activity:
@@ -55,7 +54,7 @@ and Back to Games.
 
 | File                                        | Purpose                                                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `ColorShapeFriendsGame.tsx` (186)           | Root: session/history, lesson key, Playroom, screen router, HUD, pills                                              |
+| `ColorShapeFriendsGame.tsx` (186)           | Root: session/history, lesson key, TotWorld, screen router, HUD, pills                                              |
 | `store/colorShapeFriendsStore.ts` (77)      | zustand store: screen, module, round, misses and best stars (persisted)                                             |
 | `constants/rounds.ts` (421)                 | Modules, colour/shape/sorter round data (dealt, not hand-typed), prompts, `starsFor`, self-check run in development |
 | `components/HomeScreen.tsx` (138)           | Title screen: Berry and the module cards with miniatures and best stars, gated by How to Play                       |
@@ -67,7 +66,7 @@ and Back to Games.
 | `components/HeldCard.tsx` (41)              | The card Berry holds: a colour splat or an ink shape outline                                                        |
 | `components/Friends.tsx` (312)              | `BerryArt` and `SplashArt` SVG characters with moods, blinking and a `still` mode                                   |
 | `components/ColorShapeFriendsIcon.tsx` (34) | Library card picture                                                                                                |
-| `styles/color-shape-friends.css` (1209)     | All `csf-` styles, including the shared Playroom's styles (see 8 and 11)                                            |
+| `styles/color-shape-friends.css` (1209)     | All `csf-` styles                                                                                                   |
 
 There are no notes files (`NEW-CLIPS.json`, `HOW-TO-PLAY.json`, `cards/`).
 
@@ -168,7 +167,7 @@ clip, doneClip}`. `moduleInfo` and `isModuleId` sit at `:73-79`.
 ```
 ColorShapeFriendsGame
 └─ GameStage > .csf-root[data-screen][data-module]
-   ├─ Playroom (@shared/worlds/Playroom), mounted once
+   ├─ TotWorld scene="park" (tot kit), mounted once (root `.csf-root.tot-wood`)
    ├─ AnimatePresence
    │  ├─ HomeScreen {best, only = lesson, onPick = begin}
    │  │  ├─ BerryArt mood="idle"
@@ -198,7 +197,7 @@ ColorShapeFriendsGame
 | `useHowToPlay().gate` (`@shared/components/ui/HowToPlayGate`)                                                                     | How to Play card before a module starts, per module id                  |
 | `useSayOnEnter`, `useScheduler`                                                                                                   | Round prompts, and the next-round and shake timers (cleared on unmount) |
 | `@shared/audio/voice` (`playClip`, `sayAfter`, `stopVoice`, `clipText`), `@shared/audio/sfx`, `cheerFor`                          | Voice, sound effects, plate text, the cheer                             |
-| `@shared/worlds/Playroom`, `EaselArt` (`@shared/worlds/SceneDecor`)                                                               | The room and the easels                                                 |
+| `TotWorld` (tot kit), `EaselArt` (`@shared/worlds/SceneDecor`)                                                                    | The room and the easels                                                 |
 | `ShapeGlyph`, `Tick`, `Twinkle` (`@shared/art/shapes/ShapeArt`); `HUES`, `SHAPE_PATHS` (`@shared/art/shapes/shapes`); `CrossMark` | Tiles, the held card, wrong and right marks                             |
 | `StarRow`, `ProgressBar`, `Confetti`, `Burst`                                                                                     | Stars, HUD bar, celebration, tile sparkle                               |
 | `unit` (`@shared/utils/hash`), `asRecord` (`@shared/utils/persisted`), `cssVars`                                                  | Dealing rounds, the persisted merge, cube colours                       |
@@ -285,11 +284,7 @@ persisted; a run in progress is not.
 
 - **File and prefix.** The only file is
   `src/playlab/games/color-shape-friends/styles/color-shape-friends.css` (1209 lines), with the
-  prefix `csf-`. The header says the prefix is unused elsewhere. That is no longer true:
-  - Lines 41–146 style the shared `Playroom` (`.csf-room`, `.csf-wall`, `.csf-bunting`,
-    `.csf-window`, `.csf-artshelf`, `.csf-wainscot`, `.csf-floor`, `.csf-rug`).
-  - number-hunt and on-off render that Playroom too and set `--csf-floor-h` / `--csf-wainscot-h`
-    (`number-hunt.css:14-15`, `on-off.css:69-70`, `:604`).
+  prefix `csf-`, used by no other game.
 - **Units.**
   - The base sizes use `clamp()` with `vmin` / `vh` (`--csf-tile`, `--csf-block`, `--csf-guide-h`,
     `--csf-floor-h`), so they follow the shorter side.
@@ -305,7 +300,7 @@ persisted; a run in progress is not.
   - `(orientation: portrait)` (`:1064`): its own layout. The floor is high, Berry stands
     bottom-left and the plate drops below the pills.
 - **z-index:**
-  - `.csf-room` 0, `.csf-hud` 15.
+  - the world (`.tw-world`) first in the root, `.csf-hud` 15.
   - Inside the stage: `.csf-held` 2, `.csf-table-items` 1, `.csf-tile-tick` 2,
     `.csf-block--selected` 2.
   - Star card: `.csf-done-card` 2, `.csf-done-friend` 1.
@@ -361,8 +356,6 @@ persisted; a run in progress is not.
 
 ## 10. Gotchas
 
-- **The Playroom styles are shared.** Editing `.csf-room` … `.csf-rug`, or the `--csf-floor-h` /
-  `--csf-wainscot-h` variables, also changes number-hunt and on-off.
 - **Two `friends-block-*` clips belong to the bricks kit.** `friends-block-black` and
   `friends-block-white` look unused from this game, but the bricks kit plays them.
 - **`tapRound && active !== "sorter"` (root `:122`) is not redundant.** The second test narrows
@@ -421,9 +414,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `src/playlab/games/color-shape-friends/ColorShapeFriendsGame.tsx:40-41`: a doc comment about
   cross-fading screens is attached to nothing; the next line is `HOME_PROMPT`. Low. Fix: move it
   above the `AnimatePresence` at `:110`, or delete it.
-- `src/playlab/games/color-shape-friends/styles/color-shape-friends.css:2-4`: the header says the
-  prefix is "unused by any other game" and points to `components/Playroom.tsx`, which no longer
-  exists; the Playroom is `src/playlab/shared/worlds/Playroom.tsx`. Low. Fix: update the comment.
 
 ### Duplication
 
@@ -441,15 +431,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Oversized / mixed responsibilities
 
-- `src/playlab/games/color-shape-friends/styles/color-shape-friends.css:41-146` holds the styles
-  of the shared `src/playlab/shared/worlds/Playroom.tsx`.
-  - number-hunt (`games/number-hunt/components/NhWorlds.tsx:20`) and on-off
-    (`games/on-off/components/OoArt.tsx:6`) render it as well and drive it through `--csf-*`
-    variables.
-  - Medium: an edit made for this game silently restyles two others, and removing this game
-    would leave them unstyled.
-  - Fix: move those rules to a shared `worlds/playroom.css` imported from `playlab.css`, and
-    rename the variables (for example `--room-floor-h`).
 - `color-shape-friends.css` (1209 lines): three full layouts (base, tall landscape, portrait),
   each placing every activity again. Low. Splitting per layout or per activity would make it
   easier to review.
@@ -490,7 +471,5 @@ None found.
   only the changed tile. In fact `tap` (`TapRound.tsx:50-69`) depends on `wrongIds` and
   `solved`, so its identity changes on every tap and every memoised tile re-renders. Low; there
   are only 3–4 tiles. Fix: read those through refs, or drop the claim.
-- `src/playlab/shared/worlds/Playroom.tsx:6-15`: the doc comment still calls the Playroom "the
-  one world every screen of this game happens in", although three games use it. Low.
 - Naming: the folder and id are `color-shape-friends`, comments say "COLOR & SHAPE FRIENDS"
   (root `:46`, icon `:8`), and the card title is "Rainbow Shapes" (`games.ts:262`). Low.

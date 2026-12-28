@@ -6,7 +6,7 @@ import { useJigsawFunStore } from "@games/jigsaw-fun/store/jigsawFunStore";
 import { PuzzleShell, type PuzzleVoice } from "@shared/kits/puzzles/components/PuzzleShell";
 import type { PuzzleCard } from "@shared/kits/puzzles/components/PuzzleHome";
 import type { PuzzleFinale } from "@shared/kits/puzzles/components/PuzzleComplete";
-import { Playroom } from "@shared/kits/puzzles/components/JfStage";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { JfLevels } from "@games/jigsaw-fun/components/JfLevels";
 import { JigsawRound } from "@games/jigsaw-fun/components/JigsawRound";
 import { JigsawBoard } from "@games/jigsaw-fun/components/JigsawArt";
@@ -22,7 +22,8 @@ import {
 const pieceCount = (level: Level) => gridOf(level).cols * gridOf(level).rows;
 const allIn = (level: Level) => Array.from({ length: pieceCount(level) }, () => true);
 
-const WORLD = <Playroom roomy />;
+/** The painted park behind the picker and the star card. */
+const WORLD = <TotWorld scene="park" />;
 
 /** Each picture's card: its jigsaw at the Hard cut, cut lines and all. */
 const CARDS: readonly PuzzleCard<ModuleId>[] = MODULES.map((m) => ({
@@ -62,7 +63,7 @@ const VOICE: PuzzleVoice<ModuleId> = {
 /**
  * JIGSAW FUN — pick a picture, pick how many pieces (4, 6 or 9), and put it
  * together: real knobbed pieces, dragged from a puzzle box onto a wooden board
- * in a quiet playroom.
+ * in a sunny painted park.
  */
 export function JigsawFunGame() {
   const store = useJigsawFunStore();

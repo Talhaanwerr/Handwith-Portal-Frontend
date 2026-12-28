@@ -39,8 +39,8 @@ function toBucket(screen: CvcScreen): "menu" | "pick" | "play" {
  * onto the thing it names; when a board is full the site goes dark and one lit
  * panel gives three stars and a Next.
  *
- * The pictures are Twemoji and the site is the shared construction theme, so
- * this game draws nothing of its own.
+ * The pictures are Twemoji and the world is the toddler series' painted
+ * building site, so this game draws nothing of its own.
  */
 export function CvcMatchGame() {
   const router = useRouter();
@@ -118,7 +118,8 @@ export function CvcMatchGame() {
 
   return (
     <GameStage>
-      <div className="cv-root">
+      {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
+      <div className="cv-root tot-wood">
         <AnimatePresence>
           {screen === "splash" && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>

@@ -15,9 +15,7 @@ import { cssVars } from "@shared/styles/cssVars";
 import { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
-import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
-import { RrkWorld } from "@shared/worlds/RrkWorld";
-import { RynWorld } from "@shared/worlds/RynWorld";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { Frame, castOf } from "@shared/kits/our-world/components/OwdRounds";
 import { TotIcon, TotPic, makeLessonGame } from "@shared/kits/tot-kit/components/TotKit";
 import {
@@ -34,12 +32,11 @@ import {
   type Stamp,
 } from "@shared/kits/make-it/constants/rounds";
 
-/** Each lesson's scene: First Words' park, Rhyme Rocket's space, the party
- *  room of Rhyme or Not. */
+/** Each lesson's painted scene: a garden, a night sky, a party stage. */
 const WORLDS: Record<ModuleId, ReactNode> = {
-  garden: <LessonWorld scene="park" />,
-  sky: <RrkWorld />,
-  party: <RynWorld />,
+  garden: <TotWorld scene="garden" />,
+  sky: <TotWorld scene="night" />,
+  party: <TotWorld scene="party" />,
 };
 
 /** The picture so far, kept between pages (a page is remounted each round).

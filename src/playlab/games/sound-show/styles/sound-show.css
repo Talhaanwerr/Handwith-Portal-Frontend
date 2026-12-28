@@ -61,9 +61,13 @@
   position: relative;
   display: grid;
   place-items: center;
+  /* the picture fits the square whatever its own shape: a tall one must not stretch it */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   width: min(30cqh, 26cqw);
   aspect-ratio: 1;
   min-width: 72px;
+  min-height: 0;
   padding: 2.4cqh;
   border: 0.8cqh solid var(--snd-rim, #f0c870);
   border-radius: 3.6cqh;
@@ -194,4 +198,15 @@
   .snd-pictures {
     gap: 4cqw;
   }
+}
+
+/* ── The painted look (`.tot-wood`, as the toddler series) ───────────────── */
+/* the pictures stand on one see-through white board, so the busy party
+   stage never mixes with them */
+.tot-wood .snd-pictures {
+  padding: 1.6cqh 2.4cqw;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
 }

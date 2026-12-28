@@ -1,7 +1,7 @@
 /**
- * Fruit Puzzles — the plate in the middle, the loose pieces on the table
- * either side (above and below on a phone held upright), in the sunny
- * kitchen. Runs in Count & Match's shell (guided), so it is sized in the `ng`
+ * Fruit Puzzles — the plate in the middle, the loose pieces on a cloth
+ * either side (above and below on a phone held upright), in the painted
+ * park (`TotWorld`). Runs in Count & Match's shell (guided), so it is sized in the `ng`
  * container's units (1cqh = 1% of the stage's height). The teacher is hidden
  * by `.apa-game`. The glides, the confetti and the teaching hand are Jigsaw
  * Fun's (`jf-*`, global).
@@ -15,20 +15,6 @@
  *   --frp-plate  the plate (and the board under it), square
  *   --frp-pu     one board unit of a loose piece, in pixels
  */
-
-/* ── The world ───────────────────────────────────────────────────────────── */
-
-.frp-world {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.frp-world-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 
 /* ── The board ───────────────────────────────────────────────────────────── */
 

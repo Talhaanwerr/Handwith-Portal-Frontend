@@ -224,9 +224,10 @@ export function TracingScreen({ letter, mode, onComplete, onHome }: TracingScree
               : "Wonderful! ✨";
 
   return (
+    // The painted garden behind the board is the game's (LetterTracingGame).
     <div
       ref={containerRef}
-      className="lt-trace-backdrop trace-stage compact-on-short relative flex h-full w-full flex-col items-center overflow-hidden px-4 py-4 sm:px-6 sm:py-6"
+      className="trace-stage compact-on-short relative flex h-full w-full flex-col items-center overflow-hidden px-4 py-4 sm:px-6 sm:py-6"
     >
       {/* Portrait-phone orientation prompt (CSS-only visibility) */}
       <RotateDevicePrompt />
@@ -263,7 +264,8 @@ export function TracingScreen({ letter, mode, onComplete, onHome }: TracingScree
           </motion.button>
 
           <div className="flex flex-1 items-center justify-between">
-            <div className="flex items-center gap-2">
+            {/* on a white pill so "Trace X" reads on the painting */}
+            <div className="lt-paint-label flex items-center gap-2">
               <span className="font-rounded text-plum/60 text-sm font-bold">Trace</span>
               <span className="font-rounded text-plum text-3xl leading-none font-black md:text-4xl">
                 {letter.letter}
@@ -384,7 +386,7 @@ export function TracingScreen({ letter, mode, onComplete, onHome }: TracingScree
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="font-rounded text-plum/60 col-start-1 row-start-1 text-center text-sm font-semibold md:text-base"
+              className="lt-paint-label font-rounded text-plum/60 col-start-1 row-start-1 text-center text-sm font-semibold md:text-base"
             >
               {caption}
             </motion.p>

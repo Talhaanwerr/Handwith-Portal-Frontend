@@ -1,11 +1,12 @@
 "use client";
 
+import { artSrc } from "@shared/art/painted";
 import type { ComponentType } from "react";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { fluentSrc } from "@shared/constants/fluent3d";
 import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
+import { PaintedArt } from "@shared/kits/tot-kit/components/TotArt";
 import {
   BREAK_AFTER,
   LESSONS,
@@ -23,7 +24,7 @@ function TriMini({ id }: { id: ModuleId }) {
       {LESSONS[id].places.map((p) => (
         <span key={p.key} className="owd-mini-card">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fluentSrc(p.things[0]) ?? ""} alt="" draggable={false} />
+          <img src={artSrc(p.things[0]) ?? ""} alt="" draggable={false} />
         </span>
       ))}
     </span>
@@ -46,21 +47,23 @@ export function makeTryIt(id: ModuleId): ComponentType {
   return function TryItLesson() {
     const store = useStore();
     return (
-      <div className="apa-game owd-game tri-game">
-        <NgShell
-          title={LESSONS[id].title}
-          guided
-          single
-          roundCount={ROUNDS}
-          breakEvery={BREAK_AFTER}
-          voice={VOICE}
-          store={store}
-          modules={info}
-          rounds={rounds}
-          Mini={TriMini}
-          world={<LessonWorld scene="park" />}
-        />
-      </div>
+      <PaintedArt value>
+        <div className="apa-game owd-game tri-game tot-wood">
+          <NgShell
+            title={LESSONS[id].title}
+            guided
+            single
+            roundCount={ROUNDS}
+            breakEvery={BREAK_AFTER}
+            voice={VOICE}
+            store={store}
+            modules={info}
+            rounds={rounds}
+            Mini={TriMini}
+            world={<LessonWorld scene="park" />}
+          />
+        </div>
+      </PaintedArt>
     );
   };
 }
@@ -81,7 +84,7 @@ export function TryItIcon({ id }: { id: ModuleId }) {
         <g transform="translate(8 26) rotate(-6 24 24)">
           <rect x="0" y="4" width="48" height="48" rx="11" fill={l.edge} />
           <rect x="0" y="0" width="48" height="48" rx="11" fill="#FFFFFF" />
-          <image href={fluentSrc(l.places[0].things[0]) ?? ""} x="7" y="7" width="34" height="34" />
+          <image href={artSrc(l.places[0].things[0]) ?? ""} x="7" y="7" width="34" height="34" />
         </g>
         <circle cx="74" cy="40" r="19" fill="#FFD84A" />
         <text

@@ -79,19 +79,6 @@
   overflow: hidden;
 }
 
-.nm-sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.nm-drift {
-  position: absolute;
-  aspect-ratio: 1;
-  opacity: 0.42;
-}
-
 /* ── The board ────────────────────────────────────────────────────────────── */
 
 .nm-board,
@@ -446,7 +433,6 @@
   height: calc(100% - 2.4 * var(--u));
   object-fit: contain;
   object-position: bottom center;
-  mix-blend-mode: multiply;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -907,7 +893,6 @@
   .nm-socket[data-bump="yes"] .nm-socket-hole {
     animation: none;
   }
-  .nm-drift,
   .nm-cover-shine {
     display: none;
   }
@@ -964,4 +949,68 @@
   color: #fff;
   font-size: 190%;
   line-height: 1;
+}
+
+/* ─── The painted look (`.tot-wood`, as the toddler series) ─────────────── */
+/* the question on the series' white plate with its blue rim */
+.tot-wood .nm-ask {
+  border: calc(0.6 * var(--u)) solid #7cb8f0;
+  background: #ffffff;
+  box-shadow:
+    0 calc(1 * var(--u)) 0 #4f8fd0,
+    var(--tw-drop);
+  color: #23306b;
+}
+/* the cards keep their colour rim, with its edge under them */
+.tot-wood .nm-card {
+  box-shadow:
+    0 calc(1.2 * var(--u)) 0 rgb(50 50 100 / 0.16),
+    var(--tw-drop);
+}
+/* the cards and their sockets stand together on one see-through white
+   board, so the painted stage never mixes with them */
+.tot-wood .nm-row {
+  padding: calc(3 * var(--u)) calc(4 * var(--u));
+  border: var(--tw-board-rim);
+  border-radius: calc(5 * var(--u));
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+/* the numbers' tray is the see-through white board */
+.tot-wood .nm-tray {
+  border: var(--tw-board-rim);
+  background: var(--tw-board-bg);
+  box-shadow: var(--tw-board-drop);
+}
+/* an empty socket: a soft white hole with a dashed blue ring, not a black pit */
+.tot-wood .nm-socket-hole {
+  border: calc(0.6 * var(--u)) dashed #7cb8f0;
+  background: rgb(255 255 255 / 0.8);
+  box-shadow: inset 0 calc(0.6 * var(--u)) calc(1.2 * var(--u)) rgb(50 70 130 / 0.18);
+}
+.tot-wood .nm-socket[data-bump="yes"] .nm-socket-hole {
+  border-color: #e0705c;
+  background: #ffe1da;
+}
+/* the number chips: the series' blue */
+.tot-wood .nm-chip-face {
+  background: linear-gradient(180deg, #8cc4f6 0%, #5f9fe0 100%);
+  border-color: #3f7cc0;
+  box-shadow:
+    inset 0 calc(0.8 * var(--u)) 0 rgb(255 255 255 / 0.35),
+    0 calc(0.9 * var(--u)) 0 rgb(40 70 130 / 0.4);
+}
+.tot-wood .nm-chip[data-picked="yes"] .nm-chip-face {
+  border-color: #f6c544;
+  box-shadow:
+    0 0 0 calc(0.8 * var(--u)) rgb(246 197 68 / 0.6),
+    0 calc(0.9 * var(--u)) 0 rgb(40 70 130 / 0.4);
+}
+.tot-wood .nm-chip[data-used="yes"] .nm-chip-face {
+  background: rgb(255 255 255 / 0.4);
+  border-color: rgb(79 143 208 / 0.3);
+  box-shadow: none;
+}
+.nm-art--painted {
+  object-fit: contain;
 }
