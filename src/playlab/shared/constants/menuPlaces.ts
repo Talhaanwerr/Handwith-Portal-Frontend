@@ -1,4 +1,5 @@
 import { SHELF_TITLES } from "@/constants/shelfTitles";
+import { SERIES_TITLES } from "@/constants/seriesTitles";
 
 /**
  * THE PAINTED PLACES a lesson's start menu stands in (see PlaceMenu). One
@@ -129,7 +130,7 @@ export const PLACES = {
 
 type PlaceId = keyof typeof PLACES;
 
-/** Which place each course (a title in shelfTitles.ts) uses. */
+/** Which place each course (a title in shelfTitles.ts or seriesTitles.ts) uses. */
 const COURSE_PLACE: Readonly<Record<string, PlaceId>> = {
   // counting things and knowing the numbers
   "Count It Up": "counting-house",
@@ -154,8 +155,10 @@ const COURSE_PLACE: Readonly<Record<string, PlaceId>> = {
   // building words
   "Build-a-Word": "word-workshop",
   "Blend & Read": "word-workshop",
+  "Word Builder": "word-workshop",
   // reading words, sentences and stories
   "Read & Spell": "story-tree",
+  "Rainbow Words": "story-tree",
   // naming things
   "First Words": "word-shop",
   // our world: far places and big rides
@@ -163,6 +166,11 @@ const COURSE_PLACE: Readonly<Record<string, PlaceId>> = {
   "Up the Burj Khalifa": "little-airport",
   // the town and the people in it
   "Around Town": "little-town",
+  // animals
+  "Feed Me": "animal-barn",
+  // science, nature and the past
+  "Try It!": "discovery-dome",
+  "Our World": "discovery-dome",
   // puzzles and building
   "Jigsaw Corner": "puzzle-house",
   "Tangram Builders": "puzzle-house",
@@ -171,9 +179,12 @@ const COURSE_PLACE: Readonly<Record<string, PlaceId>> = {
   "Sort & Group": "sorting-shed",
   "Sort & Spot": "sorting-shed",
   "Sort Two Ways": "sorting-shed",
+  "Goes Together": "sorting-shed",
   // looking, comparing and finding
   "Look & Compare": "lookout-lighthouse",
   "Look & Find": "lookout-lighthouse",
+  "Peek-a-Boo": "lookout-lighthouse",
+  "Big and Small": "lookout-lighthouse",
   // painting and colours
   "Colours & Painting": "paint-studio",
   "Magic Fill": "paint-studio",
@@ -186,6 +197,8 @@ const COURSE_PLACE: Readonly<Record<string, PlaceId>> = {
   // shapes, paper and making things
   "Shape Scenes": "craft-cottage",
   "My Shapes": "craft-cottage",
+  "Sticker Studio": "craft-cottage",
+  "Make It": "craft-cottage",
 };
 
 /** What one lesson's start menu shows. */
@@ -199,10 +212,13 @@ export interface LessonMenu {
 
 /** The painted menu of a lesson, or `undefined` for one that has none. */
 export function menuPlaceFor(gameId: string, lesson: string | undefined): LessonMenu | undefined {
-  const course = SHELF_TITLES.find((t) => t.ids.includes(gameId))?.title;
+  const course = [...SHELF_TITLES, ...SERIES_TITLES].find((t) => t.ids.includes(gameId))?.title;
   const place = course ? COURSE_PLACE[course] : undefined;
   if (!course || !place || !lesson) return undefined;
-  // "First Words: Animals" is only "Animals" under the small line "First Words"
-  const own = lesson.startsWith(`${course}: `) ? lesson.slice(course.length + 2) : lesson;
+  // "First Words: Animals" is only "Animals" under the small line "First Words",
+  // and "Try It! Float or Sink" only "Float or Sink"
+  const before = [`${course}: `, /[!?]$/.test(course) ? `${course} ` : `${course}: `];
+  const said = before.find((b) => lesson.startsWith(b));
+  const own = said ? lesson.slice(said.length) : lesson;
   return { place, course, lesson: own };
 }
