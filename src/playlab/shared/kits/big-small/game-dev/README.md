@@ -191,7 +191,9 @@ Lines (`constants/rounds.ts` and `VOICE`), all in `src/playlab/shared/audio/mani
     floor.
   - The drop shadow sits on the inner `.owd-pic`, not on `.bgs-thing`, because `.bgs-thing`
     bounces (comment at line 163).
-- **Word labels.** `.bgs-word` starts hidden and is shown with `.is-on`.
+- **Word labels.** `.bgs-word` starts hidden and is shown with `.is-on`. On an upright screen
+  the painted look (`tot-wood.css`) puts the word below its picture card, clear of the card's
+  rim (it was half hidden behind the card on a phone), and the card has one shadow there.
 - **Short and portrait screens.** These sizes are handled in the shared `@container ng` queries
   at the end of `tot.css`.
 

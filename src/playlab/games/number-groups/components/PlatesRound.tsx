@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { FriendStand } from "@shared/art/FriendStand";
 import { playPlaceSound, playThudSound } from "@shared/audio/sfx";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
@@ -8,13 +9,8 @@ import { useIdleHand } from "@shared/hooks/useIdleHand";
 import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { cssVars } from "@shared/styles/cssVars";
 import { GlowRing, Sparkles, TileFace } from "@shared/kits/wood-ui/components/WoodUi";
-import {
-  CmPrompt,
-  CmTop,
-  Spots,
-  markNumber,
-  useRoundWin,
-} from "@games/number-groups/components/CmKit";
+import { StageNav } from "@shared/kits/ng/components/NgStage";
+import { CmPrompt, Spots, markNumber, useRoundWin } from "@games/number-groups/components/CmKit";
 import { FruitPic, PlatePic } from "@games/number-groups/components/CmArt";
 import { PLATE_ROUNDS, plateAnswer, type Fruit } from "@games/number-groups/constants/rounds";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -37,7 +33,7 @@ type PlateState = "idle" | "counting" | "right" | "wrong";
 /**
  * COUNT THE PLATES — one round (TAP, then COUNT).
  *
- * Three plates of fruit on the picnic table and Mei asking for a number. Tap
+ * Three plates of fruit on the picnic table and a number asked for. Tap
  * a plate and its fruit is counted out loud, one piece at a time, each
  * wearing its number; then the plate's number tile comes up under it. The
  * plate with the number asked for glows and wins the round. Any other plate
@@ -117,10 +113,15 @@ export function PlatesRound({ round, title, onDone, onMiss, onHome, onExitPortal
   }, [answer, idle]);
 
   return (
-    <div ref={stageRef} className={`cm-screen cm-play ${solved ? "is-solved" : ""}`}>
+    <div
+      ref={stageRef}
+      className={`cm-screen cm-play cm-play--plates ${solved ? "is-solved" : ""}`}
+    >
+      <FriendStand who="mushi" cheer={solved} />
       <div className="cm-frame">
         <CmPrompt
           cheer={solved}
+          done={round + (solved ? 1 : 0)}
           title={solved ? cheer : markNumber(clipText(ask), r.target)}
           subtitle={solved ? undefined : "Tap a plate to count"}
         />
@@ -140,13 +141,7 @@ export function PlatesRound({ round, title, onDone, onMiss, onHome, onExitPortal
           />
         ))}
       </div>
-      <CmTop
-        round={round}
-        solved={solved}
-        title={title}
-        onHome={onHome}
-        onExitPortal={onExitPortal}
-      />
+      <StageNav title={title} onHome={onHome} onExitPortal={onExitPortal} />
       {idle && hand && <TeachingHand fx={hand.x + 40} fy={hand.y + 70} tx={hand.x} ty={hand.y} />}
       <p className="cm-sr" aria-live="polite">
         {solved ? cheer : clipText(ask)}

@@ -18,8 +18,9 @@ on.
 - Open ground or a tap: nothing.
 - Fourth thing in: the board's word and a cheer are said as one line; when the voice ends the
   next board opens by itself (no Next button).
-- After the last board: "All sorted!" card ("6 boards, every thing in its place"), confetti,
-  "Everything is sorted!", Play again / Back to Games.
+- **The end** (after the last board): `GameEnd` over the painted park: the presenter cheering,
+  light, confetti and falling stars, "Everything is sorted!", nothing to press. The Library's report
+  (Home, Replay, Next lesson) opens over it. Always three stars.
 
 Two modules (rules, not difficulties), six boards each — `constants/activities.ts`:
 
@@ -29,7 +30,7 @@ Two modules (rules, not difficulties), six boards each — `constants/activities
 | `home`          | "Where it lives" (`~  ▲`) | `home-1` water/land, `home-2` water/land, `home-3` sky/land, `home-4` water/sky, `home-5` water/sky, `home-6` land/water                                                                           |
 
 Every board has exactly two places per side (`slots: 2`) and four loose things, two per group.
-No stars, no score, nothing saved.
+No mistakes counted, no score, nothing saved.
 
 ## 2. How it is wired into the portal
 
@@ -51,10 +52,10 @@ No stars, no score, nothing saved.
 - `store/sortStore.ts` — zustand store, session only (no `persist`).
 - `constants/activities.ts` — types, `MODULES`, the 12 boards (`SIZE`, `HOME`), `activitiesFor(rule)`, `TOTAL_ACTIVITIES`.
 - `components/SortBoard.tsx` (**407 lines**) — one board: drag, verdict, hand, confetti, progress; also the `BoardCard` sub-component.
-- `components/SortScreens.tsx` — `SplashScreen`, `ModuleScreen` (shared `ChoiceScreen`), `AllDone`.
+- `components/SortScreens.tsx` — `SplashScreen`, `ModuleScreen` (shared `ChoiceScreen`).
 - `components/BigSmallPal.tsx` — the presenter photo (`motion.img`, hides itself if the file fails to load).
 - `components/SortItIcon.tsx` — Library card picture.
-- `styles/sort-it.css` (**605 lines**) — all `so-` rules.
+- `styles/sort-it.css` (**571 lines**) — all `so-` rules.
 - No `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 
 ## 4. Architecture
@@ -62,15 +63,15 @@ No stars, no score, nothing saved.
 ### 4.1 Screen flow
 
 ```
-splash ──Play──▶ pick ──rule card (How to Play gate)──▶ play (board 0..5) ──auto after voice──▶ complete
-  ▲ Back           ▲ Back (board)                                                │ Play again → play
-  └────────────────┴─────────────────────────────────────────────────────────────┘ Back to Games → portal
+splash ──Play──▶ pick ──rule card (How to Play gate)──▶ play (board 0..5) ──auto after voice──▶ complete (GameEnd → the report)
+  ▲ Back           ▲ Back (board)
+  └────────────────┘
 ```
 
 - `SortScreen = "splash" | "pick" | "play" | "complete"` (`store/sortStore.ts:6`).
-- `toBucket` (`SortItGame.tsx:20`): `splash → "menu"`, `pick → "pick"`, `play`/`complete → "play"`.
+- `toBucket` (`SortItGame.tsx:23`): `splash → "menu"`, `pick → "pick"`, `play`/`complete → "play"`.
 - `useGameSession({ screen, step: toBucket(screen), onHistoryPop: handlePop, onEnter: () => setScreen("splash"), silentScreen: "splash" })`.
-- `handlePop` (`SortItGame.tsx:53`): lesson → `menu`/`pick` go to the splash, a `play` bucket for
+- `handlePop` (`SortItGame.tsx:56`): lesson → `menu`/`pick` go to the splash, a `play` bucket for
   the other rule restarts the lesson rule; otherwise each bucket goes back to its screen and
   `play` becomes `complete` when `index >= activities.length`.
 - `<AnimatePresence>` without `mode`; every screen uses the shared `SCREEN_TRANSITION`. The play
@@ -124,7 +125,7 @@ SortItGame
    │    .so-progress (ProgressBar + sliding ruler + "n / total"),
    │    .so-boards: BoardCard(left) · .so-pal BigSmallPal · BoardCard(right),
    │    .so-tray: one button per object (Picture), drag ghost, TeachingHand
-   └─ AllDone {boards, onAgain, onExitPortal} → Confetti, card, BigSmallPal cheering
+   └─ (complete) GameEnd {world: BigSmallPal cheering, cheerId="instr-sort-done"}
 ```
 
 `BoardCard { board, landed, lit, puffAt, pieces, onRef }` draws the label, the example, then
@@ -134,7 +135,7 @@ a spring pop and, for the newest one, a `Burst`.
 ### 4.5 Shared code used
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`, `useHowToPlay().gate`.
-- `ChoiceScreen`, `NavPillButton` (tone `ocean`), `ProgressBar`, `Confetti`, `FloatingClouds`.
+- `ChoiceScreen`, `NavPillButton` (tone `ocean`), `ProgressBar`, `GameEnd`, `FloatingClouds`.
 - `useDragDrop` + `registerTarget` / `toRootPoint`; `TeachingHand` with `handDelay` / `markHandShown`.
 - `Burst` + `cssVars` (confetti squares), `useScheduler`, `useAfterVoice().thenAfter` (advance only after the cheer has finished playing).
 - `useSayOnEnter`, `playClip`, `wordClip`, `cheerFor`, SFX.
@@ -160,19 +161,17 @@ a spring pop and, for the newest one, a `Burst`.
    the store's `next()` runs only when that line has actually finished (or is cancelled by Back /
    unmount).
 6. `next()` moves `index`; the root keys the new board by its id. After board 6 →
-   `complete` → `AllDone` says `instr-sort-done`.
-7. Play again → `beginModule(lesson ?? rule)`; Back to Games → portal.
+   `complete` → `GameEnd` says `instr-sort-done` and tells the page the game is over (3 stars).
 
 Nothing is saved.
 
 ## 6. Lessons (split games only)
 
-- `lessonKey === "size" || lessonKey === "home"` becomes `lesson` (`SortItGame.tsx:48`).
+- `lessonKey === "size" || lessonKey === "home"` becomes `lesson` (`SortItGame.tsx:51`).
 - The lesson opens on the splash (`onEnter`; `sort-it` is in `LESSON_HOME_GAMES`). Play calls
   `pick(lesson)` = `gate(() => beginModule(lesson), lesson)`: the How to Play card for that rule,
   then its first board. The picker is skipped.
 - A board's Back returns to the splash (`setScreen(lesson ? "splash" : "pick")`).
-- `AllDone` has no "another module" button in either mode; Play again replays the lesson rule.
 - History: `handlePop` handles lesson buckets as in 4.1.
 
 ## 7. Audio
@@ -180,7 +179,7 @@ Nothing is saved.
 All ids are in `src/playlab/shared/audio/manifest.json` with MP3s on disk:
 
 - `instr-tap-play` (splash), `instr-sort-pick` (picker), `instr-sort-size` / `instr-sort-home`
-  (board intro), `instr-try-again` (wrong board), `instr-sort-done` (end screen).
+  (board intro), `instr-try-again` (wrong board), `instr-sort-done` (the end).
 - Board words through `wordClip(label)`: BIG → `word-big`, SMALL → `word-small`, WATER →
   `name-water`, LAND → `word-land`, SKY → `word-sky`.
 - Cheer: `cheerFor(activity.id)`. Because `cheerFor` seeds a string on its first letter, all six
@@ -203,7 +202,7 @@ All ids are in `src/playlab/shared/audio/manifest.json` with MP3s on disk:
 - Breakpoints: `(max-width: 520px)` drops the progress bar onto its own line (top 68 px, play
   padding 120 px); `(max-width: 720px), (orientation: portrait)` sizes items from `vw` with a 44 px
   floor and shrinks the presenter.
-- z-index: progress 3, boards 2, tray 2, splash pieces 1–3, done card 2.
+- z-index: progress 3, boards 2, tray 2, splash pieces 1–3.
 - No CSS keyframes: the presenter, the splash demo and the ruler are Framer tweens/springs.
   `BigSmallPal` uses tweens for its multi-keyframe hop.
 
@@ -212,13 +211,13 @@ All ids are in `src/playlab/shared/audio/manifest.json` with MP3s on disk:
 - **Add a board:** append an `Activity` to `SIZE` or `HOME` in `constants/activities.ts` (unique
   `id`, two `SortBoard`s with an `example` and `slots`, and `objects` whose `group` counts match
   each board's `slots`). Nothing checks the counts — check by hand, or add a checker (section 11).
-  Update `ModuleScreen`'s subtitle (`SortScreens.tsx:138`) if you change how many boards a module has.
+  Update `ModuleScreen`'s subtitle (`SortScreens.tsx:137`) if you change how many boards a module has.
 - **New board word:** the `label` must be a word `wordClip` knows (`@shared/audio/wordClips`), or
   the drop is silent.
 - **Add a rule/module:** extend `Rule`, add to `MODULES` and `BY_RULE`, add an intro clip and its
   line in `useSayOnEnter` (`SortBoard.tsx:102` is a two-way ternary today), How to Play lines in
   `howToPlay.ts`, and the lesson in `gameLessons.ts` + `shelfTitles.ts` + the `lesson` test in
-  `SortItGame.tsx:48`.
+  `SortItGame.tsx:51`.
 - **Timings:** `DROP_SLOP_PX`, the 1100 ms hop in `drop`, the splash loop in `SplashScreen`.
 - Keep in sync: rule ids ↔ lesson keys ↔ How to Play modules; board labels ↔ word clips.
 
@@ -271,10 +270,10 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 - `constants/activities.ts:267` — `TOTAL_ACTIVITIES` is exported and used nowhere.
 - `components/SortBoard.tsx:39-41` — `labelClip` only forwards to `wordClip`; call `wordClip` directly.
-- `styles/sort-it.css:44-49` and `:173-178` — `.so-play--category` rules can never match: the
+- `styles/sort-it.css:162-167` — `.so-play--category` rules can never match: the
   class is `so-play--${activity.rule}` and the rules are only `size` / `home`. Delete or rename.
-- Stale comments: `SortItGame.tsx:18` (orphan line about a transition constant that is gone);
-  `SortItGame.tsx:29-34` describes "four activities" alternating size and KIND (food/animal);
+- Stale comments: `SortItGame.tsx:21` (orphan line about a transition constant that is gone);
+  `SortItGame.tsx:29-40` describes "four activities" alternating size and KIND (food/animal);
   `SortBoard.tsx:62-73` says the places are `brightness(0)` silhouettes and that a wrong drop
   plays nothing — the code draws "?" places and plays an incorrect sound plus "Try again!".
 - `public/games/asset/bigsmall.webp` — the untrimmed original; no code references it (kept on
@@ -289,13 +288,13 @@ Compared with Sorting Food (`../../food-sort/game-dev/README.md`) and Sort Two W
 - `components/SortBoard.tsx:129-132` re-writes the element-centre helper that exists as `centreIn`
   in `src/playlab/shared/kits/ng/components/NgKit.tsx:45` (also copied in
   `food-sort/components/SortingBoard.tsx:215-218`). Move `centreIn` to `src/playlab/shared/utils/pointer.ts`.
-- `components/SortBoard.tsx:48,157-163` + `styles/sort-it.css:278-284` — `CONFETTI_COLORS`, the
+- `components/SortBoard.tsx:48,157-163` + `styles/sort-it.css:267-273` — `CONFETTI_COLORS`, the
   pieces memo and `.so-confetti` are a verbatim copy of `food-sort/components/SortingBoard.tsx:66,132-138`
   and of the shared `ConfettiPuff` (`src/playlab/shared/art/counting/Placement.tsx:18-40`). Extend
   `ConfettiPuff` with `reach`/`size`/`gravity` props and use it.
-- `SortItGame.tsx` vs `food-sort/FoodSortGame.tsx`: same `toBucket` (`:20-24` vs `:22-26`), same
-  lesson-aware `handlePop` (`:53-63` vs `:64-74`), same store shape (`sortStore.ts:30-42` vs
-  `foodSortStore.ts:40-51`), and `SortScreens.tsx` vs `FoodScreens.tsx` (same splash/picker/done
+- `SortItGame.tsx` vs `food-sort/FoodSortGame.tsx`: same `toBucket` (`:23-27` vs `:25-29`), same
+  lesson-aware `handlePop` (`:56-66` vs `:67-77`), same store shape (`sortStore.ts:30-42` vs
+  `foodSortStore.ts:40-51`), and `SortScreens.tsx` vs `FoodScreens.tsx` (same splash/picker
   layout and clips). Extract one shared module-picker shell, or move both to the NgShell kit's
   `createModuleStore`.
 - Hand timing: `SortBoard.tsx:124-145` is a third hand-rolled version of the hint clock (food-sort
@@ -322,9 +321,9 @@ None found. No persisted state, no `innerHTML`/`eval`, no URL input, no external
   `${index}:${placedIds.size}`.
 - `components/SortBoard.tsx:124-136` — the hand path is not re-measured on resize/rotation (the
   other two sorting games do). Fixed by the same change.
-- `components/SortScreens.tsx:138` — picker subtitle says "Four boards of each"; each rule has six
-  (`SIZE`/`HOME` have 6 entries, and `AllDone` says "6 boards"). Change the text (or derive it
-  from `activitiesFor(rule).length`).
+- `components/SortScreens.tsx:137` — picker subtitle says "Four boards of each"; each rule has six
+  (`SIZE`/`HOME` have 6 entries). Change the text (or derive it from
+  `activitiesFor(rule).length`).
 - `constants/activities.ts` — no self-check (Sorting Food has `checkActivity`, Sort Two Ways has
   `checkBoards`). Add `checkActivities()` proving unique ids, `objects` per group === `slots`, and
   every `group` matching a board.

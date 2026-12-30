@@ -14,8 +14,70 @@
   width: 100%;
   height: 100%;
 }
-.apa-game .ng-teacher-slot {
+/* nobody stands beside these boards, except a friend (shared/art/Friend.tsx) */
+.apa-game .ng-teacher-slot:not(:has(> .mushi)) {
   display: none;
+}
+/* Beside a wide board Mushi (or Mini, or Yaya) is a little smaller, close to the edge, and the board
+   stays in the middle unless it would touch him: the two empty pieces share
+   what is left over, his side never less than his own width. Upright he stands
+   in a free strip kept under the board. Boards that work out their own size
+   read the room he takes: --mushi-side (wide) and --mushi-floor (upright). */
+:is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+  .ng-play
+  > .ng-teacher-slot:has(> .mushi) {
+  left: -0.5cqw;
+  height: min(42cqh, 26cqw);
+}
+@media (orientation: landscape) {
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-play:has(> .ng-teacher-slot > .mushi) {
+    --mushi-side: 16cqw;
+  }
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-teacher-slot:has(> .mushi)
+    ~ .ng-main {
+    left: 0;
+    right: 0;
+  }
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-teacher-slot:has(> .mushi)
+    ~ .ng-main::before,
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-teacher-slot:has(> .mushi)
+    ~ .ng-main::after {
+    content: "";
+    flex: 1 0 2cqw;
+  }
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-teacher-slot:has(> .mushi)
+    ~ .ng-main::before {
+    flex-basis: var(--mushi-side);
+  }
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-teacher-slot:has(> .mushi)
+    ~ .ng-main
+    > * {
+    min-width: 0;
+  }
+}
+@media (orientation: portrait) {
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-play:has(> .ng-teacher-slot > .mushi) {
+    --mushi-floor: 21cqh;
+  }
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-play
+    > .ng-teacher-slot:has(> .mushi) {
+    bottom: 1.5cqh;
+    left: -1cqw;
+    height: min(19cqh, 38cqw);
+  }
+  :is(.apa-game, .ntr-game, .rkc-game, .srb-game, .skc-game, .bcg-game, .cmp-game)
+    .ng-teacher-slot:has(> .mushi)
+    ~ .ng-main {
+    bottom: var(--mushi-floor);
+  }
 }
 .apa-game .ng-main {
   left: 3cqw;
@@ -46,13 +108,13 @@
   gap: 5cqh;
 }
 
-/* ── The sum, in pictures ────────────────────────────────────────────────── */
+/* ── The sum, in pictures: big, it is what the round is about ────────────── */
 
 .apa-sum {
   display: flex;
   align-items: center;
-  gap: 2.4cqh;
-  padding: 1.6cqh 3.4cqh;
+  gap: min(3cqh, 2cqw);
+  padding: min(2cqh, 1.2cqw) min(5cqh, 3cqw);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 1cqh 0 rgba(60, 90, 30, 0.18);
@@ -73,24 +135,24 @@
   height: 6cqh;
 }
 .apa-sum-num {
-  font-size: 4.4cqh;
+  font-size: min(13cqh, 8cqw);
   line-height: 1;
   color: #3a5a1a;
 }
 .apa-sum-op {
-  font-size: 8cqh;
+  font-size: min(12cqh, 7.4cqw);
   line-height: 1;
   color: #e07a1f;
 }
 .apa-sum-answer {
   display: grid;
   place-items: center;
-  width: 11cqh;
-  height: 11cqh;
+  width: min(18cqh, 11cqw);
+  height: min(18cqh, 11cqw);
   border: 0.6cqh dashed #b9c7a6;
-  border-radius: 2.4cqh;
+  border-radius: 3.4cqh;
   background: #f6f9ef;
-  font-size: 7.4cqh;
+  font-size: min(12cqh, 7.4cqw);
   line-height: 1;
   color: #9aab84;
 }
@@ -150,21 +212,21 @@
   }
   .apa-sum {
     gap: 2.4cqw;
-    padding: 1.4cqh 3cqw;
+    padding: 1.4cqh 4cqw;
   }
   .apa-sum-pic {
     width: 5.4cqw;
     height: 5.4cqw;
   }
   .apa-sum-num {
-    font-size: 6cqw;
+    font-size: min(15cqw, 9cqh);
   }
   .apa-sum-op {
-    font-size: 8cqw;
+    font-size: min(14cqw, 8.4cqh);
   }
   .apa-sum-answer {
-    width: 13cqw;
-    height: 13cqw;
-    font-size: 8cqw;
+    width: min(22cqw, 13cqh);
+    height: min(22cqw, 13cqh);
+    font-size: min(14cqw, 8.4cqh);
   }
 }

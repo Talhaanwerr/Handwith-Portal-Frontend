@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -64,7 +65,7 @@ const PAINTED: Record<Scene, TotSceneId> = {
 export function NumberSafariGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
-  const { screen, difficulty, levelIndex, misses, best, setScreen, beginRun, nextLevel, addMiss } =
+  const { screen, difficulty, levelIndex, misses, setScreen, beginRun, nextLevel, addMiss } =
     useSafariStore();
 
   /** Opened as ONE LESSON (one safari): it opens on the title like the whole
@@ -104,6 +105,8 @@ export function NumberSafariGame() {
   }, [router]);
 
   const scene = screen === "play" ? level.scene : "leaf";
+  /** A lesson's painted start menu stands in for the title. */
+  const menu = usePlaceMenu();
 
   return (
     <GameStage>
@@ -115,7 +118,7 @@ export function NumberSafariGame() {
 
         <div className="ns-canvas">
           <AnimatePresence mode="sync" initial={false}>
-            {screen === "splash" && (
+            {screen === "splash" && !menu && (
               <motion.div key="splash" className="ns-screen" {...SLIDE}>
                 <SplashScreen
                   onStart={() => (lesson ? gate(() => pick(lesson), lesson) : setScreen("pick"))}
@@ -152,13 +155,7 @@ export function NumberSafariGame() {
 
             {screen === "complete" && (
               <motion.div key="complete" className="ns-screen" {...SLIDE}>
-                <CompleteScreen
-                  difficulty={difficulty}
-                  stars={Math.max(starsFor(misses), best[difficulty] ?? 0)}
-                  onAgain={() => pick(difficulty)}
-                  onChoose={lesson ? undefined : () => setScreen("pick")}
-                  onExitPortal={exitPortal}
-                />
+                <CompleteScreen stars={starsFor(misses)} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -192,6 +189,15 @@ export function NumberSafariGame() {
               Back to Games
             </button>
           </>
+        )}
+
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash"}
+            say={TAP_PLAY}
+            onPlay={() => gate(() => pick(lesson), lesson)}
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
         )}
       </div>
     </GameStage>

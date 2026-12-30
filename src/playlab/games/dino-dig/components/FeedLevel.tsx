@@ -27,7 +27,7 @@ interface FeedLevelProps {
   letterCase: LetterCase;
   /** Which feed session of this visit — seeds the menu's mix. */
   run: number;
-  onComplete: (letters: string[]) => void;
+  onComplete: () => void;
 }
 
 /** How long a correct stone flies into the mouth (s). */
@@ -130,7 +130,7 @@ export function FeedLevel({ letterCase, run, onComplete }: FeedLevelProps) {
           setMood("cheer");
           playChime();
           // the finale waits for the whole cheer, not a guessed delay
-          thenAfter(["cheer-you-did-it"], () => onComplete([...menu]));
+          thenAfter(["cheer-you-did-it"], onComplete);
         }, 650);
       } else {
         schedule(() => {
@@ -139,7 +139,7 @@ export function FeedLevel({ letterCase, run, onComplete }: FeedLevelProps) {
         }, NEXT_AFTER_MS);
       }
     },
-    [fed, servingIndex, menu, onComplete, schedule, thenAfter]
+    [fed, servingIndex, onComplete, schedule, thenAfter]
   );
 
   const chooseStone = useCallback(

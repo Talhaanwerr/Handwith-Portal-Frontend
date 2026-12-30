@@ -64,12 +64,14 @@ export function PackRound({ round, title, onDone, onMiss, onHome, onExitPortal }
   }, []);
 
   const cast = useMemo(
-    () =>
-      ["sun", "jacket"].map((id) => (
-        <span key={id} className="ng-cast">
-          <Thing id={id} />
-        </span>
-      )),
+    () => [
+      <span key="sun" className="ng-cast">
+        <Thing id="sun" />
+      </span>,
+      <span key="jacket" className="ng-cast">
+        <ItemPicture item="jacket" />
+      </span>,
+    ],
     []
   );
   const { solved, isSolved, burst, finish, say, overlay } = useRoundCelebration({

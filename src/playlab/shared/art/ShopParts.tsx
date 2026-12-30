@@ -11,7 +11,8 @@ import type { Customer, ToyId } from "@shared/art/tiny-toy-shop/rounds";
  * Nothing here moves by itself.
  */
 
-/** The customer, cheering once served, with what they want in a bubble. */
+/** The customer, cheering once served. What they want goes in a bubble;
+ *  with nothing to show there is no bubble. */
 export const ShopCustomer = memo(function ShopCustomer({
   who,
   happy,
@@ -19,11 +20,11 @@ export const ShopCustomer = memo(function ShopCustomer({
 }: {
   who: Customer;
   happy: boolean;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <div className="tys-customer" aria-hidden="true">
-      <div className="tys-bubble">{children}</div>
+      {children !== undefined && <div className="tys-bubble">{children}</div>}
       <div className="tys-pal">
         {who === "ruby" ? (
           <RubyArt mood={happy ? "happy" : "idle"} wave={happy} />
@@ -35,10 +36,11 @@ export const ShopCustomer = memo(function ShopCustomer({
   );
 });
 
-/** N little toy pictures in a row: what the customer wants. */
+/** N toy pictures together: what the customer wants. The stylesheet sizes
+ *  them by `data-n`, big when there are few. */
 export function ToyRow({ toy, n }: { toy: ToyId; n: number }) {
   return (
-    <span className="tys-row">
+    <span className="tys-row" data-n={n}>
       {Array.from({ length: n }, (_, i) => (
         <span key={i} className="tys-row-toy">
           <Picture id={toy} />

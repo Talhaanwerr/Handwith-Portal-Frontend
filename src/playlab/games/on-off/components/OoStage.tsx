@@ -4,7 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import { Picture } from "@shared/art/PictureArt";
 import { Backdrop } from "@games/on-off/components/OoArt";
 import { ROUND_COUNT, type BackdropId } from "@games/on-off/constants/scenes";
@@ -50,7 +50,7 @@ export function OoStage({
       <Backdrop id={backdrop} />
 
       <div className="oo-teacher-slot" aria-hidden="true">
-        <Teacher cheer={done} />
+        <Mushi cheer={done} />
       </div>
       <AnimatePresence initial={false}>
         <motion.div

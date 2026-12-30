@@ -261,14 +261,26 @@
   background: var(--pl-color);
 }
 
-/* One More: frogs on a log, a lily pad off its end */
+/* One More: frogs on a log, a lily pad off its end — all on a pond of blue
+   water with a white rim (the lesson card's own picture), so the green frogs
+   never sit on the green garden. The pond fills the picture area and stays
+   one size; the frogs are as big as it allows for how many the round ends
+   with (`--pn-n`, set by OneMoreRound): a row of n frogs with the lily pad
+   beside it is (1.16n + 1.74) frogs wide and, with the hop above and the pad
+   below, 3.4 frogs tall. */
 .pn-log-wrap {
-  --f: min(21cqh, 10.4cqw);
+  --f: min(16.4cqh, calc(71cqw / (var(--pn-n, 6) * 1.16 + 1.74)));
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
+  border: max(4px, 0.9cqh) solid #ffffff;
+  border-radius: 5cqh;
+  background: linear-gradient(180deg, #8fd3ff, #6cc6ef 55%, #3fa6dc);
+  box-shadow:
+    inset 0 -0.9cqh 0 rgba(20, 90, 140, 0.35),
+    var(--tw-board-drop);
 }
 .pn-frogs {
   position: relative;
@@ -276,8 +288,9 @@
   align-items: flex-end;
   gap: calc(var(--f) * 0.16);
   padding: 0 calc(var(--f) * 0.3);
-  /* room underneath for the lily pad the new frog waits on */
-  margin-bottom: calc(var(--f) * 1.3);
+  /* room above for the hop, beside and underneath for the lily pad the new
+     frog waits on, so the whole picture is centred on the pond */
+  margin: calc(var(--f) * 0.55) calc(var(--f) * 0.7) calc(var(--f) * 1.7) 0;
 }
 .pn-log {
   position: absolute;
@@ -529,6 +542,57 @@
 .pn-mode--more .pn-mode-go {
   background: #3dab72;
 }
+/* a lesson's single card: its picture on one side; the name, the line and a
+   real Play button on the other. The whole card starts the lesson. */
+.pn-mode--solo {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  column-gap: 3cqh;
+  justify-items: center;
+  /* no wider: the teacher's "Tap Play to start." ends just left of it */
+  width: min(52cqw, 112cqh);
+  text-align: center;
+}
+.pn-mode--solo .pn-mini {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  width: 100%;
+  height: 100%;
+}
+.pn-mode--solo .pn-mini-log {
+  width: 94%;
+  padding: 0 4%;
+}
+.pn-mode--solo .pn-mode-name {
+  grid-column: 2;
+  grid-row: 2;
+}
+.pn-mode--solo .pn-mode-tag {
+  grid-column: 2;
+  grid-row: 3;
+}
+/* the portal's green Play (as `.ng-solo-btn`), sized for the card */
+.pn-mode-play {
+  grid-column: 2;
+  grid-row: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  margin-top: 1cqh;
+  padding: 0.4em 1.2em 0.4em 0.95em;
+  border-radius: 9999px;
+  background: #3dab72;
+  color: #ffffff;
+  font-size: clamp(18px, min(6.4cqh, 3.4cqw), 40px);
+  line-height: 1.05;
+  box-shadow: 0 0.9cqh 0 #2b8a57;
+}
+.pn-mode-play svg {
+  width: 0.9em;
+  height: 0.9em;
+}
 .pn-mini {
   position: relative;
   display: flex;
@@ -600,82 +664,17 @@
   line-height: 1.1;
 }
 
-/* ─── The finish ───────────────────────────────────────────────────────── */
-.pn-done-center {
-  position: absolute;
-  left: 22cqw;
-  right: 2cqw;
-  top: 0;
-  bottom: 18cqh;
-  z-index: 5;
-  display: flex;
-  align-items: safe center;
-  justify-content: center;
-  padding-top: 8cqh;
-}
-.pn-done-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.8cqh;
-  width: min(66cqw, 120cqh);
-  padding: 6cqh 4cqh 4cqh;
-  border-radius: 4.6cqh;
-  background: #ffffff;
-  box-shadow:
-    0 1.2cqh 0 #7cc86b,
-    0 3cqh 4cqh rgba(20, 60, 60, 0.22);
-  text-align: center;
-}
-.pn-done-frogs {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -8.5cqh;
-  display: flex;
-  justify-content: center;
-  gap: 4cqh;
-  pointer-events: none;
-}
-.pn-done-frog {
-  display: block;
-  width: 13cqh;
-  height: 13cqh;
-}
-.pn-done-title {
-  margin: 0;
-  font-size: clamp(20px, 8.4cqh, 54px);
-  line-height: 1.05;
-  color: #237a4b;
-}
-.pn-done-sub {
-  margin: 0;
-  font-size: clamp(11px, 3.6cqh, 22px);
-  color: #5a6a5a;
-}
-.pn-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.6cqh;
-  margin-top: 0.6cqh;
-}
-.pn-done-btn {
-  min-height: 44px;
-  padding: 1.2cqh 3cqh;
-  border: 0;
-  border-radius: 9999px;
-  background: #eaf5e4;
-  color: #2f6a3e;
-  font-size: clamp(13px, 4.2cqh, 24px);
-  box-shadow: 0 0.7cqh 0 #cfe6c4;
-  cursor: pointer;
-}
-.pn-done-btn--go {
-  background: #3dab72;
-  color: #ffffff;
-  box-shadow: 0 0.7cqh 0 #2b8a57;
+/* ─── Landscape, in a round: the teacher's line wraps inside his own column,
+   so it never lies over the pond or the card beside him ─────────────────── */
+@media (orientation: landscape) {
+  .pn-play .pn-teacher-slot .dc-teacher-says {
+    width: max-content;
+    max-width: 21cqw;
+    white-space: normal;
+    font-size: clamp(13px, 4.6cqh, 28px);
+    text-align: center;
+    text-wrap: balance;
+  }
 }
 
 /* ─── Portrait: picture on top, tiles under it, teacher bottom-left ────── */
@@ -698,14 +697,22 @@
   .pn-main {
     left: 3cqw;
     right: 3cqw;
-    top: 15cqh;
+    /* never under the star trail (68px down, 44px tall) on a short phone */
+    top: max(15cqh, 124px);
     bottom: 48cqh;
   }
   .pn-card-stand {
     --card: min(31cqh, 74cqw);
   }
+  /* the pond is the stage's width and no taller than it needs; the frogs
+     also fit the height the picture area has left (52cqh less its top) */
   .pn-log-wrap {
-    --f: min(11cqh, 12.5cqw);
+    --f: min(
+      calc((52cqh - max(15cqh, 124px)) / 3.5),
+      18.4cqw,
+      calc(92cqw / (var(--pn-n, 6) * 1.16 + 1.74))
+    );
+    height: min(100%, 64cqw);
   }
   .pn-tiles {
     left: 3cqw;
@@ -738,19 +745,24 @@
     border-left: 0;
   }
 
-  .pn-home-col,
-  .pn-done-center {
+  .pn-home-col {
     left: 4cqw;
     right: 4cqw;
     bottom: 30cqh;
     padding-top: 64px;
   }
+  /* the plate's gaps follow the width here (in cqh they are long on an
+     upright phone, and the plate ran off the right edge) */
+  .pn-title-plate {
+    gap: 2cqw;
+    padding: 1.4cqh 4cqw;
+  }
   .pn-title {
-    font-size: clamp(20px, 8.6cqw, 40px);
+    font-size: clamp(20px, 7.4cqw, 40px);
   }
   .pn-title-icon {
-    width: 11cqw;
-    height: 11cqw;
+    width: 9cqw;
+    height: 9cqw;
   }
   .pn-modes {
     flex-direction: column;
@@ -760,6 +772,30 @@
     width: min(84cqw, 60cqh);
     height: min(19cqh, 46cqw);
   }
+  /* a lesson's single card: tall, the picture on top, Play at the bottom */
+  .pn-mode--solo {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto auto auto;
+    row-gap: 1.2cqh;
+    height: min(40cqh, 100cqw);
+  }
+  .pn-mode--solo .pn-mini {
+    grid-row: 1;
+  }
+  .pn-mode--solo .pn-mode-name {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .pn-mode--solo .pn-mode-tag {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .pn-mode-play {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 0.4cqh;
+    font-size: clamp(20px, 7cqw, 40px);
+  }
   .pn-mode-name {
     font-size: clamp(16px, 6.4cqw, 32px);
   }
@@ -768,18 +804,5 @@
   }
   .pn-teacher-slot--home .dc-teacher-says {
     display: none;
-  }
-  .pn-done-card {
-    width: 92cqw;
-  }
-  .pn-done-title {
-    font-size: clamp(20px, 8cqw, 40px);
-  }
-  .pn-done-frog {
-    width: 16cqw;
-    height: 16cqw;
-  }
-  .pn-done-frogs {
-    top: -10cqw;
   }
 }

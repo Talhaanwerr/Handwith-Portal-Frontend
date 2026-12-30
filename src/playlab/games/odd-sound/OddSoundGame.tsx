@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -33,13 +34,15 @@ function toBucket(screen: ShowScreen): "menu" | "play" {
  * stage. Four pictures are named one by one; three start with the same
  * sound. Tap the odd one out.
  *
- * The studio, the lit sign, the title screen with the host, the finish card
- * and the run's store are Phonics Game Show's; the voice is the portal's word
+ * The studio, the lit sign, the title screen with the host, the end and the
+ * run's store are Phonics Game Show's; the voice is the portal's word
  * clips and letter sounds, plus one new line (the ask).
  */
 export function OddSoundGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
+  /** A lesson's painted start menu stands in for the title screen. */
+  const menu = usePlaceMenu();
   const { screen, index, firstTry, best, setScreen, start, solved } = useOddSoundStore();
 
   const handlePop = useCallback(
@@ -69,7 +72,7 @@ export function OddSoundGame() {
           `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="pgs-root odd-root tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ShowSplash
                 title="Odd Sound Out"
@@ -99,17 +102,16 @@ export function OddSoundGame() {
 
           {screen === "done" && (
             <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <ShowDone
-                rain={RAIN}
-                firstTry={firstTry}
-                total={TOTAL_ROUNDS}
-                stars={starsFor(firstTry)}
-                onAgain={start}
-                onExitPortal={exitPortal}
-              />
+              <ShowDone rain={RAIN} stars={starsFor(firstTry)} />
             </motion.div>
           )}
         </AnimatePresence>
+        <PlaceMenuLayer
+          show={screen === "splash"}
+          say={TAP_PLAY}
+          onPlay={() => gate(start)}
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
       </div>
     </GameStage>
   );

@@ -16,6 +16,8 @@ const INTRO_CLIP = "paint-intro";
 interface PaintIntroProps {
   onStart: () => void;
   onExitPortal: () => void;
+  /** Behind a painted start menu the pill is Back, to that menu. */
+  onBack?: () => void;
 }
 
 /**
@@ -25,7 +27,7 @@ interface PaintIntroProps {
  * line, one big go button. There is nothing to configure here — no case, no
  * difficulty — so it stays a single beat rather than growing a menu.
  */
-export function PaintIntro({ onStart, onExitPortal }: PaintIntroProps) {
+export function PaintIntro({ onStart, onExitPortal, onBack }: PaintIntroProps) {
   useEffect(() => {
     preloadClips([INTRO_CLIP]);
     const t = setTimeout(() => void playClip(INTRO_CLIP), 500);
@@ -40,14 +42,14 @@ export function PaintIntro({ onStart, onExitPortal }: PaintIntroProps) {
       <TotWorld scene="artroom" />
 
       <NavPillButton
-        label="Back to Games"
-        ariaLabel="Back to the game portal"
+        label={onBack ? "Back" : "Back to Games"}
+        ariaLabel={onBack ? "Back to the start of this game" : "Back to the game portal"}
         tone="plum"
         surface="soft"
         pinned
         onClick={() => {
           playClickSound();
-          onExitPortal();
+          (onBack ?? onExitPortal)();
         }}
       />
 

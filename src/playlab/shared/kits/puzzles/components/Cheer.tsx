@@ -17,7 +17,7 @@ import { unit } from "@shared/utils/hash";
  *   • RoundCheer — a finished puzzle: a star stamps down on it, confetti falls
  *     and the game's own cast (the picture's animal, the tangram pieces) rains
  *     among sparkles.
- *   • FinaleRain — behind a star card: light pours down, confetti, the cast.
+ *   • FinaleRain — a game's end (GameEnd): light pours down, confetti, the cast.
  *
  * Each is built to cost little on the frame it starts, because that frame is
  * the one the child is watching: a burst is plain CSS keyframes (no
@@ -138,8 +138,8 @@ export const RoundCheer = memo(function RoundCheer({
   );
 });
 
-/** Behind a puzzle game's star card: light pours down, confetti falls, and
- *  once the card has landed the cast rains among sparkles. */
+/** A game's end, behind the report: light pours down, confetti falls, and
+ *  once the report has landed the cast rains among sparkles. */
 export function FinaleRain({ cast }: { cast: readonly ReactNode[] }) {
   return (
     <>
@@ -151,9 +151,9 @@ export function FinaleRain({ cast }: { cast: readonly ReactNode[] }) {
 }
 
 /**
- * A star card's voice: a beat after it opens the cheer `clipId` is spoken,
- * then the celebration sound plays and `thenId` (when given) is said after
- * it; leaving the card stops the voice.
+ * An ending's voice: a beat after it opens the cheer `clipId` is spoken, then
+ * the celebration sound plays and `thenId` (when given) is said after it;
+ * leaving stops the voice.
  */
 export function useFinaleCheer(clipId: string, thenId?: string): void {
   useEffect(() => {

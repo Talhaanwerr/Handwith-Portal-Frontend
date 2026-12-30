@@ -90,7 +90,7 @@ function FirstSound({ api }: { api: PlayApi }) {
   const accept = useCallback((b: Brick) => b.tag === first, [first]);
 
   const onPlaced = useCallback(
-    (b: Brick, all: readonly Brick[]) => {
+    (b: Brick) => {
       setWon(true);
       playStarPop();
       thenAfter(
@@ -98,7 +98,7 @@ function FirstSound({ api }: { api: PlayApi }) {
         () => {
           setWon(false);
           setBricks([]);
-          if (ri + 1 >= SOUND_WORDS.length) api.finish(all, PLATE);
+          if (ri + 1 >= SOUND_WORDS.length) api.finish();
           else setRi(ri + 1);
         },
         260

@@ -7,6 +7,7 @@ import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { usePlayPage } from "@shared/kits/ng/components/usePlayPage";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { usePageHand } from "@shared/kits/word-lesson/components/usePage";
+import { MEET } from "@shared/kits/word-lesson/constants/lesson";
 import { ENTER, Frame } from "@shared/kits/our-world/components/OwdRounds";
 import { wait } from "@shared/utils/wait";
 
@@ -16,7 +17,9 @@ import { wait } from "@shared/utils/wait";
  *
  *   WATCH   nothing to tap: the lesson's two words are shown before they are
  *           asked — each thing bounces and its word ("Large", "Short") comes
- *           up under it as it is said. The page wins itself.
+ *           up under it as it is said. The page wins itself. With `tap` the
+ *           child names them: each thing lights up in turn and waits for a
+ *           tap, and its word is said then (Measuring Tools).
  *   CHOOSE  one question, two to four things: tap the right one. A wrong one
  *           wiggles, stays crossed out and the question is asked again;
  *           after two misses the right one pulses (and the hand shows it).
@@ -73,6 +76,9 @@ export interface WatchSpec {
    *  given how many items have been named (blocks lit one by one as they are
    *  counted; the balance tipping as "Heavy!" is said). */
   render?: (named: number) => ReactNode;
+  /** The child names the things: one at a time lights up and waits for a
+   *  tap, and its word is said then. For items in a layout (no `render`). */
+  tap?: boolean;
 }
 
 export type PageProps = RoundProps & { world: ReactNode; cls: string };
@@ -89,27 +95,44 @@ const wordOf = (clip: string) => clipText(clip).replace(/[!.]$/, "");
 
 /* ─── WATCH ────────────────────────────────────────────────────────────── */
 
+/** `tap`: after a tapped thing's word, before the next thing lights up. */
+const NEXT_MS = 300;
+
 export function WatchPage(props: PageProps & { spec: WatchSpec }) {
-  const { spec } = props;
-  const [intro] = useState(() => [spec.intro]);
+  const { spec, round } = props;
+  const { items, tap = false } = spec;
+  const [intro] = useState(() => (tap ? [spec.intro, MEET] : [spec.intro]));
   const p = usePlayPage({ ...props, intro, cast: spec.cast });
-  const { finish, ready } = p;
+  const { finish, ready, act, burst, isSolved } = p;
   /** How many of the things have been named so far (the last one bounces). */
   const [named, setNamed] = useState(0);
+  /** `tap`: a tapped thing's word is being said, so nothing is lit. */
+  const [saying, setSaying] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const started = useRef(false);
+  const busy = useRef(false);
+  const mounted = useRef(true);
 
   useEffect(() => {
-    if (!ready || started.current) return;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  // the page names the things itself, one after the other
+  useEffect(() => {
+    if (tap || !ready || started.current) return;
     started.current = true;
     let live = true;
     void (async () => {
       await wait(500);
-      for (let k = 0; k < spec.items.length; k++) {
+      for (let k = 0; k < items.length; k++) {
         if (!live) return;
         setNamed(k + 1);
         playStarPop();
-        await playClip(spec.items[k].word);
+        await playClip(items[k].word);
         await wait(800);
       }
       if (live) finish(boardRef.current);
@@ -117,35 +140,97 @@ export function WatchPage(props: PageProps & { spec: WatchSpec }) {
     return () => {
       live = false;
     };
-  }, [ready, finish, spec.items]);
+  }, [tap, ready, finish, items]);
+
+  // `tap`: the lit thing is tapped, its word is said, then the next lights up
+  const tapThing = useCallback(
+    async (k: number) => {
+      if (busy.current || isSolved()) return;
+      busy.current = true;
+      act();
+      setSaying(true);
+      setNamed(k + 1);
+      playStarPop();
+      burst(refs.current[k]);
+      await playClip(items[k].word);
+      await wait(NEXT_MS);
+      if (!mounted.current) return;
+      busy.current = false;
+      setSaying(false);
+      if (k + 1 === items.length) finish(boardRef.current);
+    },
+    [act, burst, finish, isSolved, items]
+  );
+  const lit = tap && !saying && !p.solved && named < items.length ? named : -1;
+  const next = useCallback(() => refs.current[named], [named]);
+  const hand = usePageHand({
+    armed: ready && lit >= 0,
+    resetKey: named,
+    misses: 0,
+    round,
+    stageRef: p.stageRef,
+    from: next,
+    to: next,
+  });
 
   return (
     <Frame
       page="cmp"
       rp={{ ...props, cls: `${props.cls} cmp-play cmp-play--watch cmp-page--${spec.page}` }}
       p={p}
-      say={clipText(spec.intro)}
-      hand={null}
+      say={tap ? `${clipText(spec.intro)} ${clipText(MEET)}` : clipText(spec.intro)}
+      hand={hand}
     >
       <div
         ref={boardRef}
-        className={`cmp-choices cmp-choices--${spec.layout} cmp-choices--n${spec.items.length}`}
+        className={`cmp-choices cmp-choices--${spec.layout} ${
+          spec.render ? "" : `cmp-choices--n${items.length}`
+        } ${tap ? "cmp-choices--tap" : ""}`}
       >
         {spec.render?.(named)}
         {!spec.render &&
-          spec.items.map((it, k) => (
-            <div key={it.key} className={`cmp-slot cmp-slot--${spec.layout} is-still`}>
-              <span className={`cmp-thing ${named === k + 1 ? "is-named" : ""}`}>
-                <Slot layout={spec.layout}>{it.node}</Slot>
-              </span>
-              <span
-                className={`cmp-word font-rounded font-black ${named > k ? "is-on" : ""}`}
-                aria-hidden="true"
+          items.map((it, k) => {
+            const body = (
+              <>
+                <span
+                  className={`cmp-thing ${named === k + 1 ? "is-named" : ""} ${
+                    k === lit ? "is-next" : ""
+                  }`}
+                >
+                  <Slot layout={spec.layout}>{it.node}</Slot>
+                </span>
+                <span
+                  className={`cmp-word font-rounded font-black ${named > k ? "is-on" : ""}`}
+                  aria-hidden="true"
+                >
+                  {wordOf(it.word)}
+                </span>
+              </>
+            );
+            if (!tap)
+              return (
+                <div key={it.key} className={`cmp-slot cmp-slot--${spec.layout} is-still`}>
+                  {body}
+                </div>
+              );
+            return (
+              <button
+                key={it.key}
+                type="button"
+                ref={(el) => {
+                  refs.current[k] = el;
+                }}
+                className={`cmp-slot cmp-slot--${spec.layout} ${k === lit ? "" : "is-still"}`}
+                onClick={() => {
+                  if (k === lit) void tapThing(k);
+                }}
+                aria-label={wordOf(it.word)}
+                aria-disabled={k !== lit || undefined}
               >
-                {wordOf(it.word)}
-              </span>
-            </div>
-          ))}
+                {body}
+              </button>
+            );
+          })}
       </div>
     </Frame>
   );

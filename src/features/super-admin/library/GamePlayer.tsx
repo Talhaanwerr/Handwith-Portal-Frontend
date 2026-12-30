@@ -7,6 +7,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useState,
   type ComponentType,
   type LazyExoticComponent,
@@ -16,7 +17,13 @@ import { HowToPlay } from "@shared/components/ui/HowToPlay";
 import { HowToPlayProvider } from "@shared/components/ui/HowToPlayGate";
 import { GATED_GAMES, LESSON_HOME_GAMES, howToPlayFor } from "@shared/constants/howToPlay";
 import { GAME_LESSON_BY_ID } from "@/constants/gameLessons";
-import { GameLessonProvider, LibraryPageProvider } from "@shared/lesson/GameLesson";
+import {
+  GameFinishProvider,
+  GameLessonProvider,
+  LibraryPageProvider,
+} from "@shared/lesson/GameLesson";
+import { PlaceMenuProvider } from "@shared/components/game/PlaceMenu";
+import { menuPlaceFor } from "@shared/constants/menuPlaces";
 import { PaintedArt, UNPAINTED_GAMES } from "@shared/art/painted";
 import { setPortalRoute } from "@shared/constants/routes";
 import { GameErrorBoundary, GameLoading, GameMissing } from "./GameFallbacks";
@@ -561,6 +568,9 @@ const GAME_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
 
 interface GamePlayerProps {
   gameId: string;
+  /** The game's last round is done: show the report over it. A game has no
+   *  finish card of its own, so every page that plays one must show one. */
+  onFinish: (stars: number) => void;
   className?: string;
   /** Where the game's own "Back to Games" goes — the page it was opened
    *  from. Default: the admin Library (the admin preview). */
@@ -582,7 +592,13 @@ interface GamePlayerProps {
  * music or narration starts behind it. Either way nothing starts until the
  * child presses Play.
  */
-export function GamePlayer({ gameId, className, exitTo, libraryPage = false }: GamePlayerProps) {
+export function GamePlayer({
+  gameId,
+  onFinish,
+  className,
+  exitTo,
+  libraryPage = false,
+}: GamePlayerProps) {
   // every game's "Back to Games" returns to the page that opened it
   useEffect(() => {
     setPortalRoute(exitTo);
@@ -594,6 +610,8 @@ export function GamePlayer({ gameId, className, exitTo, libraryPage = false }: G
   const Game = GAME_COMPONENTS[baseId];
   const steps = howToPlayFor(baseId, lesson?.key);
   const title = GAMES.find((g) => g.id === gameId)?.title;
+  // the painted start menu, for a lesson whose course has one
+  const menu = useMemo(() => menuPlaceFor(gameId, title), [gameId, title]);
   // Keyed by game id, so opening another game shows its own card again.
   const [startedId, setStartedId] = useState<string | null>(null);
   const start = useCallback(() => setStartedId(gameId), [gameId]);
@@ -621,15 +639,19 @@ export function GamePlayer({ gameId, className, exitTo, libraryPage = false }: G
           >
             <LibraryPageProvider on={libraryPage}>
               <GameLessonProvider lesson={lesson?.key}>
-                {/* the shared pictures paint themselves in every game but the
-                    few that keep their own look */}
-                <PaintedArt value={!UNPAINTED_GAMES.has(baseId)}>
-                  <GameErrorBoundary>
-                    <Suspense fallback={<GameLoading />}>
-                      <Game />
-                    </Suspense>
-                  </GameErrorBoundary>
-                </PaintedArt>
+                <GameFinishProvider onFinish={onFinish}>
+                  {/* the shared pictures paint themselves in every game but the
+                      few that keep their own look */}
+                  <PaintedArt value={!UNPAINTED_GAMES.has(baseId)}>
+                    <GameErrorBoundary>
+                      <Suspense fallback={<GameLoading />}>
+                        <PlaceMenuProvider menu={menu}>
+                          <Game />
+                        </PlaceMenuProvider>
+                      </Suspense>
+                    </GameErrorBoundary>
+                  </PaintedArt>
+                </GameFinishProvider>
               </GameLessonProvider>
             </LibraryPageProvider>
           </HowToPlayProvider>

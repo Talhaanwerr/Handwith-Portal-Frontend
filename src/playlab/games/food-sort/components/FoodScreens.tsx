@@ -2,11 +2,9 @@
 
 import { motion } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { Confetti } from "@shared/components/game/Confetti";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Helper } from "@games/food-sort/components/Helper";
 import { FoodPreview } from "@games/food-sort/components/FoodPreview";
 import { MODULES, type ModuleId } from "@games/food-sort/constants/activities";
 
@@ -120,82 +118,6 @@ export function PickScreen({
         onPick={onPick}
         options={options}
       />
-    </div>
-  );
-}
-
-/* ── The end ─────────────────────────────────────────────────────────────── */
-
-/** Everything sorted. No stars — sorting cannot be failed, so a score would
- *  be a judgement the activity never makes (the same call Sort It makes). */
-export function AllDone({
-  label,
-  tables,
-  onAgain,
-  onChoose,
-  onExitPortal,
-}: {
-  /** The module just finished. */
-  label: string;
-  tables: number;
-  onAgain: () => void;
-  /** Back to the modules (left out when the game is one lesson). */
-  onChoose?: () => void;
-  onExitPortal: () => void;
-}) {
-  return (
-    <div className="sf-done">
-      <Confetti count={52} />
-
-      <motion.div
-        className="sf-done-card"
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 220, damping: 18 }}
-      >
-        <h2 className="sf-done-title font-rounded font-black">All sorted!</h2>
-        <p className="sf-done-line font-rounded font-bold">
-          {label}: {tables} tables, every thing in its place
-        </p>
-        <div className="sf-done-buttons">
-          <button
-            type="button"
-            className="sf-play-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onAgain();
-            }}
-          >
-            Play again
-          </button>
-          {onChoose && (
-            <button
-              type="button"
-              className="sf-leave-btn font-rounded font-black"
-              onClick={() => {
-                playClickSound();
-                onChoose();
-              }}
-            >
-              Another module
-            </button>
-          )}
-          <button
-            type="button"
-            className="sf-leave-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onExitPortal();
-            }}
-          >
-            Back to Games
-          </button>
-        </div>
-      </motion.div>
-
-      <div className="sf-done-helper">
-        <Helper cheer />
-      </div>
     </div>
   );
 }

@@ -17,8 +17,11 @@ flag to the prize by tapping the numbers **in order**, and each tap must be the 
   again!", a red cross stays on it and it can no longer be tapped; the builder shakes his head.
 - A **path number tapped too early**: it only shakes (it will be right soon), still a miss.
 - Halfway (`ceil(path.length / 2)` steps) and at the prize the board dims and the builder rises
-  in a `FigureBreak` with a recorded cheer. After the prize cheer a card shows 1–3 stars from
-  wrong taps (0 = 3, 1–2 = 2, more = 1), with Next maze, Choose a maze, Back to Games.
+  in a `FigureBreak` with a recorded cheer.
+- **The end** (after the prize cheer): `GameEnd` over a garage with the builder cheering:
+  confetti and falling stars, one more cheer, nothing to press. The Library's report (Home,
+  Replay, Next lesson) opens over it. It gets 1–3 stars from wrong taps (0 = 3, 1–2 = 2,
+  more = 1). One walk is one play.
 
 Four runs, three mazes each (12 mazes in `MAZE_POOL`):
 
@@ -30,7 +33,7 @@ Four runs, three mazes each (12 mazes in `MAZE_POOL`):
 | `twos`          | Twos, "2 → 20"   | 6 × 6 | 2, 4 … 20 (decoys are even too) | 10          | 5                   |
 
 Each play of a run deals the **next** maze of its pool (A → B → C → A …), remembered across
-visits, so "Next maze" and a later replay are new walks.
+visits, so Replay and a later visit are new walks.
 
 ## 2. How it is wired into the portal
 
@@ -47,16 +50,16 @@ visits, so "Next maze" and a later replay are new walks.
 
 ## 3. File map
 
-- `MathMazeGame.tsx` (143) — root: screen router, history buckets, lesson handling, `SiteScene` backdrop.
+- `MathMazeGame.tsx` (150) — root: screen router, history buckets, lesson handling, `SiteScene` backdrop, the end.
 - `store/mazeStore.ts` (67) — zustand + `persist` store (`useMazeStore`).
 - `constants/mazes.ts` (376) — the 12 mazes, `MAZE_POOL`, `LEVEL_ORDER`, `mazeFor`, the maze readers (`sequenceOf`, `pathOf`, `pathFor`, `startOf`, `prizeOf`, `isNeighbour`, …), `checkMaze`, `starsFor`.
 - `components/MazeBoard.tsx` (469, biggest TSX) — one maze: memoised `MazeCell`, tap rules, the idle hand, celebrations, pills.
-- `components/MazeScreens.tsx` (214) — `SplashScreen`, `PickScreen` (shared `ChoiceScreen`), `DoneScreen`.
+- `components/MazeScreens.tsx` (138) — `SplashScreen`, `PickScreen` (shared `ChoiceScreen`).
 - `components/MazeWorker.tsx` (67) — the builder (`SiteWorker`) with a mood → pose + motion, optional speech bubble.
 - `components/MazePreview.tsx` (110) — the home screen's 4 × 3 mini maze, built from the board's own tile classes.
 - `components/MazeTitle.tsx` (32) — "Math Maze ① → ⑩" title with number badges and an arrow.
 - `components/MathMazeIcon.tsx` (164) — Library card picture (`Diorama`, `Picture`).
-- `styles/math-maze.css` (710) — all styles, prefix `mz-`.
+- `styles/math-maze.css` (661) — all styles, prefix `mz-`.
 - No `NEW-CLIPS.json` / `HOW-TO-PLAY.json` in this folder.
 
 ## 4. Architecture
@@ -65,9 +68,8 @@ visits, so "Next maze" and a later replay are new walks.
 
 ```
 splash ──Play──▶ pick ──plate (How to Play gate)──▶ play ──prize + cheer──▶ done
-  ▲               │ Back                              │ Back pill → pick       │ Next maze → play (next maze of the run)
-  └───────────────┘                                    │ Back to Games → portal │ Choose a maze → pick
-                                                                                │ Back to Games → portal
+  ▲               │ Back                              │ Back pill → pick         (the end, no buttons)
+  └───────────────┘                                    │ Back to Games → portal
 ```
 
 - `MazeScreen = "splash" | "pick" | "play" | "done"` in the store; changed by `setScreen`,
@@ -139,13 +141,13 @@ MathMazeGame
    │   │     MazeCell { r, c, value, on, crossed, pop, onTap, register } (memo, plain button)
    │   ├─ TeachingHand (in .mz-hand-big) when `hand` is set
    │   └─ FigureBreak > MazeWorker { mood: "cheer", say } while `breakOn`
-   └─ DoneScreen { maze, stars, onNext, onChoose?, onExitPortal }  (Confetti, card, MazeWorker "cheer")
+   └─ GameEnd { world: .mz-done-worker > MazeWorker "cheer", cheerId, stars }
 ```
 
 ### 4.5 Shared code used
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`, `useHowToPlay().gate`.
-- `NavPillButton` and `ChoiceScreen` (tone `"builder"`), `ProgressBar`, `StarRow`, `Confetti`,
+- `NavPillButton` and `ChoiceScreen` (tone `"builder"`), `ProgressBar`, `GameEnd` (the end),
   `FigureBreak` (mid-game and final cheer), `TeachingHand` (guide hand), `useScheduler`,
   `handDelay` / `markHandShown` from `@shared/hooks/useIdleHand` (the game times its own hand),
   `toRootPoint`, `cssVars`.
@@ -177,9 +179,11 @@ MathMazeGame
      - Halfway step: `playCorrectSound`; after 350 ms `playCelebrationSound`,
        `sayAfter(cheerFor(half))`, `FigureBreak` until 350 + `BREAK_MS`.
      - Otherwise `playCorrectSound`.
-4. `finish()` banks stars and `played`, shows `DoneScreen` with `starsFor(misses)`.
-5. Next maze → `begin(level)` again (the next maze of the pool); a walk left by Back does not
-   count, so the same maze comes back next time.
+4. `finish()` banks stars and `played`; the root shows `GameEnd` with `starsFor(misses)`. Its
+   cheer is the one after the prize cheer in `CHEER_IDS`.
+5. Replay in the Library's report remounts the game on the splash; the next `begin(level)` deals
+   the next maze of the pool. A walk left by Back does not count, so the same maze comes back
+   next time.
 
 ## 6. Lessons (split games only)
 
@@ -187,8 +191,7 @@ MathMazeGame
 
 - The game opens on the splash (it is in `LESSON_HOME_GAMES`); Play calls
   `gate(() => begin(lesson), lesson)` — no picker.
-- `toPick` (the board's Back pill and the done card) goes to `splash`; `DoneScreen` gets no
-  `onChoose`, so "Choose a maze" is hidden.
+- `toPick` (the board's Back pill) goes to `splash`.
 - `handlePop`: `menu` or `pick` → `splash`; `play` with another level in the store →
   `begin(lesson)`.
 
@@ -202,7 +205,8 @@ All ids are in `src/playlab/shared/audio/manifest.json` and their MP3s exist:
   12–18 have no recording; `number-20` does exist but is not used (see 11).
 - Cheers: `cheerFor(half)` at halfway, `cheerFor(maze.id)` at the prize
   (`public/audio/encouragement/`); the builder's bubble shows `clipText` of the same id.
-- No voice on the splash, picker or done screens.
+- The end: the cheer after `cheerFor(maze.id)` in `CHEER_IDS`.
+- No voice on the splash or picker.
 - SFX: `playPlaceSound`, `playCorrectSound`, `playIncorrectSound`, `playCelebrationSound`,
   `playClickSound`. Music via `useGameSession` (silent on `splash`).
 - Unrecorded clips: none used.
@@ -224,7 +228,7 @@ All ids are in `src/playlab/shared/audio/manifest.json` and their MP3s exist:
   areas `sign / maze / worker play`.
 - `@media (prefers-reduced-motion: reduce)` stops the home ring and Play glow.
 - Keyframes: `mz-home-ring` (preview's next tile), `mz-home-glow` (Play button).
-- z-index is low and local: `.mz-says` 1, `.mz-home-hand` 2, `.mz-done-card` 2, `.mz-done-worker` 1.
+- z-index is low and local: `.mz-says` 1, `.mz-home-hand` 2, `.mz-done-worker` 1.
 - `.mz-board.mz-home-maze` needs two classes to beat `.mz-board`'s size later in the file.
 - The guide hand is drawn at twice the shared size and darker under `.mz-hand-big`.
 
@@ -306,8 +310,8 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   prize-shape and "last step touches the prize" checks are unenforced for the next person.
   Add a script under `scripts/` (or a dev-only assertion over `MAZE_POOL`).
 - `store/mazeStore.ts:19, 48, 56, 61` — `best` is written and persisted but nothing reads it
-  (the done card uses `starsFor(misses)`). Show it on the picker or drop it.
-- `MathMazeGame.tsx:26-32` — an orphaned comment describing a local screen-transition constant
+  (the end uses `starsFor(misses)`). Show it on the picker or drop it.
+- `MathMazeGame.tsx:29-35` — an orphaned comment describing a local screen-transition constant
   that no longer exists (the file uses the shared `SCREEN_TRANSITION`). Remove it.
 
 ### Duplication

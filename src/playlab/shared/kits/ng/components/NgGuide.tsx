@@ -19,10 +19,10 @@ export interface GuideProps {
 const GuideContext = createContext<ComponentType<GuideProps>>(Teacher);
 
 /**
- * Who stands in the guide's corner — the title screen, every round, the star
+ * Who stands in the guide's corner — the title screen, every round, the break
  * card. The teacher, unless a game puts its own character there (Birthday
- * Party's birthday friend). The component must be stable (defined once, or
- * memoised), or the figure remounts on every render.
+ * Party's birthday friend) or nobody (`NoGuide`). The component must be stable
+ * (defined once, or memoised), or the figure remounts on every render.
  */
 export function GuideProvider({
   guide,
@@ -33,6 +33,12 @@ export function GuideProvider({
 }) {
   if (!guide) return <>{children}</>;
   return <GuideContext.Provider value={guide}>{children}</GuideContext.Provider>;
+}
+
+/** Nobody in the guide's corner (the compare games, whose characters are
+ *  still to come): the corner stays empty and no picture is loaded. */
+export function NoGuide(): null {
+  return null;
 }
 
 /** The guide itself, with its bubble — drawn in `.ng-teacher-slot`. */

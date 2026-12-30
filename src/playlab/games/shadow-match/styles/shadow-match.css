@@ -10,14 +10,17 @@
   width: 100%;
   height: 100%;
 }
-/* the shadows sit on a see-through white board, so the painted room never
-   mixes with them */
-.tot-wood .shm-shadows,
-.tot-wood .shm-pair {
-  padding: 2.4cqh 2.4cqw;
+/* the picture and its shadows share one solid white board, as big as what
+   is on it: the painted room never mixes with the thing to match or with
+   the shadows to pick from */
+.tot-wood .shm-find-board,
+.tot-wood .shm-long-board {
+  width: auto;
+  height: auto;
+  padding: 2.4cqh 2.8cqw;
   border: var(--tw-board-rim);
   border-radius: 5cqh;
-  background: var(--tw-board-bg);
+  background: #ffffff;
   box-shadow: var(--tw-board-drop);
 }
 

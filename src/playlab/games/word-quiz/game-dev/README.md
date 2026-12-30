@@ -14,8 +14,10 @@ written words; the child taps the word that names the picture.
 - Wrong word: the tile turns red, shakes, is crossed out, "Try again" is said; it cannot be
   tapped again. The child keeps picking until the right word is found.
 - The FIRST word tapped on each question is what is scored.
-- After question 10 a review screen lists every question (picture, the child's first pick,
-  and the right word beside a wrong pick), with a score ring ("n/10") and Play Again.
+- **The end** (after question 10): `GameEnd` over the snowy camp: light, confetti and falling
+  stars, "Let's see how you did!" then a cheer, nothing to press. The Library's report (Home,
+  Replay, Next lesson) opens over it. Stars: `starsFor(score)` (9 or 10 first picks right = 3,
+  6 to 8 = 2, else 1).
 - The best score is kept and shown on the title ("Best so far: n / 10").
 
 One fixed run of 10 questions (`QUESTIONS` in `constants/questions.ts`); no modules, levels
@@ -37,22 +39,19 @@ or difficulty choice, and the order is always the same.
 
 ## 3. File map
 
-- `WordQuizGame.tsx` (107) — root: screen router, history buckets, banks the best score.
+- `WordQuizGame.tsx` (102) — root: screen router, history buckets, banks the best score.
 - `store/quizStore.ts` (58) — zustand store `useQuizStore`, persists `best`.
-- `constants/questions.ts` (52) — `QUESTIONS` (10), `TOTAL_QUESTIONS`, `Answer`,
-  `isCorrect`, `scoreOf`.
+- `constants/questions.ts` (59) — `QUESTIONS` (10), `TOTAL_QUESTIONS`, `Answer`,
+  `isCorrect`, `scoreOf`, `starsFor`.
 - `components/QuestionScreen.tsx` (159) — one question: picture, three word buttons, wrong
   marks, nudge timer, advance after the word is spoken.
-- `components/QuizScreens.tsx` (206) — `SplashScreen` (title, three showcase cards, best
-  score, Play) and `ReviewScreen` (answers list + score panel).
+- `components/QuizScreens.tsx` (115) — `SplashScreen` (title, three showcase cards, best
+  score, Play) and `EndScreen` (`GameEnd` over the camp).
 - `components/QuizArt.tsx` (331) — `QuizPicture`: photo for animals, otherwise an inline
   SVG drawing from `PICTURES` (bus, sun, tap, map, pan are the ones that actually show).
-- `components/IceScene.tsx` (44) — backdrop from the shared arctic world; `crowd` adds
-  igloo, pine, penguin, bear.
 - `components/QuizProgress.tsx` (34) — 10-segment progress strip.
-- `components/ScoreDonut.tsx` (43) — SVG score ring.
 - `components/WordQuizIcon.tsx` (55) — Library card picture.
-- `styles/word-quiz.css` (782, biggest file) — all `wq-` rules.
+- `styles/word-quiz.css` (504, biggest file) — all `wq-` rules.
 
 No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/`.
 
@@ -60,19 +59,19 @@ No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/`.
 
 ### 4.1 Screen flow
 
-`QuizScreen = "splash" | "play" | "review"` (in `quizStore.ts`).
+`QuizScreen = "splash" | "play" | "done"` (in `quizStore.ts`).
 
 ```
-splash --Play (gate: How to Play)--> play --10th answer--> review --Play Again--> play
+splash --Play (gate: How to Play)--> play --10th answer--> done (GameEnd -> the report)
   ^                                   | Back pill
   +-----------------------------------+
 ```
 
 - `start()` sets `screen: "play"`, `index: 0`, `answers: []`; `answer()` moves to
-  `"review"` after the last question; the Back pill calls `setScreen("splash")`.
+  `"done"` after the last question; the Back pill calls `setScreen("splash")`.
 - History buckets (`toBucket`): `splash → "menu"`, everything else → `"play"`.
   `useGameSession({ screen, step, onHistoryPop: handlePop, onEnter: () =>
-setScreen("splash"), silentScreen: "splash" })`. `handlePop("play")` goes to `review` if
+setScreen("splash"), silentScreen: "splash" })`. `handlePop("play")` goes to `done` if
   `index >= TOTAL_QUESTIONS`, else `play`.
 - `QuestionScreen` stays mounted for all ten questions (motion key `"play"`); only the inner
   `.wq-card` is keyed by `index` and re-animates.
@@ -89,7 +88,7 @@ Store `useQuizStore` (`store/quizStore.ts`), zustand + `persist`:
 | `best`         | best score ever (persisted)                                                  |
 | `setScreen(s)` | set screen                                                                   |
 | `start()`      | new run                                                                      |
-| `answer(word)` | push `{ question: index, chosen: word }`, `index + 1`, review after the last |
+| `answer(word)` | push `{ question: index, chosen: word }`, `index + 1`, `done` after the last |
 | `bank(score)`  | `best = max(best, score)`                                                    |
 
 Persist key `"word-quiz-progress"`, no `version`, `partialize: (s) => ({ best })`, `merge`
@@ -108,7 +107,8 @@ already tried), ref `first` (the first word tapped, sent to `onAnswer`).
 - `TOTAL_QUESTIONS = QUESTIONS.length` (10) — progress strip, store bounds and the counter
   all derive from it.
 - `isCorrect(answer)` compares `QUESTIONS[answer.question].word` with `answer.chosen`;
-  `scoreOf(answers)` counts them. The score is derived, never stored.
+  `scoreOf(answers)` counts them. The score is derived, never stored; `starsFor(score)` turns
+  it into the report's 1–3 stars.
 - No self-check that `word` is in `options` once or that each word has a picture and clip
   (all 10 currently do).
 
@@ -117,26 +117,21 @@ already tried), ref `first` (the first word tapped, sent to `onAnswer`).
 ```
 WordQuizGame (GameStage > .wq-root, the size container "wq")
 └─ AnimatePresence (SCREEN_TRANSITION, cross-fade)
-   ├─ SplashScreen { best, onStart, onExitPortal }  — IceScene crowd, NavPillButton, SHOWCASE cards, Play
+   ├─ SplashScreen { best, onStart, onExitPortal }  — TotWorld camp, NavPillButton, SHOWCASE cards, Play
    ├─ QuestionScreen { index, onAnswer, onBack, onExitPortal }
-   │   ├─ IceScene, NavPillButton Back, raw `.wq-leave.pl-exit-pill` button
+   │   ├─ TotWorld camp, NavPillButton Back, raw `.wq-leave.pl-exit-pill` button
    │   ├─ .wq-topbar: QuizProgress { done } + "n / 10"
    │   └─ .wq-card (key index): heading, .wq-picture > QuizPicture, ul.wq-options > buttons
-   └─ ReviewScreen { answers, score, onAgain, onExitPortal }
-       ├─ IceScene, Confetti 44, NavPillButton
-       ├─ section.wq-answers > li per answer (QuizPicture, chosen, right word)
-       └─ aside.wq-score > ScoreDonut { score, total } + Play Again
+   └─ EndScreen { score } → GameEnd { world: TotWorld camp, cheerId, thenId, stars }
 ```
 
 ### 4.5 Shared code used
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`,
   `useHowToPlay().gate`.
-- Arctic world: `ArcticSky`, `ArcticAurora`, `ArcticCloud`, `Snowfall`
-  (`@shared/worlds/arctic/ArcticSky`), `SnowGround`, `Iceberg`, `IceCliff`, `Igloo`,
-  `ArcticPine`, `Penguin`, `PolarBear`.
+- `TotWorld scene="camp"` (tot kit); `Penguin` (arctic world, only in `QuizArt`'s drawing).
 - `animalPhoto` from `@shared/art/PictureArt` (photos for cat, dog, hen, penguin, rat).
-- `NavPillButton` (tone `arctic`), `Confetti`.
+- `NavPillButton` (tone `arctic`), `GameEnd`.
 - `useScheduler`, `useAfterVoice().thenAfter` (advance once the word clip has ended),
   `useSayOnEnter`, `wordClip`, `playClip`, `sayAfter`, `cheerFor`.
 - `wholeNumber`, `asRecord` from `@shared/utils/persisted`.
@@ -157,10 +152,10 @@ WordQuizGame (GameStage > .wq-root, the size container "wq")
    - Right: `chosen = word` (green), `playCorrectSound()`; then `thenAfter([wordClip], next)`
      or, with no clip, `schedule(next, ADVANCE_MS = 620)`. `next` clears local state and
      calls the store's `answer(first)`.
-5. After the 10th answer the store switches to `review`. The root's effect calls
-   `bank(score)` whenever the screen is `review`.
-6. `ReviewScreen` on mount: `playFanfare()`, `sayAfter("instr-snow-review")`,
-   `sayAfter(cheerFor(score))`. Play Again → `start()`.
+5. After the 10th answer the store switches to `done`. The root's effect calls
+   `bank(score)` whenever the screen is `done`.
+6. `EndScreen` is a `GameEnd`: it says `instr-snow-review`, then `cheerFor(score)`, and tells
+   the page the game is over with `starsFor(score)` stars.
    Only `best` survives a reload; a run in progress restarts from the splash.
 
 ## 6. Lessons (split games only)
@@ -175,24 +170,24 @@ Voice (in `src/playlab/shared/audio/manifest.json`, files in `public/audio/instr
 - `instr-snow-tap-word` — first question ("Look at the picture. Tap the word that names it.").
 - `instr-click-the-word` — 8 s nudge.
 - `instr-try-again` — wrong pick.
-- `instr-snow-review` — review ("Let's see how you did!").
+- `instr-snow-review` — the end ("Let's see how you did!").
 - Word clips via `wordClip`: bus/cat/sun/hen/penguin/dog → `name-*`; rat/tap/map/pan →
   `word-*`. All 10 answers have a clip. Distractor words are never spoken.
-- Praise: `cheerFor(score)` on the review.
+- Praise: `cheerFor(score)` at the end.
 
-SFX: `playClickSound`, `playCorrectSound`, `playIncorrectSound`, `playFanfare`. Music via
+SFX: `playClickSound`, `playCorrectSound`, `playIncorrectSound`, and `GameEnd`'s celebration
+sound. Music via
 `useGameSession` on non-splash screens. No unrecorded clips found.
 
 ## 8. Styling and layout
 
-- `styles/word-quiz.css`, prefix `wq-` (85 top-level `.wq-*` rules; not used by any other
+- `styles/word-quiz.css`, prefix `wq-` (45 top-level `.wq-*` rules; not used by any other
   stylesheet).
 - `.wq-root` is the size container (`container: wq / size`); sizes are `cq*` units of the
   game's own stage so it fits a boxed play area, not the window.
-- `@container wq (orientation: landscape) and (max-height: 500px)` (line ~636): tighter
+- `@container wq (orientation: landscape) and (max-height: 500px)` (line ~362): tighter
   gaps and fonts in `cqh` for phones held sideways.
-- `@container wq (orientation: portrait)` (line ~699): picture above the words, review in one
-  column, scenery except sky, ground and penguin hidden.
+- `@container wq (orientation: portrait)` (line ~419): picture above the words.
 - The progress strip sits in its own row under the two pinned pills (comment in the CSS
   header explains why).
 - Wrong tile: `.wq-option--wrong` with `@keyframes wq-shake` (animates `translate` only).
@@ -220,15 +215,15 @@ SFX: `playClickSound`, `playCorrectSound`, `playIncorrectSound`, `playFanfare`. 
 
 - `QuizPicture` checks `animalPhoto(word)` FIRST, so cat, dog, hen, penguin and rat always
   show photos; their drawings in `QuizArt.tsx` never render.
-- The review scores the first tap, even though the child must still find the right word to
+- The score counts the first tap, even though the child must still find the right word to
   move on. Do not replace `first` with `chosen`.
 - `answer` is ignored while the right word is being said (`chosen` set). If the clip never
   ends, `useAfterVoice` still resolves a missing clip quickly; Back/unmount cancels the
   pending advance.
-- Comments in `WordQuizGame.tsx` and `ReviewScreen` say nothing is marked during play; the
-  current `QuestionScreen` marks wrong picks immediately.
-- `bank(score)` runs in an effect on the review screen; a reload on the review lands on the
-  splash (screen is not persisted), which is intended.
+- A comment in `WordQuizGame.tsx` says nothing is marked right or wrong for good during play;
+  the current `QuestionScreen` marks wrong picks immediately.
+- `bank(score)` runs in an effect on the `done` screen; a reload there lands on the splash
+  (screen is not persisted), which is intended.
 
 ## 11. Code health (audit, Dec 4 2026)
 
@@ -271,20 +266,20 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   serves the dead `QuizPenguin`; the header comment (lines 17-21) is stale. About 150 lines.
 - `components/WordQuizIcon.tsx:54-55` — a stray comment about Math Maze's tile grid with no
   code after it.
-- `WordQuizGame.tsx:27-31`, `components/QuizScreens.tsx:121-122` — comments say nothing is
-  marked during play; `QuestionScreen.tsx:62-67` marks wrong picks red and says "Try again".
+- `WordQuizGame.tsx:27-31` — the comment says nothing is marked right or wrong for good during
+  play; `QuestionScreen.tsx:62-67` marks wrong picks red and says "Try again".
 
 ### Duplication
 
 - `WordQuizGame.tsx:65-68` — `exitPortal` re-implements `useLeaveGame()`
   (`src/playlab/shared/lesson/GameLesson.tsx:37-40`).
-- `components/QuizScreens.tsx:26-106` `SplashScreen` mirrors cvc-match's
+- `components/QuizScreens.tsx:18-97` `SplashScreen` mirrors cvc-match's
   `CvcScreens.tsx:15-68` (title, subtitle, Play button with glyph, pinned exit pill).
 
 ### Oversized / mixed responsibilities
 
 - None significant. `QuizArt.tsx` is 331 lines only because of the dead drawings above;
-  `word-quiz.css` (782) is large but single-purpose.
+  `word-quiz.css` (504) is large but single-purpose.
 
 ### Security
 

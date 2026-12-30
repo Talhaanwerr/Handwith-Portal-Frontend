@@ -122,7 +122,9 @@ const StageGuideBar = memo(function StageGuideBar({
   return <GuideBar text={say}>{trailStars(round, solved, count)}</GuideBar>;
 });
 
-const StageNav = memo(function StageNav({
+/** The two corner pills: Back (to the game's title screen) and Back to
+ *  Games. Exported for a game that draws its own stage (Count & Match). */
+export const StageNav = memo(function StageNav({
   title,
   onHome,
   onExitPortal,

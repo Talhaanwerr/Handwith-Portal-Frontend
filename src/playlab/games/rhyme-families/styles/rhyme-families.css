@@ -234,3 +234,10 @@
   background: var(--tw-board-bg);
   box-shadow: var(--tw-board-drop);
 }
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: landscape) {
+  .ryh-play--3:has(> .ng-teacher-slot > .mushi) {
+    --ryh-house: min(42cqh, 22cqw);
+  }
+}

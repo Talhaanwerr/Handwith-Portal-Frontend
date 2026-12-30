@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useScheduler } from "@shared/hooks/useScheduler";
@@ -85,6 +86,8 @@ export function CountingNumbersGame() {
   /** The friend cheering between levels, if one is. */
   const [cheerer, setCheerer] = useState<CharacterId | null>(null);
   const schedule = useScheduler();
+  /** A lesson's painted start menu stands in for the title. */
+  const menu = usePlaceMenu();
 
   // plain functions: the React compiler memoizes them (the store a lesson
   // uses is picked per render, which hand-written useCallback deps can't keep)
@@ -134,7 +137,7 @@ export function CountingNumbersGame() {
 
         <div className="cn-canvas">
           <AnimatePresence mode="sync" initial={false}>
-            {screen === "title" && (
+            {screen === "title" && !menu && (
               <motion.div key="title" className="cn-screen" {...SCREEN}>
                 <TitleScreen onStart={() => gate(start)} />
               </motion.div>
@@ -153,13 +156,7 @@ export function CountingNumbersGame() {
             )}
             {screen === "final" && (
               <motion.div key="final" className="cn-screen" {...SCREEN}>
-                <FinalScreen
-                  onAgain={start}
-                  onLeave={() => {
-                    playClickSound();
-                    router.replace(PORTAL_ROUTE);
-                  }}
-                />
+                <FinalScreen />
               </motion.div>
             )}
           </AnimatePresence>
@@ -171,19 +168,28 @@ export function CountingNumbersGame() {
 
         {/* The portal's own control, pinned where every game puts it. It
             goes back to the title — never to the level before — and on the
-            title it leaves the game. */}
-        <NavPillButton
-          label={screen === "title" ? "Back to Games" : "Back"}
-          ariaLabel={screen === "title" ? "Back to the game portal" : "Back to the title screen"}
-          tone="plum"
-          surface="strong"
-          pinned
-          onClick={() => {
-            playClickSound();
-            setCheerer(null);
-            if (screen === "title") router.replace(PORTAL_ROUTE);
-            else setScreen("title");
-          }}
+            title it leaves the game. At the end the report's buttons take over. */}
+        {screen !== "final" && !(menu && screen === "title") && (
+          <NavPillButton
+            label={screen === "title" ? "Back to Games" : "Back"}
+            ariaLabel={screen === "title" ? "Back to the game portal" : "Back to the title screen"}
+            tone="plum"
+            surface="strong"
+            pinned
+            onClick={() => {
+              playClickSound();
+              setCheerer(null);
+              if (screen === "title") router.replace(PORTAL_ROUTE);
+              else setScreen("title");
+            }}
+          />
+        )}
+
+        <PlaceMenuLayer
+          show={screen === "title"}
+          say={TAP_PLAY}
+          onPlay={() => gate(start)}
+          onExit={() => router.replace(PORTAL_ROUTE)}
         />
       </div>
     </GameStage>

@@ -23,8 +23,9 @@ Two modules, four rounds each (`ROUNDS` = 4 in `constants/rounds.ts:46`), played
   flake's way. The hungry fish needs 3 bites, and each bite's number is said aloud. Targets in
   order: yellow, red, purple, orange.
 
-After the fourth round: a star card ("Every fish is full and happy!", a cheer, sleeping fish,
-falling fish confetti) with Play again and Home.
+After the fourth round: `GameEnd` over the aquarium: confetti, four fish falling with the stars,
+a cheer and then `ftf-done`, nothing to press. The Library's report (Home, Replay, Next lesson)
+opens over it.
 
 ## 2. How it is wired into the portal
 
@@ -42,13 +43,13 @@ falling fish confetti) with Play again and Home.
 
 ## 3. File map
 
-- `FeedTheFishGame.tsx` (248) — root: screen router (`pick` / `play` / `done`), lesson handling, the `Pick` screen (shared `ChoiceScreen`) and the `Done` star card.
+- `FeedTheFishGame.tsx` (173) — root: screen router (`pick` / `play` / `done`), lesson handling, the `Pick` screen (shared `ChoiceScreen`) and `Done` (`GameEnd` with the fish as its falling cast).
 - `components/FeedRound.tsx` (349) — `FtfWorld` (the aquarium backdrop, also used by the root), `Fish`, `Flake`, `Tank` (one round) and `FeedRound` (the four rounds of one module, the guide bar, the round cheer).
 - `components/fishTank.ts` (409, the biggest) — `createTank()`: the fish/flake simulation, run outside React; `initialFish`, `fishWidth`, `GROW`, types `FishView`, `FlakeView`, `Tank`.
 - `components/FishArt.tsx` (122) — `FishArt` (any colour, moods `hungry | eat | full | asleep | content`), `FlakeArt`, `SeaweedArt`, `HeartArt`.
 - `components/FeedTheFishIcon.tsx` (46) — Library card scene, inline SVG with flat colours.
 - `constants/rounds.ts` (227) — modules and rounds, colours, clip ids, layout constants, `hungryIn`, `checkRounds()`.
-- `styles/feed-the-fish.css` (684) — every `ftf-` rule.
+- `styles/feed-the-fish.css` (612) — every `ftf-` rule.
 - `NEW-CLIPS.json` (42) — recording notes for the 8 `ftf-*` clips (all recorded; nothing reads this file).
 
 There is no store folder: the game keeps no progress.
@@ -57,7 +58,7 @@ There is no store folder: the game keeps no progress.
 
 ### 4.1 Screen flow
 
-`FeedTheFishGame` holds `screen: "pick" | "play" | "done"` in `useState` (`FeedTheFishGame.tsx:68`).
+`FeedTheFishGame` holds `screen: "pick" | "play" | "done"` in `useState` (`FeedTheFishGame.tsx:67`).
 
 ```
 pick (ChoiceScreen: 2 plates, or 1 in a lesson)            its Back pill → PORTAL_ROUTE
@@ -66,7 +67,7 @@ pick (ChoiceScreen: 2 plates, or 1 in a lesson)            its Back pill → POR
 play  (FeedRound key=`play-${run}`: 4 rounds inside)       Back pill → pick
   │ FeedRound onDone                                          Back to Games → PORTAL_ROUTE
   ▼
-done  (Done card: Play again → run+1, "play"; Home / Back → pick)
+done  (GameEnd, no buttons; Replay on the Library's report remounts the game)
 ```
 
 - `useGameSession({ screen, step: screen === "pick" ? "menu" : "play", onHistoryPop, onEnter,
@@ -82,7 +83,7 @@ No zustand store and no `persist`: nothing is saved between visits, so there is 
 validate.
 
 - Root (`FeedTheFishGame`): `screen`, `mod` (`ModuleId`, starts at the lesson's module or
-  `everyone`), `run` (bumped to remount `FeedRound` / reseed the done cheer).
+  `everyone`), `run` (bumped to remount `FeedRound` / seed the done cheer).
 - `FeedRound`: `round` (0–3), `won`, `burst` (one `PieceBurst` position), `line` (the line shown
   in the guide bar while it is said), ref `lineSerial`.
 - `Tank` (one per round, `key={round}`): `fish: FishView[]` (`{ mood, bites }`), `flakes:
@@ -132,16 +133,15 @@ FeedTheFishGame
       │   ├─ GuideBar text=line ?? instruction (target fish picture + 4 round dots)
       │   └─ PieceBurst (round win)
       │  + NavPillButton "Back" (pinned) + LeavePill className="ftf-leave"
-      └─ (done) Done: FtfWorld, FinaleRain, Back pill, LeavePill, card (3 sleeping fish,
-                cheer text, Play again, Home)
+      └─ (done) Done: GameEnd (world=FtfWorld, cast = 4 fish, cheer then ftf-done)
 ```
 
 ### 4.5 Shared code used
 
 **Not on the ng kit.** It uses no `NgShell`, `NgStage`, `createModuleStore` or
 `useRoundCelebration`. It does copy the kit's patterns by hand: its own screen router with the
-same history buckets, a star card built from the same puzzle-kit finale pieces
-(`FinaleRain`, `useFinaleCheer`) that `NgComplete` uses, round dots inside the shared `GuideBar`
+same history buckets, the shared `GameEnd` finale that
+`NgComplete` also uses, round dots inside the shared `GuideBar`
 (the ng guided layout's top bar), and a round cheer from `cheerFor` + `PieceBurst`. The kit's
 round contract (`RoundProps`, misses, stars) does not fit a free-play simulation with four rounds
 inside one mount, which is likely why it stayed separate.
@@ -149,7 +149,7 @@ inside one mount, which is likely why it stayed separate.
 Shared pieces used: `GameStage`, `ChoiceScreen` (`variant` → `pl-cs-btn--everyone` /
 `--colour`), `NavPillButton`, `useHowToPlay().gate`, `useGameSession`, `useSayOnEnter`,
 `useGameLesson`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `LeavePill` (from
-`shared/kits/puzzles/components/JfStage`), `FinaleRain`, `useFinaleCheer`, `PieceBurst`,
+`shared/kits/puzzles/components/JfStage`), `GameEnd`, `PieceBurst`,
 `BURST_MS` (from `shared/kits/puzzles/components/Cheer`), `GuideBar`, `TeachingHand`,
 `useIdleHand`, `FirstPlayHand`, `useScheduler`, `useStopVoiceOnLeave`, `OceanBackdrop` (Feed the
 Shark's water and sand), `CandyDefs` and `VOCAB_ART` (turtle, jellyfish, octopus), `unit` (hash),
@@ -184,17 +184,17 @@ totalBites)` (first hint of the game at once, then after 10 s without a touch). 
    `BURST_MS`, `sayAfter("ftf-asleep")` (Feed Everyone only) then `sayAfter(cheerFor(...))`, both
    shown in the bar while said. After a fixed 3600 ms: next round (`setRound`, `Tank` remounts by
    key) or, after round 4, `onDone()` → root shows `done`.
-9. `Done`: `useFinaleCheer(cheerFor(run + 1), "ftf-done")`. Nothing is recorded or saved.
+9. `Done`: `GameEnd` with `cheerId={cheerFor(run + 1)}` and `thenId="ftf-done"`. Nothing is saved.
 
 ## 6. Lessons (split games only)
 
-`FeedTheFishGame.tsx:66-67` reads `useGameLesson()` and accepts only `"everyone"` or `"colour"`
+`FeedTheFishGame.tsx:65-66` reads `useGameLesson()` and accepts only `"everyone"` or `"colour"`
 (anything else is treated as the whole game). In a lesson:
 
 - `mod` starts at the lesson's module, and `Pick` shows only that module's plate (no subtitle);
   that plate is the lesson's Play, and goes through `gate(…, m)` so the How to Play card opens
   from it (the game is in `LESSON_HOME_GAMES`).
-- Back (in play and on the card) and Home return to that one-plate home (aria labels say "Back to
+- Back (in play) returns to that one-plate home (aria label "Back to
   the Feed the Fish home"); Back to Games leaves through `PORTAL_ROUTE`.
 - `useGameSession` restarts a lesson on reload or history re-entry (shared behaviour).
 
@@ -220,12 +220,12 @@ Unrecorded clips: none (all 8 in `NEW-CLIPS.json` exist).
   `transform: translate(var(--ftf-x), var(--ftf-y))` with a `transform` transition of `--ftf-d`
   seconds, all written by `fishTank.ts` — no React render per move. Flakes sink by CSS animation
   (`ftf-sink`, `ftf-sway`, `ftf-ripple`) driven by `--ftf-fx/--ftf-fy/--ftf-drop/--ftf-fd`.
-- z-index: tank 2, flakes 3, done card 5.
+- z-index: tank 2, flakes 3.
 - Keyframes: `ftf-cross`, `ftf-float`, `ftf-frond`, `ftf-rise`, `ftf-bob`, `ftf-doze`, `ftf-tail`,
   `ftf-gulp`, `ftf-chomp`, `ftf-pop`, `ftf-nib`, `ftf-heart`, `ftf-z`, `ftf-sink`, `ftf-sway`,
   `ftf-ripple`.
 - Picker plates restyled under `.ftf-root .pl-cs-*` (lines 17-47). Only one breakpoint:
-  `@media (max-height: 420px)` (line 675) for the picker on a short landscape phone; the rest
+  `@media (max-height: 420px)` (line 603) for the picker on a short landscape phone; the rest
   scales by container units.
 - Guide bar paint under `.ftf-stage .pl-guidebar` (lines 553-586).
 
@@ -236,9 +236,9 @@ Unrecorded clips: none (all 8 in `NEW-CLIPS.json` exist).
   Everyone to 2,3,3,4 fish and four rounds per module.
 - **Add a target colour** (e.g. green): record a "Feed the green fish!" clip, add it to
   `manifest.json` and `FEED_CLIP`, and keep look-alike colours (`CONFUSABLE`) out of that round.
-- **Add a module:** extend `ModuleId`, `MODULES`, `OPTIONS` (`FeedTheFishGame.tsx:35`, with a
+- **Add a module:** extend `ModuleId`, `MODULES`, `OPTIONS` (`FeedTheFishGame.tsx:34`, with a
   `variant` and a `.ftf-root .pl-cs-btn--<variant>` colour in the CSS), the lesson check at
-  `FeedTheFishGame.tsx:67`, `gameLessons.ts`, `shelfTitles.ts`, and (optionally) a per-module How
+  `FeedTheFishGame.tsx:66`, `gameLessons.ts`, `shelfTitles.ts`, and (optionally) a per-module How
   to Play entry — today the entry is one flat list.
 - **Timings / feel:** `SURFACE`, `SINK`, `MEET_Y`, `GROW`, `MOUTH`, `WANDER_MS` in `fishTank.ts`;
   `MAX_FLAKES` in `rounds.ts`; the 3600 ms round hand-over and the 900/1200 ms first line in
@@ -261,7 +261,7 @@ Unrecorded clips: none (all 8 in `NEW-CLIPS.json` exist).
 - `FirstPlayHand` around `Tank` does nothing now (see `useIdleHand.ts:42`); the "after 7 s" in the
   comments at `FeedRound.tsx:209-211` and `:264` is out of date — the shared rule is first hint at
   once, then 10 s.
-- `FtfWorld` lives in `FeedRound.tsx` but the root imports it for the picker and the star card.
+- `FtfWorld` lives in `FeedRound.tsx` but the root imports it for the picker and the finale.
 
 ## 11. Code health (audit, Dec 4 2026)
 
@@ -302,7 +302,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Duplication
 
-- `src/playlab/games/feed-the-fish/FeedTheFishGame.tsx:84-137,168-248` and `components/FeedRound.tsx:295-345` — a hand-made copy of the ng kit's shell pieces: screen router with menu/play buckets, a star card from `FinaleRain`/`useFinaleCheer` (cf. `NgComplete`), round dots in `GuideBar` (cf. `NgStage`'s guide bar) and a round cheer from `cheerFor` + `PieceBurst` + a timer (cf. `useRoundCelebration`). Acceptable while the game has no misses or stars, but any fix to the kit's flow (e.g. waiting for the cheer) has to be repeated here.
+- `src/playlab/games/feed-the-fish/FeedTheFishGame.tsx` and `components/FeedRound.tsx:295-345` — a hand-made copy of the ng kit's shell pieces: screen router with menu/play buckets, round dots in `GuideBar` (cf. `NgStage`'s guide bar) and a round cheer from `cheerFor` + `PieceBurst` + a timer (cf. `useRoundCelebration`). Acceptable while the game has no misses or stars, but any fix to the kit's flow (e.g. waiting for the cheer) has to be repeated here.
 - `src/playlab/games/feed-the-fish/styles/feed-the-fish.css:49-57` — `.ftf-leave` repeats `.ng-leave` (`src/playlab/shared/kits/ng/styles/ng.css:175-184`) nearly line for line; a shared exit-pill style would do.
 
 ### Oversized / mixed responsibilities
@@ -316,6 +316,6 @@ None found. No HTML injection, `eval`, storage, URLs, messages or fetches; the l
 
 ### Other issues noticed
 
-- `src/playlab/games/feed-the-fish/components/FeedRound.tsx:313-320` — the next round (and, after round 4, `onDone()`) comes on a fixed 3600 ms timer, not when "All the fish are asleep!" and the cheer have been said. On the last round `FeedRound` unmounts and its `useStopVoiceOnLeave` (`:286`) stops the voice, so a slow asleep + cheer pair can be cut off before the star card's own cheer. Wait for both the timer and the `cheered` promise, as the kit's `useRoundCelebration` does (low).
+- `src/playlab/games/feed-the-fish/components/FeedRound.tsx:313-320` — the next round (and, after round 4, `onDone()`) comes on a fixed 3600 ms timer, not when "All the fish are asleep!" and the cheer have been said. On the last round `FeedRound` unmounts and its `useStopVoiceOnLeave` (`:286`) stops the voice, so a slow asleep + cheer pair can be cut off before the finale's own cheer. Wait for both the timer and the `cheered` promise, as the kit's `useRoundCelebration` does (low).
 - `src/playlab/games/feed-the-fish/components/fishTank.ts:74-76` — `sandHeight` uses the stage height while the drawn sand uses the viewport height (see Gotchas); flakes may settle off the sand when the game is embedded (low).
 - `src/playlab/shared/constants/howToPlay.ts:298-301` — one flat How to Play list for both lessons; the "Feed the Colour Fish" lesson's card never mentions the colour. Add a `modules` entry (low).

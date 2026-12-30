@@ -4,10 +4,12 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useJungleStore, type JungleScreen } from "@games/jungle-spy/store/jungleStore";
 import { JungleSplash, JungleGrid } from "@games/jungle-spy/components/JungleScreens";
 import { JungleLevel } from "@games/jungle-spy/components/JungleLevel";
@@ -33,6 +35,9 @@ export function JungleSpyGame() {
    *  its Play (after the How to Play card) opens that case's board. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   // Back button: from "level" (play), returns to "grid" (letter/case select).
   const handlePop = useCallback(
@@ -65,7 +70,7 @@ export function JungleSpyGame() {
       {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="jsp-game tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <JungleSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
             </motion.div>
@@ -82,10 +87,23 @@ export function JungleSpyGame() {
           )}
           {screen === "complete" && (
             <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <JungleComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+              <JungleComplete />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash"}
+            say={TAP_PLAY}
+            onPlay={() =>
+              gate(() => {
+                setCase(lesson);
+                setScreen("grid");
+              })
+            }
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
+        )}
       </div>
     </GameStage>
   );

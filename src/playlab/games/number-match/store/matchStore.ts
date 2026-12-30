@@ -35,7 +35,9 @@ export const useMatchStore = create<MatchState>()(
       nextRound: () =>
         set((s) => {
           const done = s.done + 1;
-          return done >= TOTAL_ROUNDS ? { done, screen: "final" } : { done };
+          // the book is full: the end shows it whole, and the count goes back
+          // to nothing so the next play (the report's Replay) opens a new book
+          return done >= TOTAL_ROUNDS ? { done: 0, screen: "final" } : { done };
         }),
       restart: () => set({ done: 0, screen: "play" }),
     }),

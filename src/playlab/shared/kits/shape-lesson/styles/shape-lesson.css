@@ -771,3 +771,13 @@
     gap: 4cqw;
   }
 }
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: portrait) {
+  .msh-play:has(> .ng-teacher-slot > .mushi) {
+    --msh-pw: min(82cqw, 48cqh);
+  }
+  .msh-play:has(> .ng-teacher-slot > .mushi) .msh-build {
+    gap: 2.5cqh;
+  }
+}

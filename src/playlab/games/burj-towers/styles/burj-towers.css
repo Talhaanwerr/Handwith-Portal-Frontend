@@ -478,7 +478,7 @@
   .bjt-carry {
     --bjt-top: 0px;
     --bjt-piece: clamp(48px, 15cqw, 96px);
-    --bjt-h: calc(98cqh - 124px - var(--bjt-piece) * 1.3);
+    --bjt-h: calc(100cqh - var(--mushi-floor, 2cqh) - 124px - var(--bjt-piece) * 1.3);
     --bjk-f: min(calc(64cqh / (var(--bjt-n) + 2.4)), 22cqw);
     --bjk-u: min(14cqw, max(min(var(--bjk-f), 44px), calc(var(--bjk-f) * 0.75)));
   }
@@ -527,5 +527,19 @@
 @container ng (max-width: 480px) {
   .bjt-play--order {
     --bjt-pol-top: 124px;
+  }
+}
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: landscape) {
+  .bjt-play--order:has(> .ng-teacher-slot > .mushi) :is(.bjt-board, .bjt-carry) {
+    --bjk-u: min(4.2cqw, max(min(var(--bjk-f), 44px), calc(var(--bjk-f) * 0.75)));
+  }
+  .bjt-play--order:has(> .ng-teacher-slot > .mushi) .bjt-row {
+    left: 16cqw;
+    width: 40cqw;
+  }
+  .bjt-play--order:has(> .ng-teacher-slot > .mushi) .bjt-stand {
+    left: 58cqw;
   }
 }

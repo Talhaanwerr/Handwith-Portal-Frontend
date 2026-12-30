@@ -15,7 +15,9 @@ hear the sounds blended and then the word, and then taps the matching picture.
   of the question. No penalty, no "try again" screen.
 - Right picture: correct sound, a dark check on the card, a praise clip, confetti burst, the
   teacher at the side cheers; after 900 ms the grid fades (450 ms) and the next word comes.
-- After a level's 10th word: "Well Done!" screen with Home and Replay.
+- **The end** (after a level's 10th word): `GameEnd` over the living room: confetti and falling
+  stars, the cheer `blend-well-done`, nothing to press. The Library's report (Home, Replay, Next
+  lesson) opens over it.
 
 Five levels of 10 words each (50 questions, `constants/levels.ts`), 8 options per question:
 
@@ -46,8 +48,8 @@ finished level starts over).
 
 ## 3. File map
 
-- `BlendReadGame.tsx` (145) — root: screen router, lesson handling, history buckets.
-- `store/blendReadStore.ts` (80) — zustand store `useBlendReadStore`, persisted per-level
+- `BlendReadGame.tsx` (147) — root: screen router, lesson handling, history buckets, the end.
+- `store/blendReadStore.ts` (76) — zustand store `useBlendReadStore`, persisted per-level
   progress.
 - `constants/levels.ts` (452, biggest TS file) — all 50 questions, `LEVELS`, `LEVEL_ORDER`,
   `answerIndex`, `questionCount`.
@@ -55,13 +57,12 @@ finished level starts over).
   waits for Play in a lesson.
 - `components/InstructionsModal.tsx` (64) — one-time instructions over the level menu.
 - `components/LevelMenu.tsx` (96) — five level tiles with progress badges.
-- `components/PlayScreen.tsx` (75) — classroom, Back pill, "n of 10", teacher, the question.
+- `components/PlayScreen.tsx` (73) — classroom, Back pill, "n of 10", teacher, the question.
 - `components/PhonicsQuestion.tsx` (192) — the engine for one question (sounds, grid, pick
   rules, celebration, advance).
 - `components/PictureCard.tsx` (89) — one answer card with idle / wrong / correct states.
-- `components/CompleteModal.tsx` (81) — "Well Done!" with Home and Replay.
 - `components/BlendReadIcon.tsx` (37) — Library card picture.
-- `styles/blend-read.css` (546) — all `br-` rules, including rules for shared pieces
+- `styles/blend-read.css` (529) — all `br-` rules, including rules for shared pieces
   (section 10).
 
 No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/`.
@@ -74,16 +75,16 @@ No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/`.
 
 ```
 whole game: splash --(2.8 s or tap)--> menu [+ InstructionsModal once] --tile (gate)--> play --10th--> complete
-                                         |  Back to Games -> portal                     | Back -> menu  | Home -> menu
-                                                                                                        | Replay -> play
+                                         |  Back to Games -> portal                     | Back -> menu
 lesson:     splash (Play, Back to Games) --tap (gate: How to Play)--> play --> complete
-               ^------------------------------ Back / Home ------------+
+               ^------------------------------ Back -------------------+
+complete = the end: no buttons, the Library's report opens over it
 ```
 
 - Who changes it: `TitleScreen.onPlay` = `toMenu` (menu, or in a lesson
   `gate(() => openLevel(lesson), lesson)`); `LevelMenu.onPick` → `gate(() => openLevel(id), id)`;
-  `openLevel` / `restartLevel` set `"play"`; `nextQuestion` sets `"complete"`; `toLevels`
-  (Back, Home) → `"menu"`, or `"splash"` in a lesson.
+  `openLevel` sets `"play"`; `nextQuestion` sets `"complete"`; `toLevels`
+  (Back) → `"menu"`, or `"splash"` in a lesson.
 - History buckets (`toBucket`): `splash → "splash"`, `menu → "menu"`, `play`/`complete →
 "play"`. `useGameSession({ screen, step, onHistoryPop: handlePop, onEnter: () =>
 setScreen("splash") })` (default `silentScreen: "splash"`).
@@ -108,7 +109,6 @@ Store `useBlendReadStore` (`store/blendReadStore.ts`), zustand + `persist`:
 | `markInstructionsSeen()` | close the modal for good                                                                |
 | `openLevel(id)`          | `levelId = id`, `screen = "play"`; resets that level's progress to 0 if it was finished |
 | `nextQuestion()`         | `progress[levelId] + 1`; `screen = "complete"` when it reaches the count                |
-| `restartLevel(id)`       | progress of `id` = 0, `levelId = id`, `screen = "play"`                                 |
 
 Persist key `"blend-read-progress-v2"` (renamed from v1 when the shape changed from four
 weeks to five levels; no `version` field). `partialize` keeps `progress`, `levelId`,
@@ -153,7 +153,7 @@ BlendReadGame (GameStage > .br-root)
 │  │       ├─ .br-word-row: word button (blend + word) + decorative .br-dots
 │  │       ├─ .br-phoneme-row: one button per unit
 │  │       └─ .br-grid-wrap: AnimatePresence > .br-grid > PictureCard x8 { picture, state, disabled, onPick, label }; Burst on solve
-│  └─ CompleteModal { onHome, onReplay }                   — ClassroomScene calm, Confetti 44
+│  └─ GameEnd { world: TotWorld scene="living", cheerId: "blend-well-done" }   — the end
 └─ AnimatePresence: InstructionsModal { onClose }          — over the menu, first time only
 ```
 
@@ -164,7 +164,7 @@ BlendReadGame (GameStage > .br-root)
 - `ClassroomScene` (`@shared/worlds/ClassroomScene`, `calm`, `bare` on play), `Teacher`
   (`@shared/art/Teacher`), `Picture` with `photo` (`@shared/art/PictureArt`).
 - `NavPillButton` (tone `kitchen`), `Button` (`@shared/components/ui/Button`, lesson title
-  Play), `Confetti`, `Burst`.
+  Play), `GameEnd`, `Burst`.
 - `useScheduler`, `cheerFor`, `playClip`, `playSequence`, `sayAfter`, `preloadClips`,
   `clipText`, `cssVars`.
 - `asRecord`, `oneOf`, `wholeNumber` from `@shared/utils/persisted`.
@@ -172,7 +172,7 @@ BlendReadGame (GameStage > .br-root)
 
 ## 5. Round lifecycle
 
-1. `openLevel(id)` (or `restartLevel`) → play. `PlayScreen` gets the question at
+1. `openLevel(id)` → play. `PlayScreen` gets the question at
    `min(progress[levelId], total - 1)`; `PhonicsQuestion` is keyed by `question.id` so its
    state is fresh per question.
 2. 350 ms after the question arrives (`ASK_AFTER_MS`), `sayAfter("blend-word-<id>")` says
@@ -189,8 +189,9 @@ BlendReadGame (GameStage > .br-root)
      `schedule(onCorrect, HOLD_MS + CLEAR_MS = 1350)`.
 5. `onCorrect` = store `nextQuestion()`: progress + 1 is saved at once; after the 10th the
    screen becomes `complete`.
-6. `CompleteModal`: `playCelebrationSound()`, `playClip("blend-well-done")`; Home →
-   `toLevels`, Replay → `restartLevel(levelId)`.
+6. The end (`GameEnd`): `playClip("blend-well-done")`, then `playCelebrationSound()`; no
+   buttons. Replay in the Library's report remounts the game, and `openLevel` starts a
+   finished level over.
    What is saved: per-level progress after every right answer, the last level id, and
    whether the instructions were seen.
 
@@ -201,7 +202,7 @@ BlendReadGame (GameStage > .br-root)
   auto-advance, shows "Level N" as its subtitle, a Play button and a pinned Back to Games
   pill; tapping anywhere calls `toMenu` → `gate(() => openLevel(lesson), lesson)` (How to
   Play card, then the level). There is no level menu and no instructions modal.
-- Back (play) and Home (complete) call `toLevels` → splash. History `"menu"` also maps to
+- Back (play) calls `toLevels` → splash. History `"menu"` also maps to
   the splash.
 - A lesson resumes from the level's saved progress, the same as the whole game.
 - The game is in `LESSON_HOME_GAMES`, so GamePlayer does not show the card before mounting a
@@ -219,7 +220,7 @@ Voice (in `src/playlab/shared/audio/manifest.json`):
   `blend-sound-<questionId>-<i>` (165). Files in `public/audio/blend/`; many word/sound
   ids are `alias` entries (e.g. `blend-word-level1-cat` → `name-cat`,
   `blend-sound-level1-cat-0` → `phonics-c`).
-- `blend-well-done` — complete screen.
+- `blend-well-done` — the end.
 - Praise: `cheerFor(question.id)` (see section 11: always the same cheer).
   SFX: `playClickSound`, `playIncorrectSound`, `playCorrectSound`, `playCelebrationSound`.
   Music via `useGameSession` on non-splash screens. No unrecorded clips found.
@@ -325,10 +326,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Duplication
 
-- `components/CompleteModal.tsx:38-39` — the "Great work! …" text is typed again although it
-  is exactly `clipText("blend-well-done")` (the clip played at line 21). Use `clipText`, as
-  `InstructionsModal` does.
-- `BlendReadGame.tsx:112` — `onBack={() => router.replace(PORTAL_ROUTE)}` next to
+- `BlendReadGame.tsx:113` — `onBack={() => router.replace(PORTAL_ROUTE)}` next to
   `const leave = useLeaveGame()` (line 62), which does the same. Use `leave` and drop
   `useRouter` / `PORTAL_ROUTE`.
 
@@ -348,8 +346,8 @@ None found. Persisted state (`progress`, `levelId`, `seenInstructions`) is valid
 
 ### Other issues noticed
 
-- `BlendReadGame.tsx:70` with `store/blendReadStore.ts:44-49,74` — after finishing a level,
-  Home → menu pushes a history entry; browser Back pops `"play"` and `setScreen("play")`
+- `BlendReadGame.tsx:70` with `store/blendReadStore.ts:42-47,70` — after finishing a level,
+  browser Back to the menu and then Forward pops `"play"`, and `setScreen("play")`
   shows the last word of the finished level again (index clamped at `BlendReadGame.tsx:92`).
   Solving it sets progress to 11, and on the next load `merge` treats 11 as out of range and
   resets that level to 0, wiping its finished star. Fix: in `handlePop`, go to `"complete"`

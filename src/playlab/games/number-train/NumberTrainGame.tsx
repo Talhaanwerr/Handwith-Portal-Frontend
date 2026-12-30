@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useNumberTrainStore } from "@games/number-train/store/numberTrainStore";
@@ -29,6 +30,7 @@ export function NumberTrainGame() {
     <div className="ntr-game tot-wood">
       <NgShell
         title="Number Train"
+        guide={Mushi}
         voice={VOICE}
         store={store}
         modules={MODULES}

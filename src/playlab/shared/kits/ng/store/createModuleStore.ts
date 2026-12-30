@@ -12,7 +12,7 @@ export interface ModuleStore<Id extends string> {
   screen: ModuleScreen;
   module: Id | null;
   round: number;
-  /** Wrong taps and wrong drops this run — the finish card's stars. */
+  /** Wrong taps and wrong drops this run — the stars it earns. */
   misses: number;
   /** Best stars per module — the only thing kept between visits. */
   best: Partial<Record<Id, number>>;
@@ -22,7 +22,6 @@ export interface ModuleStore<Id extends string> {
   start: (m: Id) => void;
   advance: () => void;
   miss: () => void;
-  restart: () => void;
   record: (m: Id, stars: number) => void;
 }
 
@@ -63,7 +62,6 @@ export function createModuleStore<Id extends string>(
             return next >= rounds ? { round: next, screen: "complete" as const } : { round: next };
           }),
         miss: () => set((s) => (s.screen === "play" ? { misses: s.misses + 1 } : {})),
-        restart: () => set({ round: 0, misses: 0, screen: "play" }),
         record: (m, stars) =>
           set((s) => ({
             best: { ...s.best, [m]: Math.max(s.best[m] ?? 0, stars) },

@@ -577,3 +577,22 @@
     flex-direction: column-reverse;
   }
 }
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: landscape) {
+  .wl-play:has(> .ng-teacher-slot > .mushi) {
+    --wl-card: min(40cqh, 21cqw);
+    --wl-gap: 3.4cqw;
+  }
+}
+@container ng (orientation: portrait) {
+  .wl-play:has(> .ng-teacher-slot > .mushi) {
+    --wl-card: min(36cqw, 20cqh);
+  }
+  .wl-play:has(> .ng-teacher-slot > .mushi) .wl-board {
+    gap: 3.5cqh;
+  }
+  .wl-play:has(> .ng-teacher-slot > .mushi) .wl-row {
+    row-gap: 3cqh;
+  }
+}

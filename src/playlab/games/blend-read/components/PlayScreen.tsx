@@ -4,7 +4,7 @@ import { useState } from "react";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { PhonicsQuestion } from "@games/blend-read/components/PhonicsQuestion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { Teacher } from "@shared/art/Teacher";
+import { YayaFriend } from "@shared/art/Friend";
 import { playClickSound } from "@shared/audio/sfx";
 import type { Question } from "@games/blend-read/constants/levels";
 
@@ -57,7 +57,7 @@ export function PlayScreen({
           at his true life size he sits behind it, not beside it, on anything
           but a very wide screen — a decorative companion, not load-bearing. */}
       <div className="br-teacher-slot" aria-hidden="true">
-        <Teacher cheer={cheer} />
+        <YayaFriend cheer={cheer} />
       </div>
 
       <div className="br-play-column pl-screen-scroll pl-safe-center flex flex-col items-center px-4 py-6">

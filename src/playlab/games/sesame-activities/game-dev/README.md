@@ -23,9 +23,10 @@ layout every round; only the content changes.
   want?", the plate is crossed out, disabled and shakes.
 
 A HUD plate at the top shows the prompt (or the cheer once solved) and a six-step progress bar.
-After round 6: a star card (3 stars with no wrong taps, 2 with up to 3, else 1), confetti, and
-Play again / Choose another / Back to Games. The best stars per module are saved and shown under
-each home card.
+**The end** (after round 6): `GameEnd` over the painted park: light, confetti and falling stars,
+a cheer then the module's done line, nothing to press. The Library's report (Home, Replay, Next
+lesson) opens over it. Stars: 3 with no wrong taps, 2 with up to 3, else 1. The best stars per
+module are saved and shown under each home card.
 
 ## 2. How it is wired into the portal
 
@@ -50,10 +51,10 @@ Outside this folder the game also owns `src/playlab/shared/art/sesame-activities
 - `components/HomeScreen.tsx` — `HomeScreen` (title + module cards with best stars) and `StreetWorld` (the painted park, `TotWorld`, also used by the finish).
 - `components/SceneHud.tsx` — `SceneHud` (prompt plate + progress bar), `CheerPop`, and the `RoundProps` type.
 - `components/ColourScene.tsx` — Colour Match: `ColourScene` (park + HUD) and `ColourBoard` (one round, keyed by round).
-- `components/SnackScene.tsx` (215 lines) — Snack Time: `SnackScene`, `SnackBoard`, and the `LAND` / `PORT` flight geometry.
-- `components/CompleteScreen.tsx` — the star card.
+- `components/SnackScene.tsx` (213 lines) — Snack Time: `SnackScene`, `SnackBoard`, and the `LAND` / `PORT` flight geometry.
+- `components/CompleteScreen.tsx` — the end: `GameEnd` over `StreetWorld`.
 - `components/SesameActivitiesIcon.tsx` — Library card picture.
-- `styles/sesame-activities.css` (1,002 lines, the biggest file) — all `sa-` rules.
+- `styles/sesame-activities.css` (781 lines, the biggest file) — all `sa-` rules.
 
 Related shared files:
 
@@ -69,16 +70,15 @@ No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/` in this folder.
 `SesameScreen = "home" | "play" | "complete"`; `module: ModuleId` says which scene plays.
 
 ```
-home ──card (gate: How to Play for that module)──> play: rounds 0…5 ──> complete
-  │Back to Games (pinned pill)                     │Back pill → home          │Play again → replay → play
-  └──> portal                                      │Back to Games → portal    │Choose another → home   (hidden in a lesson)
-                                                                              │Back to Games → portal
+home ──card (gate: How to Play for that module)──> play: rounds 0…5 ──> complete (GameEnd → the report)
+  │Back to Games (pinned pill)                     │Back pill → home          (no pills here)
+  └──> portal                                      │Back to Games → portal
 ```
 
 - The play screen is keyed `${moduleId}-play`, so a scene stays mounted for all six rounds; inside it the board (`ColourBoard` / `SnackBoard`) is keyed by `round` and remounts each round, while the HUD stays and cross-fades its text.
 - The store's `next()` moves to `complete` after round 6, and ignores calls when the screen is not `play` (a leaving scene's timer).
-- Pills live at the root, outside `AnimatePresence`: one pinned `NavPillButton` (`tone="plum"`) that reads "Back to Games" on home and "Back" elsewhere (→ `backHome`: click, `stopVoice`, `goHome`), plus a `.sa-leave.pl-exit-pill` "Back to Games" button top-right during `play` only.
-- History (`SesameActivitiesGame.tsx:65-75`): `toBucket` → `"menu"` for home, `"play"` for play and complete. `handlePop("menu")` → `goHome()`; any other bucket → `start(lesson ?? moduleId)` (restarts the module from round 0). `onEnter: goHome`. `silentScreen` is not passed, so it is the default `"splash"` (see 11).
+- Pills live at the root, outside `AnimatePresence`: one pinned `NavPillButton` (`tone="plum"`, not on `complete`) that reads "Back to Games" on home and "Back" in play (→ `backHome`: click, `stopVoice`, `goHome`), plus a `.sa-leave.pl-exit-pill` "Back to Games" button top-right during `play` only.
+- History (`SesameActivitiesGame.tsx:64-74`): `toBucket` → `"menu"` for home, `"play"` for play and complete. `handlePop("menu")` → `goHome()`; any other bucket → `start(lesson ?? moduleId)` (restarts the module from round 0). `onEnter: goHome`. `silentScreen` is not passed, so it is the default `"splash"` (see 11).
 
 ### 4.2 State
 
@@ -94,7 +94,6 @@ home ──card (gate: How to Play for that module)──> play: rounds 0…5 �
 | `best`         | `{ colours, snack }` best stars ever, 0 = not played — the only persisted field         |
 | `goHome()`     | `screen: "home"`                                                                        |
 | `start(id)`    | new run of `id`: round 0, misses 0, `play`                                              |
-| `replay()`     | same module again from round 0                                                          |
 | `miss()`       | `misses + 1`                                                                            |
 | `next()`       | next round, or after round 6: `complete`, `lastStars = starsFor(misses)`, `best` raised |
 
@@ -133,8 +132,8 @@ SesameActivitiesGame
       │   ├─ SnackScene { round, onMiss, onNext }
       │   │   └─ .sa-world: TotWorld park, SceneHud, SnackBoard (key=round)
       │   │        └─ .sa-set: RubyArt|BoArt, thought bubble (Picture), table, 4 × plate button (PlateArt, Picture, CrossMark), Burst, CheerPop
-      │   └─ CompleteScreen { moduleId, stars, onPlayAgain, onChoose?, onExitPortal }   StreetWorld, Confetti, BirdArt, StarRow
-      ├─ NavPillButton (pinned, plum)
+      │   └─ CompleteScreen { moduleId, stars }   GameEnd { world: StreetWorld, cheerId, thenId, stars }
+      ├─ NavPillButton (pinned, plum; not on complete)
       └─ .sa-leave Back to Games (play only)
 ```
 
@@ -142,9 +141,9 @@ SesameActivitiesGame
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`, `useHowToPlay().gate` (module id as key).
 - `@shared/art/SesameArt` — the whole cast and props (see 3); `@shared/art/PictureArt` `Picture` for food (`apple`, `cupcake`, `cheese`, `juice`, `plum`, `cake`, `meat`, `bowl`).
-- `TotWorld` (tot kit), `Burst`, `Confetti`, `StarRow`, `ProgressBar`, `NavPillButton`, shared `.pl-exit-pill`.
+- `TotWorld` (tot kit), `GameEnd`, `Burst`, `StarRow` (home cards), `ProgressBar`, `NavPillButton`, shared `.pl-exit-pill`.
 - `useSayOnEnter` (welcome line, each round's prompt), `useScheduler` (advance and flight timers), `cssVars`.
-- Audio: `playClip`, `sayAfter`, `clipText`, `stopVoice`, `cheerFor`; SFX `playClickSound`, `playCorrectSound`, `playThudSound`, `playStarPop`, `playCelebrationSound`.
+- Audio: `playClip`, `sayAfter`, `clipText`, `stopVoice`, `cheerFor`; SFX `playClickSound`, `playCorrectSound`, `playThudSound`, `playStarPop`, and `GameEnd`'s celebration sound.
 - Not used: `useIdleHand` / `TeachingHand` (no hint at all), `useDragDrop` (tap only), `shake()` (Snack uses a CSS class instead).
 
 ## 5. Round lifecycle
@@ -156,17 +155,16 @@ SesameActivitiesGame
 5. **Snack, right plate**: `playClickSound`, `flying` (CSS transform moves the food to the mouth, 0.6 s); after `FLY_MS = 620`: `playStarPop`, `playCorrectSound`, `playClip(street-yum-<who>)`, `eaten` (empty plate, pal happy, mouth burst), `onSolved()`, `schedule(onNext, ADVANCE_MS = 1500)`.
 6. **Snack, wrong plate**: `playThudSound`, `playClip(street-wrong-<who>)`, plate crossed and disabled, `.sa-shake` for 420 ms, `onMiss()`.
 7. **Next**: store `next()` bumps `round` (board remounts) or, after round 6, goes to `complete` and saves `best`.
-8. **Finish**: `CompleteScreen` plays `playCelebrationSound()`, then `cheerFor(stars + 1)` and, after it, `sayAfter(doneClip)` ("You matched all the balls!" / "All the pals are full!"). A `live` flag stops the second line if the screen is left.
+8. **Finish**: `CompleteScreen` is a `GameEnd`: it says `cheerFor(stars + 1)`, plays the celebration sound, then says `doneClip` ("You matched all the balls!" / "All the pals are full!"), and tells the page the game is over with the run's stars. Leaving stops the voice.
 
 Leaving mid-round: Back → `backHome` (`stopVoice` then home). The scene's scheduled `onNext` may still fire during the exit fade; `next()` ignores it because the screen is no longer `play`.
 
 ## 6. Lessons (split games only)
 
-`SesameActivitiesGame.tsx:62-63` accepts `useGameLesson()` only as `"colours"` or `"snack"`.
+`SesameActivitiesGame.tsx:61-62` accepts `useGameLesson()` only as `"colours"` or `"snack"`.
 
 - The lesson opens on the home screen (`LESSON_HOME_GAMES`), which shows only that module's card (`HomeScreen only={lesson}`); its tap opens the How to Play card for that module, then starts it.
 - Back from a round returns to that home; the home's pill is "Back to Games".
-- `CompleteScreen` gets no `onChoose` in a lesson, so "Choose another" is hidden.
 - A history pop into "play" restarts the lesson's module (`start(lesson ?? moduleId)`).
 
 ## 7. Audio
@@ -177,7 +175,7 @@ All ids are in `src/playlab/shared/audio/manifest.json` and every file exists:
 - Colour: `street-ball-red|blue|yellow|green|purple|orange` (prompt), `friends-is-<colour>` (wrong ball), `instr-try-again`, praise `cheerFor(round)`.
 - Snack: `street-snack-ruby-apple`, `street-snack-bo-cupcake`, `street-snack-ruby-cheese`, `street-snack-bo-juice`, `street-snack-ruby-cake`, `street-snack-bo-plum` (prompts), `street-wrong-ruby|bo`, `street-yum-ruby|bo` (said and shown instead of a cheer).
 - Finish: `cheerFor(stars + 1)`, `street-done-colours`, `street-done-snack`.
-- Screen text comes from `clipText(id)` (HUD, cheer pop, finish title).
+- Screen text comes from `clipText(id)` (HUD, cheer pop).
 - Music: shared loop from `useGameSession`; because `silentScreen` is not set it is asked for on `home` too.
 - Unrecorded clips: none; no `NEW-CLIPS.json`.
 
@@ -186,9 +184,9 @@ All ids are in `src/playlab/shared/audio/manifest.json` and every file exists:
 - File `styles/sesame-activities.css`, prefix `sa-` (only this file defines `.sa-*`, but other code uses the classes — see 10).
 - Layout model (comment at the top of the file): `.sa-root` is a size container (`container: sa-root / size`). Each screen is a full-bleed `.sa-world`; the props and tap targets of a module sit on one `.sa-set`, a stage of aspect `--sa-aspect: 2` (landscape) as wide as fits under the HUD: `--sa-w: min(96cqw, (100cqh − --sa-hud − 6px) × aspect, 1180px)`. Everything on the set is placed in % and sized in `--sa-s` (1 % of the set width; ≈ 4.6 px on a 568 × 320 phone). `--sa-floor` puts the backdrop's floor line where the furniture stands. The set is centred with `left: 50%` and a negative margin, not a transform.
 - `--sa-hud: clamp(72px, 13cqh, 110px)`; HUD `z-index: 12`.
-- Container queries: `@container sa-root (max-width: 720px) and (orientation: landscape)` hides the home cast; `@container sa-root (max-aspect-ratio: 1/1)` (`sesame-activities.css:772` onward) is the upright layout: `--sa-aspect: 0.56`, `--sa-hud: 150px`, a 2 × 2 grid of balls/plates (`.sa-plate--0…3`), bigger pal, HUD under the pills.
+- Container queries: `@container sa-root (max-width: 720px) and (orientation: landscape)` hides the home cast; `@container sa-root (max-aspect-ratio: 1/1)` (`sesame-activities.css:594` onward) is the upright layout: `--sa-aspect: 0.56`, `--sa-hud: 150px`, a 2 × 2 grid of balls/plates (`.sa-plate--0…3`), bigger pal, HUD under the pills.
 - Snack flight: `.sa-plate-food--fly` uses `transform: translate(var(--sa-tx), var(--sa-ty)) scale(.35)` with `transition: transform .6s`; the offsets come from `flight(i)` in `SnackScene.tsx` (`--sa-fx/--sa-fy` landscape, `--sa-pfx/--sa-pfy` upright).
-- Z layers: home column / done card 3 < cheer pop 8 < HUD 12; flying food 6; cast 2.
+- Z layers: home column 3 < cheer pop 8 < HUD 12; flying food 6; cast 2.
 - Keyframes `sa-shake-kf`, `sa-hop-kf`; `@media (prefers-reduced-motion: reduce)` stops the hop and the winning ball's animation.
 
 ## 9. How to extend
@@ -197,7 +195,7 @@ All ids are in `src/playlab/shared/audio/manifest.json` and every file exists:
 - **A new colour**: add it to `SA_COLORS` (that also feeds `GlossyBall` in other games) and record `street-ball-<c>` and `friends-is-<c>`.
 - **A new food**: must be a `PictureId`; record the snack prompt for each pal that asks for it.
 - **A new pal**: extend `PalId`, `PAL_NAMES`, add art to `SesameArt.tsx`, render it in `SnackBoard`, record `street-wrong-<pal>` and `street-yum-<pal>`.
-- **A third module**: add to `ModuleId`, `MODULE_IDS`, `MODULES`, `CardArt` in `HomeScreen.tsx`, a scene in the root's `play` branch, `NO_STARS` in the store, the lesson guard (`SesameActivitiesGame.tsx:63`), a `gameLessons.ts` line, a shelf id, a How to Play `modules` entry, and the recorded mode/done clips.
+- **A third module**: add to `ModuleId`, `MODULE_IDS`, `MODULES`, `CardArt` in `HomeScreen.tsx`, a scene in the root's `play` branch, `NO_STARS` in the store, the lesson guard (`SesameActivitiesGame.tsx:62`), a `gameLessons.ts` line, a shelf id, a How to Play `modules` entry, and the recorded mode/done clips.
 - **Plate positions**: change `LAND` / `PORT` in `SnackScene.tsx` _and_ the matching `.sa-plate`, `.sa-plate--0…3`, `.sa-plate-food` and `.sa-mouth-burst` rules (landscape and upright) together.
 - **Timings**: `ADVANCE_MS` (both scenes), `FLY_MS` (keep equal to the 0.6 s CSS transition), the 420 ms shake.
 
@@ -244,13 +242,12 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 <!-- /AUTO:DEAD-CODE -->
 
 - `SesameActivitiesGame.tsx:29-33` — doc comment about cross-fading attached to nothing (the `SCREEN` constant it described is now `SCREEN_TRANSITION`). Delete it.
-- `components/ColourScene.tsx:35` (`|| clipText("cheer-great-job")`), `components/SnackScene.tsx:71` (`|| "Yum!"`), `components/CompleteScreen.tsx:61` (`|| "You did it!"`) — fallbacks that cannot run (every id is in the manifest); the last two also type screen text a second time, which GAME_DEV forbids. Drop the fallbacks.
+- `components/ColourScene.tsx:35` (`|| clipText("cheer-great-job")`), `components/SnackScene.tsx:72` (`|| "Yum!"`) — fallbacks that cannot run (every id is in the manifest); the second also types screen text a second time, which GAME_DEV forbids. Drop the fallbacks.
 - `src/playlab/shared/art/sesame-activities/content.ts:169` — `checkRounds` has no caller in the repo, so the data is never actually checked; run it from a shared check script or a test. (Keep the function.)
 
 ### Duplication
 
 - `src/playlab/shared/art/sesame-activities/content.ts:51-54` — `starsFor` is the same rule as `src/playlab/shared/kits/ng/constants/kit.ts:34` and `games/find-the-mouse/constants/scene.ts:173`. Low.
-- `components/CompleteScreen.tsx` — the star card repeats Where Is the Mouse's `FtmComplete.tsx` (confetti, card, stars, three buttons, cheer then done line). Low.
 - `components/ColourScene.tsx:61-97` and `components/SnackScene.tsx:91-134` — the same round skeleton (wrong set, tap guard, `onSolved`, `schedule(onNext, …)`, `CheerPop`) and the same `cheerRound` wrapper in both scenes. A small `useChoiceRound(answer)` hook would hold it. Low.
 - `src/playlab/shared/art/SesameArt.tsx:259` — a second `CrossMark` with a different drawing beside `@shared/art/CrossMark`; this game uses the SesameArt one. Two components with one name is easy to mix up. Low.
 
@@ -258,14 +255,14 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 - `src/playlab/shared/art/sesame-activities/content.ts` — the game's whole level data, clip ids and check live in `shared/art` only because `SesameArt.tsx:3` needs `SA_COLORS`. Move `SA_COLORS` next to `SesameArt` and the rest back into the game folder. Low.
 - `components/SnackScene.tsx:33-48` — plate geometry duplicated between TS and CSS (see 10); derive the CSS positions from the same constants through CSS variables, as `--sa-x` already does for landscape. Low.
-- `styles/sesame-activities.css` — 1,002 lines; well sectioned (backdrops, HUD, feedback, home, colour, snack, star card, upright). Components themselves are small.
+- `styles/sesame-activities.css` — 781 lines; well sectioned (backdrops, HUD, feedback, home, colour, snack, upright). Components themselves are small.
 
 ### Security
 
-None found. No `innerHTML`, `eval`, fetches, `window.open`, `postMessage`. The persisted `best` map is validated in `merge` (`sesameActivitiesStore.ts:64-68`).
+None found. No `innerHTML`, `eval`, fetches, `window.open`, `postMessage`. The persisted `best` map is validated in `merge` (`sesameActivitiesStore.ts:62-67`).
 
 ### Other issues noticed
 
-- `components/SnackScene.tsx:102, 128-129` — the wrong-plate shake is React state plus a 420 ms timer (two extra renders of the board); GAME_DEV asks for `el.animate` / `shake()` (`@shared/utils/shake`), as Where Is the Mouse does. Low.
-- `SesameActivitiesGame.tsx:70-75` — no `silentScreen: "home"`, so music is requested on the home screen before the first tap; sibling games with a home screen (on-off, pond-numbers, sort-two-ways, color-shape-friends) pass `"home"`. Check whether that is intended. Low.
+- `components/SnackScene.tsx:104, 130-131` — the wrong-plate shake is React state plus a 420 ms timer (two extra renders of the board); GAME_DEV asks for `el.animate` / `shake()` (`@shared/utils/shake`), as Where Is the Mouse does. Low.
+- `SesameActivitiesGame.tsx:69-74` — no `silentScreen: "home"`, so music is requested on the home screen before the first tap; sibling games with a home screen (on-off, pond-numbers, sort-two-ways, color-shape-friends) pass `"home"`. Check whether that is intended. Low.
 - No hint hand or idle nudge in either module (`useIdleHand` unused), unlike most games of this age group. Low.

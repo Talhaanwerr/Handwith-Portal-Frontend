@@ -1,22 +1,25 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { preloadClips } from "@shared/audio/voice";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useDinoStore, stonesRoundFor, type DinoScreen } from "@games/dino-dig/store/dinoStore";
 import { TOTAL_CROSSINGS } from "@games/dino-dig/constants/rounds";
-import { DinoSplash } from "@games/dino-dig/components/DinoSplash";
+import { DinoSplash, OPENING_CLIPS } from "@games/dino-dig/components/DinoSplash";
 import { StonesStart } from "@games/dino-dig/components/StonesStart";
 import { DinoCaseSelect } from "@games/dino-dig/components/DinoCaseSelect";
 import { FeedLevel } from "@games/dino-dig/components/FeedLevel";
 import { StonesLevel } from "@games/dino-dig/components/StonesLevel";
-import { DinoComplete } from "@games/dino-dig/components/DinoComplete";
+import { DinoBackdrop } from "@games/dino-dig/components/DinoBackdrop";
+import { GameEnd } from "@shared/components/game/GameEnd";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
 
@@ -36,23 +39,18 @@ export function AlphabetDinoDigGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
   const store = useDinoStore();
-  const {
-    screen,
-    mode,
-    letterCase,
-    feedLetters,
-    feedRun,
-    setScreen,
-    startMode,
-    completeFeed,
-    crossingDone,
-    playAgain,
-  } = store;
+  const { screen, mode, letterCase, feedRun, setScreen, startMode, completeFeed, crossingDone } =
+    store;
   /** Opened as ONE LESSON (Feed the Dinos or River Crossing): the splash
    *  offers only that mode; its Play → How to Play card → the lesson's
    *  big-or-small choice, and Back from the lesson returns to the splash. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "feed" || lessonKey === "stones" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash. */
+  const menu = usePlaceMenu();
+  useEffect(() => {
+    if (menu) preloadClips(OPENING_CLIPS);
+  }, [menu]);
   /** The chosen case's crossing progress — drives the guard and the remount key. */
   const stonesRound = stonesRoundFor(store, letterCase);
 
@@ -83,7 +81,7 @@ export function AlphabetDinoDigGame() {
   return (
     <GameStage>
       <AnimatePresence>
-        {screen === "splash" && (
+        {screen === "splash" && !menu && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <DinoSplash
               only={lesson}
@@ -125,17 +123,25 @@ export function AlphabetDinoDigGame() {
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <DinoComplete
-              mode={mode}
-              letterCase={letterCase}
-              feedLetters={feedLetters}
-              onPlayAgain={playAgain}
-              onExitPortal={() => router.replace(PORTAL_ROUTE)}
+          // the ten letters are fed, or all seven dinos are across: the report
+          // comes up over the dino night. Feeding has just said "You did it!"
+          // itself, so its end says another cheer.
+          <motion.div key="complete" className="dd-bg absolute inset-0" {...SCREEN_TRANSITION}>
+            <GameEnd
+              world={<DinoBackdrop />}
+              cheerId={mode === "feed" ? "cheer-amazing" : "cheer-you-did-it"}
             />
           </motion.div>
         )}
       </AnimatePresence>
+      {lesson && (
+        <PlaceMenuLayer
+          show={screen === "splash"}
+          say={TAP_PLAY}
+          onPlay={() => gate(() => startMode(lesson), lesson)}
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
+      )}
     </GameStage>
   );
 }

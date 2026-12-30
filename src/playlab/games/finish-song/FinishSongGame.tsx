@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { YayaFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -36,6 +37,7 @@ export function FinishSongGame() {
     <div className="apa-game tot-wood">
       <NgShell
         title="Finish My Song"
+        guide={YayaFriend}
         guided
         single
         roundCount={SONG_ROUNDS}

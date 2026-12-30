@@ -1,0 +1,187 @@
+/**
+ * MUSHI'S CORNER — where he stands in the games that have their own screen
+ * (shared/art/MushiStand.tsx), and the room each of them keeps for him: on
+ * his side when the screen is wide, along the bottom when it is upright.
+ */
+.mushi-stand {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  z-index: 1;
+  width: 15%;
+  height: 42%;
+  pointer-events: none;
+}
+.mushi-stand .dc-teacher {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mushi-stand .dc-teacher-shadow {
+  left: 29%;
+  bottom: 0;
+  width: 42%;
+  height: 5%;
+}
+@media (orientation: portrait) {
+  .mushi-stand {
+    left: -1%;
+    bottom: 1.5%;
+    width: 38%;
+    height: 19%;
+  }
+}
+
+/* ─── Numbers & Groups, Feed the Shark: a little smaller ───────────────── */
+@media (orientation: landscape) {
+  .cm-screen > .mushi-stand {
+    width: 13%;
+  }
+}
+@media (orientation: portrait) {
+  .fs-bg > .mushi-stand {
+    height: 16.5%;
+  }
+  /* the little fish wait above him */
+  .fs-bg:has(> .mushi-stand) {
+    padding-bottom: 14dvh;
+  }
+}
+
+/* ─── Word Site ────────────────────────────────────────────────────────── */
+@media (orientation: landscape) {
+  .cv-board:has(> .mushi-stand) {
+    padding-left: 15vw;
+  }
+  .cv-board:has(> .mushi-stand) :is(.cv-cards, .cv-words) {
+    width: min(80vw, 960px, calc(var(--cv-card-h, 200vh) / 1.24 * 4 + 5vw));
+  }
+}
+@media (orientation: landscape) and (min-height: 501px) {
+  .cv-board:has(> .mushi-stand) .cv-topbar {
+    width: min(80vw, 960px);
+  }
+}
+
+/* ─── Snow Words ───────────────────────────────────────────────────────── */
+@container wq (orientation: landscape) {
+  .wq-screen:has(> .mushi-stand) {
+    padding-left: 15cqw;
+  }
+  .wq-screen:has(> .mushi-stand) :is(.wq-card, .wq-topbar) {
+    width: min(80cqw, 960px);
+  }
+}
+@container wq (orientation: portrait) {
+  .wq-screen:has(> .mushi-stand) {
+    padding-bottom: 21cqh;
+  }
+}
+
+/* ─── The puzzles (Jigsaw Fun, Tangram Town) ───────────────────────────── */
+@media (orientation: landscape) {
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) :is(.jf-mat, .tt-mat) {
+    left: 15cqw;
+    right: 38cqw;
+  }
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) :is(.jf-box, .tt-box) {
+    left: 63.5cqw;
+  }
+}
+@media (orientation: portrait) {
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) :is(.jf-mat, .tt-mat) {
+    bottom: 50cqh;
+  }
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) :is(.jf-box, .tt-box) {
+    top: 52cqh;
+    bottom: 20cqh;
+  }
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) .jf-tray {
+    --jp: min(9.2cqh, 26cqw);
+  }
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) .jf-tray--9 {
+    --jp: min(9cqh, 15.5cqw);
+    --cols: 5;
+  }
+  /* four pieces fit in one row and so can be bigger */
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) .jf-tray--4 {
+    --jp: min(14cqh, 18.5cqw);
+    --cols: 4;
+  }
+  :is(.jf-screen, .tt-screen):has(> .mushi-stand) .tt-tray {
+    --tu: min(3.5cqh, 6.4cqw);
+  }
+}
+
+/* ─── The phonics shows ────────────────────────────────────────────────── */
+@container pgs (orientation: landscape) {
+  .pgs-screen:has(> .mushi-stand) .odd-board {
+    margin-left: 4cqw;
+  }
+  .pgs-screen:has(> .mushi-stand) .odd-card {
+    width: min(27cqh, 15.5cqw);
+  }
+}
+@container pgs (max-height: 520px) and (min-aspect-ratio: 3 / 2) {
+  .pgs-screen:has(> .mushi-stand) .odd-board {
+    gap: 3cqw;
+    margin-left: 9cqw;
+  }
+  .pgs-screen:has(> .mushi-stand) .odd-card {
+    width: min(28cqh, 12.5cqw);
+  }
+}
+@container pgs (orientation: portrait) {
+  .pgs-screen:has(> .mushi-stand) {
+    padding-bottom: 21cqh;
+  }
+  .pgs-screen:has(> .mushi-stand) .pgs-board {
+    gap: 3cqh;
+  }
+  .pgs-screen:has(> .mushi-stand) .pgs-picture {
+    width: min(50cqw, 24cqh);
+  }
+  .pgs-screen:has(> .mushi-stand) .pgs-option {
+    width: min(20cqw, 12cqh);
+    font-size: min(12.5cqw, 7.6cqh);
+  }
+  .pgs-screen:has(> .mushi-stand) .odd-board {
+    gap: 2cqh;
+  }
+  .pgs-screen:has(> .mushi-stand) .odd-pictures {
+    gap: 4.4cqh 5cqw;
+  }
+  .pgs-screen:has(> .mushi-stand) .odd-card {
+    width: min(29cqw, 14.5cqh);
+  }
+}
+
+/* ─── Ocean Hunt ───────────────────────────────────────────────────────── */
+@media (orientation: portrait) {
+  .oh-screen:has(> .mushi-stand) .oh-options {
+    bottom: 23%;
+  }
+}
+
+/* ─── Blend & Read (his slot is the game's own) ────────────────────────── */
+.br-teacher-slot:has(> .mushi) {
+  left: 0;
+  width: auto;
+  height: min(42vmin, 22vw);
+  aspect-ratio: 232 / 306;
+}
+@media (orientation: portrait), (max-width: 560px) {
+  .br-teacher-slot:has(> .mushi) {
+    display: block;
+    left: -1vw;
+    bottom: 1.5dvh;
+    height: min(19dvh, 48vw);
+  }
+  .br-teacher-slot:has(> .mushi) ~ .br-play-column {
+    padding-bottom: 21dvh;
+  }
+  .br-teacher-slot:has(> .mushi) ~ .br-play-column .br-grid {
+    --br-card: min((88vw - var(--br-gap)) / 2, (79dvh - 230px - 3 * var(--br-gap)) / 4);
+  }
+}

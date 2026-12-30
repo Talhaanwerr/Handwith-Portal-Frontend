@@ -70,10 +70,7 @@ export function ShapeHome({ finished, onOpen, onReset, only }: HomeProps) {
         {clipText("leo-home")}
       </motion.h1>
 
-      <div
-        className="sm-picker"
-        style={only === undefined ? undefined : { gridTemplateColumns: "var(--sm-card)" }}
-      >
+      <div className={only === undefined ? "sm-picker" : "sm-picker sm-picker--solo"}>
         {shelf.map((module, at) => {
           const i = only ?? at;
           const done = finished.includes(module.id);

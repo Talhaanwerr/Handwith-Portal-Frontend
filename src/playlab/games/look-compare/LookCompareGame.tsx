@@ -3,7 +3,7 @@
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import { LessonWorld } from "@shared/kits/word-lesson/components/LessonWorld";
-import { kidGuide } from "@shared/kits/compare/components/KidGuide";
+import { YayaFriend } from "@shared/art/Friend";
 import { LC_ROUNDS } from "@games/look-compare/components/LcRounds";
 import { LcMini } from "@games/look-compare/components/LcMini";
 import { MODULES, ROUND_TOTAL, STORE_KEY, TITLE, VOICE } from "@games/look-compare/constants/game";
@@ -15,11 +15,9 @@ const useLookCompareStore = createModuleStore(
   ROUND_TOTAL
 );
 
-const ZARA = kidGuide("zara");
-
 /**
- * LOOK & COMPARE — Large & Small, Same & Different, Long & Short, with Zara
- * in the guide's corner. Count & Match's shell (guided); each lesson is a
+ * LOOK & COMPARE — Large & Small, Same & Different, Long & Short. Count &
+ * Match's shell (guided), with Yaya in the guide's corner; each lesson is a
  * Library game of its own through the lesson split.
  */
 export function LookCompareGame() {
@@ -37,7 +35,7 @@ export function LookCompareGame() {
           rounds={LC_ROUNDS}
           Mini={LcMini}
           world={<LessonWorld scene="living" />}
-          guide={ZARA}
+          guide={YayaFriend}
         />
       </div>
     </PaintedArt>

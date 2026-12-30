@@ -28,8 +28,12 @@ Every module is the same six rounds (`ROUNDS_PER_MODULE = 6`, built by `roundsOf
 
 So the whole game is 8 modules × 6 rounds = 48 rounds. Wrong moves are never punished: a piece that
 does not fit wiggles back to where it came from and Leo shakes his head ("leo-oops"); there is no
-miss counter and no stars. After round 6 the module's "well done" card (`ModuleDone`) shows the
-finished picture and offers the next picture or home.
+miss counter and no star rating.
+
+**The end** (after round 6): `GameEnd` (through `ModuleDone`) over a purple screen with the
+finished picture and Leo cheering: the module's six shapes fall with the confetti, Leo says what
+was made and then "Hooray!", nothing to press. The Library's report (Home, Replay, Next lesson)
+opens over it.
 
 The combining sets get harder down the list (later sets share a colour or repeat a shape; `night`
 has "triangle-triangle-square" as its second set on purpose, see the comment at `modules.ts:128`).
@@ -49,7 +53,7 @@ has "triangle-triangle-square" as its second set on purpose, see the comment at 
 
 ## 3. File map
 
-- `ShapeMatchGame.tsx` (464 lines) — root: store wiring, lessons, history, Leo's mood and lines,
+- `ShapeMatchGame.tsx` (451 lines) — root: store wiring, lessons, history, Leo's mood and lines,
   round timers (`handleSolved`), the screen router, the Back pill.
 - `store/shapeStore.ts` — zustand store, persisted ticks (`finished`).
 - `constants/modules.ts` (228) — the eight `MODULES`, the round types, `roundsOf`/`roundAt`, jigsaw
@@ -67,10 +71,10 @@ has "triangle-triangle-square" as its second set on purpose, see the comment at 
 - `components/MatchBoard.tsx` (277), `CombineBoard.tsx` (360), `JigsawBoard.tsx` (247),
   `SceneBoard.tsx` (278), `AnimalMeadow.tsx` (335) — the five round boards.
 - `components/SceneArt.tsx` (342) — `SCENE_ART` drawings per `ThingId`, `Thing`, `ScenePicture`.
-- `components/ModuleDone.tsx` (284) — the end-of-module celebration card.
+- `components/ModuleDone.tsx` (55) — the end of a module (`GameEnd` with the picture and Leo).
 - `components/Banner.tsx` — the instruction banner above a board.
 - `components/ShapeMatchIcon.tsx` — Library card picture.
-- `styles/shape-match.css` (1,366 lines) — every `sm-` rule and the `smicon-` icon rules.
+- `styles/shape-match.css` (1,267 lines) — every `sm-` rule and the `smicon-` icon rules.
 
 No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/` notes in this folder.
 
@@ -80,10 +84,8 @@ No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/` notes in this folder.
 
 ```
 home (ShapeHome) --tap card--> [How to Play gate] --> play (round 0..5) --> done (ModuleDone)
-   ^                                                     |                     |
-   +------------------ Back pill / goHome ---------------+---- onHome ---------+
-                                                         done --onNext--> play (next module,
-                                                                          or same one in a lesson)
+   ^                                                     |                     the end, no buttons
+   +------------------ Back pill / goHome ---------------+
 ```
 
 Store `screen`: `"home" | "play" | "done"`. Inside `play` the root keeps a local `phase`
@@ -110,7 +112,6 @@ with a nested `AnimatePresence mode="sync"` keyed by `seed` (`SLIDE`, 0.42 s).
 | `finished: string[]` | module ids finished at least once (the ticks)                                 |
 | `openModule(index)`  | clamp index, `screen: "play"`, `round: 0`                                     |
 | `nextRound()`        | `round + 1`, or at the end: add the module id to `finished`, `screen: "done"` |
-| `nextModule()`       | next module's round 0, or `home` after the last                               |
 | `goHome()`           | `screen: "home"`, `round: 0`                                                  |
 | `resetAll()`         | clear `finished`, back to home, module 0                                      |
 
@@ -166,9 +167,9 @@ ShapeMatchGame
    │   ├─ JigsawBoard  { scene, seed, locked, teach, onWrong, onSolved }
    │   ├─ SceneBoard   { round, seed, locked, teach, onGreet, onWrong, onSolved }
    │   └─ AnimalMeadow { scene, seed: moduleIndex, locked, onGreet, onSolved }
-   ├─ ModuleDone { outing, index, hasNext, onNext, onHome }   screen done
+   ├─ ModuleDone { outing }  → GameEnd                         screen done
    └─ Leo { mood, say }                                        while playing
-└─ NavPillButton ("Back to Games" | "Back" | "Pictures"), tone "plum"
+└─ NavPillButton ("Back to Games" | "Back" | "Pictures"), tone "plum"; not on done
 ```
 
 Every board uses `useCarry` (except `AnimalMeadow`, which is taps only) and shows a `Banner`.
@@ -176,7 +177,7 @@ Every board uses `useCarry` (except `AnimalMeadow`, which is taps only) and show
 
 ### 4.5 Shared code used
 
-- `GameStage`, `NavPillButton`, `Button`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`.
+- `GameStage`, `NavPillButton`, `Button`, `GameEnd`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`.
 - `useGameSession`, `useGameLesson`, `useHowToPlay().gate` (start of a module).
 - `useScheduler` (all round timers; cleared on unmount).
 - `@shared/utils/pointer` (`findDropTarget`, `registerTarget`, `toRootPoint`) inside `useCarry`.
@@ -205,7 +206,7 @@ Every board uses `useCarry` (except `AnimalMeadow`, which is taps only) and show
    (`react`: Leo "yes" for `REACT_MS = 700`) per good piece and `onWrong` (`commiserate`: "leo-oops",
    Leo "oops" for `OOPS_MS = 900`) per refusal. `MatchBoard` says the shape name
    (`leo-shape-<shape>`, only for `SPOKEN_SHAPES`).
-5. **Win.** The board calls `onSolved` → `handleSolved` (`ShapeMatchGame.tsx:263`): ignore if this
+5. **Win.** The board calls `onSolved` → `handleSolved` (`ShapeMatchGame.tsx:262`): ignore if this
    seed was already won; `phase = "cheer"`, `playClip(cheerFor(seed))`.
    - Not the last round: after `CHEER_MS = 2100` → `phase = "interlude"`, the board unmounts, Leo
      waves and `sayAfter(nextLineFor(next))` ("leo-next-puzzle", "-jigsaw", "-picture",
@@ -213,9 +214,8 @@ Every board uses `useCarry` (except `AnimalMeadow`, which is taps only) and show
      `nextRound()`.
    - Last round: after `CHEER_MS` → `nextRound()` sets `screen: "done"` and saves the tick.
      Every timer checks `alive()` (the generation) first.
-6. **Done.** `ModuleDone` runs its beats (`BEATS` at 0/150/320/600/950/1250 ms): beat 1 says
-   `leo-made-<scene>`, beat 5 `leo-hooray`. `onNext` → `nextModule()` (whole game) or
-   `openModule(lessonIndex)` (lesson: the same picture again). `onHome` → `goHome()`.
+6. **Done.** `ModuleDone` is a `GameEnd`: it says `leo-made-<scene>`, then `leo-hooray`. Replay
+   in the Library's report remounts the game on the start screen.
 
 Leo's `mood` is derived in priority order: cheer phase → `yes` aside → `oops` aside → interlude
 (`wave`) → nudging (`point`) → watching (`watch`) → `idle`. His bubble shows `clipText` of the
@@ -229,7 +229,6 @@ In a lesson:
 - `ShapeHome` gets `only={lessonIndex}` and shows just that card; tapping it gates How to Play
   (`gate(() => { interrupt(); openModule(lessonIndex) })`).
 - `teach` is on for every round except round 2 (as in module 0 of the whole game).
-- `ModuleDone` always has a "next", which replays the same picture.
 - The Back pill reads "Back" (to the lesson's start screen) instead of "Pictures".
 - `LESSON_HOME_GAMES` contains `shape-match`, so GamePlayer lets the lesson open on this start
   screen and the game shows the How to Play card itself.
@@ -247,7 +246,8 @@ All voice is the `leo-*` family in `src/playlab/shared/audio/manifest.json`, fil
   `leo-hooray`.
 - `instr-watch-carefully` (demo hand).
 - Cheers: `cheerFor(seed)` with a numeric seed, so the praise varies per round.
-- SFX: `playPickUpSound`, `playSnapSound`, `playThudSound` (useCarry), `playClickSound` (pill).
+- SFX: `playPickUpSound`, `playSnapSound`, `playThudSound` (useCarry), `playClickSound` (pill),
+  `playCelebrationSound` (the end, played by `GameEnd`).
 - No music of its own. Nothing is unrecorded.
 
 ## 8. Styling and layout
@@ -255,11 +255,13 @@ All voice is the `leo-*` family in `src/playlab/shared/audio/manifest.json`, fil
 - One file, `styles/shape-match.css`, prefix `sm-` (game) and `smicon-` (Library icon). The prefix
   is unique to this game, but `.sm-art` is also used by shared `ShapeGlyph`.
 - Sizing unit: `--u: min(1cqh, 0.5625cqw)` (a 16:9 design unit); the portrait / squarish layout is
-  `@container (max-aspect-ratio: 1 / 1)` (`shape-match.css:1107`) with `--u: min(1cqh, 1.5cqw)`.
+  `@container (max-aspect-ratio: 1 / 1)` (`shape-match.css:1030`) with `--u: min(1cqh, 1.5cqw)`.
 - z-index layers: `.sm-leo` 6, `.sm-ghost` 40, `.sm-flight` 41, `.sm-reward` 50.
+- A lesson shows one picture: `ShapeHome` adds `sm-picker--solo` to the picker, and that card
+  is drawn big and centred (it used to be one small card in the corner of a grid for six).
 - The carried ghost is moved with CSS variables `--sm-x`/`--sm-y` written straight onto the element
   (no React render per move); its lean is a framer `useSpring` (`MAX_TILT` 15°).
-- `.smicon-*` rules (`shape-match.css:1315-1366`) style the Library card picture.
+- `.smicon-*` rules (`shape-match.css:1209-1267`) style the Library card picture.
 
 ## 9. How to extend
 
@@ -277,7 +279,7 @@ All voice is the `leo-*` family in `src/playlab/shared/audio/manifest.json`, fil
   and add lines to `lineFor` / `nextLineFor` (`ShapeMatchGame.tsx`) with recorded clips.
 - **Timings:** `CHEER_MS`, `INTERLUDE_MS`, `REACT_MS`, `OOPS_MS`, `WATCH_MS`, `IDLE_HINT_MS`,
   `ASK_AFTER_MS` at the top of `ShapeMatchGame.tsx`; `SHAKE_MS`, `FLIGHT_MS`, `DROP_SLOP_PX` in
-  `useCarry.ts`; `BEATS` in `ModuleDone.tsx`; the combine landing (`STAGGER_MS`/`FIRST_MS`/`TRAVEL_MS`) in
+  `useCarry.ts`; the combine landing (`STAGGER_MS`/`FIRST_MS`/`TRAVEL_MS`) in
   `CombineBoard.tsx`.
 - **Add a voice line:** add the clip to the manifest, record it into `public/audio/leo/`, and use
   `clipText(id)` for any on-screen text of it.
@@ -288,7 +290,7 @@ All voice is the `leo-*` family in `src/playlab/shared/audio/manifest.json`, fil
 
 - **Round identity must stay stable.** `roundsOf` caches the six rounds per module; an earlier
   version built fresh objects per call and effects keyed on the round re-fired and skipped a round
-  (comments at `modules.ts:149` and `ShapeMatchGame.tsx:246`). `handleSolved` depends on the
+  (comments at `modules.ts:149` and `ShapeMatchGame.tsx:245`). `handleSolved` depends on the
   `nextLine` string, not the round object, for the same reason.
 - **`solvedSeed` and `genRef` are load-bearing.** Removing either lets a board's repeated
   `onSolved` or a stale timer advance the wrong round.
@@ -359,16 +361,16 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - Banner text is typed in each board although `askFor` (`modules.ts:222`, used only by
   `SceneBoard.tsx:127`) and the manifest `leo-*` clips hold the same sentences. Low. Give
   `Banner` `clipText(lineFor(round))` so the plate and the voice cannot drift.
-- `ModuleDone.tsx:181` ("You made the …!"), `:281` ("Hooray!") and `ShapeHome.tsx:142`
-  ("Play with me!") are typed instead of `clipText(...)` of the matching clips. Low.
+- `ShapeHome.tsx:142` ("Play with me!") is typed instead of `clipText(...)` of the matching
+  clip. Low.
 
 ### Oversized / mixed responsibilities
 
-- `src/playlab/games/shape-match/ShapeMatchGame.tsx` (464 lines) — timers, Leo's mood, the idle
+- `src/playlab/games/shape-match/ShapeMatchGame.tsx` (451 lines) — timers, Leo's mood, the idle
   nudge, voice lines, lessons and the screen router in one component. Medium. Move the
   attention/celebration logic (`settled`, `nudging`, `handleSolved`, `mood`, `say`) into a
   `useLeoDirector(seed, round, …)` hook; keep the root as wiring + router.
-- `src/playlab/games/shape-match/styles/shape-match.css` (1,366 lines) — one stylesheet for five
+- `src/playlab/games/shape-match/styles/shape-match.css` (1,267 lines) — one stylesheet for five
   boards, Leo, home, done and the Library icon. Low. Split per board, and move `.sm-art` to the
   shared art.
 - `src/playlab/games/shape-match/hooks/useCarry.ts` (412 lines) and `AnimalMeadow.tsx`'s
@@ -386,7 +388,7 @@ fetches, URLs or `postMessage`.
   choosing anything. Medium. Make the slot accept only the card the child picked (`useCarry`'s
   `picked`), or do nothing.
 - `src/playlab/games/shape-match/components/ShapeMatchIcon.tsx` (classes in
-  `styles/shape-match.css:1315-1366`) — the Library page does not import `playlab.css`, so the card's
+  `styles/shape-match.css:1209-1267`) — the Library page does not import `playlab.css`, so the card's
   `smicon-*` sizes and colours are missing on a fresh Library visit. Medium. Use inline styles like
   the other card icons.
 - `src/playlab/games/shape-match/hooks/useCarry.ts:325-336` — `letGo` has no "moved" check; a plain

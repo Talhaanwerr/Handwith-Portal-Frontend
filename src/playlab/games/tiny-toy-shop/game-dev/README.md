@@ -17,7 +17,8 @@ The shared teacher is hidden (`.tys-game`), so the customer is the only figure o
 Two modules on the title screen, each **4 rounds** (`ROUND_COUNT` from
 `src/playlab/shared/kits/ng/constants/kit.ts`):
 
-- **Pick the Toys** (`pick`) — the customer's bubble shows N of one toy and the voice says it
+- **Pick the Toys** (`pick`) — the customer's bubble shows N of one toy, big (one toy fills the
+  bubble, two stand side by side, three and four two by two), and the voice says it
   ("Ruby wants 3 teddy bears."). Tap each toy of that kind on the shelf: it hops into the basket, a
   star pop plays and the running count is said ("one", "two" …); the big number beside the basket
   counts up. A toy of another kind shakes, is crossed out (red X) and can't be tapped again; the
@@ -25,9 +26,10 @@ Two modules on the title screen, each **4 rounds** (`ROUND_COUNT` from
   over-count is possible). Rounds (`PICK_ROUNDS`): Ruby 1 train, Bo 2 balls, Ruby 3 teddies, Bo 4
   drums. Each shelf holds exactly N of the asked toy, so every toy of that kind must be tapped.
 - **Add Them Up** (`add`) — tapping the card first opens a **"How hard?"** picker (Easy / Medium /
-  Hard, `LevelPicker`). Each round shows two small groups of one toy with a `+` between and three
-  big number buttons. Tap the total: both groups slide into the basket, the basket fills with the
-  total, the number is said. A wrong number shakes, is crossed out and the voice says "Let's count
+  Hard, `LevelPicker`). Each round shows two groups of one toy with a `+` between on one big white
+  card (the customer has no bubble here) and three big number buttons. Tap the total: both groups
+  slide into the basket, the basket fills with the total, the card shows the sum in numbers
+  ("2 + 1 = 3") and the number is said. A wrong number shakes, is crossed out and the voice says "Let's count
   again. Try another number!". Levels (`ADD_LEVELS`, 4 rounds each):
   - `add1` Easy: 1+1, 2+1, 1+2, 2+2 (totals 2–4)
   - `add2` Medium: 3+1, 1+3, 2+2, 3+2 (totals 4–5)
@@ -59,12 +61,12 @@ After 4 rounds the kit's star card shows 1–3 stars from the run's misses (`sta
 | `TinyToyShopGame.tsx`                               | Root. `.tys-game` wrapper, `NgShell` with the store, `MODULES`, `VOICE`, `ROUNDS` (`pick: PickRound`, `add: AddRound`), `ModuleMini`, `<StreetBackdrop />` and a `beforeStart` that opens `LevelPicker` for `add`. |
 | `store/tinyToyShopStore.ts`                         | `useTinyToyShopStore = createModuleStore("tiny-toy-shop-progress", MODULE_IDS)`.                                                                                                                                   |
 | `store/addLevelStore.ts`                            | `useAddLevel`: a tiny zustand store `{ level: AddLevel, setLevel }`, default `"add1"`, **not persisted**.                                                                                                          |
-| `components/PickRound.tsx` (209 lines)              | One Pick the Toys round: shelf (`ShelfToy`), basket hops, tap judging, idle hand.                                                                                                                                  |
-| `components/AddRound.tsx` (262 lines, largest .tsx) | One Add Them Up round (`AddRoundOf`), the number buttons (`NumberButton`), and the exported `AddRound` that reads the level and passes `ADD_LEVELS[level]`.                                                        |
+| `components/PickRound.tsx` (210 lines)              | One Pick the Toys round: shelf (`ShelfToy`), basket hops, tap judging, idle hand.                                                                                                                                  |
+| `components/AddRound.tsx` (280 lines, largest .tsx) | One Add Them Up round (`AddRoundOf`), the number buttons (`NumberButton`), and the exported `AddRound` that reads the level and passes `ADD_LEVELS[level]`.                                                        |
 | `components/LevelPicker.tsx`                        | The "How hard?" dialog: three buttons from `ADD_LEVEL_CHOICES`, a close X, Escape closes.                                                                                                                          |
 | `components/TysMinis.tsx`                           | `ModuleMini`: two teddies in the basket (`pick`); a ball + a ball (`add`).                                                                                                                                         |
 | `components/TinyToyShopIcon.tsx`                    | The Library card picture (inline SVG + blend-read icon images).                                                                                                                                                    |
-| `styles/tiny-toy-shop.css` (493 lines)              | All `tys-` rules, including the plain backdrop `ShopParts` draws and the level picker.                                                                                                                             |
+| `styles/tiny-toy-shop.css` (583 lines)              | All `tys-` rules, including the plain backdrop `ShopParts` draws and the level picker.                                                                                                                             |
 | `NEW-CLIPS.json`                                    | Recording notes for the 14 `tys-*` clips (all recorded now). Nothing reads it.                                                                                                                                     |
 
 Outside the folder but part of this game:
@@ -169,9 +171,10 @@ TinyToyShopGame                         div.tys-game
 │  ├─ AddRound → AddRoundOf {…RoundProps, rounds=ADD_LEVELS[level]}
 │  │   └─ NgStage playClass="tys-play"
 │  │       └─ div.tys-board
-│  │           ├─ ShopCustomer (bubble "?")
+│  │           ├─ ShopCustomer (no bubble)
 │  │           └─ div.tys-shop
-│  │               ├─ div.tys-sum → motion.div.tys-group (ToyRow a) · "+" · motion.div.tys-group (ToyRow b)
+│  │               ├─ div.tys-sum[data-cols] → motion.div.tys-group (ToyRow a) · motion.span "+" ·
+│  │               │     motion.div.tys-group (ToyRow b) · motion.p.tys-total "a + b = sum" (after the slide)
 │  │               └─ div.tys-counter--add → NumberButton ×3 (memo) + Basket (sum toys after the slide)
 │  └─ NgComplete (ModuleMini on the star card)
 └─ LevelPicker {onPick,onClose}   (only while `ask` is set)
@@ -225,10 +228,11 @@ TinyToyShopGame                         div.tys-game
    or "a … plus … b". The (screen-reader) prompt is the recorded clip's text or
    `` `${a} + ${b}. How many?` ``.
 2. Hint: `useIdleHand(!solved, wrong.length)`; the hand taps the right button.
-3. `pick(n)` (AddRound.tsx:88):
+3. `pick(n)` (AddRound.tsx:92):
    - Right: compute both groups' offsets to the basket (`towards`), `setSlide` (the groups glide
-     and fade, 0.6 s), `burst` the button, `playStarPop()`, `sayNumber(n)`, `finish(basket)`. The
-     basket then fills with `sum` toys, staggered from 0.45 s.
+     and fade, 0.6 s, and the card's `+` fades with them), `burst` the button, `playStarPop()`,
+     `sayNumber(n)`, `finish(basket)`. The basket then fills with `sum` toys, staggered from
+     0.45 s, and `a + b = sum` fades in on the card (`.tys-total`).
    - Wrong: `playIncorrectSound()`, `playClip("tys-add-wrong")`, cross the number out (shake,
      disabled), `onMiss()`.
 4. Same finish as above.
@@ -275,15 +279,23 @@ Unrecorded clips: none.
   `src/playlab/shared/art/ShopParts.tsx`, whose markup this file styles (and which Drum Beats
   renders).
 - Sized in container units of the kit's `.ng-root` (`cqh`/`cqw`). Board variables on `.tys-play`:
-  `--tys-t: min(20cqh, 11cqw)` (a toy) and `--tys-l: min(11cqh, 6cqw)` (a little toy in a row);
-  portrait (`@media (orientation: portrait)`, line 312) swaps to `min(24cqw, 11cqh)` /
-  `min(12cqw, 6cqh)` and stacks customer above shop.
-- `.tys-game` (line 354 on) hides `.ng-teacher-slot`, moves `.ng-main` to `left: 3cqw` and widens
+  `--tys-t: min(20cqh, 11cqw)` (a shelf toy, a number button), `--tys-l: min(11cqh, 6cqw)` (a toy
+  in the basket), `--tys-b` (one toy in the bubble or in the sum) and `--tys-g` (the space between
+  two of them). Portrait (`@media (orientation: portrait)`, line 353) swaps to
+  `min(24cqw, 13cqh)` / `min(12cqw, 6cqh)`, stands the bubble beside the customer (its tail points
+  across) and centres customer, shelf and counter as one group.
+- **How big the asked-for toys are.** `ToyRow` writes `data-n`, the stylesheet sets `--tys-b` from
+  it: in the bubble one toy is the biggest, two are side by side, three and four stand two by two.
+  The bubble has one fixed size (`min-height` fits four), so no round moves the board. In Add Them
+  Up `.tys-sum[data-cols]` (2, 3 or 4 toy widths: a group is never more than two wide) picks the
+  size, so the card is always filled without running over on a phone.
+- `.tys-game` (line 451 on) hides `.ng-teacher-slot`, moves `.ng-main` to `left: 3cqw` (and, upright,
+  to `bottom: 4cqh`: with no teacher the board has the bottom of the screen too) and widens
   `.ng-home-col` / `.ng-done-center` (2cqw, 4cqw upright) — the same idea as the kit's `.apa-game`.
 - The level picker sits outside `.ng-root`, so it is sized in `px` / `vw` with `clamp()`;
   `@media (max-width: 560px)` stacks the three buttons, `@media (max-height: 480px)` shrinks them.
   Colours `.tys-level--1/2/3` (green / blue / purple).
-- z-index: basket handle/load 1–2 (lines 186, 202), picker overlay 60 (line 395). Everything else
+- z-index: basket handle/load 1–2 (lines 189, 205), picker overlay 60 (line 485). Everything else
   uses the kit's layers.
 - Motion: toy hops and group slides are Framer `x`/`y`/`scale`/`opacity` tweens; shakes are
   Web Animations on `transform`. No CSS keyframes of its own.
@@ -324,7 +336,7 @@ Unrecorded clips: none.
   Drum Beats' backdrop.
 - **The prompt is not on screen.** With the teacher hidden (`.tys-game`) and no guided bar, the
   `say` text NgStage builds only reaches the screen-reader line; the child gets the voice and the
-  customer's picture bubble.
+  customer's picture bubble (Pick the Toys) or the sum card (Add Them Up).
 - **The level store is separate and in memory.** `useAddLevel` is not part of the persisted store;
   a fresh load is always Easy until the picker is used.
 - **Ask clips are derived ids.** Changing a round's customer, count, toy or sum silently changes
@@ -378,11 +390,11 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Duplication
 
-- `components/PickRound.tsx:93-100` and `components/AddRound.tsx:115-123` each re-implement the
+- `components/PickRound.tsx:93-100` and `components/AddRound.tsx:117-126` each re-implement the
   shared `useHandAt` (`src/playlab/shared/hooks/useHandAt.ts`) without its resize re-measure.
   Use `useHandAt(idle, stageRef, at, at)` (note it also says "Watch carefully!"; use
   `useQuietHand` if the hand should stay silent).
-- `styles/tiny-toy-shop.css:354-388` (`.tys-game` hides the teacher and widens the columns) repeats
+- `styles/tiny-toy-shop.css:451-479` (`.tys-game` hides the teacher and widens the columns) repeats
   `.apa-game` in `src/playlab/shared/kits/ng/styles/sum-parts.css:12-22`, and Number Train's
   `.ntr-game` does the same. A kit-level "no teacher" option would remove three copies.
 - The `cast` memo and the "shake on wrong, cross out, disable" button pattern are copied between
@@ -408,7 +420,7 @@ module ids and 1–3 stars), no URLs, no network.
 
 - `components/LevelPicker.tsx:42` — the close button's `aria-label` is "Back to the games", but it
   only closes the picker and stays on the title screen. Say "Close" / "Back".
-- `components/AddRound.tsx:86` — the unrecorded rounds' prompt text `` `${r.a} + ${r.b}. How
+- `components/AddRound.tsx:90` — the unrecorded rounds' prompt text `` `${r.a} + ${r.b}. How
 many?` `` is typed in code, not from `clipText` (GAME_DEV "screen text comes from clipText").
   Low impact: it only reaches the screen-reader line here.
 - `src/playlab/shared/art/tiny-toy-shop/rounds.ts:29-33` — `ADD_LEVEL_CHOICES[].tag` ("1 + 1,

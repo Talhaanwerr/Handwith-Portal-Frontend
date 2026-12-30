@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -24,7 +25,7 @@ import { HomeScreen } from "@games/letter-tracing/components/screens/HomeScreen"
 import { ModeSelectScreen } from "@games/letter-tracing/components/screens/ModeSelectScreen";
 import { TracingScreen } from "@games/letter-tracing/components/screens/TracingScreen";
 import { CelebrationScreen } from "@games/letter-tracing/components/screens/CelebrationScreen";
-import { CompletionScreen } from "@games/letter-tracing/components/screens/CompletionScreen";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { LetterSequencingScreen } from "@games/letter-tracing/components/screens/LetterSequencingScreen";
 
 /**
@@ -64,6 +65,7 @@ export function LetterTracingGame() {
     beginRun,
     jumpTo,
     advance,
+    finishModule,
   } = useGameStore();
 
   const { numbersProgress } = useGameStore();
@@ -85,6 +87,8 @@ export function LetterTracingGame() {
     ? (lessonKey as Module)
     : undefined;
   const openTitle = useCallback(() => setScreen("splash"), [setScreen]);
+  /** A lesson's painted start menu stands in for the title and the one-card menu. */
+  const menu = usePlaceMenu();
 
   // Handle splash → main-menu transition
   // Back button: step backward through entry → menu → mode → play instead
@@ -114,7 +118,11 @@ export function LetterTracingGame() {
     screen,
     step: toBucket(screen),
     onHistoryPop: handlePop,
-    onEnter: lesson ? openTitle : undefined,
+    // a lesson always opens on the title; the whole game does too when it is
+    // opened again on the end it last reached (the report's Replay)
+    onEnter: () => {
+      if (lesson || useGameStore.getState().screen === "completion") openTitle();
+    },
   });
 
   const handleSplashComplete = useCallback(() => {
@@ -144,28 +152,19 @@ export function LetterTracingGame() {
   }, [setScreen, practiceMode]);
 
   // Home → tracing (via mode-select the first time in a session)
-  // CONTINUE — a run of only the letters still outstanding.
+  // CONTINUE — a run of only the letters still outstanding. A shelf with every
+  // letter done (a record saved before the end began clearing it) has none
+  // left, so it starts from the top instead.
   const handleContinue = useCallback(() => {
-    if (currentProgress.completedLetters.length >= letterData.length) {
-      setScreen("completion");
-      return;
-    }
-    beginRun(0, "continue");
+    const allDone = currentProgress.completedLetters.length >= letterData.length;
+    beginRun(0, allDone ? "fresh" : "continue");
     enterTracing();
-  }, [
-    setScreen,
-    currentProgress.completedLetters.length,
-    letterData.length,
-    enterTracing,
-    beginRun,
-  ]);
+  }, [currentProgress.completedLetters.length, letterData.length, enterTracing, beginRun]);
 
   // Home → start from beginning
   // START FROM A — a FRESH run: every letter from the top, completed or not.
-  //
-  // This used to call resetProgress(), which wiped the child's saved record to
-  // fake the behaviour. Replaying the alphabet must not cost them their 26/26,
-  // so the run simply ignores completion instead of deleting it.
+  // The run ignores completion instead of deleting it, so starting again part
+  // of the way through never costs the child the letters already done.
   const handleStartFromA = useCallback(() => {
     beginRun(0, "fresh");
     enterTracing();
@@ -206,18 +205,13 @@ export function LetterTracingGame() {
     setScreen("tracing");
   }, [setScreen]);
 
-  // Celebration → NEXT: advance to the next letter (or completion)
+  // Celebration → NEXT: advance to the next letter (or the end)
   // Walk the RUN, not the completion list — a fresh run intentionally holds
   // letters the child has already finished.
   const handleNext = useCallback(() => {
     if (advance()) setScreen("tracing");
-    else setScreen("completion");
-  }, [advance, setScreen]);
-
-  // Completion → main menu (in a lesson: its letter shelf)
-  const handlePlayAgain = useCallback(() => {
-    setScreen(lesson ? "home" : "main-menu");
-  }, [setScreen, lesson]);
+    else finishModule();
+  }, [advance, setScreen, finishModule]);
 
   // Safety guard — ensure currentLetter exists for screens that need it
   const needsLetter =
@@ -249,13 +243,13 @@ export function LetterTracingGame() {
             scrolls (the letter shelf) cannot scroll the picture away. */}
         <TotWorld scene="garden" />
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen onComplete={handleSplashComplete} />
             </motion.div>
           )}
 
-          {screen === "main-menu" && (
+          {screen === "main-menu" && !menu && (
             <motion.div key="main-menu" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <MainMenuScreen
                 onExitPortal={() => router.replace(PORTAL_ROUTE)}
@@ -312,8 +306,10 @@ export function LetterTracingGame() {
           )}
 
           {screen === "completion" && (
+            // the module's last letter is traced: the report comes up over the
+            // painted garden this game shows behind every screen
             <motion.div key="completion" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <CompletionScreen onPlayAgain={handlePlayAgain} />
+              <GameEnd world={null} cheerId="cheer-you-did-it" />
             </motion.div>
           )}
 
@@ -323,6 +319,14 @@ export function LetterTracingGame() {
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash" || screen === "main-menu"}
+            say={TAP_PLAY}
+            onPlay={() => handleSelectModule(lesson)}
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
+        )}
       </GameStage>
     </div>
   );

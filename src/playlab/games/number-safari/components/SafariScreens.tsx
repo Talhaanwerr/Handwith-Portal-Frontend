@@ -3,17 +3,14 @@
 import { motion } from "framer-motion";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { StarRow } from "@shared/components/ui/StarRow";
-import { Confetti } from "@shared/components/game/Confetti";
-import { Burst } from "@shared/components/game/Burst";
-import { Teacher } from "@shared/art/Teacher";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { Mushi } from "@shared/art/Friend";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Spark, Thing } from "@games/number-safari/components/SceneArt";
+import { Thing } from "@games/number-safari/components/SceneArt";
 import {
   DIFFICULTY_NAMES,
   DIFFICULTY_RANGE,
-  runLength,
   type Difficulty,
 } from "@games/number-safari/constants/levels";
 
@@ -70,14 +67,10 @@ export function SplashScreen({
               {n}
             </span>
             <span className="ns-splash-thing">
-              <Thing theme="ant" index={i} />
+              <Thing theme="ant" />
             </span>
           </motion.div>
         ))}
-      </div>
-
-      <div className="ns-splash-teacher">
-        <Teacher cheer={false} say="Shall we count?" />
       </div>
 
       <motion.button
@@ -159,81 +152,18 @@ export function DifficultyScreen({
 
 /* ── The end of a run ────────────────────────────────────────────────────── */
 
-const SPARKS = [<Spark key="spark" />];
-
-export function CompleteScreen({
-  difficulty,
-  stars,
-  onAgain,
-  onChoose,
-  onExitPortal,
-}: {
-  difficulty: Difficulty;
-  stars: number;
-  onAgain: () => void;
-  /** Back to the safari picker (left out when the game is one lesson). */
-  onChoose?: () => void;
-  onExitPortal: () => void;
-}) {
+/** The run is over: the teacher jumps in his corner of the safari's painting
+ *  while the report comes up on top (GameEnd) and "Well done!" is said. */
+export function CompleteScreen({ stars }: { stars: number }) {
   return (
-    <div className="ns-done">
-      <Confetti count={52} />
-      <div className="ns-centre" aria-hidden="true">
-        <Burst pieces={SPARKS} count={22} reach={[18, 50]} size="clamp(14px, 5cqh, 40px)" />
-      </div>
-
-      <motion.div
-        className="ns-done-card"
-        initial={{ scale: 0.82, opacity: 0, y: 14 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 220, damping: 18 }}
-      >
-        <h2 className="ns-done-title font-rounded font-black">Well done!</h2>
-        <p className="ns-done-line font-rounded font-bold">
-          {DIFFICULTY_NAMES[difficulty]} safari · {runLength(difficulty)} levels
-        </p>
-
-        <StarRow earned={stars} total={3} size={44} />
-
-        <div className="ns-done-buttons">
-          <button
-            type="button"
-            className="ns-done-btn ns-done-btn--go font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onAgain();
-            }}
-          >
-            Play again
-          </button>
-          {onChoose && (
-            <button
-              type="button"
-              className="ns-done-btn font-rounded font-black"
-              onClick={() => {
-                playClickSound();
-                onChoose();
-              }}
-            >
-              Another safari
-            </button>
-          )}
-          <button
-            type="button"
-            className="ns-done-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onExitPortal();
-            }}
-          >
-            Back to Games
-          </button>
+    <GameEnd
+      world={
+        <div className="ns-done-teacher">
+          <Mushi cheer />
         </div>
-      </motion.div>
-
-      <div className="ns-done-teacher">
-        <Teacher cheer say="Hooray!" />
-      </div>
-    </div>
+      }
+      cheerId="cheer-well-done"
+      stars={stars}
+    />
   );
 }

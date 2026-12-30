@@ -22,11 +22,6 @@ export const LEVEL_NAMES: Record<Level, string> = {
  */
 export type Verdict = number | "miss" | null;
 
-/** The next level up, or null from the top one. */
-export function harderThan(level: Level): Level | null {
-  return LEVELS[LEVELS.indexOf(level) + 1] ?? null;
-}
-
 /** Stars earned, as text for a choice plate's label ("★★"; none: ""). */
 export function starsText(stars: number): string {
   return "★".repeat(stars);
@@ -40,8 +35,8 @@ export function bestKey(module: string, level: Level): string {
 /**
  * A numeric seed for `cheerFor`, so the praise varies from picture to picture
  * and level to level (a string seed would only use its first letter). `extra`
- * shifts it — the star card passes its misses, so its word can differ from the
- * board's.
+ * shifts it — the game's end passes its misses, so its word can differ from
+ * the board's.
  */
 export function cheerSeed(pictureIndex: number, level: Level, extra = 0): number {
   return pictureIndex * LEVELS.length + LEVELS.indexOf(level) + extra;

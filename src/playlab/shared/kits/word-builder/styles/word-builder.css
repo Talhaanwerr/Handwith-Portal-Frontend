@@ -235,11 +235,24 @@
 /* ─── Upright: the picture on top, the letters below ───────────────────── */
 @container ng (orientation: portrait) {
   .wbd-play {
-    --wbd-tile: min(20cqw, 12cqh);
+    /* four tiles, their gaps and the board's rim fit a phone's width: at
+       20cqw the board ran 7px off both sides of a 393px phone */
+    --wbd-tile: min(19cqw, 12cqh);
     --wbd-pic: min(56cqw, 30cqh);
+  }
+  .wbd-tray {
+    gap: calc(var(--wbd-tile) * 0.2);
+  }
+  /* no teacher stands under this board, so it may use the floor he would
+     have had (all but the room for the "turn sideways" tip): on a 393 × 661
+     phone the picture and the letters were 80px taller than their zone and
+     the picture's top went under the guide bar */
+  .wbd-game .ng-main {
+    bottom: 9cqh;
   }
   .wbd-board {
     flex-direction: column;
+    justify-content: safe center;
     gap: 4cqh;
   }
   .wbd-side {
@@ -256,4 +269,29 @@
   border-radius: 5cqh;
   background: var(--tw-board-bg);
   box-shadow: var(--tw-board-drop);
+}
+@container ng (orientation: portrait) {
+  .tot-wood .wbd-side {
+    padding: 3cqh 1.5cqw;
+  }
+}
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: landscape) {
+  .wbd-play:has(> .ng-teacher-slot > .mushi) {
+    --wbd-tile: min(23cqh, 9.4cqw);
+    --wbd-pic: min(50cqh, 23cqw);
+  }
+  .wbd-play:has(> .ng-teacher-slot > .mushi) .wbd-board {
+    gap: 3cqw;
+  }
+}
+@container ng (orientation: portrait) {
+  .wbd-play:has(> .ng-teacher-slot > .mushi) {
+    --wbd-tile: min(17.5cqw, 10cqh);
+    --wbd-pic: min(50cqw, 23cqh);
+  }
+  .wbd-play:has(> .ng-teacher-slot > .mushi) :is(.wbd-board, .wbd-side) {
+    gap: 3cqh;
+  }
 }

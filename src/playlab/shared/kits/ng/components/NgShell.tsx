@@ -26,14 +26,14 @@ function toBucket(screen: ModuleScreen): "menu" | "play" {
 
 /**
  * THE GAME AROUND THE MODULES — Count & Match and Number Hunt are both this:
- * a title screen of module cards → four rounds of one module → the star card.
- * Each game hands in its own name, store, modules, round components, module
- * miniatures and the world its title screen stands in.
+ * a title screen of module cards → four rounds of one module → the end (see
+ * GameEnd). Each game hands in its own name, store, modules, round
+ * components, module miniatures and the world its title screen stands in.
  *
  * A game of ONE module (`single`, with exactly one module) has no cards to
- * pick from: its title screen is the name and one big Play card, and its star
- * card has no "Pick another". Such a game may also play more rounds a run
- * (`roundCount`, the same number its store was made with).
+ * pick from: its title screen is the name and one big Play card. Such a game
+ * may also play more rounds a run (`roundCount`, the same number its store
+ * was made with).
  */
 export function NgShell<Id extends string>({
   title: gameTitle,
@@ -58,9 +58,9 @@ export function NgShell<Id extends string>({
   store: ModuleStore<Id>;
   modules: readonly ModuleInfo<Id>[];
   rounds: Record<Id, ComponentType<RoundProps>>;
-  /** A module in miniature, for its home card and the star card. */
+  /** A module in miniature, for its home card. */
   Mini: ComponentType<{ id: Id }>;
-  /** Behind the title screen and the star card. */
+  /** Behind the title screen and the end. */
   world: ReactNode;
   /** Mounted once under the screens (e.g. shared SVG gradients). */
   children?: ReactNode;
@@ -73,8 +73,7 @@ export function NgShell<Id extends string>({
    *  a thin bar at the top, the teaching hand straight away on round one. */
   guided?: boolean;
   /** One game, one module: a title screen with one big Play card instead of
-   *  module cards, and no "Pick another" on the star card. Only takes effect
-   *  when `modules` has exactly one entry. */
+   *  module cards. Only takes effect when `modules` has exactly one entry. */
   single?: boolean;
   /** Rounds a run (default the kit's four) — the store's own count. */
   roundCount?: number;
@@ -91,7 +90,7 @@ export function NgShell<Id extends string>({
   // a lesson is a game of its own: its title screen shows the lesson's name
   const title = lessonModule?.name ?? gameTitle;
   const { screen, module, round, misses, best } = store;
-  const { setScreen, toHome, start, advance, miss, restart, record } = store;
+  const { setScreen, toHome, start, advance, miss, record } = store;
 
   const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
 
@@ -105,10 +104,6 @@ export function NgShell<Id extends string>({
     },
     [start]
   );
-  const replay = useCallback(() => {
-    setPaused(false);
-    restart();
-  }, [restart]);
   const backHome = useCallback(() => {
     setPaused(false);
     toHome();
@@ -201,18 +196,12 @@ export function NgShell<Id extends string>({
                 {screen === "complete" && info && (
                   <motion.div key="complete" className="ng-layer" {...SCREEN_TRANSITION}>
                     <NgComplete
-                      info={info}
-                      mini={<Mini id={info.id} />}
+                      module={info.id}
                       world={world}
                       cheerSeed={modules.indexOf(info) + misses + 2}
                       doneClip={voice.done}
                       misses={misses}
-                      onPlayAgain={replay}
-                      onChoose={toHome}
-                      onExitPortal={exitPortal}
                       onRecord={record}
-                      roundCount={roundCount}
-                      single={solo}
                     />
                   </motion.div>
                 )}

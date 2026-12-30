@@ -10,10 +10,10 @@ import { TeachingHand } from "@shared/components/game/TeachingHand";
 import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
-import { Thing } from "@shared/kits/ng/components/SumParts";
 import { CabinWorld } from "@shared/kits/plane/components/CabinWorld";
 import {
   SnackItem,
+  SnackPic,
   SnackSeat,
   ThoughtBubble,
   Trolley,
@@ -81,7 +81,7 @@ export function SnackRound({ round, title, onDone, onMiss, onHome, onExitPortal 
     () =>
       r.tray.map((id) => (
         <span key={id} className="ng-cast">
-          <Thing id={id} />
+          <SnackPic id={id} />
         </span>
       )),
     [r.tray]
@@ -191,7 +191,7 @@ export function SnackRound({ round, title, onDone, onMiss, onHome, onExitPortal 
                       className="psn-lap"
                       transition={FLY}
                     >
-                      <Thing id={r.tray[g.slot]} />
+                      <SnackPic id={r.tray[g.slot]} />
                     </motion.span>
                   )}
                 </SnackSeat>

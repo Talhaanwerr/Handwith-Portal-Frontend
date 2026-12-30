@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
@@ -13,7 +14,8 @@ import { useMagnetStore, type MagnetScreen } from "@games/magnet-match/store/mag
 import { TOTAL_GROUPS } from "@games/magnet-match/constants/letters";
 import { MagnetSplash } from "@games/magnet-match/components/MagnetSplash";
 import { MagnetLevel } from "@games/magnet-match/components/MagnetLevel";
-import { MagnetComplete } from "@games/magnet-match/components/MagnetComplete";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
 
@@ -33,6 +35,8 @@ export function MagnetMatchGame() {
    *  the lesson's run, and Back from play returns to the splash. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash. */
+  const menu = usePlaceMenu();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -77,7 +81,7 @@ export function MagnetMatchGame() {
       {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="mm-game tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <MagnetSplash
                 groupIndex={groupIndex}
@@ -99,14 +103,20 @@ export function MagnetMatchGame() {
             </motion.div>
           )}
           {screen === "complete" && (
+            // the whole alphabet is in the soup: the report comes up over the kitchen
             <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <MagnetComplete
-                onPlayAgain={handleStartFromA}
-                onExitPortal={() => router.replace(PORTAL_ROUTE)}
-              />
+              <GameEnd world={<TotWorld scene="kitchen" />} cheerId="cheer-amazing" />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash"}
+            say={TAP_PLAY}
+            onPlay={() => gate(handleStart)}
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
+        )}
       </div>
     </GameStage>
   );

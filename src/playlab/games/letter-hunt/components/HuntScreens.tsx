@@ -14,6 +14,7 @@ import { playClickSound } from "@shared/audio/sfx";
 import { continueLetter } from "@shared/utils/progression";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
+import { usePlaceMenu } from "@shared/components/game/PlaceMenu";
 
 export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -79,6 +80,9 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
   /** One lesson is one case: the ABC / abc switch is not offered. */
   const inLesson = !!useGameLesson();
   const { gate } = useHowToPlay();
+  /** Behind a painted start menu this page is the second screen: the card has
+   *  been shown already, and Back goes to the menu. */
+  const menu = usePlaceMenu();
   // BIG letters and little letters are separate runs with separate finales
   const completed = completedFor(store, letterCase);
   const cased = (l: string) => (letterCase === "lower" ? l.toLowerCase() : l);
@@ -102,7 +106,7 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
   const enterLevel = () => {
     // In a lesson the How to Play card opens from this Play (the mode picker
     // then starts straight away); the whole game keeps it on the mode picker.
-    if (inLesson) gate(() => setScreen("mode-select"));
+    if (inLesson && !menu) gate(() => setScreen("mode-select"));
     else setScreen("mode-select");
   };
 
@@ -135,14 +139,15 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
 
       {onExitPortal && (
         <NavPillButton
-          label="Back to Games"
-          ariaLabel="Back to the game portal"
+          label={menu ? "Back" : "Back to Games"}
+          ariaLabel={menu ? "Back to the start menu" : "Back to the game portal"}
           tone="plum"
           surface="soft"
           pinned
           onClick={() => {
             playClickSound();
-            onExitPortal();
+            if (menu) setScreen("splash");
+            else onExitPortal();
           }}
         />
       )}
@@ -224,7 +229,7 @@ export function HuntHome({ onExitPortal }: { onExitPortal?: () => void }) {
                   }
                 : continueRun
             }
-            continueLabel={runComplete ? "See my alphabet!" : `Continue · ${cased(continueAt)}`}
+            continueLabel={runComplete ? "See my stars!" : `Continue · ${cased(continueAt)}`}
             onStartFromA={startFromA}
           />
         </div>

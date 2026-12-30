@@ -4,6 +4,7 @@ import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -12,7 +13,7 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useQuizStore, type QuizScreen } from "@games/word-quiz/store/quizStore";
 import { TOTAL_QUESTIONS, scoreOf } from "@games/word-quiz/constants/questions";
 import { QuestionScreen } from "@games/word-quiz/components/QuestionScreen";
-import { ReviewScreen, SplashScreen } from "@games/word-quiz/components/QuizScreens";
+import { EndScreen, SplashScreen } from "@games/word-quiz/components/QuizScreens";
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
@@ -27,9 +28,8 @@ function toBucket(screen: QuizScreen): "menu" | "play" {
  * The reference activity's shape, with its two-step answer dropped: tapping a
  * word IS the answer, because a Check button is a second puzzle stacked on the
  * reading one. What is kept is the part that matters — nothing is marked right
- * or wrong during play, and the run ends not on a trophy screen but on a
- * REVIEW, every question again beside a score that stays put while the list
- * scrolls.
+ * or wrong for good during play, and the run ends straight on the report,
+ * with stars for the words that were right at the first pick.
  *
  * The world is the toddler series' painted camp (and its `tot-wood` look) and
  * the voice is the portal's recorded word clips, so this game draws almost
@@ -38,6 +38,8 @@ function toBucket(screen: QuizScreen): "menu" | "play" {
 export function WordQuizGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
+  /** A lesson's painted start menu stands in for the title screen. */
+  const menu = usePlaceMenu();
   const { screen, index, answers, best, setScreen, start, answer, bank } = useQuizStore();
 
   const score = scoreOf(answers);
@@ -45,7 +47,7 @@ export function WordQuizGame() {
   const handlePop = useCallback(
     (bucket: string) => {
       if (bucket === "menu") setScreen("splash");
-      else setScreen(index >= TOTAL_QUESTIONS ? "review" : "play");
+      else setScreen(index >= TOTAL_QUESTIONS ? "done" : "play");
     },
     [setScreen, index]
   );
@@ -60,7 +62,7 @@ export function WordQuizGame() {
 
   // the run is over: keep the score if it is the best one yet
   useEffect(() => {
-    if (screen === "review") bank(score);
+    if (screen === "done") bank(score);
   }, [screen, score, bank]);
 
   const exitPortal = useCallback(() => {
@@ -72,7 +74,7 @@ export function WordQuizGame() {
     <GameStage>
       <div className="wq-root tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen best={best} onStart={() => gate(start)} onExitPortal={exitPortal} />
             </motion.div>
@@ -91,17 +93,18 @@ export function WordQuizGame() {
             </motion.div>
           )}
 
-          {screen === "review" && (
-            <motion.div key="review" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <ReviewScreen
-                answers={answers}
-                score={score}
-                onAgain={start}
-                onExitPortal={exitPortal}
-              />
+          {screen === "done" && (
+            <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
+              <EndScreen score={score} />
             </motion.div>
           )}
         </AnimatePresence>
+        <PlaceMenuLayer
+          show={screen === "splash"}
+          say={TAP_PLAY}
+          onPlay={() => gate(start)}
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
       </div>
     </GameStage>
   );

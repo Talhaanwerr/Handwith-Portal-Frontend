@@ -142,7 +142,6 @@
   border-left-color: rgb(47 95 158 / 0.25);
 }
 .tot-wood .ng-leave,
-.tot-wood .ng-done-btn,
 .tot-wood .ng-break-btn--back {
   border: max(3px, 0.6cqh) solid transparent;
   background: var(--tw-face), var(--tw-wood);
@@ -152,7 +151,6 @@
     0 1.2cqh 1.8cqh rgb(50 50 100 / 0.16);
 }
 .tot-wood .ng-solo-btn,
-.tot-wood .ng-done-btn--go,
 .tot-wood .ng-break-btn--go {
   border: max(3px, 0.7cqh) solid transparent;
   background: var(--tw-green), var(--tw-wood);
@@ -229,15 +227,6 @@
   background: var(--tw-board-bg);
   box-shadow: var(--tw-board-drop);
 }
-/* The "you finished the alphabet" words (AlphabetFinale, Magnet Match) stand on a
-   solid white board, as every menu title does, so they read on a painted scene. */
-.tot-wood .alpha-finale-text {
-  padding: 1.6cqh 3.2cqh;
-  border: var(--tw-board-rim);
-  border-radius: 5cqh;
-  background: #fff;
-  box-shadow: var(--tw-board-drop);
-}
 .tot-wood .mki-tray,
 .tot-wood .stk-tray {
   padding: 1.6cqh 2.4cqw;
@@ -261,4 +250,19 @@
 .tot-wood .bgs-word {
   color: #1f140c;
   text-shadow: none;
+}
+/* Upright, the picture card's blue edge and the shadow under it are measured
+   in the stage's height, which is long there, while the seat follows the
+   width: together they reached 17px down, over the top half of "Big". The
+   card keeps its edge, loses the second shadow, and the word starts below it. */
+@container ng (orientation: portrait) {
+  .tot-wood .bgs-thing > .owd-pic {
+    filter: none;
+  }
+  .tot-wood .bgs-seat {
+    height: calc(var(--bgs-seat) * 1.22 + 1.6cqh);
+  }
+  .tot-wood .bgs-word {
+    margin-top: 1.6cqh;
+  }
 }

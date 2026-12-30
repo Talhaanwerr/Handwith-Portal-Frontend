@@ -18,8 +18,6 @@ interface ShapeState {
   openModule: (index: number) => void;
   /** Put this round away and move on, or finish the module. */
   nextRound: () => void;
-  /** From the "well done" screen: on to the next picture. */
-  nextModule: () => void;
   /** From anywhere: back to the shelf of pictures. */
   goHome: () => void;
   /** Wipe every tick. */
@@ -45,13 +43,6 @@ export const useShapeStore = create<ShapeState>()(
           const finished =
             id && !state.finished.includes(id) ? [...state.finished, id] : state.finished;
           return { screen: "done" as const, round: ROUNDS_PER_MODULE - 1, finished };
-        }),
-
-      nextModule: () =>
-        set((state) => {
-          const next = state.module + 1;
-          if (next >= TOTAL_MODULES) return { screen: "home" as const };
-          return { screen: "play" as const, module: next, round: 0 };
         }),
 
       goHome: () => set({ screen: "home", round: 0 }),

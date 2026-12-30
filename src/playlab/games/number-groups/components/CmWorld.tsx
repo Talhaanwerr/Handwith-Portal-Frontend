@@ -20,7 +20,8 @@ export const CmWorld = memo(function CmWorld({
   children: ReactNode;
 }) {
   return (
-    <WoodScene className="cm-root">
+    // `tot-wood`: the painted look's rim on the shared pills and Play
+    <WoodScene className="cm-root tot-wood">
       <div className="cm-scene" aria-hidden="true">
         <picture>
           <source media="(orientation: portrait)" srcSet={`${ART}meadow-tall.webp`} />

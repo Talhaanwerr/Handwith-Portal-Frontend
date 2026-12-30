@@ -1,8 +1,8 @@
 /**
- * LOOK & COMPARE — opposites and comparisons for three-to-five-year-olds,
- * with Zara as the guide. Three lessons (modules), six pages each: first a
- * WATCH page that shows the lesson's two words, then five questions, every
- * one the same move — tap the right thing.
+ * LOOK & COMPARE — opposites and comparisons for three-to-five-year-olds.
+ * Three lessons (modules), six pages each: first a WATCH page that shows the
+ * lesson's two words, then five questions, every one the same move — tap the
+ * right thing.
  *
  *   • large — Large & Small: the same thing at two, three or four sizes (and
  *             in different colours, so colour is not the clue): tap the large

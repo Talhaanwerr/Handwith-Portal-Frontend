@@ -413,8 +413,8 @@
   width: clamp(80px, 22vmin, 220px);
 }
 
-.so-leave,
-.so-leave-btn {
+/* "Back to Games": pinned top-right by the shared `.pl-exit-pill` */
+.so-leave {
   padding: 0.5em 1.2em;
   border: 0;
   border-radius: 999px;
@@ -424,10 +424,6 @@
   color: #235d7e;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(20, 60, 90, 0.2);
-}
-/* pinned top-right by the shared `.pl-exit-pill` */
-.so-leave-btn {
-  min-height: 44px;
 }
 
 /* ── The way in, and the end ─────────────────────────────────────────────── */
@@ -521,36 +517,6 @@
 }
 .so-play-glyph {
   font-size: 0.75em;
-}
-
-.so-done-card {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(10px, 2vmin, 22px);
-  padding: clamp(18px, 4vmin, 46px) clamp(24px, 6vmin, 70px);
-  border-radius: clamp(14px, 2.6vmin, 30px);
-  background: #ffffff;
-  box-shadow: 0 16px 36px rgba(20, 60, 90, 0.3);
-}
-.so-done-title {
-  font-size: clamp(24px, 5.4vmin, 56px);
-  line-height: 1;
-  color: #2f8f4f;
-}
-.so-done-line {
-  margin-top: calc(clamp(10px, 2vmin, 22px) * -0.5);
-  font-size: clamp(12px, 2.1vmin, 20px);
-  color: #46688a;
-}
-.so-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(8px, 1.6vmin, 16px);
 }
 
 /* ── Narrow screens ──────────────────────────────────────────────────────

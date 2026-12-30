@@ -586,75 +586,6 @@ button.sa-plate {
   pointer-events: none;
 }
 
-/* ─── The star card ──────────────────────────────────────────────────────── */
-
-.sa-done-center {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 58px 16px 12px;
-}
-.sa-done-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(6px, 1.8cqh, 16px);
-  padding: clamp(14px, 3.4cqh, 36px) clamp(22px, 5cqh, 56px) clamp(14px, 3cqh, 32px);
-  border-radius: clamp(20px, 4cqh, 36px);
-  background: #ffffff;
-  box-shadow:
-    0 clamp(5px, 1.2cqh, 10px) 0 #d6c6f2,
-    0 18px 40px rgba(40, 30, 90, 0.28);
-}
-.sa-done-percy {
-  position: absolute;
-  top: calc(clamp(40px, 13cqh, 110px) * -0.72);
-  right: calc(clamp(40px, 13cqh, 110px) * -0.2);
-  width: clamp(40px, 13cqh, 110px);
-}
-.sa-done-title {
-  margin: 0;
-  font-size: clamp(24px, 9cqh, 84px);
-  line-height: 1;
-  color: #43a92f;
-}
-.sa-done-sub {
-  margin: 0;
-  font-size: clamp(12px, 3cqh, 26px);
-  color: #7a6a9a;
-}
-.sa-done-stars svg {
-  width: clamp(28px, 8cqh, 64px);
-  height: auto;
-}
-.sa-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 1.6cqh, 16px);
-}
-.sa-done-btn {
-  min-height: 44px;
-  padding: 0.45em 1.2em;
-  border: 0;
-  border-radius: 999px;
-  background: #efe7fb;
-  font-size: clamp(14px, 3.4cqh, 26px);
-  line-height: 1;
-  color: #5a3a9a;
-  cursor: pointer;
-  box-shadow: inset 0 -0.28em 0 rgba(0, 0, 0, 0.08);
-}
-.sa-done-btn--go {
-  background: #4cb33a;
-  color: #ffffff;
-  box-shadow: inset 0 -0.28em 0 #2c7a22;
-}
-
 /* ─── Upright phones ──────────────────────────────────────────────────────
    Upright, every module gets its own composition on a tall stage (0.56:1,
    filling the screen under the HUD; 1s = 1% of its width, height 178.6s):
@@ -719,30 +650,6 @@ button.sa-plate {
   /* the cards fill the upright home; the pals would only crowd them */
   .sa-cast {
     display: none;
-  }
-  .sa-done-center {
-    padding-top: 12cqh;
-    align-items: flex-start;
-  }
-  .sa-done-title {
-    font-size: clamp(24px, 10cqw, 60px);
-  }
-  .sa-done-sub {
-    font-size: clamp(12px, 3.8cqw, 22px);
-  }
-  .sa-done-stars svg {
-    width: clamp(30px, 12cqw, 60px);
-  }
-  .sa-done-buttons {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .sa-done-btn {
-    font-size: clamp(15px, 4.8cqw, 24px);
-  }
-  .sa-done-percy {
-    width: clamp(40px, 16cqw, 90px);
-    top: calc(clamp(40px, 16cqw, 90px) * -0.72);
   }
   .sa-cheer-pop {
     font-size: clamp(20px, 8cqw, 44px);

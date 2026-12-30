@@ -477,3 +477,10 @@
     bottom: 4cqh;
   }
 }
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: landscape) {
+  .pls-play:has(> .ng-teacher-slot > .mushi) {
+    --pls-s: min(13.8cqw, 28cqh);
+  }
+}

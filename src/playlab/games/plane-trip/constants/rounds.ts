@@ -119,9 +119,8 @@ export const BAG_ROUNDS: readonly BagRound[] = [
 export type Trip = "sunny" | "snowy";
 export const TRIPS: readonly Trip[] = ["sunny", "snowy"];
 
-/** Things to pack. Fluent pictures where the portal has an unmistakable one;
- *  the rest are drawn in TripArt (sunglasses, flip-flops, beach ball,
- *  mittens, woolly hat, scarf, snow boots). */
+/** Things to pack: real photos (ice cream, shell, beach ball, jacket); the
+ *  rest are drawn until their photo arrives (see TripArt). */
 export type Item =
   | "icecream"
   | "shell"

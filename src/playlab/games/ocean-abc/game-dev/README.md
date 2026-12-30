@@ -25,7 +25,10 @@ three stages:
 
 When the letter is finished: a celebration (bubbles, god rays, fish swimming in), then a giant
 clam opens with a pearl showing the next letter; tapping the clam (or waiting 5.4 s) goes on.
-After the last letter of the run: "You did it!" finale.
+After the last letter of the run: `GameEnd` over the sea (confetti, falling stars, the cheer
+"You did it!", nothing to press). The Library's report (Home, Replay, Next lesson) opens over it.
+A case with all 26 letters done is reset so Replay starts fresh; a run that ended with letters
+still to do keeps them.
 
 Activities (`OceanModule`): **Full Voyage** (`combined`: build → pop → trace), **Build**,
 **Pop**, **Trace**.
@@ -60,9 +63,9 @@ Activities (`OceanModule`): **Full Voyage** (`combined`: build → pop → trace
 - `constants/decoys.ts` (77) — `decoysFor(letter)`: confusable letters first, then fixed
   alphabet offsets, five decoys.
 - `components/TraceStage.tsx` (96) — kit `TracingCanvas` with `OCEAN_TRACE_THEME`.
-- `components/OceanComplete.tsx` (55) — `AlphabetFinale` for the case just played.
+- `components/OceanComplete.tsx` (19) — `GameEnd` over `OceanWorld`; resets the case just played when all 26 are done.
 - `components/OceanAbcIcon.tsx` (47) — Library card art.
-- `styles/ocean-abc.css` (785) — every `oab-` class.
+- `styles/ocean-abc.css` (775) — every `oab-` class.
 
 ## 4. Architecture
 
@@ -119,14 +122,14 @@ OceanAbcGame → GameStage → AnimatePresence
       BuildStage | PopStage | TraceStage (cross-faded, keyed per letter and case),
       CelebrationOverlay → GodRays, BubblePops, CelebrationMotif, SwimIn, SwimAcross,
       Ripple, clam button
-  OceanComplete → AlphabetFinale (FriendlyShark mascot)
+  OceanComplete → GameEnd (world OceanWorld, cheer-you-did-it)
 ```
 
 ### 4.5 Shared code used
 
 Kit: `TracingCanvas`, letter data. Shared: `GameStage`, `useGameSession`, `useGameLesson`,
 `useHowToPlay().gate`, `ChoiceScreen`, `StartOptions`, `NavPillButton`, `ProgressBar`,
-`StarRow`, `Button`, `AlphabetFinale`, `CelebrationOverlay`, `CelebrationMotif` +
+`StarRow`, `Button`, `GameEnd`, `CelebrationOverlay`, `CelebrationMotif` +
 `useLetterFall`, `BubblePops`, `GodRays`, `SwimIn` / `SwimAcross`, `Ripple`, `ANIMAL_ART`,
 `FriendlyShark`, `materialFor` (`@shared/art/oceanMaterials`), `LetterPuzzle`
 (`LetterAssembly`, `LetterPiece`, `useGlyphFit`, `piecesFor`), `letterJigsaw`,
@@ -231,7 +234,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 **Copy-pasted blocks (10+ identical code lines):**
 
-- 10 lines, 3 copies: `src/playlab/games/jungle-spy/components/JungleComplete.tsx:24-39` · `src/playlab/games/ocean-abc/components/OceanComplete.tsx:23-35` · `src/playlab/games/space-letters/components/SpaceComplete.tsx:22-34`
 - 10 lines, 3 copies: `src/playlab/games/ocean-abc/components/OceanScreens.tsx:73-86` · `src/playlab/games/ocean-hunt/components/HuntScreens.tsx:70-83` · `src/playlab/games/space-letters/components/SpaceScreens.tsx:92-105`
 - 11 lines, 2 copies: `src/playlab/games/ocean-abc/components/BuildStage.tsx:89-103` · `src/playlab/games/space-letters/components/SpaceLevel.tsx:219-233`
 - 11 lines, 2 copies: `src/playlab/games/ocean-abc/components/OceanScreens.tsx:429-444` · `src/playlab/games/space-letters/components/SpaceScreens.tsx:307-322`
@@ -267,12 +269,11 @@ injection, no network.
   reloading) to the 5 Times / Unlimited screen leaves the game on the current screen while the
   URL says `popMode`, so the next Back press seems to do nothing — the bug the comment at lines
   24–37 describes. Fix: add `step === "popMode"` to the list.
-- `components/OceanComplete.tsx:25–29` with `components/OceanLevel.tsx:172` — medium bug. The
+- `components/OceanComplete.tsx` with `components/OceanLevel.tsx:172` — medium bug. The
   finale appears whenever a run ends, not only when all 26 are done: tapping X on the grid
-  builds an X–Z run, and after Z the child sees "You finished all 26 uppercase letters!". Its
-  Play Again calls `resetProgress(letterCase)`, wiping that track's saved letters. Fix: go to
-  `complete` only when `doneFor(state, case).length === 26` (else back to `grid`), and make
-  Play Again a fresh run without the reset.
+  builds an X–Z run, and after Z the report opens as if the lesson were finished. The saved
+  letters are kept (`OceanComplete` resets a case only when all 26 are done). Fix: go to
+  `complete` only when `doneFor(state, case).length === 26` (else back to `grid`).
 - `components/BuildStage.tsx:147–155` — medium (performance). `moveDrag` calls `setDrag` and
   `setSnapReady` on every pointer move, so the stage re-renders per move (GAME_DEV asks for
   CSS-variable drags). Fix: keep the drag in a ref and move the ghost through `--pl-x/--pl-y`,

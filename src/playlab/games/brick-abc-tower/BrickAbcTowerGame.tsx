@@ -167,7 +167,7 @@ function AbcTower({ api, runs }: { api: PlayApi; runs: readonly string[] }) {
         () => {
           setWon(false);
           if (ri + 1 >= runs.length) {
-            api.finish(all, PLATE);
+            api.finish();
             return;
           }
           setBricks(startOf(runs, ri + 1));

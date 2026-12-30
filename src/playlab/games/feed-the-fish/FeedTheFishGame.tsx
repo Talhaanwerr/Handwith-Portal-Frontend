@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -13,10 +14,9 @@ import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
-import { clipText } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
 import { LeavePill } from "@shared/kits/puzzles/components/JfStage";
-import { FinaleRain, useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { CandyDefs } from "@shared/art/candy/CandyDefs";
 import { FishArt } from "@games/feed-the-fish/components/FishArt";
 import { FeedRound, FtfWorld } from "@games/feed-the-fish/components/FeedRound";
@@ -49,6 +49,8 @@ const OPTIONS: readonly Choice<ModuleId>[] = [
   },
 ];
 
+const WELCOME: readonly string[] = [WELCOME_CLIP];
+
 const CAST: readonly FishHue[] = ["yellow", "pink", "orange", "green"];
 
 /**
@@ -71,6 +73,14 @@ export function FeedTheFishGame() {
   const exit = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   const toPick = useCallback(() => setScreen("pick"), []);
   const { gate } = useHowToPlay();
+  /** A lesson's painted start menu stands in for the pick screen. */
+  const menu = usePlaceMenu();
+  const pick = (m: ModuleId) =>
+    gate(() => {
+      setMod(m);
+      setRun((r) => r + 1);
+      setScreen("play");
+    }, m);
 
   useGameSession({
     screen,
@@ -87,19 +97,9 @@ export function FeedTheFishGame() {
         {/* Letter Treats' lit gradients, for the fish and the sea friends */}
         <CandyDefs />
         <AnimatePresence>
-          {screen === "pick" && (
+          {screen === "pick" && !menu && (
             <motion.div key="pick" className="ftf-layer" {...SCREEN_TRANSITION}>
-              <Pick
-                only={lesson}
-                onPick={(m) =>
-                  gate(() => {
-                    setMod(m);
-                    setRun((r) => r + 1);
-                    setScreen("play");
-                  }, m)
-                }
-                onExit={exit}
-              />
+              <Pick only={lesson} onPick={pick} onExit={exit} />
             </motion.div>
           )}
           {screen === "play" && (
@@ -121,20 +121,18 @@ export function FeedTheFishGame() {
           )}
           {screen === "done" && (
             <motion.div key="done" className="ftf-layer" {...SCREEN_TRANSITION}>
-              <Done
-                seed={run}
-                onAgain={() => {
-                  playClickSound();
-                  setRun((r) => r + 1);
-                  setScreen("play");
-                }}
-                onHome={toPick}
-                onExit={exit}
-                inLesson={lesson !== undefined}
-              />
+              <Done seed={run} />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "pick"}
+            say={WELCOME}
+            onPlay={() => pick(lesson)}
+            onExit={exit}
+          />
+        )}
       </div>
     </GameStage>
   );
@@ -150,7 +148,7 @@ function Pick({
   onPick: (m: ModuleId) => void;
   onExit: () => void;
 }) {
-  useSayOnEnter([WELCOME_CLIP]);
+  useSayOnEnter(WELCOME);
   return (
     <ChoiceScreen
       keepLook
@@ -166,22 +164,9 @@ function Pick({
   );
 }
 
-function Done({
-  seed,
-  onAgain,
-  onHome,
-  onExit,
-  inLesson,
-}: {
-  seed: number;
-  onAgain: () => void;
-  onHome: () => void;
-  onExit: () => void;
-  /** Opened as one lesson: Back and Home go to the lesson's own home. */
-  inLesson: boolean;
-}) {
-  const cheer = cheerFor(seed + 1);
-  useFinaleCheer(cheer, DONE_CLIP);
+/** Every fish is asleep: the report comes up over the aquarium, and the four
+ *  fish rain down with the stars. */
+function Done({ seed }: { seed: number }) {
   const cast = useMemo(
     () =>
       CAST.map((h) => (
@@ -192,58 +177,6 @@ function Done({
     []
   );
   return (
-    <div className="ftf-done">
-      <FtfWorld />
-      <FinaleRain cast={cast} />
-      <NavPillButton
-        label="Back"
-        ariaLabel={inLesson ? "Back to the Feed the Fish home" : "Back to choosing a game"}
-        tone="ocean"
-        surface="strong"
-        pinned
-        onClick={() => {
-          playClickSound();
-          onHome();
-        }}
-      />
-      <LeavePill className="ftf-leave" onExit={onExit} />
-      <div className="ftf-card-wrap">
-        <motion.div
-          className="ftf-card"
-          initial={{ scale: 0.7, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 220, damping: 16 }}
-        >
-          <span className="ftf-card-hero" aria-hidden="true">
-            {CAST.slice(0, 3).map((h) => (
-              <span key={h} className={`ftf-card-fish ftf-card-fish--${h}`}>
-                <FishArt hue={h} mood="asleep" />
-              </span>
-            ))}
-          </span>
-          <p className="ftf-card-cheer font-rounded font-black">{clipText(cheer)}</p>
-          <div className="ftf-card-row">
-            <button
-              type="button"
-              className="ftf-card-btn ftf-card-btn--go font-rounded font-black"
-              onClick={onAgain}
-            >
-              Play again
-            </button>
-            <button
-              type="button"
-              className="ftf-card-btn font-rounded font-black"
-              aria-label={inLesson ? "Back to the Feed the Fish home" : undefined}
-              onClick={() => {
-                playClickSound();
-                onHome();
-              }}
-            >
-              Home
-            </button>
-          </div>
-        </motion.div>
-      </div>
-    </div>
+    <GameEnd world={<FtfWorld />} cheerId={cheerFor(seed + 1)} thenId={DONE_CLIP} cast={cast} />
   );
 }

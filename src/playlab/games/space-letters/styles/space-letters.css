@@ -568,12 +568,6 @@
   }
 }
 
-/* ── Finale ── */
-
-.spl-finale-heading {
-  font-size: clamp(28px, 7vmin, 44px);
-}
-
 /* ── The painted look (`.tot-wood`, as the toddler series) ── */
 /* the screens stand on the painted night (`TotWorld`); this is their box */
 .spl-game {

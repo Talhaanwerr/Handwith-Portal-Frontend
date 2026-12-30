@@ -38,10 +38,6 @@ function playKey(lesson: { id: string } | null, content: { id: string } | null):
   return lesson ? `lesson:${lesson.id}` : content ? `content:${content.id}` : null;
 }
 
-function sameName(a: string, b: string): boolean {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
-}
-
 const EYEBROW = "text-[11.5px] font-[650] tracking-[0.12em] text-lib-ink/70 uppercase";
 
 /** One of the three numbers on the lilac card; thin lines between them, no tiles. */
@@ -145,27 +141,33 @@ export default function LibraryDashboardPage() {
     return true;
   });
 
-  // games the child already plays are in Continue and Recently played, not Recommended
-  const startedRows = [
-    { lesson: contLesson, content: contContent },
-    ...(dash?.recentlyPlayed ?? []).map((r) => ({ lesson: r.gameLesson, content: r.content })),
-  ];
+  // courses the child already plays are in Continue and Recently played, not Recommended
   const startedTitleIds = new Set(
-    startedRows.flatMap((r) => (r.lesson ? [r.lesson.parentTitle.id] : []))
+    [contLesson, ...(dash?.recentlyPlayed ?? []).map((r) => r.gameLesson)].flatMap((lesson) =>
+      lesson ? [lesson.parentTitle.id] : []
+    )
   );
-  const startedNames = startedRows.flatMap((r) =>
-    [r.lesson?.parentTitle.name, r.content?.title].filter((n): n is string => Boolean(n))
-  );
-  const startedContentIds = new Set(startedRows.flatMap((r) => (r.content ? [r.content.id] : [])));
-  // recommended old content items when there are any, otherwise featured games
-  const recommended = (dash?.recommended ?? []).filter(
-    (item) => !startedContentIds.has(item.id) && !startedNames.some((n) => sameName(n, item.title))
-  );
-  const featuredGames = (titles.data ?? [])
-    // a game with nothing to play yet is no suggestion
+  // Recommended is courses only, and each opens its course page: the child
+  // picks a lesson there and it plays in the standard player. The dashboard's
+  // own `recommended` list is not used: it holds the older single-game
+  // records, which open the older game page. Courses about what the child
+  // likes come first, then featured ones, then the most played.
+  const interests = new Set((dash?.child.primaryInterests ?? []).map((i) => i.toLowerCase()));
+  const recommended = (titles.data ?? [])
+    // a course with nothing to play yet is no suggestion
     .filter((g) => !startedTitleIds.has(g.id) && g.lessonCount > 0)
-    .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || b.playCount - a.playCount)
-    .slice(0, 4);
+    .map((game) => ({
+      game,
+      liked: game.tags.some((t) => interests.has(t.label.toLowerCase())),
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.liked) - Number(a.liked) ||
+        Number(b.game.isFeatured) - Number(a.game.isFeatured) ||
+        b.game.playCount - a.game.playCount
+    )
+    .slice(0, 4)
+    .map((r) => r.game);
 
   return (
     <div className="text-lib-ink space-y-4 sm:space-y-5">
@@ -327,57 +329,35 @@ export default function LibraryDashboardPage() {
                 Recommended
               </SectionTitle>
               <ul className="divide-lib-track mt-1 divide-y">
-                {recommended.length > 0
-                  ? recommended.slice(0, 4).map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          href={`${ROUTES.LIBRARY_GAME}/${item.id}`}
-                          className="group flex items-center gap-3 py-2.5"
-                        >
-                          <LessonThumb
-                            thumbnailUrl={item.thumbnailUrl}
-                            fileId={item.fileId}
-                            className="h-11 w-15 flex-none rounded-[10px]"
-                          />
-                          <span className="group-hover:text-lib-orange-ink min-w-0 flex-1 truncate text-[15px] font-[600]">
-                            {item.title}
-                          </span>
-                          <ChevronRight
-                            aria-hidden
-                            className="text-lib-ink/50 group-hover:text-lib-orange-ink h-4 w-4"
-                          />
-                        </Link>
-                      </li>
-                    ))
-                  : featuredGames.map((game) => (
-                      <li key={game.id}>
-                        <Link
-                          href={`${ROUTES.LIBRARY_TITLE}/${game.id}`}
-                          className="group flex items-center gap-3 py-2.5"
-                        >
-                          <TitleThumb
-                            thumbnailUrl={game.thumbnailUrl}
-                            category={game.category}
-                            className="h-11 w-15 flex-none rounded-[10px] text-lg"
-                            fallbackClassName="bg-lib-wash"
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className="group-hover:text-lib-orange-ink block truncate text-[15px] font-[600]">
-                              {game.name}
-                            </span>
-                            <span className="text-lib-ink/70 block truncate text-xs font-[400]">
-                              {game.categoryLabel} · {game.lessonCount}{" "}
-                              {game.lessonCount === 1 ? "lesson" : "lessons"}
-                            </span>
-                          </span>
-                          <ChevronRight
-                            aria-hidden
-                            className="text-lib-ink/50 group-hover:text-lib-orange-ink h-4 w-4"
-                          />
-                        </Link>
-                      </li>
-                    ))}
-                {recommended.length === 0 && featuredGames.length === 0 ? (
+                {recommended.map((game) => (
+                  <li key={game.id}>
+                    <Link
+                      href={`${ROUTES.LIBRARY_TITLE}/${game.id}`}
+                      className="group flex items-center gap-3 py-2.5"
+                    >
+                      <TitleThumb
+                        thumbnailUrl={game.thumbnailUrl}
+                        category={game.category}
+                        className="h-11 w-15 flex-none rounded-[10px] text-lg"
+                        fallbackClassName="bg-lib-wash"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="group-hover:text-lib-orange-ink block truncate text-[15px] font-[600]">
+                          {game.name}
+                        </span>
+                        <span className="text-lib-ink/70 block truncate text-xs font-[400]">
+                          {game.categoryLabel} · {game.lessonCount}{" "}
+                          {game.lessonCount === 1 ? "lesson" : "lessons"}
+                        </span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden
+                        className="text-lib-ink/50 group-hover:text-lib-orange-ink h-4 w-4"
+                      />
+                    </Link>
+                  </li>
+                ))}
+                {recommended.length === 0 ? (
                   <li className="text-lib-ink/70 py-6 text-center text-sm">
                     Nothing to suggest yet.
                   </li>

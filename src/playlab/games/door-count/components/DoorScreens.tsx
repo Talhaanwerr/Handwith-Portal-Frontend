@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Door, DustMotes, ExitDoor, Key } from "@shared/art/DoorArt";
 import { WordArt } from "@games/door-count/components/WordArt";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import {
   LEVELS_PER_CORRIDOR,
   MODULES,
@@ -15,9 +15,8 @@ import {
   type ModuleId,
 } from "@shared/art/door-count/levels";
 import { Confetti } from "@shared/components/game/Confetti";
-import { Button } from "@shared/components/ui/Button";
 import { playClickSound } from "@shared/audio/sfx";
-import { playClip, sayAfter } from "@shared/audio/voice";
+import { playClip } from "@shared/audio/voice";
 
 /**
  * The screens around the doors: the home screen you choose a module from,
@@ -113,7 +112,7 @@ export function DoorHome({ progress, only, onOpen }: HomeProps) {
         })}
       </div>
 
-      <Teacher cheer={false} />
+      <Mushi cheer={false} />
     </div>
   );
 }
@@ -186,73 +185,5 @@ export function CorridorClear() {
 
       {opening && <Confetti count={34} />}
     </motion.div>
-  );
-}
-
-/* ── THE END OF A MODULE ─────────────────────────────────────────────────── */
-
-interface FinalProps {
-  moduleId: ModuleId;
-  onAgain: () => void;
-}
-
-export function DoorFinal({ moduleId, onAgain }: FinalProps) {
-  const mod = MODULES[moduleId];
-  const total = levelCount(moduleId);
-
-  /** "Hooray! You opened every door!" — the teacher's bubble, said aloud. */
-  useEffect(() => {
-    void sayAfter("door-hooray");
-  }, []);
-
-  return (
-    <div className="dc-screen dc-scene dc-scene--final">
-      <DustMotes />
-      <motion.div
-        className="dc-sign dc-sign--title"
-        initial={{ y: "-120%", rotate: -3 }}
-        animate={{ y: "0%", rotate: 0 }}
-        transition={{ type: "spring", stiffness: 160, damping: 14 }}
-      >
-        <span className="dc-sign-rope dc-sign-rope--l" aria-hidden="true" />
-        <span className="dc-sign-rope dc-sign-rope--r" aria-hidden="true" />
-        <h1 className="dc-title font-rounded font-black">{mod.title} — every door open!</h1>
-      </motion.div>
-
-      <p className="dc-final-count font-rounded font-black">
-        {total} doors · {total} keys
-      </p>
-
-      <div className="dc-final-keys" aria-hidden="true">
-        {Array.from({ length: LEVELS_PER_CORRIDOR * 2 }, (_, i) => (
-          <motion.span
-            key={i}
-            className="dc-final-key"
-            animate={{ y: ["0%", "-12%", "0%"], rotate: [0, i % 2 ? 8 : -8, 0] }}
-            transition={{ duration: 1.4 + i * 0.12, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Key />
-          </motion.span>
-        ))}
-      </div>
-
-      {/* going back to the two doors is the pill.s job, so the end screen
-          offers only the one thing the pill cannot do */}
-      <div className="dc-final-buttons">
-        <Button
-          size="sm"
-          aria-label={`Play ${mod.title} again`}
-          onClick={() => {
-            playClickSound();
-            onAgain();
-          }}
-        >
-          Play again
-        </Button>
-      </div>
-
-      <Teacher cheer say="Hooray!" />
-      <Confetti count={48} />
-    </div>
   );
 }

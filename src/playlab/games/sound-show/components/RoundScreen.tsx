@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { FriendStand } from "@shared/art/FriendStand";
 import { LitSign, ShowPicture, ShowStage } from "@shared/kits/show/components/ShowStage";
 import { ShowGuideBar, ShowHand, lineText } from "@shared/kits/show/components/ShowGuide";
 import { ROUNDS, TOTAL_ROUNDS, answerOf, askLines } from "@games/sound-show/constants/rounds";
@@ -128,6 +129,7 @@ export function RoundScreen({ index, onSolved, onBack, onExitPortal }: RoundScre
   return (
     <div className="pgs-screen snd-screen" ref={screenRef}>
       <ShowStage />
+      <FriendStand who="yaya" cheer={chosen !== null} />
 
       <NavPillButton
         label="Back"

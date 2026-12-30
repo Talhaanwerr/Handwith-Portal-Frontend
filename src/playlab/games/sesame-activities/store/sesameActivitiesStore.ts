@@ -21,9 +21,8 @@ interface SesameActivitiesState {
   best: Record<ModuleId, number>;
   goHome: () => void;
   start: (module: ModuleId) => void;
-  replay: () => void;
   miss: () => void;
-  /** The round was solved: on to the next, or to the star card. */
+  /** The round was solved: on to the next, or to the end. */
   next: () => void;
 }
 
@@ -40,7 +39,6 @@ export const useSesameActivitiesStore = create<SesameActivitiesState>()(
       best: NO_STARS,
       goHome: () => set({ screen: "home" }),
       start: (id) => set({ screen: "play", module: id, round: 0, misses: 0 }),
-      replay: () => set({ screen: "play", round: 0, misses: 0 }),
       miss: () => set((s) => ({ misses: s.misses + 1 })),
       // A leaving scene's timers still run during its exit fade; one that
       // lands after the child went home must not move them anywhere.

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType, ReactNode } from "react";
+import { Fragment, type ComponentType, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
@@ -9,11 +9,27 @@ import { playClickSound } from "@shared/audio/sfx";
 import { clipText, playClip, stopVoice } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
+import { PlaceMenu, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NgGuide } from "@shared/kits/ng/components/NgGuide";
 import type { ModuleInfo } from "@shared/kits/ng/constants/kit";
 
 /** "Tap Play to start." — the single-module title screen's ask. */
 const PLAY_CLIP = "instr-tap-play";
+
+/** The name, word by word, with a hyphenated word ("Peek-a-Boo") kept in one
+ *  piece: a long name wraps at a space, never as "Peek-a- / Boo: Garden". */
+function TitleWords({ title }: { title: string }) {
+  return (
+    <>
+      {title.split(" ").map((word, i) => (
+        <Fragment key={`${i}-${word}`}>
+          {i > 0 && " "}
+          {word.includes("-") ? <span className="whitespace-nowrap">{word}</span> : word}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 /**
  * THE TITLE SCREEN — Pond Numbers' home: the game's name on a plate, the
@@ -25,6 +41,9 @@ const PLAY_CLIP = "instr-tap-play";
  * ONE big green Play button on the game's own scene. The game's
  * welcome and the module's own line are said, then "Tap Play to start.", and
  * a tap goes straight into the rounds (through the How to Play card).
+ *
+ * A lesson that has a painted start menu shows that instead (PlaceMenu),
+ * with the same lines said and the same Play.
  */
 export function NgHome<Id extends string>({
   title,
@@ -59,6 +78,16 @@ export function NgHome<Id extends string>({
     (only ? [welcomeClip, only.clip, PLAY_CLIP] : [welcomeClip, ask]).filter((id) => id !== "")
   );
   const { gate } = useHowToPlay();
+  const menu = usePlaceMenu();
+
+  /** The one Play: through the How to Play card, straight into the rounds. */
+  const playOnly = (id: Id) => {
+    const go = () => gate(() => onPick(id));
+    if (!beforeStart?.(id, go)) go();
+  };
+
+  if (menu && only)
+    return <PlaceMenu menu={menu} onPlay={() => playOnly(only.id)} onExit={onExitPortal} />;
 
   return (
     <div className={`ng-screen ng-home ${only ? "ng-home--solo" : ""}`}>
@@ -79,7 +108,7 @@ export function NgHome<Id extends string>({
             className="ng-title font-rounded font-black"
             style={cssVars({ "--ng-title-n": title.length })}
           >
-            {title}
+            <TitleWords title={title} />
           </h1>
         </motion.div>
 
@@ -93,8 +122,7 @@ export function NgHome<Id extends string>({
               // the welcome and the module's line were said here already:
               // drop what is still queued and go — the round says its prompt
               stopVoice();
-              const go = () => gate(() => onPick(only.id));
-              if (!beforeStart?.(only.id, go)) go();
+              playOnly(only.id);
             }}
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

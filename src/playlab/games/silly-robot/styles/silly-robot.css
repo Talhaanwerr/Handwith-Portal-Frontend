@@ -23,6 +23,15 @@
 .tot-wood .srb-ground {
   padding: 1.6cqh 2cqw;
 }
+/* the robot stands on a white card of his own: his greys and blues are the
+   garage's too, and without it he sank into the painting */
+.tot-wood .srb-robot-slot {
+  padding: 2cqh 2.4cqh 1.2cqh;
+  border: var(--tw-board-rim);
+  border-radius: 5cqh;
+  background: #ffffff;
+  box-shadow: var(--tw-board-drop);
+}
 .tot-wood .srb-answers {
   padding: 2.4cqh 2.4cqw;
 }
@@ -244,6 +253,7 @@
   gap: 0.6em;
   min-height: 48px;
   padding: 0 4cqh;
+  white-space: nowrap;
   border: 0;
   border-radius: 999px;
   background: #2e7fd6;
@@ -310,17 +320,28 @@
 @media (orientation: portrait) {
   .srb-play--fix,
   .srb-play--peek {
-    --srb-robot: min(38cqh, 62cqw);
+    --srb-robot: min(33cqh, 62cqw);
     --srb-p: min(24cqw, 14cqh);
     --srb-n: min(22cqw, 12cqh);
+  }
+  /* the guided teacher is small: the board may come down to his head, so
+     the robot's card stays clear of the guide bar on a short phone */
+  .srb-game .ng-main {
+    bottom: 20cqh;
   }
   .srb-board,
   .srb-play--peek .srb-board {
     flex-direction: column;
     align-items: center;
     gap: 2.5cqh;
+    /* the teacher stands under the board here, not beside it */
+    padding-left: 0;
   }
   .srb-answers {
     gap: 2.5cqh;
+  }
+  /* on a tall phone 5cqh of type is wider than the answers' card */
+  .srb-peek {
+    font-size: max(15px, min(5cqh, 7cqw));
   }
 }

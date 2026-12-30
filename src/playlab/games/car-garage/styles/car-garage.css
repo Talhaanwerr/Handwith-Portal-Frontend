@@ -413,7 +413,7 @@
   .ng-root--guided .bcg-play--build {
     --bcg-car: min(35cqw, 66cqh);
   }
-  .ng-root--guided .bcg-play .ng-teacher-slot {
+  .ng-root--guided .bcg-play .ng-teacher-slot:not(:has(> .mushi)) {
     width: min(28cqh, 12cqw);
     height: min(28cqh, 12cqw);
   }

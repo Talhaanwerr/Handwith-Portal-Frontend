@@ -33,8 +33,8 @@ const MODULES: readonly ShellModule[] = [
  * BRICK LAB — two ways to build. "Copy the Design" is guided: pick a design,
  * see it beside the plate, rebuild it and get checked. "Free Build" is free
  * building on a big green plate. Pick a colour, drag any of
- * eight brick sizes on, stack, turn, move and take off. When the child says
- * they are done, their own model is what the star card shows.
+ * eight brick sizes on, stack, turn, move and take off, until the child says
+ * they are done.
  */
 export function BrickLabGame() {
   return (
@@ -61,18 +61,6 @@ const SIZES: Array<[number, number]> = [
   [1, 6],
 ];
 const SWATCHES = Object.keys(COLORS) as BrickColor[];
-
-/** The child's model on a plate just big enough for it, for the star card. */
-function cropped(bricks: readonly Brick[]) {
-  const x0 = Math.min(...bricks.map((b) => b.x)) - 1;
-  const z0 = Math.min(...bricks.map((b) => b.z)) - 1;
-  const x1 = Math.max(...bricks.map((b) => b.x + b.w)) + 1;
-  const z1 = Math.max(...bricks.map((b) => b.z + b.d)) + 1;
-  return {
-    bricks: bricks.map((b) => ({ ...b, x: b.x - x0, z: b.z - z0 })),
-    plate: { w: Math.max(4, x1 - x0), d: Math.max(4, z1 - z0) },
-  };
-}
 
 function FreeBuild({ api }: { api: PlayApi }) {
   const [bricks, setBricks] = useState<Brick[]>([]);
@@ -146,8 +134,7 @@ function FreeBuild({ api }: { api: PlayApi }) {
           disabled={bricks.length === 0}
           onClick={() => {
             playClickSound();
-            const m = cropped(bricks);
-            api.finish(m.bricks, m.plate);
+            api.finish();
           }}
         >
           I&apos;m done!

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { FriendStand } from "@shared/art/FriendStand";
 import type { Board, CvcWord } from "@shared/art/cvc-match/words";
 import { WordPicture } from "@shared/art/words/WordPicture";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
@@ -231,6 +232,8 @@ export function BoardScreen({
           </button>
         </>
       )}
+
+      <FriendStand who="yaya" cheer={Object.keys(placed).length === board.words.length} />
 
       <div className="cv-topbar">
         <span className="cv-round font-rounded font-black">

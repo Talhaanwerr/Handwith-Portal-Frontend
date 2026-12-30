@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FriendStand } from "@shared/art/FriendStand";
 import { useStopVoiceOnLeave } from "@shared/hooks/useStopVoiceOnLeave";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
@@ -234,6 +235,7 @@ export function SharkLevel({ roundIndex, onRoundComplete }: SharkLevelProps) {
     >
       <OceanBackdrop />
       <BubbleStream />
+      <FriendStand who="yaya" cheer={celebrating} />
 
       {/* ── Top bar: back · instruction · progress ── */}
       <div className="relative z-10 flex w-full max-w-2xl items-center justify-between gap-2">

@@ -347,8 +347,7 @@
   height: 9cqh;
 }
 .oo-title-icon img,
-.oo-mini img,
-.oo-done-thing img {
+.oo-mini img {
   display: block;
   width: 100%;
   height: 100%;
@@ -485,79 +484,6 @@
   top: 8%;
 }
 
-/* ─── The finish ───────────────────────────────────────────────────────── */
-.oo-done-center {
-  position: absolute;
-  left: calc(26 * var(--u));
-  right: 2cqw;
-  top: 0;
-  bottom: 3cqh;
-  z-index: 8;
-  display: flex;
-  align-items: safe center;
-  justify-content: center;
-  padding-top: 48px;
-}
-.oo-done-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.6cqh;
-  width: min(64cqw, 120cqh);
-  padding: 3.6cqh 4cqh 3.6cqh;
-  border-radius: 4.6cqh;
-  background: #ffffff;
-  box-shadow:
-    0 1.2cqh 0 #f0b64a,
-    0 3cqh 4cqh rgba(80, 50, 20, 0.22);
-  text-align: center;
-}
-.oo-done-title {
-  margin: 0;
-  font-size: clamp(20px, 8.4cqh, 54px);
-  line-height: 1.05;
-  color: #237a4b;
-}
-.oo-done-sub {
-  margin: 0;
-  font-size: clamp(13px, 4.6cqh, 26px);
-  line-height: 1.2;
-  color: #6a5a4a;
-}
-.oo-done-things {
-  display: flex;
-  justify-content: center;
-  gap: 1.4cqh;
-}
-.oo-done-thing {
-  display: block;
-  width: clamp(26px, 9cqh, 64px);
-  height: clamp(26px, 9cqh, 64px);
-}
-.oo-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.6cqh;
-  margin-top: 0.4cqh;
-}
-.oo-done-btn {
-  min-height: 44px;
-  padding: 1.2cqh 3cqh;
-  border: 0;
-  border-radius: 9999px;
-  background: #fff1d6;
-  color: #8a5a2e;
-  font-size: clamp(13px, 4.2cqh, 24px);
-  box-shadow: 0 0.7cqh 0 #efd3a0;
-  cursor: pointer;
-}
-.oo-done-btn--go {
-  background: #2f9e5b;
-  color: #ffffff;
-  box-shadow: 0 0.7cqh 0 #1f7442;
-}
-
 /* ─── Portrait: the scene on top, the bubble lower right, the teacher in
    the bottom-left corner with his words beside him ──────────────────── */
 @media (orientation: portrait) {
@@ -602,8 +528,15 @@
   .oo-says--home {
     bottom: calc(var(--oo-lift) + 18 * var(--u));
   }
-  .oo-home-col,
-  .oo-done-center {
+  /* The stage's "turn sideways" tip sits at the bottom for the first seven
+     seconds. The title screen's bubble stands clear of it (above); a round's
+     words are at the very bottom, and a child who started quickly had the tip
+     over their second line. So the tip is the title screen's only: it goes as
+     soon as a round is up. */
+  main:has(> .oo-root):not(:has(.oo-home-col)) > .rotate-prompt {
+    display: none;
+  }
+  .oo-home-col {
     left: 4cqw;
     right: 4cqw;
     bottom: calc(50 * var(--u));
@@ -663,18 +596,5 @@
   .oo-trail-item {
     width: clamp(18px, 7cqw, 34px);
     height: clamp(18px, 7cqw, 34px);
-  }
-  .oo-done-card {
-    width: 92cqw;
-  }
-  .oo-done-title {
-    font-size: clamp(20px, 8cqw, 40px);
-  }
-  .oo-done-sub {
-    font-size: clamp(13px, 4.6cqw, 22px);
-  }
-  .oo-done-thing {
-    width: 11cqw;
-    height: 11cqw;
   }
 }

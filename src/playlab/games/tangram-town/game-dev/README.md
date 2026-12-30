@@ -27,9 +27,10 @@ small ones, a square, a parallelogram) wait in a box, each already turned the wa
 (no rotating — the puzzle is which shape goes where). Dropped inside, or within `SNAP = 1.1` units of
 the centre of, a free outline of its own shape and turn, the piece glides in; on a different free
 outline it is a miss (thud, the box piece shakes); anywhere else it goes back. Two pieces of the
-same shape and turn are interchangeable. Last piece: star stamp, confetti, the pieces rain, then the
-star card: stars (0–1 misses → 3, 2–4 → 2, more → 1), "Play again", "Try <Medium|Hard>",
-"Another picture", "Back to Games". 5 figures × 3 levels = 15 puzzles.
+same shape and turn are interchangeable. Last piece: star stamp and confetti, then the game ends
+(`GameEnd`): the park stays, the figure's own pieces rain, nothing is left to press, and the
+Library's report card comes up with the stars (0–1 misses → 3, 2–4 → 2, more → 1).
+5 figures × 3 levels = 15 puzzles.
 
 ## 2. How it is wired into the portal
 
@@ -46,7 +47,7 @@ star card: stars (0–1 misses → 3, 2–4 → 2, more → 1), "Play again", "T
 
 ## 3. File map
 
-- `TangramTownGame.tsx` (85) — `CARDS`, `BUILT_WITH`, `finale()`, the `PuzzleShell` call.
+- `TangramTownGame.tsx` (64) — `CARDS`, `castOf()` (the pieces that rain at the end), the `PuzzleShell` call.
 - `store/tangramTownStore.ts` — `createPuzzleStore` name `tangram-town-progress`, `legacy: ["medium", "hard"]`.
 - `constants/tangram.ts` (518) — piece kinds, `FIGURES` (5 × 7 slots), `GUIDES`, `PIECE_COLORS`,
   geometry (`boxOf`, `figureBox`, `slotCentre`, `inside`), `trayOrder`, `judgeDrop`, `placeFor`,
@@ -104,7 +105,7 @@ today after any change to `FIGURES` and expect `[]`.
 ```
 TangramTownGame → PuzzleShell { prefix: "tt", tone: "ocean", world: <TotWorld scene="park" />,
      title: "Tangram Town", subtitle: "Pick a picture to build", cards: CARDS,
-     Levels: TtLevels, Round: TangramRound, finale, starsFor, voice: { welcome: "tangram-welcome" } }
+     Levels: TtLevels, Round: TangramRound, castOf, starsFor, voice: { welcome: "tangram-welcome" } }
   TtLevels { module, best, onPick, onBack, onExitPortal, gated }
     └─ .tt-pick (CSS vars --tt-guide-easy|medium|hard) > ChoiceScreen + LeavePill
   TangramRound { module, level, onMiss, onSolved, onHome, onExitPortal }
@@ -113,9 +114,8 @@ TangramTownGame → PuzzleShell { prefix: "tt", tone: "ocean", world: <TotWorld 
          children: board.layers }
 ```
 
-Home card art: `<FigureSvg filled={ALL_PLACED} guide="none" />`. Star card: the same with `wave`
-(pieces bob), hero `<Picture id="trophy" />`, cast = the seven `TanPiece`s, line
-"You built the <name> with the colours|lines|no lines!".
+Home card art: `<FigureSvg filled={ALL_PLACED} guide="none" />`. The end (`GameEnd`) rains the
+figure's seven `TanPiece`s (`castOf`); there is no star card and no closing line.
 
 ### 4.5 Shared code used
 
@@ -134,13 +134,13 @@ The puzzles kit (shell, store, board hook, `PuzzleStage`/`TrayPiece`, `LeavePill
    `pieceBox` = slot box + `PIECE_PAD = 0.16`. Miss → `tangram-wrong` + `onMiss`. Idle →
    `tangram-idle` once per puzzle.
 4. Last piece: `cheerFor(cheerSeed(index, level))`, then `tangram-made-<figure>`; the plate shows
-   its text. After 3.3 s → star card (`useFinaleCheer`, no `finished` clip is passed).
+   its text. After 3.3 s → the end (`GameEnd` says the cheer; no `finished` clip is passed).
 
 ## 6. Lessons
 
 Split by figure (`tangram-town-<id>`; key `square` is "Big Square"). The kit shows only that
 figure's card, gates How to Play with the figure id (no `modules.<figure>` entry exists, so the
-`default` steps show), then opens `TtLevels` with `gated`. No "Another picture" on the star card.
+`default` steps show), then opens `TtLevels` with `gated`.
 
 ## 7. Audio
 
@@ -154,12 +154,14 @@ SFX from the kit; no music. Nothing unrecorded.
 
 `styles/tangram-town.css`, prefix `tt-` (unique). It styles the kit's prefixed classes
 (`tt-root`, `tt-plate`, `tt-dots`, `tt-mat`, `tt-box`, `tt-tpiece`, `tt-home-col`, `tt-cards`,
-`tt-card`, `tt-done-*`, `tt-frame*`) plus its own (`tt-figure`, `tt-placed`, `tt-tan`, `tt-tray`, `tt-pick`). Accent from
+`tt-card`) plus its own (`tt-figure`, `tt-placed`, `tt-tan`, `tt-tray`, `tt-pick`). Accent from
 `--tt-accent`. Layout in `cqh`/`cqw`: board (`.tt-mat`) left 3cqw → right 40cqw, box (`.tt-box`) from
 62cqw; tray pieces sized by `--w`/`--h` (board units) × `--tu`. Portrait
-(`@media (orientation: portrait)`, `tangram-town.css:491`): board on top (to 44cqh from the bottom),
-box from 58cqh, level plates as wide rows. Animations: `tt-wave`
-(finale bob), `tt-sweep` (shine on solve). `.jf-cast > .tt-tan` sizes the raining pieces.
+(`@media (orientation: portrait)`, `tangram-town.css:391`): board on top (to 44cqh from the bottom),
+box from 58cqh, level plates as wide rows. The level plates keep `zoom: 1` (the shared menu
+zoom made "Hard" wrap and pushed the rows off an upright tablet), and a lesson's single
+picture card (`.tt-cards:has(> :only-child)`) is big and centred. Animation: `tt-sweep`
+(shine on solve). `.jf-cast > .tt-tan` sizes the raining pieces.
 
 ## 9. How to extend
 

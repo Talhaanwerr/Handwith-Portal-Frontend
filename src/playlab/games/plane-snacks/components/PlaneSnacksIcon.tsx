@@ -3,13 +3,13 @@
  * aeroplane: the overhead bins, a big round window with the sky, a cloud
  * and a bird flying past, and the silver snack trolley on the blue carpet
  * with juice and an apple on top. Inline SVG only (the Library page does not
- * load playlab.css); the bird and the snacks are the portal's Fluent
- * pictures. Nothing moves.
+ * load playlab.css); the bird is the portal's Fluent picture, the snacks are
+ * the game's own photos. Nothing moves.
  */
 const PICS = [
   { src: "/games/fluent3d/bird.png", left: 50, top: 17, size: 16 },
-  { src: "/games/fluent3d/beverage_box.png", left: 26, top: 55, size: 17 },
-  { src: "/games/fluent3d/red_apple.png", left: 46, top: 57, size: 15 },
+  { src: "/games/photos/juice.webp", left: 26, top: 55, size: 17 },
+  { src: "/games/photos/apple.webp", left: 46, top: 57, size: 15 },
 ] as const;
 
 export function PlaneSnacksIcon() {

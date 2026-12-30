@@ -15,9 +15,9 @@
 - A round is **five pairs** on a sunny open-air stage (`RynWorld`). For each pair the first
   picture pops onto its card and is named, then the second; then "Do they rhyme?". Below are two
   big buttons: a green thumbs-up ("Yes") and a red thumbs-down ("No").
-- Right answer: the pair glows (gold with an "=" between them for a rhyme, green with the "?"
-  for a non-rhyme), both words are said again and then "Yes! They rhyme!" or "No, they don't rhyme.". The next
-  pair comes on.
+- Right answer: the pair glows (gold with an "=" between them for a rhyme; green, and the "?"
+  between them goes away, for a non-rhyme), both words are said again and then "Yes! They rhyme!" or
+  "No, they don't rhyme.". The next pair comes on.
 - Wrong answer: the thumb shakes, "Try again!", that thumb is disabled and greyed, and the right
   one glows. Each wrong tap counts one miss.
 - Tapping a shown picture says its word again.
@@ -188,7 +188,8 @@ it shows the single-module home.)
   `RhymePic` and `RynWorld` that carry `ryn-` class names into other games).
 - Sizes come from the `ng` container: `.ryn-play` sets `--ryn-card: min(38cqh, 25cqw)` and
   `--ryn-btn: max(64px, min(19cqh, 14cqw))`.
-- `.ryn-pair.is-rhyme` (gold ring) / `.is-apart` (green ring) colour the answered pair;
+- `.ryn-pair.is-rhyme` (gold ring) / `.is-apart` (green ring, and the "?" hidden with its room
+  kept) colour the answered pair;
   `.ryn-btn.is-hint` pulses with the `ryn-hint` keyframes (an `outline` / `outline-offset` loop);
   disabled thumbs drop to opacity 0.55, a wrong one to 0.3.
 - `@container ng (max-height: 520px)` (sideways phone) retunes `--ryn-card` / `--ryn-btn`;

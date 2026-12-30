@@ -177,7 +177,8 @@ None are recorded, so browser speech reads them:
 ## 8. Styling and layout
 
 The styles live in `tot-kit/styles/tot.css`, in the section "PEEK-A-BOO" (from line 185). The
-prefix `pkb-` is unique.
+prefix `pkb-` is unique. The title ("Peek-a-Boo: Garden") is drawn by the ng kit's `NgHome`,
+which keeps "Peek-a-Boo" in one piece when the name wraps on a phone.
 
 - `--pkb-spot: min(40cqh, 25cqw)`.
 - `.pkb-want` is the badge, at least 48 px. It has `opacity: 0` while `.is-waiting`.

@@ -66,7 +66,7 @@
   align-items: center;
   justify-content: center;
   color: #b8363a;
-  font-size: calc(var(--bdc-fw) * 0.4);
+  font-size: calc(var(--bdc-bw) * 0.62);
   line-height: 1;
 }
 
@@ -316,13 +316,16 @@
 
 /* ─── Candles on the Cake ──────────────────────────────────────────────── */
 .bdc-play--candles {
-  --bdc-fw: min(24cqh, 14cqw);
+  --bdc-fw: min(30cqh, 15cqw);
+  /* the age badge: as wide as its column */
+  --bdc-bw: var(--bdc-fw);
   --bdc-cw: min(calc(72cqw - var(--bdc-fw)), 120cqh);
   --bdc-ch: min(26cqh, calc(var(--bdc-cw) * 0.387));
   --bdc-p: calc(var(--bdc-cw) * 0.88 / 6);
   --bdc-tw: max(48px, min(14cqh, 7.4cqw));
 }
-/* the friend stands right of the cake, away from the teacher and his bubble */
+/* the age badge and Done stand right of the cake, away from the friend and
+   their bubble */
 .bdc-candles-board {
   display: flex;
   flex-direction: row-reverse;
@@ -471,13 +474,17 @@
   top: calc(var(--bdc-tw) * -0.665);
 }
 
-/* the birthday friend, their badge, and Done */
-.bdc-friend {
+/* how many candles to put on, big, and Done under it */
+.bdc-rail {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3cqh;
   width: var(--bdc-fw);
+}
+.bdc-age {
+  display: block;
+  width: var(--bdc-bw);
 }
 .bdc-done-slot {
   display: flex;
@@ -647,29 +654,44 @@
   }
 
   .bdc-play--candles {
-    --bdc-fw: min(28cqw, 13cqh);
+    --bdc-bw: min(26cqw, 15cqh);
     --bdc-cw: 92cqw;
     --bdc-ch: min(15cqh, calc(var(--bdc-cw) * 0.387));
     --bdc-tw: max(48px, min(13cqw, 8cqh));
+    /* the badge is the big thing here: the friend is a little smaller, and
+       the band they stand in with them */
+    --bdc-gs: min(18cqh, 32cqw);
+    --bdc-band: 22cqh;
   }
-  /* upright: the friend and Done on top, the cake, the tray */
+  /* upright: the badge big on top, the cake, the tray; Done at the bottom,
+     beside the friend. Their words are in the bar on top, so no bubble here:
+     that is where Done stands. */
+  .bdc-game .bdc-play--candles .ng-main {
+    bottom: var(--bdc-band);
+  }
   .bdc-candles-board {
     flex-direction: column;
     justify-content: center;
-    gap: 3cqh;
+    gap: 2cqh;
   }
-  .bdc-friend {
-    flex-direction: row;
-    justify-content: center;
-    width: auto;
-    gap: 10cqw;
+  .bdc-rail {
+    display: contents;
   }
   .bdc-done-slot {
+    position: absolute;
+    left: calc(var(--bdc-gs) - 2cqw);
+    right: 0;
+    top: 100%;
     width: auto;
-    min-width: max(96px, 26cqw);
+    height: var(--bdc-band);
   }
   .bdc-done {
-    font-size: clamp(16px, 6cqw, 30px);
+    min-width: 40cqw;
+    min-height: max(52px, 9cqh);
+    font-size: clamp(18px, 6.4cqw, 34px);
+  }
+  .bdc-play--candles .ng-teacher-slot .bdc-guide-says {
+    display: none;
   }
   .bdc-tray--candles {
     gap: 1cqw;
@@ -724,17 +746,6 @@
   position: absolute;
   inset: 0;
   display: block;
-}
-.bdc-guide-badge {
-  position: absolute;
-  right: -6%;
-  bottom: -4%;
-  z-index: 2;
-  display: block;
-  width: 50%;
-}
-.bdc-guide .bdc-badge-num {
-  font-size: calc(var(--bdc-gs) * 0.31);
 }
 .bdc-game .ng-teacher-slot .bdc-guide-says {
   color: #c2457a;

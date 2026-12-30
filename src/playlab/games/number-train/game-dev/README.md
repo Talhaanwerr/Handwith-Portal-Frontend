@@ -216,8 +216,12 @@ kit's correct sound. Unrecorded clips: none.
   kit's `.ng-root`) sets `--ntr-c: max(min(14cqw, 12cqh), 56px)` — never under a 48 px tap target.
 - `.ntr-game` (line 239 on) hides the teacher, moves `.ng-main` to `left: 3cqw`, widens the title
   and star columns — the same idea as the kit's `.apa-game`.
-- Empty place: dashed white outline (`.ntr-slot.is-empty`); lit while a carriage is over it
-  (`.is-lit`); crossed-out yard carriage `.ntr-piece.is-wrong .ntr-car` (line 196).
+- The train's box (`.tot-wood .ntr-rail`): a wide solid white box, as wide as the longest train
+  (`--ntr-c × 7.9`, never wider than the board), with the track (`.ntr-track`) inside it, so the
+  train never blends into the painted station. The yard under it is solid white too.
+- Empty place: dashed outline (`.ntr-slot.is-empty`), blue in the white box (white on white would
+  not show) and never thinner than 2.5px; lit while a carriage is over it (`.is-lit`); crossed-out
+  yard carriage `.ntr-piece.is-wrong .ntr-car`.
 - No z-index of its own and no CSS keyframes; the train moves by Framer `x` (keyframes
   `[0, -10, dx]`, a tween), carried pieces by the kit's `.ng-flight` layer.
 

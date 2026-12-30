@@ -146,6 +146,11 @@
     --drb-drum: min(56cqw, 30cqh);
     --drb-dot: 13cqw;
   }
+  /* no teacher along the bottom (`.apa-game`): the big sum, the drum and the
+     dots need that room on a phone */
+  .drb-play .ng-main {
+    bottom: 4cqh;
+  }
   .drb-scene {
     flex-direction: column;
     gap: 5cqh;
@@ -153,5 +158,16 @@
   .drb-dots {
     gap: 2cqw;
     padding: 2cqh 3cqw;
+  }
+}
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: portrait) {
+  .drb-play:has(> .ng-teacher-slot > .mushi) {
+    --drb-drum: min(46cqw, 22cqh);
+    --drb-dot: 12cqw;
+  }
+  .drb-play:has(> .ng-teacher-slot > .mushi) .drb-scene {
+    gap: 3cqh;
   }
 }

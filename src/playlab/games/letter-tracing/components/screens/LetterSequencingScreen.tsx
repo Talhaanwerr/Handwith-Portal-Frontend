@@ -4,9 +4,9 @@ import { shuffle } from "@shared/utils/random";
 
 import { useState, useCallback, useRef, useEffect, useLayoutEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@shared/components/ui/Button";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { CelebrationSparkles } from "@shared/components/animations/Sparkles";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { playClip, preloadClips, clipText } from "@shared/audio/voice";
 // Shared SFX (not a local Web Audio implementation): keeps this screen's
 // correct/incorrect sounds consistent with every other game AND correctly
@@ -329,7 +329,6 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
             setPuzzleIndex((p) => p + 1);
           } else {
             setPhase("success");
-            void playClip("cheer-amazing"); // matches the displayed "Amazing!"
           }
         });
       }
@@ -459,48 +458,9 @@ export function LetterSequencingScreen({ onHome }: LetterSequencingScreenProps) 
 
   // ── Success ───────────────────────────────────────────────────────────────
 
-  if (phase === "success") {
-    return (
-      // Shell + inner scroller: the confetti stays put and the mt-auto/mb-auto
-      // pair is gone. Those two auto margins centred the OVERFLOW as well, so
-      // on a short landscape screen the 🎉 and the heading sat above scroll
-      // origin where nothing could reach them.
-      <div className="pl-screen-shell">
-        <div className="pointer-events-none absolute inset-0 z-40" aria-hidden="true">
-          <CelebrationSparkles active width={dimensions.w} height={dimensions.h} />
-        </div>
-        <div className="pl-screen-scroll pl-safe-center flex flex-col items-center gap-6 px-6 py-6">
-          <motion.div
-            className="lt-title-board relative z-10 flex flex-col items-center gap-4 text-center"
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 220, damping: 16 }}
-          >
-            <div className="text-6xl">🎉</div>
-            <h2 className="font-rounded text-plum text-4xl font-black">
-              {clipText("cheer-amazing")}
-            </h2>
-            <p className="font-rounded text-plum/70 text-lg font-semibold">
-              You finished all the puzzles!
-            </p>
-          </motion.div>
-          <motion.div
-            className="relative z-10 flex w-full max-w-md flex-col gap-3 md:max-w-2xl"
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.4 }}
-          >
-            <Button size="xl" onClick={() => startGame(difficulty)} className="w-full">
-              Play Again
-            </Button>
-            <Button size="md" variant="secondary" onClick={onHome} className="w-full">
-              Back to Menu
-            </Button>
-          </motion.div>
-        </div>
-      </div>
-    );
-  }
+  // every puzzle of the level is in order: the report comes up over the
+  // painted garden, with the cheer
+  if (phase === "success") return <GameEnd world={null} cheerId="cheer-amazing" />;
 
   // ── Game ──────────────────────────────────────────────────────────────────
 

@@ -224,10 +224,13 @@ function blocksChoose(k: number): ChooseSpec {
 
 /* ─── Measuring Tools ──────────────────────────────────────────────────── */
 
+/** The four tools, met before they are asked about: each lights up in turn
+ *  (the ruler first) and says its name when the child taps it. */
 function toolsWatch(): WatchSpec {
   return {
     page: "tools",
     layout: "row",
+    tap: true,
     intro: WATCH.tools,
     items: TOOLS_WATCH.map((t) => ({ key: t, node: <ToolPic tool={t} />, word: TOOL_WORD[t] })),
     cast: castOfNodes(TOOLS_WATCH.map((t) => <ToolPic key={t} tool={t} />)),

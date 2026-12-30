@@ -10,8 +10,10 @@
 /* @import must appear before all other rules (CSS spec) */
 @import "./shared/styles/utilities.css";
 @import "./shared/styles/how-to-play.css";
+@import "./shared/styles/place-menu.css";
 @import "./shared/styles/dubai.css";
 @import "./shared/styles/guide-bar.css";
+@import "./shared/styles/mushi-stand.css";
 @import "./games/letter-tracing/styles/letter-tracing.css";
 @import "./games/jungle-spy/styles/jungle-spy.css";
 @import "./games/letter-hunt/styles/letter-hunt.css";

@@ -19,21 +19,21 @@ const WORDS = ["Endless", "new", "ways", "to", "learn."];
  * back.out(1.7), the badge pops from 0.8, the line under it fades; three
  * characters drop around the headline one after another (at 75%, 50% and 25%
  * down the section), squash on landing and settle at a tilt. Ours are the
- * children: Ayaan, Leo and Mei.
+ * friends: Mushi, Mini and Yaya.
  */
 const DROPPERS = [
   {
-    name: "ayaan",
+    name: "mushi",
     tilt: -8,
     cls: "-top-[110px] right-[6%] h-[150px] lg:-top-[170px] lg:right-[calc(50%-480px)] lg:h-[260px]",
   },
   {
-    name: "leo",
+    name: "mini",
     tilt: 12,
     cls: "top-[40px] left-[2%] h-[140px] lg:top-0 lg:left-[calc(50%-520px)] lg:h-[240px]",
   },
   {
-    name: "mei",
+    name: "yaya",
     tilt: 16,
     cls: "-bottom-[80px] right-[4%] h-[130px] lg:-bottom-[150px] lg:right-[calc(50%-440px)] lg:h-[220px]",
   },

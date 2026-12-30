@@ -533,6 +533,23 @@
     max-height: none;
     touch-action: pan-x;
   }
+  /* Up to five bricks share the strip's width instead of scrolling: Spell
+     Bricks' five letters were 79px each on a phone, the fourth cut by the edge
+     and the fifth out of sight. They are never bigger than before, so a tray
+     that already fitted looks the same; six or more (Brick Lab's eight sizes)
+     still scroll at full size. */
+  .bk-tray-row:not(:has(> :nth-child(6))) {
+    min-width: 0;
+  }
+  .bk-tray-row:not(:has(> :nth-child(6))) > .bk-tray-item {
+    flex: 1 1 0;
+    align-self: center;
+    width: auto;
+    min-width: 0;
+    max-width: var(--bk-item);
+    height: auto;
+    aspect-ratio: 1;
+  }
   .bk-swatches {
     grid-template-columns: repeat(5, 44px);
     width: auto;
@@ -1571,6 +1588,9 @@
 .bk-pick {
   position: absolute;
   inset: 0;
+  /* its cards can measure this screen itself (cqh): inside the Library's
+     frame it is shorter than the window */
+  container: bk-pick / size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1639,19 +1659,34 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-height: 520px) and (min-width: 761px) {
+/* A phone on its side, whatever its width: all eight designs on one screen,
+   four across and two rows deep, each picture as tall as the screen allows,
+   with the title in the row between the two pills. Before, a phone under
+   761px wide got the upright layout here (two square cards, each taller than
+   the screen) and a wider one had its second row cut. */
+@media (orientation: landscape) and (max-height: 520px) {
   .bk-pick {
-    padding-top: 56px;
+    gap: 8px;
+    padding: 22px 16px 10px;
+  }
+  .bk-pick-title {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 20px;
   }
   .bk-pick-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
+  /* 48px: the title row, the gap under it and the gap between the two rows;
+     33px: a card's own padding, its name and the gap above the name */
   .bk-pick-model {
-    aspect-ratio: 1.5;
+    height: calc((100cqh - 48px) / 2 - 33px);
+    aspect-ratio: auto;
   }
   .bk-pick-name {
-    font-size: 15px;
+    font-size: 14px;
   }
   .bk-pick-kind {
     display: none;
@@ -1722,9 +1757,14 @@
   .bk-ref-name {
     display: none;
   }
+  /* in the pill row, from the tray to just short of "Back to Games" (centred
+     and 520px narrower than the scene it was a strip 36px wide on a 667px
+     phone, one word to a line, down over the plate) */
   .bk-copy-msg {
     top: 8px;
-    max-width: calc(100% - 520px);
+    left: 8px;
+    max-width: calc(100% - 176px);
+    transform: none;
     font-size: 15px;
   }
 }
@@ -1766,9 +1806,10 @@
 }
 
 @media (max-height: 520px) {
+  /* from the scene's left edge, so the row ends before the camera buttons */
   .bk-copy-actions {
     bottom: 10px;
-    left: 120px;
+    left: 8px;
     gap: 6px;
     transform: none;
   }
@@ -1782,6 +1823,17 @@
   }
   .bk-copy-clear {
     display: none;
+  }
+}
+/* the smallest phones on their side: tighter still, or "That's it!" sat under
+   the rotate buttons */
+@media (max-height: 520px) and (max-width: 620px) {
+  .bk-copy-actions {
+    left: 4px;
+    gap: 4px;
+  }
+  .bk-copy-actions .bk-btn {
+    padding: 0 10px;
   }
 }
 

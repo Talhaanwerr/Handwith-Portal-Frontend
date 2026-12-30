@@ -1,11 +1,11 @@
 /**
  * The Library card's scene for Tricky Fruit Puzzles — the warm kitchen wall,
- * the wooden table, a white plate, and on it the tangerine in FOUR pieces
+ * the wooden table, a white plate, and on it the orange in FOUR pieces
  * pulled a little apart, each corner its own way. Inline SVG only (the
- * Library page does not load playlab.css); the tangerine is the game's own
- * Fluent picture, seen through each quarter's outline. Nothing moves.
+ * Library page does not load playlab.css); the orange is the game's own
+ * photo, seen through each quarter's outline. Nothing moves.
  */
-const ORANGE = "/games/fluent3d/tangerine.png";
+const ORANGE = "/games/photos/orange.webp";
 
 /** The four quarters, split by two gentle wavy seams that meet in the middle. */
 const QUARTERS = [

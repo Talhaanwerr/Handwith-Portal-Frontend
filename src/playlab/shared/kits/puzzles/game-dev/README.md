@@ -9,8 +9,8 @@
 This is a KIT, not a game. It gives:
 
 1. **The picture-puzzle game frame** — `PuzzleShell`: pictures (home) → how hard (level picker) →
-   one puzzle → star card, with history, lessons, How to Play, voice and best stars per picture and
-   level. A game hands in its data, its level picker and its board.
+   one puzzle → the end (`GameEnd`), with history, lessons, How to Play, voice and best stars per
+   picture and level. A game hands in its data, its level picker and its board.
 2. **The shared drag-onto-a-board engine** — `usePuzzleBoard`: pick a piece from a box, drop it on an
    SVG board, the game's `judge` says where it goes; glides, confetti, teaching hand, last-piece cheer.
 3. **Celebration pieces used far beyond the puzzles** — `Cheer.tsx` (`PieceBurst`, `RoundCheer`,
@@ -25,8 +25,9 @@ This is a KIT, not a game. It gives:
 From a child's side, a game on the full shell looks like this: a row of picture cards with best
 stars; tap one, choose Easy / Medium / Hard on the shared `ChoiceScreen`; drag pieces from a box
 beside the board onto the board; a wrong place sends the piece back with a thud (a miss); the last
-piece triggers a star stamp, confetti and the picture's cast raining; then a star card with
-"Play again", "Try <harder>", "Another picture" and "Back to Games".
+piece triggers a star stamp, confetti and the picture's cast raining; then the end: the world with
+light, confetti and the cast, a spoken cheer and nothing to press. The Library's report (Home,
+Replay, Next lesson) opens over it.
 
 ### Games and cards built on the kit
 
@@ -39,17 +40,16 @@ Full shell (`PuzzleShell` + `usePuzzleBoard` + `createPuzzleStore`):
 
 Parts only (no shell):
 
-| User                                                                                              | What it takes                                                                                                                  |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `src/playlab/shared/kits/ng/components/NgKit.tsx` (every NgShell game and series card)            | `PieceBurst`, `RoundCheer`                                                                                                     |
-| `src/playlab/shared/kits/ng/components/NgComplete.tsx`, `NgCheckpoint.tsx`                        | `FinaleRain`, `useFinaleCheer`                                                                                                 |
-| `src/playlab/shared/kits/fruit-puzzles/components/PuzzleRound.tsx` (`fruit-easy`, `fruit-tricky`) | `TrayPiece`, `PieceBurst`, `BURST_MS`, `GlideIn`, `GLIDE_MS`, `IdleHand`, `utils/mat`                                          |
-| `src/playlab/shared/kits/bricks/BrickShell.tsx` (brick cards)                                     | `LeavePill`, `useFinaleCheer`                                                                                                  |
-| `src/playlab/shared/kits/show/components/ShowScreens.tsx`                                         | `FinaleRain`, `useFinaleCheer`                                                                                                 |
-| `src/playlab/shared/worlds/NgWorlds.tsx`                                                          | `Playroom` (as `JigsawPlayroom`)                                                                                               |
-| `src/playlab/games/sort-two-ways`                                                                 | `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`; re-exports `starsFor` from `constants/jigsaw.ts` (`boards.ts:436`) |
-| `src/playlab/games/on-off`                                                                        | `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`, `Playroom`                                                         |
-| `src/playlab/games/feed-the-fish`                                                                 | `PieceBurst`, `BURST_MS`, `FinaleRain`, `useFinaleCheer`, `LeavePill`                                                          |
+| User                                                                                              | What it takes                                                                                  |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/playlab/shared/kits/ng/components/NgKit.tsx` (every NgShell game and series card)            | `PieceBurst`, `RoundCheer`                                                                     |
+| `src/playlab/shared/components/game/GameEnd.tsx` (the end of every game)                          | `FinaleRain`, `useFinaleCheer`                                                                 |
+| `src/playlab/shared/kits/ng/components/NgCheckpoint.tsx`                                          | `FinaleRain`, `useFinaleCheer`                                                                 |
+| `src/playlab/shared/kits/fruit-puzzles/components/PuzzleRound.tsx` (`fruit-easy`, `fruit-tricky`) | `TrayPiece`, `PieceBurst`, `BURST_MS`, `GlideIn`, `GLIDE_MS`, `IdleHand`, `utils/mat`          |
+| `src/playlab/shared/kits/bricks/BrickShell.tsx` (brick cards)                                     | `Playroom`, `LeavePill`                                                                        |
+| `src/playlab/games/sort-two-ways`                                                                 | `PieceBurst`, `RoundCheer`; re-exports `starsFor` from `constants/jigsaw.ts` (`boards.ts:436`) |
+| `src/playlab/games/on-off`                                                                        | `PieceBurst`, `RoundCheer`                                                                     |
+| `src/playlab/games/feed-the-fish`                                                                 | `PieceBurst`, `BURST_MS`, `LeavePill`                                                          |
 
 Because `RoundCheer`/`PieceBurst` render `jf-cheer`, `jf-stamp`, `jf-bit` … and those classes are
 defined only in `styles/puzzles.css`, that stylesheet is load-bearing for every NgShell game.
@@ -67,10 +67,9 @@ defined only in `styles/puzzles.css`, that stylesheet is load-bearing for every 
 
 ## 3. File map
 
-- `components/PuzzleShell.tsx` (232) — the game frame: `PuzzleShell`, `PuzzleLevelsProps`,
+- `components/PuzzleShell.tsx` (225) — the game frame: `PuzzleShell`, `PuzzleLevelsProps`,
   `PuzzleRoundProps`, `PuzzleVoice`, history buckets.
 - `components/PuzzleHome.tsx` — `PuzzleHome` (picture cards, best stars via `bestOf`), `PuzzleCard`.
-- `components/PuzzleComplete.tsx` — `PuzzleComplete` (the star card), `PuzzleFinale`.
 - `components/PuzzleStage.tsx` — `PuzzleStage` (plate, dots, board `-mat`, box, pills), `TrayPiece`.
 - `components/PieceMotion.tsx` — `GLIDE_MS = 200`, `GlideIn`, `IdleHand`.
 - `components/Cheer.tsx` (174) — `BURST_MS = 900`, `PieceBurst`, `STAMP_AT`, `RoundCheer`,
@@ -78,13 +77,13 @@ defined only in `styles/puzzles.css`, that stylesheet is load-bearing for every 
 - `components/JfStage.tsx` — `Playroom` (memo, `roomy` adds window + shelf), `LeavePill`.
 - `hooks/usePuzzleBoard.tsx` (274) — the board engine, `PuzzleBoardOptions`, `SOLVED_MS = 3300`.
 - `store/puzzleStore.ts` — `createPuzzleStore`, `PuzzleState`, `PuzzleScreen`, `bestOf`.
-- `constants/levels.ts` — `Level`, `LEVELS`, `LEVEL_NAMES`, `Verdict`, `harderThan`, `starsText`,
+- `constants/levels.ts` — `Level`, `LEVELS`, `LEVEL_NAMES`, `Verdict`, `starsText`,
   `bestKey`, `cheerSeed`.
 - `constants/jigsaw.ts` (330) — Jigsaw Fun's data and rules: `MODULES` (6 scenes), `GRIDS`, piece
   outlines (`piecePath`, `cutPaths`), `judgeDrop`, `trayOrder`, `checkJigsaw`, `starsFor`.
 - `utils/mat.ts` — `ViewBox`, `MatFit`, `measureMat`, `toMat`, `fromMat`, `centreIn`.
 - `utils/svgUrl.ts` — an SVG body as a CSS `url("data:…")`.
-- `styles/puzzles.css` (863) — Jigsaw Fun's whole stylesheet (`jf-` prefix) plus the shared
+- `styles/puzzles.css` (745) — Jigsaw Fun's whole stylesheet (`jf-` prefix) plus the shared
   celebration classes.
 
 ## 4. Architecture
@@ -93,9 +92,10 @@ defined only in `styles/puzzles.css`, that stylesheet is load-bearing for every 
 
 ```
 home (PuzzleHome) --pick picture--> level (game's Levels) --pick level--> play (game's Round)
-   ^        ^                           |  ^                                  |
-   |        +------- onBack/toHome -----+  +---- (Back pill: onHome) ---------+--> complete
-   +------------------------------- "Another picture" / Back ------------------------+ (PuzzleComplete)
+   ^        ^                           |                                     |      |
+   |        +------- onBack/toHome -----+                                     |      | last piece
+   +---------------------------- Back pill (onHome) --------------------------+      v
+                                                                          complete (GameEnd, no buttons)
 ```
 
 `PuzzleScreen = "home" | "level" | "play" | "complete"`. `PuzzleShell` renders one of them inside
@@ -104,7 +104,8 @@ home (PuzzleHome) --pick picture--> level (game's Levels) --pick level--> play (
 `useGameSession({ screen, step: toBucket(screen), onHistoryPop: handlePop, onEnter: toHome,
 silentScreen: "home" })`. Buckets: `home` → `"menu"`, `level` → `"level"`, `play` and `complete` →
 `"play"`. `handlePop`: `"menu"` (or no module, or a lesson whose module differs) → home; `"level"` →
-level; `"play"` → `play(level)` again.
+level; `"play"` → `play(level)` again. `onEnter: toHome` also leaves the end screen, so a Replay
+opens the game fresh.
 
 ### 4.2 State
 
@@ -155,7 +156,7 @@ be run by hand today (for example from a scratch test that imports it and expect
 
 ```
 PuzzleShell { prefix, store, moduleIds, title, subtitle, tone, world, cards, Levels, Round,
-              finale, starsFor, voice }
+              castOf, starsFor, voice }
 └─ GameStage > .{prefix}-root > AnimatePresence
    ├─ PuzzleHome { prefix, title, subtitle, tone, world, cards (one in a lesson), best,
    │               welcome, onPick, onExitPortal }  → NavPillButton "Back to Games"
@@ -165,18 +166,17 @@ PuzzleShell { prefix, store, moduleIds, title, subtitle, tone, world, cards, Lev
    │         pieces, placed, boxLabel, tone, backAria, board, tray, onHome, onExitPortal }
    │         ├─ board (game SVG, gets board.svgRef)   ├─ tray of TrayPiece
    │         └─ children = board.layers (GlideIn, PieceBurst, RoundCheer, IdleHand, ghost)
-   └─ PuzzleComplete { prefix, world, finale, level, stars, cheerId, afterCheer,
-                       onPlay, onChoose (absent in a lesson), onExitPortal }
-        └─ FinaleRain, frame (finale.art + finale.hero), StarRow, buttons
+   └─ GameEnd { world, cast: castOf(module), stars: starsFor(misses), cheerId, thenId }
+        └─ world, FinaleRain (no title, no buttons)
 ```
 
 ### 4.5 Shared code used
 
-- `GameStage`, `NavPillButton`, `StarRow`, `ChoiceScreen` (in the games' level pickers),
+- `GameStage`, `GameEnd`, `NavPillButton`, `StarRow`, `ChoiceScreen` (in the games' level pickers),
   `TeachingHand` (inside `IdleHand`), `Confetti`, `CelebrationMotif`, `GodRays`, `Picture`.
 - Hooks: `useGameSession`, `useGameLesson`, `useHowToPlay`, `useDragDrop` (`slopPx: 0`, drops only
   when `info.moved`), `useScheduler`, `useIdleHand`, `useStopVoiceOnLeave`, `useSayOnEnter`.
-- Audio: `playClip`, `sayAfter`, `stopVoice`, `clipText`, `cheerFor`; SFX `playPickUpSound`,
+- Audio: `playClip`, `sayAfter`, `stopVoice`, `cheerFor`; SFX `playPickUpSound`,
   `playSnapSound`, `playStarPop`, `playThudSound`, `playCorrectSound`, `playCelebrationSound`,
   `playClickSound`.
 - `shake` (`@shared/utils/shake`) for a missed piece in the box; `unit` (`@shared/utils/hash`);
@@ -203,13 +203,12 @@ Inside `usePuzzleBoard` (`hooks/usePuzzleBoard.tsx:194`):
 5. **Last piece.** `land(..., last)` stamps a star at `STAMP_AT` of the board, then after 300 ms
    plays `playCorrectSound`, the `cheerId` clip and `sayAfter(madeId)`; `RoundCheer` shows (confetti,
    cast rain after 280 ms, stamp); after `SOLVED_MS = 3300` it calls `onSolved` → shell `finish()`.
-6. **Star card.** `PuzzleComplete` mounts; `useFinaleCheer(cheerId, afterCheer)` speaks the cheer
-   after 400 ms, then the celebration sound and `voice.finished(level)`. Stars = `starsFor(misses)`.
-   Buttons: Play again (`play(level)`), Try harder (`harderThan(level)`), Another picture (not in a
-   lesson), Back to Games.
+6. **End.** `GameEnd` mounts; `useFinaleCheer(cheerId, thenId)` speaks the cheer after 400 ms,
+   then the celebration sound and `voice.finished(level)` (`thenId`). Stars = `starsFor(misses)`.
+   There are no buttons: the page hears the game is over and opens the Library's report over it.
 
 `finish` ignores a call unless that very puzzle is still on screen, so a delayed `onSolved` after
-the child pressed Back cannot jump to a star card.
+the child pressed Back cannot jump to the end screen.
 
 ## 6. Lessons
 
@@ -219,7 +218,7 @@ the child pressed Back cannot jump to a star card.
   level picker. The game's `Levels` receives `gated` so it does not gate again.
 - Without a lesson, the game's `Levels` gates on the picked level (`gate(..., level)`), so
   `howToPlay.ts` can give per-level steps (Tangram Town does).
-- The star card has no "Another picture" (`onChoose` undefined).
+- The end is the same in and out of a lesson (`GameEnd`, no buttons).
 - Back from a level picker goes home to that one card.
 
 ## 7. Audio
@@ -227,25 +226,31 @@ the child pressed Back cannot jump to a star card.
 The kit has no clips of its own. It plays what a game passes in:
 
 - `PuzzleVoice`: `welcome` (home, via `useSayOnEnter`), `picked(module)` (on picture pick),
-  `finished(level)` (after the star-card cheer).
+  `finished(level)` (after the end cheer).
 - `usePuzzleBoard`: `cheerId` (use `cheerFor(cheerSeed(...))`), `madeId`, `missId`, `idleId`.
-- `PuzzleComplete` title is `clipText(cheerId)`; its cheer uses `cheerSeed(pictureIndex, level,
-misses + 1)` so it usually differs from the board's.
+- The end has no title. Its cheer uses `cheerSeed(pictureIndex, level, misses + 1)` so it usually
+  differs from the board's.
 - SFX listed in 4.5. No music.
 
 ## 8. Styling and layout
 
-- `styles/puzzles.css` (863 lines), prefix `jf-`. Every class in `PuzzleShell`, `PuzzleHome`,
-  `PuzzleStage`, `PuzzleComplete` and the ghost is built from the game's `prefix`
+- `styles/puzzles.css` (745 lines), prefix `jf-`. Every class in `PuzzleShell`, `PuzzleHome`,
+  `PuzzleStage` and the ghost is built from the game's `prefix`
   (`${prefix}-mat`, `${prefix}-box`, `${prefix}-card` …), so each game styles them in its own CSS
   (`jf-` here, `tt-` in `tangram-town.css`).
 - Global classes not prefixed per game: `jf-world`/`jf-wall`/`jf-window`/`jf-shelf`/`jf-table`
   (`Playroom`), `jf-cheer`, `jf-stamp-at`, `jf-stamp`, `jf-cast`, the `PieceBurst` bits
   (`--jf-dx`, `--jf-dy`, `--jf-spin`, `--jf-scale`, `--jf-delay`, `--jf-dur`, keyframes `jf-bit-fly`,
   `jf-ring`) and `GlideIn` (`jf-glide`). These are used by many other games.
-- Accent colour: `--${prefix}-accent` set inline on the stage, the home cards and the star card.
-- Sizes are in `cqh`/`cqw` of the stage; portrait: `@media (orientation: portrait)` (`puzzles.css:779`):
+- Accent colour: `--${prefix}-accent` set inline on the stage and the home cards.
+- Sizes are in `cqh`/`cqw` of the stage; portrait: `@media (orientation: portrait)` (`puzzles.css:687`):
   board on top, box below, picker 2 × 3.
+- **The level cards are not enlarged.** `.jf-pick .pl-cs-row` sets `zoom: 1`: the shared menu
+  zoom (`--pl-pick-big`, `utilities.css`) is for small cards on a big screen, and this row
+  already fills its screen (enlarged, "Hard" wrapped at 1024 × 768 and the rows ran off both
+  sides at 768 × 1024). The same rule is in `tangram-town.css` for `.tt-pick`.
+- **A lesson's single picture card** (`.jf-cards:has(> :only-child)`) is drawn big and centred,
+  not as one small card of a grid.
 - Animations are CSS transform/opacity only (`jf-glide`, `jf-bit-fly`, `jf-sweep`) so they run on the
   compositor; `Playroom` is static and memoised.
 
@@ -262,16 +267,18 @@ misses + 1)` so it usually differs from the board's.
 4. `Round` component taking `PuzzleRoundProps<M>`: call `usePuzzleBoard({...})`, render
    `PuzzleStage` with the board SVG (`svgRef={board.svgRef}`), a tray of `TrayPiece`, and
    `{board.layers}` as children.
-5. Root: `PuzzleShell` with `prefix`, `cards`, `finale(module, level)`, `voice`.
+5. Root: `PuzzleShell` with `prefix`, `cards`, `castOf(module)`, `starsFor`, `voice`. The end is
+   the shell's `GameEnd`; add no end card of your own.
 6. CSS: copy the `tt-` rules for your prefix (`-root`, `-layer`, `-screen`, `-plate`, `-dots`, `-mat`,
-   `-box`, `-tpiece`, `-ghost`, `-home-col`, `-cards`, `-card`, `-done-*`, `-frame*`) and import it in
+   `-box`, `-tpiece`, `-ghost`, `-home-col`, `-cards`, `-card`) and import it in
    `playlab.css`.
 7. Wire the card: `games.ts`, `GamePlayer.tsx`, `GameSceneIcons.tsx` (inline-styled icon),
    `howToPlay.ts` (`GATED_GAMES`, and `LESSON_HOME_GAMES` if split), optional lesson split in
    `gameLessons.ts` keyed by module id.
 
-**Using parts only:** `RoundCheer` + `PieceBurst` for a round win, `FinaleRain` + `useFinaleCheer`
-behind a star card, `Playroom` as a world. Make sure `puzzles.css` stays imported.
+**Using parts only:** `RoundCheer` + `PieceBurst` for a round win, `GameEnd` for the end of a game
+(it uses `FinaleRain` + `useFinaleCheer`), `Playroom` as a world. Make sure `puzzles.css` stays
+imported.
 
 Keep in sync: a game's `ModuleId`s ↔ its lesson split keys ↔ `bestKey` in old saves (renaming a
 picture id drops its saved stars, the merge only keeps known keys).
@@ -284,12 +291,12 @@ picture id drops its saved stars, the merge only keeps known keys).
   the frame the celebration starts on.
 - `cheerFor` with a string seed uses only its first letter; always pass `cheerSeed(...)`.
 - `finish` must stay guarded by screen + module + level, or a late `onSolved` pulls a child who left
-  onto a star card.
+  onto the end screen.
 - `svgUrl` only works for self-contained SVG; an `<image>` inside a CSS data URL does not load.
 - `pictureSrc` (`jigsaw.ts:104`) hardcodes the Twemoji path, while `Picture` elsewhere prefers the
   Fluent 3D image (see section 11).
 - Deleting or renaming anything `jf-` in `puzzles.css` breaks the celebrations of every NgShell game,
-  brick card, Sort Two Ways, On & Off and Feed the Fish.
+  Sort Two Ways, On & Off and Feed the Fish, and the `Playroom` behind the brick cards.
 
 ## 11. Code health (audit, Dec 4 2026)
 
@@ -344,7 +351,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   shared kit, while Tangram Town keeps its data in its own folder. Medium (the kit carries one game's
   content; Sort Two Ways even imports `starsFor` from it). Move it to
   `src/playlab/games/jigsaw-fun/constants/jigsaw.ts`, keep a re-export for `sort-two-ways`.
-- `src/playlab/shared/kits/puzzles/styles/puzzles.css` (863 lines) — Jigsaw Fun's entire layout
+- `src/playlab/shared/kits/puzzles/styles/puzzles.css` (745 lines) — Jigsaw Fun's entire layout
   mixed with portal-wide celebration classes. Medium. Split into `celebrations.css` (kit, shared) and
   `jigsaw-fun.css` (game).
 

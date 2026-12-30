@@ -14,7 +14,7 @@ import type { CountLevel, Level, SequenceLevel } from "@games/number-safari/cons
 import { SCATTER_MAX, numbersFor } from "@games/number-safari/constants/levels";
 import { NumberBubble } from "@games/number-safari/components/NumberBubble";
 import { Spark, Thing } from "@games/number-safari/components/SceneArt";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import { Burst } from "@shared/components/game/Burst";
 import { Confetti } from "@shared/components/game/Confetti";
 import { Ripple } from "@shared/components/game/Ripple";
@@ -71,6 +71,8 @@ interface Flight {
   fy: number;
   tx: number;
   ty: number;
+  /** How much bigger it is where it starts than the gap it lands in. */
+  grow: number;
 }
 
 /**
@@ -185,8 +187,14 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
         shakeHead(value);
         return;
       }
-      const to = centreOf(targetRefs.current.get("gap"));
-      setFlight({ value, fx: from.x, fy: from.y, tx: to.x, ty: to.y });
+      const gap = targetRefs.current.get("gap");
+      const to = centreOf(gap);
+      // on a phone a number to choose from is bigger than the gap: it starts
+      // the flight at its own size and shrinks into place on the way
+      const own = bubbleRefs.current.get(value)?.getBoundingClientRect().width;
+      const fit = gap?.getBoundingClientRect().width;
+      const grow = own && fit ? Math.max(1.05, own / fit) : 1.05;
+      setFlight({ value, fx: from.x, fy: from.y, tx: to.x, ty: to.y, grow });
       schedule(() => land(value), FLIGHT_MS);
     },
     [hasGap, flight, placed, level, shakeHead, centreOf, schedule, land]
@@ -279,7 +287,7 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
   ));
 
   return (
-    <div ref={rootRef} className="ns-level">
+    <div ref={rootRef} className={`ns-level ${level.choices.length <= 3 ? "ns-level--few" : ""}`}>
       <div className="ns-progress" role="status" aria-label={`Level ${index + 1} of ${total}`}>
         <ProgressBar
           value={(index + (done ? 1 : 0)) / total}
@@ -296,7 +304,7 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
 
       {level.teacher && (
         <div className="ns-teacher-slot">
-          <Teacher cheer={done} say={done ? clipText(cheerFor(level.id)) : undefined} />
+          <Mushi cheer={done} say={done ? clipText(cheerFor(level.id)) : undefined} />
         </div>
       )}
 
@@ -306,7 +314,7 @@ export function LevelScreen({ level, index, total, onMiss, onComplete }: LevelSc
         <motion.div
           className="ns-flight pl-at pointer-events-none absolute z-40"
           style={cssVars({ "--pl-x": `${flight.tx}px`, "--pl-y": `${flight.ty}px` })}
-          initial={{ x: flight.fx - flight.tx, y: flight.fy - flight.ty, scale: 1.05 }}
+          initial={{ x: flight.fx - flight.tx, y: flight.fy - flight.ty, scale: flight.grow }}
           animate={{ x: 0, y: 0, scale: 1 }}
           transition={{ duration: FLIGHT_MS / 1000, ease: [0.3, 0.7, 0.2, 1] }}
           aria-hidden="true"
@@ -417,7 +425,7 @@ function SequenceScene({
   return (
     <>
       <div className={`ns-line ns-line--${level.length}`}>
-        {numbers.map((n, i) => (
+        {numbers.map((n) => (
           <div className="ns-station" key={n}>
             {n === level.missing ? (
               <Gap placed={placed} targetRefs={targetRefs} tone={level.tone} />
@@ -432,7 +440,7 @@ function SequenceScene({
               </span>
             )}
             <span className="ns-station-thing">
-              <Thing theme={level.theme} index={i} />
+              <Thing theme={level.theme} />
             </span>
           </div>
         ))}
@@ -455,14 +463,14 @@ function CountScene({ level, bubbles }: { level: CountLevel; bubbles: ReactNode[
       key={k}
       className={`ns-count-thing ${scattered ? `ns-cluster-${k + 1}-of-${level.count}` : ""}`}
     >
-      <Thing theme={level.theme} index={k} />
+      <Thing theme={level.theme} />
     </span>
   ));
 
   const decoys = level.decoy
     ? Array.from({ length: level.decoy.count }, (_, k) => (
         <span key={`d${k}`} className={`ns-count-thing ns-decoy-${k + 1}`}>
-          <Thing theme={level.decoy!.theme} index={k} />
+          <Thing theme={level.decoy!.theme} />
         </span>
       ))
     : null;

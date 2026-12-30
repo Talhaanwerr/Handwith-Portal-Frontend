@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useShadowMatchStore } from "@games/shadow-match/store/shadowMatchStore";
@@ -28,6 +29,7 @@ export function ShadowMatchGame() {
     <div className="shm-game tot-wood">
       <NgShell
         title="Shadow Match Mystery"
+        guide={Mushi}
         voice={VOICE}
         store={store}
         modules={MODULES}

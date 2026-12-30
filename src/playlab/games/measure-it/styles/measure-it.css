@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────
    MEASURE IT! — Tall & Short, Heavy & Light, Measure with Blocks, Measuring
-   Tools (Ayaan). Everything is the compare kit's (`cmp-`, see
-   shared/kits/compare); this sheet gives each lesson its colour and sizes.
+   Tools. Everything is the compare kit's (`cmp-`, see shared/kits/compare);
+   this sheet gives each lesson its colour and sizes.
    ───────────────────────────────────────────────────────────────────────── */
 .msr-play--tall {
   --cmp-accent: #e8742a;
@@ -12,6 +12,9 @@
 .msr-play--heavy {
   --cmp-accent: #8a63d2;
   --cmp-edge: #5e3ba6;
+  /* the balance is thin lines and pale things: on the see-through board it
+     mixed with the kitchen behind, so this lesson's board is solid white */
+  --tw-board-bg: #ffffff;
 }
 .msr-play--blocks {
   --cmp-accent: #2fa3a0;
@@ -21,6 +24,12 @@
 .msr-play--tools {
   --cmp-accent: #e8554e;
   --cmp-edge: #b43a34;
+}
+/* a phone held upright: the board ends above the friend's head */
+@container ng (orientation: portrait) and (max-width: 480px) {
+  .msr-play--tools .cmp-choices--n4 {
+    --cmp-card: min(38cqw, 19cqh);
+  }
 }
 
 /* home cards */
@@ -50,8 +59,9 @@
   .msr-play--tall {
     --cmp-u: min(14cqw, 8cqh);
   }
+  /* as wide as the board's inside, so nothing hangs over its white edge */
   .msr-play--heavy {
-    --cmp-scale-w: 94cqw;
+    --cmp-scale-w: 86cqw;
   }
   .msr-play--blocks {
     --cmp-u: min(14cqw, 7cqh);

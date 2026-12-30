@@ -11,7 +11,7 @@ import { NgStage } from "@shared/kits/ng/components/NgStage";
 import { centreIn, sayNumber, useRoundCelebration } from "@shared/kits/ng/components/NgKit";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { PartyWorld } from "@games/birthday-party/components/BdcWorld";
-import { CakeArt, Candle, CandleStick } from "@games/birthday-party/components/PartyArt";
+import { AgeBadge, CakeArt, Candle, CandleStick } from "@games/birthday-party/components/PartyArt";
 import { GuideProvider } from "@shared/kits/ng/components/NgGuide";
 import { CandleGuestContext, CandleGuide } from "@games/birthday-party/components/PartyGuide";
 import { useFillDrag, type Seats } from "@shared/hooks/useFillDrag";
@@ -37,14 +37,15 @@ const candle = (p: number) => <CandleStick paint={p} />;
 /**
  * CANDLES ON THE CAKE — one round (NUMERAL → QUANTITY, then counting down).
  *
- * The birthday friend wears a badge with their age — "I am 3!" Drag candles
+ * The birthday friend says their age — "I am 3!" — and a big badge shows the
+ * number: on top of the board upright, beside the cake lying down. Drag candles
  * from the tray onto the big cake (each one is counted as it goes on); tap a
  * candle on the cake to take it off again. "Done!" wakes after the first
  * candle. The right number: the candles light one by one, the friend says
  * "Blow them out!", and each tapped flame goes out in a puff while the
  * candles still burning are counted down. The wrong number is never crossed
  * out — it is a set being built: the candles on the cake are counted aloud,
- * the friend shows their badge again, and the child fixes it.
+ * the badge bounces again, and the child fixes it.
  */
 export function CandlesRound({ round, title, onDone, onMiss, onHome, onExitPortal }: RoundProps) {
   const r = CANDLE_ROUNDS[round];
@@ -248,13 +249,12 @@ export function CandlesRound({ round, title, onDone, onMiss, onHome, onExitPorta
   const prompt =
     phase === "check" ? COUNT_AGAIN : phase === "light" || phase === "blow" ? BLOW : ASK;
   const ageLine = clipText(I_AM);
-  // the birthday friend is the guide: big in the teacher's corner, their
-  // badge on, "I am 3!" in their bubble first and then what to do
-  const guest = useMemo(() => ({ who: r.friend, age: r.age, badgeRef }), [r.friend, r.age]);
+  // the birthday friend is the guide, in the teacher's corner: "I am 3!"
+  // first, and then what to do
   const bubble = talking && ageLine ? `${ageLine} ${r.age}!` : clipText(prompt);
 
   return (
-    <CandleGuestContext.Provider value={guest}>
+    <CandleGuestContext.Provider value={r.friend}>
       <GuideProvider guide={CandleGuide}>
         <NgStage
           stageRef={stageRef}
@@ -275,7 +275,11 @@ export function CandlesRound({ round, title, onDone, onMiss, onHome, onExitPorta
           }
         >
           <div className="bdc-candles-board">
-            <div className="bdc-friend">
+            <div className="bdc-rail">
+              {/* the number of candles to put on, big */}
+              <span ref={badgeRef} className="bdc-age">
+                <AgeBadge age={r.age} />
+              </span>
               {/* Done stands there all round, faded and asleep except while
                   there are candles to check — so the board is centred with
                   it and never jumps when it wakes */}

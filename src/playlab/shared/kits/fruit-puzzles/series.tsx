@@ -3,6 +3,7 @@
 import { FruitPuzzlesIcon } from "@shared/kits/fruit-puzzles/components/FruitPuzzlesIcon";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -28,6 +29,7 @@ function makeFruit<M extends "easy" | "tricky">(
       <div className="apa-game frp-game tot-wood">
         <NgShell
           title={title}
+          guide={Mushi}
           guided
           single
           roundCount={GAME_ROUNDS}

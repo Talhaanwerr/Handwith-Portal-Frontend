@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────────────────────────────────
    COMPARE KIT — what Look & Compare, Measure It! and Sort & Spot share:
-   the clay kid in the guide's corner, the tap-the-right-one page in its four
-   layouts, the watch page's words, the drawn things that are measured (long
-   things, towers, cubes, the balance scale) and the home-card minis. Every
+   the tap-the-right-one page in its four layouts, the watch page's words,
+   the drawn things that are measured (long things, towers, cubes, the
+   balance scale) and the home-card minis. Every
    class is `cmp-`; the frame, white card, wiggle and pulse are Our World's
    (`owd-`). Sizes are the stage's (`ng` container: 1cqh = 1% of its height).
    ───────────────────────────────────────────────────────────────────────── */
@@ -10,37 +10,6 @@
   position: relative;
   width: 100%;
   height: 100%;
-}
-
-/* ─── The kid in the guide's corner ────────────────────────────────────── */
-/* The cut-out is tall and narrow (about 1 : 2), so the corner is too. */
-.cmp-game .ng-root--guided .ng-teacher-slot {
-  left: 1cqw;
-  bottom: 2.5cqh;
-  width: min(21cqh, 10cqw);
-  height: min(42cqh, 20cqw);
-}
-.cmp-game .ng-teacher-slot .cmp-kid-img {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom;
-  user-select: none;
-  pointer-events: none;
-}
-.cmp-game .ng-teacher-slot .cmp-kid-shadow {
-  left: 12%;
-  width: 76%;
-}
-@container ng (orientation: portrait) {
-  .cmp-game .ng-root--guided .ng-teacher-slot {
-    left: 2cqw;
-    bottom: 2cqh;
-    width: min(11cqh, 20cqw);
-    height: min(22cqh, 40cqw);
-  }
 }
 
 /* ─── A page ───────────────────────────────────────────────────────────── */
@@ -51,6 +20,8 @@
   --cmp-target: min(26cqh, 18cqw);
   --cmp-u: min(13cqh, 11cqw);
   --cmp-glow: #ffd84a;
+  /* the watch page's words */
+  --cmp-word: clamp(18px, min(7cqh, 4.4cqw), 48px);
 }
 .cmp-play .owd-board {
   gap: 4cqh;
@@ -80,8 +51,10 @@
 .cmp-choices--n3 {
   --cmp-card: min(32cqh, 21cqw);
 }
+/* four in a row leave room for the friend and a pointing arm */
 .cmp-choices--n4 {
-  --cmp-card: min(28cqh, 17cqw);
+  --cmp-card: min(28cqh, 15.4cqw);
+  gap: 2.4cqw;
 }
 .cmp-choices--grid {
   display: grid;
@@ -261,7 +234,7 @@
 
 /* the word that comes up on the watch page */
 .cmp-word {
-  font-size: clamp(18px, min(7cqh, 4.4cqw), 48px);
+  font-size: var(--cmp-word);
   line-height: 1;
   color: #ffffff;
   padding: 0.8cqh 2.4cqh;
@@ -300,8 +273,43 @@
 .cmp-play--watch .cmp-slot--floor > .cmp-word {
   bottom: calc(100% + 1.4cqh);
 }
-.cmp-play--watch .cmp-slot > .cmp-word.is-on {
+/* (not on the balance: there a word is in the flow, over its thing) */
+.cmp-play--watch .cmp-slot:not(.cmp-slot--scale) > .cmp-word.is-on {
   transform: translateX(-50%) scale(1);
+}
+
+/* ─── A watch page the child names (`tap`) ─────────────────────────────── */
+/* The thing that waits for its tap wears the found card's gold ring, and the
+   ring breathes: only its opacity moves, the card stays still. */
+.cmp-thing.is-next::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20%;
+  box-shadow:
+    0 0 0 1.1cqh var(--cmp-glow),
+    0 0 4cqh 1.4cqh rgb(255 216 74 / 0.8);
+  pointer-events: none;
+  animation: cmp-next 1s ease-in-out infinite alternate;
+}
+@keyframes cmp-next {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Every word stays up under its card, so the rows keep room for it (in two
+   rows the lower cards would cover it) and so does the board's lower edge.
+   A word is about a sixth of its card at most: in one row of four, "Clock"
+   and "Thermometer" ran into each other at the page's own size, and the
+   last word hung over the board's edge. */
+.cmp-choices.cmp-choices--tap {
+  --cmp-word: min(clamp(18px, min(7cqh, 4.4cqw), 48px), max(16px, calc(var(--cmp-card) * 0.17)));
+  --cmp-word-room: calc(var(--cmp-word) + 4.6cqh);
+  row-gap: calc(var(--cmp-word-room) + 1.4cqh);
+  padding-bottom: var(--cmp-word-room);
 }
 .cmp-cast .cmp-pic,
 .cmp-cast svg {
@@ -498,8 +506,10 @@
 
 /* ─── Upright ──────────────────────────────────────────────────────────── */
 @container ng (orientation: portrait) {
+  /* the cards are as wide as two side by side allow, above the strip the
+     friend stands in (`--mushi-floor`, sum-parts.css) */
   .cmp-play {
-    --cmp-card: min(40cqw, 22cqh);
+    --cmp-card: min(40cqw, 30cqh);
     --cmp-target: min(30cqw, 16cqh);
     --cmp-u: min(14cqw, 8cqh);
   }
@@ -508,10 +518,22 @@
   }
   .cmp-choices--n3,
   .cmp-choices--n4 {
-    --cmp-card: min(34cqw, 18cqh);
+    --cmp-card: min(40cqw, 21cqh);
     display: grid;
     grid-template-columns: repeat(2, var(--cmp-card));
     gap: 2.4cqh 4cqw;
+  }
+  /* under a target card, two rows have less of the height (`:where` keeps
+     this as light as the rule above: this sheet loads after the games', and
+     a lesson's own size, like the three numbers of Measure with Blocks, must
+     still win) */
+  .cmp-play:has(.cmp-target ~ .cmp-choices--n3),
+  .cmp-play:has(.cmp-target ~ .cmp-choices--n4) {
+    --cmp-target: min(30cqw, 14cqh);
+  }
+  :where(.cmp-target) ~ .cmp-choices--n3,
+  :where(.cmp-target) ~ .cmp-choices--n4 {
+    --cmp-card: min(36cqw, 17cqh);
   }
   .cmp-choices--floor.cmp-choices--n3,
   .cmp-choices--floor.cmp-choices--n4,

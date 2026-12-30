@@ -20,8 +20,9 @@ interface PaintState {
   setScreen: (s: PaintScreen) => void;
   /** Move to the next object; false when the last one has been painted. */
   advance: () => boolean;
-  /** Back to the first object, for "Paint again". */
-  restart: () => void;
+  /** The last object is painted: the end. The easel goes back to the first
+   *  object, so the next play (the report's Replay) starts at the apple. */
+  finish: () => void;
 }
 
 export const usePaintStore = create<PaintState>()((set, get) => ({
@@ -34,5 +35,5 @@ export const usePaintStore = create<PaintState>()((set, get) => ({
     set({ index: next });
     return true;
   },
-  restart: () => set({ index: 0, screen: "level" }),
+  finish: () => set({ index: 0, screen: "finale" }),
 }));

@@ -3,6 +3,7 @@
 import { artSrc } from "@shared/art/painted";
 import { useCallback, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { playStarPop } from "@shared/audio/sfx";
+import { MiniFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -146,6 +147,7 @@ export function makeLessonGame<Id extends string>({
       <div className={`apa-game owd-game tot-wood ${cls}`}>
         <NgShell
           title={title}
+          guide={MiniFriend}
           guided
           single
           roundCount={roundCount}

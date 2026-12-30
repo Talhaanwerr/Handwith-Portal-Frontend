@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * A small ring that fills with how much of a lesson was done (the backend's
- * completionPct: 2 minutes of play counts as 100%). Shows "—" when unknown.
+ * completionPct: a lesson played to its end is 100%, one left early counts by
+ * its time, 2 minutes being all of it). Shows "—" when unknown.
  * Violet while it fills; a finished lesson also gets a neon centre.
  */
 export function DoneRing({

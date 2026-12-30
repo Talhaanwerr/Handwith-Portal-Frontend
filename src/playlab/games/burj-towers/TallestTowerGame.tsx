@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -38,6 +39,7 @@ export function TallestTowerGame() {
     <div className="apa-game tot-wood">
       <NgShell
         title="Tallest Tower"
+        guide={Mushi}
         guided
         voice={VOICE}
         store={store}

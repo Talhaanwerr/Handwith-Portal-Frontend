@@ -2,6 +2,7 @@
 
 import { artSrc } from "@shared/art/painted";
 import type { ComponentType } from "react";
+import { MiniFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -54,6 +55,7 @@ export function makeOurWorld(id: ModuleId): ComponentType {
         <PaintedArt value>
           <NgShell
             title={LESSONS[id].title}
+            guide={MiniFriend}
             guided
             single
             roundCount={ROUNDS}

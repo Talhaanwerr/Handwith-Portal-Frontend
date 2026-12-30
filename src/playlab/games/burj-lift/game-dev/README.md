@@ -265,7 +265,8 @@ SFX (`@shared/audio/sfx`): `playPickUpSound`, `playSnapSound` (boarding), `playC
   car: seat 1, doors 2, glass 3, drop ring 4.
 - Container queries: `@container ng (orientation: portrait)` — width-based floor size (`--bjl-uw`),
   the station stacks over the child (`column-reverse`), the riding bubble moves above the car, the post
-  hides; `@container ng (max-width: 480px)` — `--bjl-top: 120px` (guide bar drops under the pills).
+  hides, and `--bjl-top: 120px` (on every upright screen the guide bar sits under the pills; it
+  used to drop only on a phone).
 - Animations: `bjl-pulse` (drop ring, hint ring), `bjl-bob` (balloon), `bjl-walk` (walking child).
   The drag ghost has a `filter: drop-shadow` (line 538) — see section 11.
 

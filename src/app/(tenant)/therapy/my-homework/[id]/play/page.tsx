@@ -85,12 +85,14 @@ export default function HomeworkPlayPage() {
     [content]
   );
 
-  async function finishPlay() {
+  /** Ends the homework: the parent's Finish, or the game's own last round (`toTheEnd`). */
+  async function finishPlay(toTheEnd = false) {
     if (!sessionId || isFinishing) return;
     setIsFinishing(true);
     const start = startedAt.current ?? Date.now();
     const durationSecs = Math.max(1, Math.round((Date.now() - start) / 1000));
-    const completionPct = Math.min(100, Math.round((durationSecs / 120) * 100));
+    // played to its end is all done; finished early counts by the time spent
+    const completionPct = toTheEnd ? 100 : Math.min(100, Math.round((durationSecs / 120) * 100));
 
     try {
       await therapyApi.completeHomeworkSession(sessionId, {
@@ -103,6 +105,8 @@ export default function HomeworkPlayPage() {
       // Still show local summary
     }
 
+    // the summary takes the game's place: let its cheer be heard first
+    if (toTheEnd) await new Promise((resolve) => setTimeout(resolve, 2500));
     setSummary({ durationSecs, completionPct });
     setIsFinishing(false);
   }
@@ -170,7 +174,7 @@ export default function HomeworkPlayPage() {
           <Button variant="outline" asChild>
             <Link href={ROUTES.THERAPY_MY_HOMEWORK}>Cancel</Link>
           </Button>
-          <Button onClick={finishPlay} disabled={isFinishing}>
+          <Button onClick={() => void finishPlay()} disabled={isFinishing}>
             {isFinishing && <Loader2 className="h-4 w-4 animate-spin" />}
             Finish
           </Button>
@@ -179,7 +183,11 @@ export default function HomeworkPlayPage() {
 
       {playable.kind === "playlab" ? (
         <div className="relative h-[70vh] overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <GamePlayer gameId={playable.gameId} exitTo="/therapy/my-homework" />
+          <GamePlayer
+            gameId={playable.gameId}
+            onFinish={() => void finishPlay(true)}
+            exitTo="/therapy/my-homework"
+          />
         </div>
       ) : (
         <iframe

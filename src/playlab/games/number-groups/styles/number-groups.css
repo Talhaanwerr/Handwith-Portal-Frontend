@@ -3,8 +3,9 @@
  *
  * One unit, `--wu` (from `.wu-scene`): 1% of a 16:9 frame that fits the
  * screen. Every screen lays itself out on `.cm-frame`, centred, positions in
- * wu from the frame's centre line (`--cm-px`) and its top. Only the meadow
- * and the corner buttons go past the frame.
+ * wu from the frame's centre line (`--cm-px`) and its top. Only the meadow,
+ * the corner pills (the shared ones, in the painted look's blue rim: the root
+ * is also `.tot-wood`) and the stars-and-ask block go past the frame.
  */
 
 .wu-scene.cm-root {
@@ -55,6 +56,7 @@
   top: calc(var(--wu) * 15);
   width: calc(var(--wu) * 18);
   height: auto;
+  transition: opacity 0.35s ease-out;
 }
 .cm-table-wrap {
   position: absolute;
@@ -76,46 +78,68 @@
   filter: drop-shadow(0 calc(var(--wu) * 1.2) calc(var(--wu) * 1.2) rgb(40 60 20 / 0.35));
 }
 
-/* ─── The top of a screen ────────────────────────────────────────────────── */
-
-.cm-nav {
-  position: absolute;
-  z-index: 5;
-  top: calc(var(--wu) * 3.5);
-}
-.cm-nav--l {
-  left: calc(var(--wu) * 3.5);
-}
-.cm-nav--r {
-  right: calc(var(--wu) * 3.5);
-}
-.cm-trail {
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  top: calc((100% - var(--wu) * 100) / 2 + var(--wu) * 2.5);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
+/* ─── The stars and the ask ──────────────────────────────────────────────── */
+/* One block: the Wood UI kit's star bar over its prompt card, both drawn at a
+   unit of their own (`--cm-pu`, handed to them as their `--wu`), so they are
+   as big as the band above the cards lets them be. The band runs from the
+   corner pills (`--cm-band-top`: between them on a wide screen, under them on
+   an upright one) down to `--cm-pb` wu of the frame, just above the cards or
+   the fruit. `--cm-ph` is the block's height in its own units at its tallest:
+   26 for the bar, a one-line ask and its hint. The block sits in the middle
+   of the band by that height and hangs from its TOP — a cheer is shorter than
+   the ask, and the stars must not move when it comes.
+   The unit is the smallest of three: `--cm-pmax` times the frame's (a wide
+   screen: the kit's size or a little more), what the band's height allows,
+   and what the width does (the screen less `--cm-side`, the corner pills',
+   over `--cm-pw`, the ask's width in units). */
 .cm-prompt {
+  --cm-pb: 29;
+  --cm-ph: 26;
+  --cm-pmax: 1.35;
+  --cm-pw: 56;
+  --cm-side: 330px;
+  --cm-band-top: 8px;
+  --cm-frame-top: calc((100cqh - var(--wu) * 100) / 2);
+  --cm-band: calc(var(--cm-frame-top) + var(--wu) * var(--cm-pb) - var(--cm-band-top));
+  --cm-pu: min(
+    var(--wu) * var(--cm-pmax),
+    var(--cm-band) / var(--cm-ph),
+    (100cqw - var(--cm-side)) / var(--cm-pw)
+  );
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--wu) * 15);
+  left: 50%;
+  top: calc(
+    var(--cm-band-top) - var(--cm-frame-top) + (var(--cm-band) - var(--cm-pu) * var(--cm-ph)) / 2
+  );
+  translate: -50% 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--cm-pu) * 1.4);
+  width: max-content;
+  max-width: calc(100cqw - 16px);
   pointer-events: none !important;
 }
-.cm-prompt .wu-prompt {
-  min-width: calc(var(--wu) * 62);
+.cm-prompt > * {
+  --wu: var(--cm-pu);
 }
-.cm-prompt .wu-prompt-face img {
-  pointer-events: none;
+.cm-prompt .wu-prompt {
+  justify-content: center;
+  max-width: 100%;
+  text-align: center;
+}
+.cm-prompt .wu-prompt-title {
+  text-wrap: balance;
 }
 .cm-prompt.is-cheer .wu-prompt-title {
   color: #e8344e;
+}
+/* the fruit starts lower than the cards do; "Find the plate with three!" is
+   half as long again as the cards' ask, and past the kit's size it would
+   reach the sun */
+.cm-play--plates .cm-prompt {
+  --cm-pb: 34;
+  --cm-pmax: 1;
 }
 .cm-sr {
   position: absolute;
@@ -288,13 +312,26 @@
   border-color: transparent;
   background: none;
 }
+/* The numbers to choose from are drawn bigger than a tile in its slot:
+   `--cm-tu` times, the tray's spacing with them (its tiles are the kit's, at
+   a unit of their own, `--cm-tw`). A tile shrinks into its slot as it lands
+   (the drag does that), so past 1.85 the landing would show. */
+.cm-tray-tile,
+.cm-carried {
+  --cm-tu: 1.5;
+  --cm-tw: calc(var(--wu) * var(--cm-tu));
+}
+.cm-tray-tile > .wu-tile,
+.cm-carried > .wu-tile {
+  --wu: var(--cm-tw);
+}
 .cm-tray-tile {
   position: absolute;
-  left: calc(50% + var(--wu) * var(--cm-px));
-  top: calc(var(--wu) * 76);
-  width: calc(var(--wu) * 13);
-  height: calc(var(--wu) * 13);
-  margin-left: calc(var(--wu) * -6.5);
+  left: calc(50% + var(--cm-tw) * var(--cm-px));
+  top: calc(var(--wu) * 74);
+  width: calc(var(--cm-tw) * 13);
+  height: calc(var(--cm-tw) * 13);
+  margin-left: calc(var(--cm-tw) * -6.5);
   padding: 0;
   border: 0;
   background: none;
@@ -306,11 +343,11 @@
 .cm-tray-tile:focus-visible {
   outline: calc(var(--wu) * 0.5) solid #4ba3ff;
   outline-offset: calc(var(--wu) * 0.5);
-  border-radius: calc(var(--wu) * 3.6);
+  border-radius: calc(var(--cm-tw) * 3.6);
 }
 .ng-carried.cm-carried {
-  left: calc(var(--wu) * -6.5);
-  top: calc(var(--wu) * -6.5);
+  left: calc(var(--cm-tw) * -6.5);
+  top: calc(var(--cm-tw) * -6.5);
 }
 .cm-carried.ng-carried--lifted {
   filter: drop-shadow(0 calc(var(--wu) * 1.4) calc(var(--wu) * 1.2) rgb(60 30 10 / 0.35));
@@ -414,11 +451,16 @@
   display: flex;
   justify-content: center;
 }
-.cm-play-at .wu-btn {
-  height: calc(var(--wu) * 12);
+/* the shared Play, sized by the frame like everything else on this screen */
+.cm-play-at .ng-solo-btn {
+  min-height: calc(var(--wu) * 12);
+  margin-top: 0;
+  font-size: calc(var(--wu) * 6);
 }
-.cm-play-at .wu-btn-label {
-  font-size: calc(var(--wu) * 5);
+/* the title screen's card: the game's name and its hint, no stars */
+.cm-home .cm-prompt {
+  --cm-pu: calc(var(--wu) * 1.2);
+  top: calc(var(--wu) * 12.5);
 }
 .cm-home--solo .cm-pick-at {
   top: calc(var(--wu) * 32);
@@ -435,87 +477,6 @@
   .cm-root .cm-home--solo .cm-play-at > * {
     zoom: 1.25;
   }
-}
-
-/* ─── The finish ─────────────────────────────────────────────────────────── */
-
-.cm-burst {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--wu) * 64);
-  width: calc(var(--wu) * 110);
-  height: calc(var(--wu) * 110);
-  margin: calc(var(--wu) * -55) 0 0 calc(var(--wu) * -55);
-  border-radius: 50%;
-  background: repeating-conic-gradient(rgb(255 244 180 / 0.6) 0deg 9deg, transparent 9deg 20deg);
-  mask: radial-gradient(closest-side, #000 25%, transparent 100%);
-  animation: cm-turn 30s linear infinite;
-  pointer-events: none !important;
-}
-.cm-gift {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--wu) * 46);
-  width: calc(var(--wu) * 29);
-  margin-left: calc(var(--wu) * -14.5);
-  pointer-events: none !important;
-}
-.cm-gift .cm-pic {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 calc(var(--wu) * 1.2) calc(var(--wu) * 1.4) rgb(60 30 10 / 0.3));
-}
-.cm-prize-stars {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--wu) * 31);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: calc(var(--wu) * 3);
-  pointer-events: none !important;
-}
-.cm-prize-star {
-  display: block;
-  width: calc(var(--wu) * 12);
-  height: calc(var(--wu) * 11.3);
-}
-.cm-prize-star[data-i="1"] {
-  margin-top: calc(var(--wu) * -3);
-}
-.cm-prize-star .wu-star {
-  width: 100%;
-  height: 100%;
-}
-.cm-done-buttons {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--wu) * 85);
-  display: flex;
-  justify-content: center;
-  gap: calc(var(--wu) * 3);
-  pointer-events: none !important;
-}
-.cm-done-buttons > * {
-  pointer-events: auto;
-}
-.cm-confetti {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.cm-confetto {
-  position: absolute;
-  top: -4%;
-  left: var(--cm-x);
-  width: calc(var(--wu) * 1.2);
-  height: calc(var(--wu) * 2.4);
-  border-radius: calc(var(--wu) * 0.3);
-  background: var(--cm-c);
-  animation: cm-fall var(--cm-t) linear var(--cm-d) infinite;
 }
 
 @keyframes cm-pop {
@@ -539,22 +500,7 @@
     transform: scale(1);
   }
 }
-@keyframes cm-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes cm-fall {
-  from {
-    transform: translateY(0) rotate(var(--cm-r));
-  }
-  to {
-    transform: translateY(110cqh) rotate(calc(var(--cm-r) + 540deg));
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .cm-burst,
-  .cm-confetto,
   .cm-spot.is-counted .cm-pic {
     animation: none;
   }
@@ -562,17 +508,42 @@
 
 /* ─── Upright screens ────────────────────────────────────────────────────── */
 /* The 16:9 frame fits by width here, and at the kit's 0.5625cqw the whole game
-   shrank to a strip with 21px-tall buttons. Nothing on any screen reaches past
-   ±66wu (the outer plates, the table), so the unit can grow to 0.75cqw and the
-   game still fits edge to edge. The corner buttons and Play also get a floor
-   (about 44px tall) — the size of the unit, not the screen, set them. */
+   shrank to a strip. Nothing on any screen reaches past ±66wu (the outer
+   plates, the table), so the unit can grow to 0.75cqw and the game still fits
+   edge to edge. The frame is then a band across the middle of the screen, and
+   the sky above it is the stars-and-ask block's: up to three times the kit's
+   size, as far as the band's height and the screen's width (the ask's hint is
+   about 49 of its units wide) let it go. */
 @media (orientation: portrait) {
   .wu-scene.cm-root {
     --wu: min(1cqh, 0.75cqw);
   }
-  .cm-root .cm-nav,
+  .cm-prompt {
+    --cm-pmax: 3;
+    --cm-pw: 49;
+    --cm-side: 16px;
+    --cm-band-top: 68px;
+  }
+  /* "Find the plate with three!" takes two lines on a phone */
+  .cm-play--plates .cm-prompt {
+    --cm-ph: 30.5;
+    --cm-pmax: 3;
+  }
+  /* the block fills the sky the sun sat in: it sets while a round is on */
+  .cm-sun:has(+ .cm-table-wrap:not(.is-away)) {
+    opacity: 0;
+  }
+  /* Play keeps the rounds' unit (with a floor, about 44px tall): the title
+     screen's own is far bigger, and Play would leave a tablet's screen */
   .cm-root .cm-play-at > * {
     --wu: max(min(1cqh, 0.75cqw), 4.4px);
+  }
+  .cm-tray-tile,
+  .cm-carried {
+    --cm-tu: 1.85;
+  }
+  .cm-tray-tile {
+    top: calc(var(--wu) * 75);
   }
   /* The title screen holds one card, its prompt and Play, all within ±35wu of
      the centre line, so it can grow much further than the rounds can. */

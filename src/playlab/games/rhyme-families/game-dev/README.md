@@ -162,8 +162,8 @@ Not applicable — not split.
   `--ryh-piece: max(76px, min(21cqh, 14cqw))`; a house is `1.2 ×` as tall as wide.
 - `.ryh-house.is-lit` (drag over), `.is-wrong` (opacity 0.45), `.is-hint` (`ryh-hint`, a
   `box-shadow` + `background-color` loop). `--ryh-roof` is set per house with `cssVars`.
-- `.ryh-game .ng-done .ryh-world::after` dims the street behind the break card (`NgCheckpoint`)
-  and the star card (`NgComplete`); both carry `.ng-done`.
+- `.ryh-game .ng-done .ryh-world::after` dims the street behind the break card (`NgCheckpoint`),
+  which carries `.ng-done`. The end (`NgComplete` → `GameEnd`) has no card and is not dimmed.
 - `@container ng (max-height: 520px)` and `@container ng (orientation: portrait)` retune the sizes
   (portrait: `--ryh-house: min(45cqw, 28cqh)`, three houses at 30cqw, bigger board gap).
 - `.ryh-world` (lines 9-18) styles the shared `RyhWorld`, which the sticker-studio kit also uses.

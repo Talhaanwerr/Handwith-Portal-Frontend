@@ -456,9 +456,7 @@ export function OceanGrid() {
                   }
             }
             continueLabel={
-              runComplete
-                ? "See my alphabet!"
-                : `Continue · ${displayLetter(nextUndone, letterCase)}`
+              runComplete ? "See my stars!" : `Continue · ${displayLetter(nextUndone, letterCase)}`
             }
             onStartFromA={() => {
               playClickSound();

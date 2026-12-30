@@ -1,49 +1,22 @@
 "use client";
 
-import { AlphabetFinale } from "@shared/components/game/AlphabetFinale";
+import { useEffect } from "react";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { SpaceBackdrop } from "@games/space-letters/components/SpaceScreens";
-import { useSpaceStore } from "@games/space-letters/store/spaceStore";
-import { clipText } from "@shared/audio/voice";
-
-const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const LOWER = "abcdefghijklmnopqrstuvwxyz".split("");
-
-interface SpaceCompleteProps {
-  onExitPortal?: () => void;
-}
+import { SPACE_ALPHA, builtFor, useSpaceStore } from "@games/space-letters/store/spaceStore";
 
 /**
- * All 26 letters built — the finale for whichever CASE the child was
- * playing. Finishing the BIG letters leaves the small letters still to do
- * (and their own finale still to earn), exactly as jungle-spy handles it.
+ * The run is over, in whichever CASE the child was playing: the report comes
+ * up over the night sky (GameEnd). A case with all 26 letters built starts
+ * over here, so Replay opens a board with nothing built; the other case keeps
+ * its own progress.
  */
-export function SpaceComplete({ onExitPortal }: SpaceCompleteProps) {
-  const { letterCase, resetProgress, beginRun, setScreen } = useSpaceStore();
-  const lower = letterCase === "lower";
-
-  const playAgain = () => {
-    resetProgress(letterCase); // only the case just finished starts over
-    beginRun(0, "fresh");
-    setScreen("grid");
-  };
-
-  return (
-    <AlphabetFinale
-      symbols={lower ? LOWER : UPPER}
-      headline={clipText("cheer-you-did-it")}
-      subline={
-        lower ? "You built all 26 lowercase letters!" : "You built all 26 uppercase letters!"
-      }
-      clipId="cheer-you-did-it"
-      backdrop={<SpaceBackdrop />}
-      rootClassName="spl-screen"
-      headlineClassName="spl-finale-heading text-white"
-      sublineClassName="text-white/80"
-      tileClassName="bg-space"
-      primaryClassName="bg-space"
-      onPlayAgain={playAgain}
-      playAgainLabel={lower ? "Play lowercase letters again" : "Play uppercase letters again"}
-      onExitPortal={onExitPortal}
-    />
-  );
+export function SpaceComplete() {
+  const letterCase = useSpaceStore((s) => s.letterCase);
+  // only a full board starts over: a run that ended with letters still open keeps them
+  useEffect(() => {
+    const state = useSpaceStore.getState();
+    if (builtFor(state, letterCase).length >= SPACE_ALPHA.length) state.resetProgress(letterCase);
+  }, [letterCase]);
+  return <GameEnd world={<SpaceBackdrop />} cheerId="cheer-you-did-it" />;
 }

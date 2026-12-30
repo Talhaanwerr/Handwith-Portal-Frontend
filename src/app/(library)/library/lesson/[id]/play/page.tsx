@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ROUTES } from "@/constants";
 import { libraryApi } from "@/features/library/api";
@@ -18,30 +10,26 @@ import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token
 import { resolvePlayableFromLesson } from "@/features/library/playable";
 import { orderedLessons } from "@/features/library/title-content";
 import { useLessonLaunch } from "@/features/library/use-lesson-launch";
-import {
-  SHORT_SCREEN,
-  SM_UP,
-  playerBarHeight,
-  useMediaQuery,
-} from "@/features/library/use-media-query";
 import { GameTitleView, useGameTitle } from "@/features/library/components/title/GameTitleView";
 import { PlayerBar, type PlayerMode } from "@/features/library/components/player/PlayerBar";
+import { PlayerFrame } from "@/features/library/components/player/PlayerFrame";
 import { LessonBoard } from "@/features/library/components/player/LessonBoard";
 import { GamePlayer } from "@/features/super-admin/library/GamePlayer";
 import { libButton } from "@/features/library/theme";
 import { ensureEntryBehind, leaveFinishedGame } from "@/features/library/play-history";
-import { cn } from "@/lib/utils";
 import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 type Summary = {
   durationSecs: number;
   score: number | null;
   completionPct: number | null;
+  /** Given by the game when its last round is done; missing when it was left early. */
+  stars?: number;
   /** Ended with the bar's ✕: the game is taken down (and goes quiet) behind the board. */
   closed: boolean;
 };
 
-/** The game's own "Back" comes back to this page with ?ended=1 — that shows the board. */
+/** The game's own "Back to Games" comes back to this page with ?ended=1 — that shows the board. */
 const ENDED = "ended";
 /**
  * A play that has ended keeps ?done=1 in its address. Coming back to that
@@ -91,8 +79,6 @@ function LessonPlayContent() {
   const next = index >= 0 ? lessons[index + 1] : undefined;
 
   const { launch, canPlay, startingId, childPicker } = useLessonLaunch();
-  const short = useMediaQuery(SHORT_SCREEN);
-  const smUp = useMediaQuery(SM_UP);
   const gameHref = parentTitle
     ? `${ROUTES.LIBRARY_TITLE}/${parentTitle.id}`
     : ROUTES.LIBRARY_BROWSE;
@@ -114,12 +100,15 @@ function LessonPlayContent() {
   }, [pathname]);
 
   const finishPlay = useCallback(
-    async (closed = false) => {
+    async ({ closed = false, stars }: { closed?: boolean; stars?: number } = {}) => {
       if (!lesson) return;
       const start = startedAt.current ?? Date.now();
       const durationSecs = Math.max(1, Math.round((Date.now() - start) / 1000));
-      const completionPct = Math.min(100, Math.round((durationSecs / 120) * 100));
-      setEnded({ playKey, durationSecs, score: null, completionPct, closed });
+      // the game played to its end is all done; one left early counts by the
+      // time spent in it
+      const completionPct =
+        stars != null ? 100 : Math.min(100, Math.round((durationSecs / 120) * 100));
+      setEnded({ playKey, durationSecs, score: null, completionPct, stars, closed });
       markDone();
 
       // only a library session is completed here (never a homework one), and only once
@@ -164,19 +153,6 @@ function LessonPlayContent() {
     if (arrivedDone || !parentTitle) return;
     ensureEntryBehind(gameHref);
   }, [arrivedDone, parentTitle, gameHref]);
-
-  // the board packs itself into two columns when the player is short or narrow
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [compact, setCompact] = useState(false);
-  useLayoutEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const measure = () => setCompact(el.clientHeight < 500 && el.clientWidth >= 520);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [lesson, playable]);
 
   function replay() {
     if (!lesson) return;
@@ -229,87 +205,70 @@ function LessonPlayContent() {
     );
   }
 
-  const minimized = mode === "min";
-
   return (
     <>
-      {/* minimized: the game page stays in view, dimmed, around the smaller game */}
-      {minimized && parentTitle && (
-        <div inert aria-hidden>
-          <GameTitleView id={parentTitle.id} />
-        </div>
-      )}
-      {/* above the site header (a fixed z-50 layer), so the whole page dims, header included */}
-      {minimized && <div className="bg-lib-ink/60 fixed inset-0 z-[60]" aria-hidden />}
-
-      <div
-        className={cn(
-          "bg-lib-ink fixed top-1/2 left-1/2 z-[70] flex -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden transition-[width,height,border-radius] duration-300",
-          minimized
-            ? "border-lib-ink w-[70vw] rounded-[28px] border-4 shadow-[0_10px_0_rgba(0,0,0,0.35)]"
-            : "h-dvh w-screen rounded-none"
-        )}
-        // minimized: the game itself is 70% of the screen, with the same bar on top of it
-        style={
-          minimized ? { height: `calc(70dvh + ${playerBarHeight(short, smUp)}px)` } : undefined
+      <PlayerFrame
+        minimized={mode === "min"}
+        // minimized: the game page stays in view, dimmed, around the smaller game
+        behind={parentTitle ? <GameTitleView id={parentTitle.id} /> : undefined}
+        quiet={summary?.closed}
+        bar={
+          <PlayerBar
+            gameName={parentTitle?.name ?? lesson.name}
+            lessonNumber={index >= 0 ? index + 1 : null}
+            lessonCount={lessons.length}
+            tier={lesson.tier}
+            mode={mode}
+            onMode={setMode}
+            // ✕ ends the lesson: the play is saved and its board shows (Home,
+            // Replay, Next). It hides while the board is up, so the board stays
+            // until the parent leaves with Home: a second tap can never skip it.
+            onLeave={summary ? undefined : () => void finishPlay({ closed: true })}
+          />
         }
       >
-        <PlayerBar
-          gameName={parentTitle?.name ?? lesson.name}
-          lessonNumber={index >= 0 ? index + 1 : null}
-          lessonCount={lessons.length}
-          tier={lesson.tier}
-          mode={mode}
-          onMode={setMode}
-          // ✕ ends the lesson: the play is saved and its board shows (Home,
-          // Replay, Next). It hides while the board is up, so the board stays
-          // until the parent leaves with Home: a second tap can never skip it.
-          onLeave={summary ? undefined : () => void finishPlay(true)}
-        />
-
-        <div
-          ref={stageRef}
-          className={cn("relative min-h-0 flex-1", summary?.closed ? "bg-lib-canvas" : "bg-white")}
-        >
-          {summary?.closed ? null : playable.kind === "playlab" ? (
-            <div className="absolute inset-0">
-              <GamePlayer
-                key={`${sessionId ?? ""}:${run}`}
-                gameId={playable.gameId}
-                exitTo={exitTo}
-                libraryPage
-              />
-            </div>
-          ) : (
-            <iframe
+        {summary?.closed ? null : playable.kind === "playlab" ? (
+          <div className="absolute inset-0">
+            <GamePlayer
               key={`${sessionId ?? ""}:${run}`}
-              title={lesson.name}
-              src={playable.url}
-              className="h-full w-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
+              gameId={playable.gameId}
+              // the last round is done: the board comes up by itself
+              onFinish={(stars) => {
+                if (!summary) void finishPlay({ stars });
+              }}
+              exitTo={exitTo}
+              libraryPage
             />
-          )}
+          </div>
+        ) : (
+          <iframe
+            key={`${sessionId ?? ""}:${run}`}
+            title={lesson.name}
+            src={playable.url}
+            className="h-full w-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        )}
 
-          {summary && (
-            <LessonBoard
-              lessonNumber={index >= 0 ? index + 1 : null}
-              lessonCount={lessons.length}
-              lessonName={lesson.name}
-              score={summary.score}
-              completionPct={summary.completionPct}
-              durationSecs={summary.durationSecs}
-              // the finished play is left, not stacked under the next page
-              onHome={() => leaveFinishedGame(router, gameHref)}
-              onReplay={replay}
-              onNext={next ? () => void launch(next, { childId, replace: true }) : undefined}
-              nextLocked={next ? !canPlay(next.tier) : false}
-              busy={startingId !== null}
-              compact={compact}
-            />
-          )}
-        </div>
-      </div>
+        {summary && (
+          <LessonBoard
+            lessonNumber={index >= 0 ? index + 1 : null}
+            lessonCount={lessons.length}
+            lessonName={lesson.name}
+            stars={summary.stars}
+            score={summary.score}
+            completionPct={summary.completionPct}
+            durationSecs={summary.durationSecs}
+            // the finished play is left, not stacked under the next page
+            onHome={() => leaveFinishedGame(router, gameHref)}
+            onReplay={replay}
+            onNext={next ? () => void launch(next, { childId, replace: true }) : undefined}
+            nextLocked={next ? !canPlay(next.tier) : false}
+            busy={startingId !== null}
+          />
+        )}
+      </PlayerFrame>
       {/* the child picker (z-50 inside) still opens over the player */}
       <div className="relative z-[80]">{childPicker}</div>
     </>

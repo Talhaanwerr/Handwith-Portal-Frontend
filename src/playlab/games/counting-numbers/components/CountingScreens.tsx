@@ -8,7 +8,7 @@ import { StarBurst } from "@shared/art/counting/Placement";
 import type { CharacterId } from "@shared/art/counting-numbers/levels";
 import { Confetti } from "@shared/components/game/Confetti";
 import { cssVars } from "@shared/styles/cssVars";
-import { useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
+import { GameEnd } from "@shared/components/game/GameEnd";
 
 /**
  * The screens around the levels: the title, the friend who pops up between
@@ -101,53 +101,30 @@ export function CelebrationBreak({ id }: { id: CharacterId }) {
   );
 }
 
-/** THE END — what was learned, stars from the middle, confetti all the way
- *  down, the whole cast dancing, and the two ways on. */
-export function FinalScreen({ onAgain, onLeave }: { onAgain: () => void; onLeave: () => void }) {
-  useFinaleCheer("cheer-well-done", "count-done");
+/** THE END — the whole cast dancing in the last scene while the report comes
+ *  up on top (GameEnd): "Well done!", then "You're a number star!". */
+export function FinalScreen() {
   return (
-    <div className="cn-final">
-      <CnWorld scene="final" />
-      <StarBurst delay={0.3} />
-      <Confetti count={48} />
-      <span className="cn-title-badge font-rounded font-black">
-        <span className="cn-title-badge-top">123</span>
-        <span className="cn-title-badge-sign">PLAYLAB</span>
-      </span>
-      <motion.h1
-        className="cn-final-heading font-rounded font-black"
-        initial={{ scale: 0.7, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 200, damping: 16 }}
-      >
-        We learned about
-        <br />
-        numbers and counting!
-      </motion.h1>
-      <div className="cn-final-buttons">
-        <button
-          type="button"
-          className="ng-done-btn ng-done-btn--go font-rounded font-black"
-          onClick={onAgain}
-        >
-          Play again
-        </button>
-        <button type="button" className="ng-done-btn font-rounded font-black" onClick={onLeave}>
-          Back to Games
-        </button>
-      </div>
-      <div className="cn-final-cast" aria-hidden="true">
-        {(["momo", "dot", "pip", "rusty"] as const).map((id, i) => (
-          <motion.span
-            key={id}
-            className={`cn-final-friend cn-final-friend--${id}`}
-            animate={{ y: [0, -10, 0], rotate: [0, i % 2 ? 4 : -4, 0] }}
-            transition={{ duration: 1.1 + i * 0.15, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Character id={id} pose="cheer" />
-          </motion.span>
-        ))}
-      </div>
-    </div>
+    <GameEnd
+      world={
+        <div className="cn-final">
+          <CnWorld scene="final" />
+          <div className="cn-final-cast">
+            {(["momo", "dot", "pip", "rusty"] as const).map((id, i) => (
+              <motion.span
+                key={id}
+                className={`cn-final-friend cn-final-friend--${id}`}
+                animate={{ y: [0, -10, 0], rotate: [0, i % 2 ? 4 : -4, 0] }}
+                transition={{ duration: 1.1 + i * 0.15, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Character id={id} pose="cheer" />
+              </motion.span>
+            ))}
+          </div>
+        </div>
+      }
+      cheerId="cheer-well-done"
+      thenId="count-done"
+    />
   );
 }

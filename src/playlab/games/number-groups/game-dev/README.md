@@ -5,33 +5,44 @@
 > Keep this file current when you change the game. Repo-wide rules: `src/playlab/GAME_DEV.md`.
 
 The game id is still `number-groups` (the folder, the loader key, the store key); the child sees
-the name **Count & Match**. It is one of the two games the NgShell kit was first built for (the
-other is `number-hunt`). Almost everything except the round data and the two round components
-lives in the kit — read the kit doc first:
+the name **Count & Match**. It was one of the two games the NgShell kit was first built for (the
+other is `number-hunt`) and still runs on that kit's store, round checks, drag and end screen:
 [`../../../shared/kits/ng/game-dev/README.md`](../../../shared/kits/ng/game-dev/README.md).
+
+> **Rebuilt Dec 18, 2026, chrome changed Dec 30.** The game no longer renders `NgShell`: it has
+> its own root, world, title screen and stylesheet, painted art, and the Wood UI kit
+> (`shared/kits/wood-ui`) for its cards, tiles, star bar and ask card. Sections 1, 3, 4.4, 4.5, 8
+> and 10 below describe that build. Sections 4.1 (the parts naming `NgShell` / `NgHome`), 5 and 11
+> were written for the earlier build and have not been checked against it.
 
 ## 1. What the child does
 
 Numbers 1 to 5 and the quantity each one names, with real things to count.
 
-- **Title screen** — the playroom (`PlayroomWorld roomy`), the teacher bottom-left saying
-  "Welcome to Count and Match!" then "Pick one!", and two big module cards, each a miniature of
-  its module with the best stars so far (0–3).
-- **Count the Plates** (`plates`, tap) — a picnic table in the park with three plates of fruit,
-  each plate a different count (1–5). The teacher asks "Find the plate with three!". Tapping the
-  right plate throws confetti, the plate shows its number in a green badge and the number is
-  said; the round is won. A wrong plate shakes, is crossed out, cannot be tapped again, and the
-  teacher says "Let's count them again." (a miss).
-- **Number Cards** (`cards`, drag) — three tall white cards in the playroom, each with a group
-  of one kind of thing (flowers, stars, ducks, fish) above a line and an empty slot below. Three
-  numerals wait in a tray underneath, shuffled. Drag each numeral into the card with that many:
-  it snaps in, the number is said, confetti flies out of the card. A numeral dropped on a wrong
-  card glides back with a thud and "Let's count them again." (a miss). Dropped on open ground it
+- **Title screen** (`CmHome`) — the painted meadow, a white card with the game's name and a hint,
+  and the game's two modules as two wooden cards (a miniature, the name, the best stars 0–3).
+  Opened as one lesson (always, in the Library): that lesson's card alone and the shared green
+  **Play** button. Top left, the shared "Back to Games" pill.
+- **Count the Plates** (`plates`, tap) — a picnic table with three plates of fruit (photos), each
+  a different count (1–5), under the ask "Find the plate with three!". Tapping a plate counts its
+  fruit out loud, one piece at a time, each wearing its number; then the plate's number tile comes
+  up under it. The plate asked for glows and wins the round. Any other plate keeps its tile with a
+  small cross, fades back and cannot be tapped again ("Let's count them again.", a miss).
+- **Number Cards** (`cards`, drag) — three wooden cards on the table, each with a group of one
+  kind of thing (flowers, stars, ducks, fish) above a line and an empty slot below. Three number
+  tiles wait under them, shuffled, drawn bigger than a placed tile. Drag each into the card with
+  that many: it shrinks into the slot, the number is said and the tile turns gold. Dropped on a
+  wrong card it glides back with a thud and "Let's count them again." (a miss); on open ground it
   glides back silently. The round is won when all three are placed.
-- Each module is **4 rounds** (`ROUND_COUNT` in the kit). No difficulty levels, no breaks.
-- **Star card** — 3 stars for 0 misses, 2 for 1–3 misses, 1 for 4 or more (`starsFor` in the
-  kit), a cheer, then "You're a number star!". Buttons: Play again, Pick another, Back to Games.
-  The best stars per module are saved.
+- **On every round** — the shared corner pills (Back to the title screen, Back to Games) and one
+  block above the table: the four stars won so far over the ask and its hint. A won round lights
+  its star and the ask card shows a cheer in red.
+- Each module is **4 rounds** (`ROUND_COUNT` in the kit). No difficulty levels, no breaks. After
+  a while with no touch the teaching hand shows the move.
+- **The end** — `GameEnd` over the meadow (`NgComplete`): light, confetti and falling stars, a
+  cheer, then "You're a number star!", nothing to press. The Library's report (Home, Replay, Next
+  lesson) opens over it. 3 stars for 0 misses, 2 for 1–3 misses, 1 for 4 or more (`starsFor` in
+  the kit). The best stars per module are saved.
 
 ## 2. How it is wired into the portal
 
@@ -48,17 +59,21 @@ Numbers 1 to 5 and the quantity each one names, with real things to count.
 
 ## 3. File map
 
-| File                              | Lines | What it is for                                                                                                                                                                     |
-| --------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NumberGroupsGame.tsx`            | 44    | Root. Maps module ids to round components (`ROUNDS`) and renders `NgShell` with the title, voice, store, modules, `ModuleMini`, `PlayroomWorld roomy`, and `CandyDefs` as children |
-| `store/numberGroupsStore.ts`      | 8     | `useNumberGroupsStore = createModuleStore("number-groups-progress", MODULE_IDS)`                                                                                                   |
-| `constants/rounds.ts`             | 168   | Module list, voice ids, all round data, `plateAnswer`, `cardTray`, `checkRounds()`                                                                                                 |
-| `components/PlatesRound.tsx`      | 200   | Count the Plates round (tap); `PlateButton` (memo), `FruitArt`, `FRUIT_NAMES`                                                                                                      |
-| `components/CardsRound.tsx`       | 201   | Number Cards round (drag via `useMatchDrag`); `NumberCard`, `TrayChip` (both memo)                                                                                                 |
-| `components/NgMinis.tsx`          | 45    | `ModuleMini` — each module in miniature for its home card and the star card                                                                                                        |
-| `components/NumberGroupsIcon.tsx` | 91    | Library card picture (inline SVG, no `playlab.css`)                                                                                                                                |
+| File                              | Lines | What it is for                                                                                                                                                  |
+| --------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NumberGroupsGame.tsx`            | 133   | Root. The screen router (`home` / `play` / `complete`), the session and history plumbing, the lesson handling; maps module ids to round components (`ROUNDS`)   |
+| `store/numberGroupsStore.ts`      | 8     | `useNumberGroupsStore = createModuleStore("number-groups-progress", MODULE_IDS)`                                                                                |
+| `constants/rounds.ts`             | 168   | Module list, voice ids, all round data, `plateAnswer`, `cardTray`, `checkRounds()`                                                                              |
+| `components/CmWorld.tsx`          | 40    | The world behind every screen: the meadow, the sun, the picnic table (`WoodScene.cm-root.tot-wood`)                                                             |
+| `components/CmArt.tsx`            | 50    | The pictures: `FruitPic` (shared photos), `ThingPic`, `PlatePic`, `SunPic`, `TablePic` (WebP in `public/games/number-groups/`)                                  |
+| `components/CmKit.tsx`            | 205   | `CmPrompt` (the stars-and-ask block), `CmLeave` (the title screen's pill), `Spots` / `SPOTS` (dice patterns), `markNumber`, `useRoundWin` (a won round's clock) |
+| `components/CmScreens.tsx`        | 154   | `CmHome` (title screen), `ModuleMini` — each module in miniature for its card                                                                                   |
+| `components/PlatesRound.tsx`      | 193   | Count the Plates round (tap, then count); `PlateOnTable` (memo)                                                                                                 |
+| `components/CardsRound.tsx`       | 173   | Number Cards round (drag via `useMatchDrag`); `NumberCard`, `TrayTile` (both memo)                                                                              |
+| `components/NumberGroupsIcon.tsx` | 90    | Library card picture (inline SVG, no `playlab.css`)                                                                                                             |
+| `styles/number-groups.css`        | 553   | Every rule of the game, prefix `cm-` (imported at `src/playlab/playlab.css:116`)                                                                                |
 
-There is no `styles/` folder, no `NEW-CLIPS.json` and no `HOW-TO-PLAY.json` in this folder.
+No `NEW-CLIPS.json` and no `HOW-TO-PLAY.json` in this folder.
 
 ## 4. Architecture
 
@@ -67,14 +82,14 @@ There is no `styles/` folder, no `NEW-CLIPS.json` and no `HOW-TO-PLAY.json` in t
 The screen machine is the kit's (`NgShell`), driven by the store's `screen`:
 
 ```
-home ──module card (How to Play gate)──▶ play: round 0 → 1 → 2 → 3 ──▶ complete
-  ▲                                         │ Back pill                    │ Play again → play (round 0)
-  └─────────────────────────────────────────┴──────────── Pick another ────┘
+home ──module card (How to Play gate)──▶ play: round 0 → 1 → 2 → 3 ──▶ complete (GameEnd → the report)
+  ▲                                         │ Back pill
+  └─────────────────────────────────────────┘
 ```
 
 - `start(m)` (from `NgHome` via `onPick`) sets `module`, `round: 0`, `misses: 0`, `screen: "play"`.
 - `advance()` (from a round's `onDone`) moves on; after round 4 it sets `screen: "complete"`.
-- `toHome()` (Back pill, Pick another) sets `screen: "home"`, `round: 0`, `misses: 0`.
+- `toHome()` (Back pill) sets `screen: "home"`, `round: 0`, `misses: 0`.
 - `useGameSession` buckets: `home` → `"menu"`, `play`/`complete` → `"play"`; `onHistoryPop` is
   NgShell's `handlePop` (back to play/complete if a module is set, else home); `onEnter` →
   `toHome()`; `silentScreen: "home"` (music starts on the first round).
@@ -99,7 +114,6 @@ Store: `store/numberGroupsStore.ts`, made by `createModuleStore` in
 | `start(m)`         | starts a module at round 0                                                              |
 | `advance()`        | next round; ignored unless `screen === "play"` (a late timer after Back cannot push on) |
 | `miss()`           | +1 miss, only while playing                                                             |
-| `restart()`        | same module again from round 0                                                          |
 | `record(m, stars)` | keeps the max of saved and new stars                                                    |
 
 `persist` key `number-groups-progress` (kept from before the rename so old stars carry over), no
@@ -152,46 +166,47 @@ All in `constants/rounds.ts`.
 
 ```
 NumberGroupsGame
-└─ NgShell  title="Count & Match" voice=VOICE store modules=MODULES rounds=ROUNDS
-   │        Mini=ModuleMini world=<PlayroomWorld roomy/>  children=<CandyDefs/>
-   ├─ NgHome            (module cards: ModuleMini + name + StarRow)
-   ├─ PlatesRound       {round,title,onDone,onMiss,onHome,onExitPortal}
-   │  └─ NgStage playClass="ng-play--plates" world=<ParkWorld/> overlay=celebration
-   │     └─ .ng-picnic
-   │        ├─ .ng-table (top, cloth, two legs — CSS only)
-   │        └─ .ng-plates → PlateButton ×3 {index,fruit,count,wrong,found,live,onTap,register}
-   │                         ├─ PlateArt (dish), .ng-pile → FruitArt ×count (motion drop-in)
-   │                         ├─ .ng-plate-count badge (when found)
-   │                         └─ CrossMark (when wrong)
-   ├─ CardsRound        {same RoundProps}
-   │  └─ NgStage playClass="ng-play--cards" world=<PlayroomWorld/>
-   │     │  overlay = celebration + drag.layer(Chip, "ng-piece--chip")
-   │     └─ .ng-cards-board
-   │        ├─ .ng-cards-row → NumberCard ×3 {index,thing,count,filled,lit,open,register}
-   │        │                   GroupFace(count, ThingArt) / rule / slot (Socket or Chip big)
-   │        └─ .ng-tray → TrayChip ×3 {value,away,locked,onPick,register} → Chip
-   └─ NgComplete        (mini = <ModuleMini id/>, doneClip "count-done")
+└─ GameStage
+   └─ CmWorld table={screen === "play"}        WoodScene.cm-root.tot-wood
+      ├─ .cm-scene: the meadow (meadow.webp / meadow-tall.webp), .cm-frame → SunPic, TablePic
+      └─ AnimatePresence (.cm-layer per screen)
+         ├─ CmHome            .cm-screen.cm-home[.cm-home--solo]
+         │  ├─ .cm-frame → CmPrompt (name + hint), .cm-pick-at → WoodCard (ModuleMini, name, Stars),
+         │  │              .cm-play-at → button.ng-solo-btn (one lesson only)
+         │  └─ CmLeave (NavPillButton "Back to Games")
+         ├─ PlatesRound       .cm-screen.cm-play.cm-play--plates   {round,title,onDone,onMiss,onHome,onExitPortal}
+         │  ├─ .cm-frame → CmPrompt done=… , PlateOnTable ×3 (button.cm-plate: GlowRing, PlatePic,
+         │  │              Spots of FruitPic, Sparkles; span.cm-plate-tile → TileFace)
+         │  ├─ StageNav (the kit's corner pills)
+         │  └─ TeachingHand (when idle)
+         ├─ CardsRound        .cm-screen.cm-play.cm-play--cards    {same RoundProps}
+         │  ├─ .cm-frame → CmPrompt done=… , NumberCard ×3 (WoodCard.cm-card: .cm-card-group → Spots
+         │  │              of ThingPic, .cm-slot → TileFace when filled), TrayTile ×3 (button.cm-tray-tile)
+         │  ├─ StageNav
+         │  └─ drag.layer(TileFace, "cm-carried")   the carried tile, the flights, the teaching hand
+         └─ NgComplete → GameEnd  (world = null, over CmWorld; doneClip "count-done")
 ```
 
-`ModuleMini` (`NgMinis.tsx`): `plates` = a dish with three apples (`VOCAB_ART.apple`); `cards` =
-a mini number card with `GroupFace` of 3 flowers and a big `Chip` 3.
+`CmPrompt` = `.cm-prompt` → `StarBar` (only with `done`, so not on the title screen) + `PromptCard`.
 
 ### 4.5 Shared code used
 
-- **NgShell kit** (`src/playlab/shared/kits/ng`): `NgShell` (screens, history, lesson handling),
-  `NgStage` (world, teacher bubble, star trail, Back / Back to Games pills), `useRoundCelebration`
-  and `sayNumber` (`NgKit.tsx`), `useMatchDrag` (the numeral drag and its teaching hand),
-  `GroupFace` (dice-pattern groups), `createModuleStore`, `RoundProps`, `ROUND_COUNT`,
-  `shuffled`, `roundChecker`, `inRange`, `distinct`. CSS in `ng.css`.
-- Worlds: `PlayroomWorld`, `ParkWorld` from `src/playlab/shared/worlds/NgWorlds.tsx`.
-- Art: `PlateArt` (`shared/art/SesameArt`), `VOCAB_ART` + `CandyDefs` (`shared/art/candy` — the
-  fruit drawings need the gradients `CandyDefs` mounts once), `Chip`, `Socket`, `ThingArt`
-  (`shared/art/numbers/MatchArt`, Number Pals' art), `thingName` (`matchRounds.ts`), `CrossMark`.
-- Hooks / utils: `useSayOnEnter` (the round's ask), `shake` (`shared/utils/shake`, WAAPI shake,
-  no React render), `useDragDrop` / `useIdleHand` / `TeachingHand` (inside `useMatchDrag`).
-- Audio: `clipText`, `playClip` (`shared/audio/voice`), `playIncorrectSound` (`shared/audio/sfx`).
-- How to Play gate: `useHowToPlay().gate` (inside `NgHome`); lesson key: `useGameLesson()`
-  (inside `NgShell`).
+- **Wood UI kit** (`src/playlab/shared/kits/wood-ui`): `WoodScene`, `WoodCard`, `TileFace`,
+  `StarBar`, `StarShape`, `PromptCard`, `GlowRing`, `Sparkles`. Everything in it is sized by
+  `--wu`. The kit's wooden button (`WoodButton`) is no longer used here.
+- **NgShell kit** (`src/playlab/shared/kits/ng`): `createModuleStore`, `ROUND_COUNT`, `RoundProps`,
+  `ModuleInfo`, `useMatchDrag` (the tile drag and its teaching hand), `StageNav` (the two corner
+  pills, exported from `NgStage.tsx`), `NgComplete`, the round-data helpers (`shuffled`,
+  `roundChecker`). From `ng.css`: `.ng-leave`, `.ng-solo-btn`, `.ng-flight`, `.ng-carried`.
+- **Painted look** (`shared/kits/tot-kit/styles/tot-wood.css`): `.tot-wood` on the root gives the
+  pills and Play their blue rim. Nothing else of it matches inside this game.
+- Shared UI: `NavPillButton`, `TeachingHand`, `GameStage`, `GameEnd` (through `NgComplete`),
+  `useHowToPlay().gate` (title screen).
+- Art: the fruit photos (`PHOTO_BASE` in `shared/art/painted`), `Thing` / `thingName`
+  (`shared/art/numbers/matchRounds`).
+- Hooks / utils: `useSayOnEnter`, `useIdleHand`, `useGameSession`, `useGameLesson`, `cssVars`.
+- Audio: `clipText`, `playClip`, `stopVoice` (`shared/audio/voice`), the click / place / thud /
+  correct sounds (`shared/audio/sfx`).
 
 ## 5. Round lifecycle
 
@@ -225,7 +240,8 @@ a mini number card with `GroupFace` of 3 flowers and a big `Chip` 3.
    cheer have finished.
 6. **Next** — `onDone` → NgShell `roundDone` → `advance()`; the next round mounts.
 7. **End** — after round 4, `NgComplete`: `starsFor(misses)`, `record(module, stars)` (saved
-   through `persist`), the finale cheer and `count-done`.
+   through `persist`), then `GameEnd`: the finale cheer, `count-done`, and the page is told the
+   game is over.
 8. **Leaving** — Back pill → `toHome()`; Back to Games → `router.replace(PORTAL_ROUTE)`;
    `useStopVoiceOnLeave` (in the celebration hook) cuts the narrator when a round leaves.
 
@@ -243,7 +259,7 @@ Inside `NgShell`, `useGameLesson()` gives the key; `lessonModule` is the matchin
   and says the welcome, the module clip and "Tap Play to start." (`instr-tap-play`).
 - Play → `stopVoice` → `gate` (How to Play with the module's steps, via the provider's
   `lessonKey`) → `start(module)`.
-- The star card has no "Pick another". Back returns to the lesson's own title screen.
+- Back returns to the lesson's own title screen.
 - History back (`handlePop`) only resumes the round if the store's `module` is this lesson's
   module (the module-level store may still hold the other lesson).
 - Both lessons and the whole game share one store and one `best` map.
@@ -261,7 +277,7 @@ Game clips (all in `src/playlab/shared/audio/manifest.json`, files in `public/au
 | `count-mode-cards`                | "Number Cards! Drag the number."   | home card / lesson home              |
 | `count-plate-2` … `count-plate-5` | "Find the plate with two!" …       | plates ask (`count-plate-${target}`) |
 | `count-match-numbers`             | "Match the numbers!"               | cards ask (`ASK`)                    |
-| `count-done`                      | "You're a number star!"            | star card (`VOICE.done`)             |
+| `count-done`                      | "You're a number star!"            | the end (`VOICE.done`)               |
 
 There is **no `count-plate-1`** (no entry, no file) — no current round targets 1.
 
@@ -278,28 +294,52 @@ No `NEW-CLIPS.json`: every clip the game uses is recorded.
 
 ## 8. Styling and layout
 
-- No stylesheet in this folder. Count & Match's rules are the `ng-` prefix in
-  `src/playlab/shared/kits/ng/styles/ng.css` (imported at `src/playlab/playlab.css:98`): the
-  park paint restated (lines ~52–105), the picnic (lines 268–496), Number Cards, `GroupFace`, the
-  tray and chips (497–626), the module minis `.ng-mini--plates` / `.ng-mini-ncard*` (~756–799),
-  and the portrait overrides inside `@media (orientation: portrait)` (from line 894; picnic and
-  cards at ~945–980). The `ng.css` header still calls itself "Count & Match"; it is now the
-  kit's file.
-- Sizing is in container units of `.ng-root` (`container-type: size`): `--ng-plate:
-min(24cqw, 52cqh)` (portrait `min(44cqw, 20cqh)`), `--ng-cw: min(34cqh, 21cqw)` (portrait
-  `min(29cqw, 26cqh)`), `--ng-chip: max(48px, min(15cqh, 9cqw))` (portrait
-  `max(52px, min(9cqh, 18cqw))`) — chips never go under 48 px.
-- Fruit piles are positioned by attributes, not by JS: `.ng-pile[data-n]` and
-  `.ng-fruit[data-at="k-of-n"]`.
-- Upright: the plates wrap (two at the back, one at the front) on a deeper table; the cards keep
-  one row with a bigger gap.
-- Z-index (ng.css): `.ng-teacher-slot` 4, `.ng-main` 3, `.ng-cross` 4, `.ng-plate-count` 3,
-  `.ng-trail` 10, flying pieces `.ng-flight` 40.
-- Borrowed classes: `Chip` and `Socket` render `nm-chip-*` / `nm-socket-hole`, which are styled
-  in `src/playlab/games/number-match/styles/number-match.css`; `ng.css` only restates the hole
-  under `.ng-ncard-slot`.
-- Animation: fruit drop-in and the count badge are Framer (`y`/`opacity`, `scale` spring with two
-  keyframes); the wrong shake is WAAPI (`shake()`), so a wrong tap re-renders one memoised plate.
+All in `styles/number-groups.css` (prefix `cm-`).
+
+- **One unit, one frame.** `--wu` comes from the kit's `.wu-scene`: 1% of a 16:9 frame that fits
+  the screen (`min(1cqh, 0.5625cqw)`). Every screen lays itself out on `.cm-frame` (177.78wu ×
+  100wu, centred): positions are in wu from the frame's centre line (`--cm-px`, set per item with
+  `cssVars`) and from its top. Only the meadow, the corner pills and the stars-and-ask block go
+  past the frame.
+- **Upright screens.** The frame fits by width, so the unit grows to `min(1cqh, 0.75cqw)`
+  (nothing reaches past ±66wu) and the frame is a band across the middle of the screen. The
+  one-lesson title screen holds less and uses `min(1cqh, 1.3cqw)`; its Play keeps the rounds'
+  unit with a 4.4px floor, or it would leave a tablet's screen.
+- **Corner pills and Play are the shared ones**, not the kit's wooden buttons: `StageNav` on a
+  round, `NavPillButton` on the title screen, `button.ng-solo-btn` for Play. The root is also
+  `.tot-wood`, which gives them the painted look's blue rim. Play is sized here by the frame
+  (`min-height` 12wu, text 6wu) and still takes the shared zoom (`--pl-go`, utilities.css; 1.25
+  on a wide one-lesson title screen so it ends inside the frame).
+- **The stars-and-ask block** (`.cm-prompt`: the kit's `StarBar` over its `PromptCard`). Both are
+  drawn at the block's own unit, `--cm-pu`, handed to them as their `--wu`. The unit is the
+  smallest of three: `--cm-pmax` times the frame's unit; what the band above the table allows
+  (`--cm-band` over `--cm-ph`, the block's height in its own units: 26, or 30.5 where the plates'
+  ask takes two lines on a phone); and what the width allows (the screen less `--cm-side` over
+  `--cm-pw`, the ask's width in units). The band runs from `--cm-band-top` (8px: between the
+  pills on a wide screen; 68px: under them on an upright one) to `--cm-pb` wu of the frame (29
+  above the cards, 34 above the fruit).
+
+  | Screen                    | `--cm-pmax` | Stars and ask on it                                                 |
+  | ------------------------- | ----------- | ------------------------------------------------------------------- |
+  | wide, cards               | 1.35        | the kit's size or a little more                                     |
+  | wide, plates              | 1           | the kit's size: the longer ask would otherwise reach the sun        |
+  | upright                   | 3           | 393×661 phone: stars 54px, ask 31.5px, hint 22px (were 21 / 12 / 9) |
+  | title screen (`.cm-home`) | —           | a fixed 1.2 × the frame's unit, at 12.5wu from the frame's top      |
+
+  The block is centred in its band by `--cm-ph` but **hangs from its top**: a cheer is shorter
+  than the ask, and the stars must not move when it comes.
+
+- **The sun** fades out on an upright screen while a round is on
+  (`.cm-sun:has(+ .cm-table-wrap:not(.is-away))`): the block fills the sky it sat in.
+- **The numbers to choose from** (`.cm-tray-tile`, and `.cm-carried` for the copy the finger
+  carries) are the kit's tile at `--cm-tw` = `--cm-tu` × the frame's unit: 1.5 on a wide screen,
+  1.85 upright (71px on the phone; a placed tile is 38px). The tray's spacing is stretched by the
+  same factor (`TRAY_X` is in the tile's own units). `useMatchDrag` shrinks a tile into its slot
+  as it lands, but by no more than to 0.6: past `--cm-tu` 1.85 the landing would show as a jump.
+- Things sit in dice patterns: `Spots` places each at `--cm-x` / `--cm-y` (`SPOTS` in `CmKit.tsx`).
+- Animation: `cm-pop` (a tile or count badge arriving), `cm-counted` (a fruit as it is counted,
+  off under reduced motion); the table and the sun use CSS transitions; screens cross-fade with
+  `SCREEN_TRANSITION`.
 - `NumberGroupsIcon` is inline SVG with fixed gradient ids `ng-ic-sky` / `ng-ic-grass`.
 
 ## 9. How to extend
@@ -333,16 +373,16 @@ min(24cqw, 52cqh)` (portrait `min(44cqw, 20cqh)`), `--ng-cw: min(34cqh, 21cqw)` 
 - **The ask clip is built from the data** (`count-plate-${r.target}`, PlatesRound.tsx:64). A
   target with no clip plays nothing and `clipText` returns `""`, so the teacher's bubble is
   empty. `checkRounds()` does not catch this.
-- **`CandyDefs` must stay mounted** (NgShell children). The fruit drawings and the plates
-  miniature reference its gradients; without it the fruit loses its fill.
-- **Styles live outside this folder**: the module CSS is in the kit's `ng.css`, and the
-  numeral chip and socket rely on `number-match.css` being imported in `playlab.css`.
-- The round world differs from the title world: plates rounds play in `ParkWorld`, cards rounds
-  and the title / star screens in the playroom.
+- **Class names are global.** `StageNav`, `.ng-leave`, `.ng-solo-btn`, `.ng-flight` and
+  `.ng-carried` are styled in the kit's `ng.css`, and the pills' blue rim in `tot-wood.css`: all
+  are loaded through `playlab.css`, so they work here without `NgShell` or `.ng-root`.
+- **A cq unit inside `--wu` resolves where it is used**, against `.wu-scene` (the nearest size
+  container). `--cm-pu` and `--cm-tw` are set on a parent and handed to the kit's pieces as their
+  `--wu` on the child: setting `--wu` from itself on one element is a cycle and gives nothing.
+- `CmWorld` (one meadow) is behind every screen, the end included (`NgComplete` gets
+  `world={null}`).
 - Old saves still carry ids of modules that moved to Number Hunt (`find`, `boxes`) or were
   removed (Peekaboo Count); the store's `merge` drops them. Keep the `persist` key.
-- The root's doc comment (NumberGroupsGame.tsx:25–26) says Number Hunt imports the shell "from
-  this folder"; that is out of date — it is all in `src/playlab/shared/kits/ng`.
 - `useMatchDrag`'s header says the hand comes after "7 s"; the real timing is `useIdleHand`'s
   (first hint at once, then 10 s).
 

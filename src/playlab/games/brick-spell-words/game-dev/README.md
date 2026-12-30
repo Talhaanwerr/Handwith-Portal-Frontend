@@ -88,6 +88,8 @@ bed), `phonics-<letter>`, `instr-try-again`, `cheerFor(...)`.
 `bricks.css` letter bricks section (line 940): `.bk-spell-card`, `.bk-spell-pic`,
 `.bk-spell-row`, `.bk-spell-word`, `.bk-spell-letter(--on|--now)`, `.bk-spell-hear`.
 `spellInset` reserves the card (118 px short; else picture 120–230 px + 100, + 56 narrow).
+On an upright phone the five letter bricks share the tray's width (kit rule), so the last
+two no longer need a scroll, and the tray has no Turn button (letter bricks are square).
 
 ## 9. How to extend
 

@@ -591,22 +591,6 @@ const Jar: Art = () => (
     <Hi x={44} y={34} rx={6} ry={3} />
   </Svg>
 );
-const Juice: Art = () => (
-  <Svg>
-    <path d="M30 30 L34 86 Q34 90 38 90 L62 90 Q66 90 66 86 L70 30 Z" fill={F.sky} opacity="0.5" />
-    <path d="M32 46 L34 86 Q34 90 38 90 L62 90 Q66 90 66 86 L68 46 Z" fill={F.orange} />
-    <path
-      d="M33 66 L34 86 Q34 90 38 90 L62 90 Q66 90 66 86 L67 66 Z"
-      fill={F.orangeDeep}
-      opacity="0.4"
-    />
-    <ellipse cx="50" cy="30" rx="20" ry="5" fill={F.sky} opacity="0.6" />
-    <path d="M56 30 L70 8" stroke={P.red} strokeWidth="5" strokeLinecap="round" />
-    <circle cx="76" cy="36" r="10" fill={F.orange} />
-    <circle cx="76" cy="36" r="6" fill={F.yellow} />
-    <Hi x={40} y={56} rx={3} ry={10} />
-  </Svg>
-);
 const Jacket: Art = () => (
   <Svg>
     <path
@@ -1059,27 +1043,6 @@ const Shoe: Art = () => (
     <Hi x={26} y={54} rx={6} ry={3} />
   </Svg>
 );
-const Soup: Art = () => (
-  <Svg>
-    <path d="M14 48 L86 48 Q86 86 50 86 Q14 86 14 48 Z" fill={F.sky} />
-    <path d="M14 64 Q50 74 86 64 Q82 86 50 86 Q18 86 14 64 Z" fill={F.skyDeep} opacity="0.4" />
-    <ellipse cx="50" cy="48" rx="36" ry="9" fill={F.skyDeep} />
-    <ellipse cx="50" cy="48" rx="30" ry="6" fill={F.orange} />
-    <circle cx="40" cy="47" r="3" fill={F.green} />
-    <circle cx="58" cy="48" r="3" fill={F.yellow} />
-    <path d="M60 44 L78 18" stroke={P.grey} strokeWidth="5" strokeLinecap="round" />
-    <path
-      d="M36 30 Q40 22 36 14 M50 30 Q54 22 50 14"
-      stroke={P.white}
-      strokeWidth="3"
-      fill="none"
-      strokeLinecap="round"
-      opacity="0.8"
-    />
-    <Hi x={30} y={62} rx={6} ry={4} />
-  </Svg>
-);
-
 // ── T ──
 const Tree: Art = () => (
   <Svg>
@@ -1505,28 +1468,6 @@ const Ant: Art = () => (
     <Eye x={78} y={52} r={3} />
     <Hi x={70} y={46} rx={5} ry={3} />
     <Hi x={22} y={54} rx={4} ry={3} />
-  </Svg>
-);
-const Apple: Art = () => (
-  <Svg>
-    <path
-      d="M50 34 Q30 22 20 42 Q12 68 34 84 Q44 90 50 86 Q56 90 66 84 Q88 68 80 42 Q70 22 50 34 Z"
-      fill={F.red}
-    />
-    <path
-      d="M50 86 Q56 90 66 84 Q88 68 80 42 Q78 70 62 82 Q56 86 50 86 Z"
-      fill={P.redDeep}
-      opacity="0.35"
-    />
-    <path
-      d="M50 34 Q48 24 54 16"
-      stroke={P.brownDeep}
-      strokeWidth="4"
-      fill="none"
-      strokeLinecap="round"
-    />
-    <ellipse cx="60" cy="22" rx="10" ry="5" fill={F.green} transform="rotate(-24 60 22)" />
-    <Hi x={34} y={44} rx={8} ry={6} />
   </Svg>
 );
 const Alligator: Art = () => (
@@ -2166,29 +2107,6 @@ const YoYo: Art = () => (
 // ── Vocabulary words that are also bakery ingredients: drawn here so the
 //    Alphabet Set never shows the flatter bakery version ──
 
-const Banana: Art = () => (
-  <Svg>
-    <path
-      d="M22 28 C 26 58, 46 78, 74 80 C 84 80, 86 72, 80 68 C 58 64, 42 48, 36 24 C 34 16, 20 18, 22 28 Z"
-      fill={F.yellow}
-    />
-    <path
-      d="M30 34 C 38 58, 54 72, 78 76 C 84 78, 84 74, 80 70 C 58 64, 44 50, 36 28 Z"
-      fill={P.yellowDeep}
-      opacity="0.35"
-    />
-    <path
-      d="M30 32 C 38 56, 52 70, 74 74"
-      stroke={P.white}
-      strokeWidth="4"
-      fill="none"
-      strokeLinecap="round"
-      opacity="0.55"
-    />
-    <rect x="18" y="18" width="10" height="10" rx="3" fill={F.brownDeep} />
-    <Hi x={32} y={36} rx={4} ry={6} />
-  </Svg>
-);
 const Grapes: Art = () => (
   <Svg>
     <path
@@ -2225,83 +2143,6 @@ const Grapes: Art = () => (
     ))}
   </Svg>
 );
-const IceCream: Art = () => (
-  <Svg>
-    <path d="M30 52 L50 92 L70 52 Z" fill={F.sand} />
-    <path
-      d="M34 58 L66 58 M38 66 L62 66 M42 74 L58 74 M44 52 L58 84 M56 52 L42 84"
-      stroke={P.brown}
-      strokeWidth="1.5"
-      opacity="0.45"
-    />
-    <circle cx="50" cy="40" r="20" fill={F.pink} />
-    <path d="M30 44 Q40 56 50 52 Q60 56 70 44 Q66 58 50 60 Q34 58 30 44 Z" fill={F.pink} />
-    <circle cx="50" cy="40" r="20" fill="url(#cg-shadow)" opacity="0.3" />
-    <circle cx="50" cy="18" r="5" fill={F.candyRed} />
-    <Hi x={40} y={30} rx={7} ry={5} />
-  </Svg>
-);
-const Lemon: Art = () => (
-  <Svg>
-    <path
-      d="M22 50 Q22 26 50 26 Q78 26 78 50 Q78 74 50 74 Q22 74 22 50 Z"
-      fill={F.yellow}
-      transform="rotate(-20 50 50)"
-    />
-    <path
-      d="M18 46 Q14 44 12 48 Q14 52 18 50 Z M82 54 Q86 52 88 56 Q86 60 82 58 Z"
-      fill={F.yellowDeep}
-    />
-    <path d="M30 66 Q50 80 72 64 Q60 76 50 76 Q40 76 30 66 Z" fill={P.yellowDeep} opacity="0.4" />
-    <ellipse cx="66" cy="28" rx="10" ry="5" fill={F.green} transform="rotate(-30 66 28)" />
-    <Hi x={36} y={40} rx={9} ry={6} />
-  </Svg>
-);
-const Milk: Art = () => (
-  <Svg>
-    <path
-      d="M30 30 L40 14 L60 14 L70 30 L70 86 Q70 90 66 90 L34 90 Q30 90 30 86 Z"
-      fill={F.white}
-    />
-    <path d="M30 30 L70 30 L70 36 L30 36 Z" fill={P.sky} opacity="0.5" />
-    <path d="M58 30 L70 30 L70 86 Q70 90 66 90 L58 90 Z" fill="#6B2D5C" opacity="0.07" />
-    <rect x="38" y="48" width="24" height="26" rx="6" fill={F.sky} />
-    <path
-      d="M42 62 Q50 70 58 62"
-      stroke={P.white}
-      strokeWidth="3"
-      fill="none"
-      strokeLinecap="round"
-    />
-    <rect x="44" y="8" width="12" height="8" rx="3" fill={F.grey} />
-    <Hi x={40} y={40} rx={3} ry={8} />
-  </Svg>
-);
-const Orange: Art = () => (
-  <Svg>
-    <circle cx="50" cy="54" r="32" fill={F.orange} />
-    <path d="M22 62 Q50 82 78 62 Q74 84 50 86 Q26 84 22 62 Z" fill={P.orangeDeep} opacity="0.35" />
-    <circle cx="50" cy="54" r="32" fill="url(#cg-sugar)" opacity="0.5" />
-    <rect x="47" y="16" width="6" height="10" rx="3" fill={F.brownDeep} />
-    <ellipse cx="62" cy="22" rx="11" ry="5" fill={F.green} transform="rotate(-20 62 22)" />
-    <Hi x={36} y={42} rx={9} ry={6} />
-  </Svg>
-);
-const Pineapple: Art = () => (
-  <Svg>
-    <path d="M50 30 L38 8 L46 26 L50 4 L54 26 L62 8 Z" fill={F.greenDeep} />
-    <path d="M40 30 L28 18 L44 32 Z M60 30 L72 18 L56 32 Z" fill={F.green} />
-    <path d="M28 56 Q28 30 50 30 Q72 30 72 56 Q72 86 50 90 Q28 86 28 56 Z" fill={F.yellowDeep} />
-    <path
-      d="M30 44 L70 80 M30 64 L58 88 M70 44 L30 80 M70 64 L42 88 M44 32 L72 60 M56 32 L28 60"
-      stroke={P.brown}
-      strokeWidth="1.5"
-      opacity="0.4"
-    />
-    <path d="M28 66 Q50 84 72 66 Q70 86 50 90 Q30 86 28 66 Z" fill={P.brown} opacity="0.2" />
-    <Hi x={40} y={44} rx={6} ry={9} />
-  </Svg>
-);
 const Zucchini: Art = () => (
   <Svg>
     <path
@@ -2320,16 +2161,9 @@ const Zucchini: Art = () => (
 );
 
 const DRAWN_ART: Record<string, Art> = {
-  banana: Banana,
   grapes: Grapes,
-  icecream: IceCream,
-  lemon: Lemon,
-  milk: Milk,
-  orange: Orange,
-  pineapple: Pineapple,
   zucchini: Zucchini,
   ant: Ant,
-  apple: Apple,
   alligator: Alligator,
   bear: Bear,
   cat: Cat,
@@ -2394,7 +2228,6 @@ const DRAWN_ART: Record<string, Art> = {
   iron: Iron,
   insect: Insect,
   jar: Jar,
-  juice: Juice,
   jacket: Jacket,
   jet: Jet,
   jelly: Jelly,
@@ -2430,7 +2263,6 @@ const DRAWN_ART: Record<string, Art> = {
   rocket: Rocket,
   star: Star,
   shoe: Shoe,
-  soup: Soup,
   tree: Tree,
   train: Train,
   tooth: Tooth,

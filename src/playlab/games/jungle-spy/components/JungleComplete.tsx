@@ -1,61 +1,24 @@
 "use client";
 
-import { AlphabetFinale } from "@shared/components/game/AlphabetFinale";
-import { Monkey } from "@shared/components/illustrations/AnimalArt";
+import { useEffect } from "react";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { JungleBackdrop } from "@games/jungle-spy/components/JungleScreens";
-import { useJungleStore } from "@games/jungle-spy/store/jungleStore";
-import { clipText } from "@shared/audio/voice";
-
-const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const LOWER = "abcdefghijklmnopqrstuvwxyz".split("");
-
-interface JungleCompleteProps {
-  onExitPortal?: () => void;
-}
+import { JUNGLE_ANIMALS } from "@games/jungle-spy/constants/animals";
+import { foundFor, useJungleStore } from "@games/jungle-spy/store/jungleStore";
 
 /**
- * All 26 animals found — the finale for whichever CASE the child was playing.
- * Finishing the BIG letters leaves the little letters still to do (and its own
- * finale still to earn), which is why the alphabet shown here follows the case
- * just completed rather than always being A–Z.
+ * The run is over, in whichever CASE the child was playing: the report comes
+ * up over the jungle (GameEnd). A case with all 26 animals found starts over
+ * here, so Replay opens a board with nothing ticked. The other case keeps its
+ * own progress, and its own ending still to earn.
  */
-export function JungleComplete({ onExitPortal }: JungleCompleteProps) {
-  const { letterCase, resetProgress, beginRun, setScreen } = useJungleStore();
-  const lower = letterCase === "lower";
-
-  const playAgain = () => {
-    resetProgress(letterCase); // only the case just finished starts over
-    // A run, not a bare letter. setLetter("A") moved the pointer but left
-    // run === null, so the first "Next" called advance() on nothing, got false
-    // and bounced straight back to the finale — one animal into a fresh replay.
-    beginRun(0, "fresh");
-    setScreen("grid");
-  };
-
-  return (
-    <AlphabetFinale
-      symbols={lower ? LOWER : UPPER}
-      headline={clipText("cheer-you-did-it")}
-      subline={
-        lower
-          ? "You found all 26 animals with lowercase letters!"
-          : "You found all 26 animals with uppercase letters!"
-      }
-      clipId="cheer-you-did-it"
-      backdrop={<JungleBackdrop />}
-      mascot={
-        <div className="jsp-finale-mascot">
-          <Monkey />
-        </div>
-      }
-      rootClassName="bg-wash-mint"
-      headlineClassName="jsp-finale-heading text-jungle"
-      sublineClassName="text-plum/70"
-      tileClassName="bg-jungle"
-      primaryClassName="bg-jungle"
-      onPlayAgain={playAgain}
-      playAgainLabel={lower ? "Play lowercase letters again" : "Play uppercase letters again"}
-      onExitPortal={onExitPortal}
-    />
-  );
+export function JungleComplete() {
+  const letterCase = useJungleStore((s) => s.letterCase);
+  // only a full board starts over: a run that ended with letters still open keeps them
+  useEffect(() => {
+    const state = useJungleStore.getState();
+    if (foundFor(state, letterCase).length >= JUNGLE_ANIMALS.length)
+      state.resetProgress(letterCase);
+  }, [letterCase]);
+  return <GameEnd world={<JungleBackdrop />} cheerId="cheer-you-did-it" />;
 }

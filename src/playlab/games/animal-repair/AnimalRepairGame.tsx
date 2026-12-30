@@ -2,6 +2,7 @@
 
 import type { ComponentType } from "react";
 import { CandyDefs } from "@shared/art/candy/CandyDefs";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
@@ -31,6 +32,7 @@ export function AnimalRepairGame() {
     <div className="arp-game tot-wood">
       <NgShell
         title="Silly Animal Repair Shop"
+        guide={Mushi}
         voice={VOICE}
         store={store}
         modules={MODULES}

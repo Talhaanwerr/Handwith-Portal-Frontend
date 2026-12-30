@@ -4,31 +4,33 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
+import { PlaceMenu, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
-import { clipText, playClip } from "@shared/audio/voice";
+import { playClip } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
 import { Playroom, LeavePill } from "@shared/kits/puzzles/components/JfStage";
-import { useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
-import { GodRays } from "@shared/components/game/GodRays";
-import { BrickRain, ChipRain } from "./RoundWin";
 import { BRICK_H, drawOrder, type Brick, type View } from "./geometry";
 import { BrickArt, BrickDefsHost, LooseBrick, PlateArt } from "./BrickArt";
+import { CONFETTI_COLORS, ConfettiBrick } from "./ConfettiBrick";
+
+/** Little bricks rain at a game's end. */
+const BRICK_CAST = CONFETTI_COLORS.map((color) => <ConfettiBrick key={color} color={color} />);
 
 /** GAME_DEV: no `mode="wait"`; the leaving screen takes no taps. */
 
 type Screen = "splash" | "play" | "done";
 
 export interface PlayApi {
-  /** The whole game is finished: show the star card — with the child's own
-   *  model on it when one is given. */
-  finish: (model?: readonly Brick[], plate?: { w: number; d: number }) => void;
+  /** The whole game is finished (see GameEnd). */
+  finish: () => void;
   /** Back to this game's own title screen. */
   home: () => void;
   exit: () => void;
@@ -43,7 +45,7 @@ interface BrickShellProps {
   heroPlate: { w: number; d: number };
   /** Spoken as the title screen opens. */
   welcomeClip?: string;
-  /** Spoken on the star card after the cheer. */
+  /** Spoken at the end, after the cheer. */
   doneClip?: string;
   /** One activity: the Play button starts it. */
   play?: (api: PlayApi) => ReactNode;
@@ -67,7 +69,7 @@ export interface ShellModule {
 
 /**
  * The frame every brick game shares: a title screen with the game's own
- * little model, the play screen the game draws, and a star card; the pill
+ * little model, the play screen the game draws, and the end; the pill
  * navigation (Back → this game's title, Back to Games → the portal); the
  * session (music, history); and the one shared set of brick gradients.
  */
@@ -97,14 +99,7 @@ export function BrickShell({
 
   const exit = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   const home = useCallback(() => setScreen("splash"), []);
-  const [made, setMade] = useState<{
-    bricks: readonly Brick[];
-    plate: { w: number; d: number };
-  } | null>(null);
-  const finish = useCallback((model?: readonly Brick[], plate?: { w: number; d: number }) => {
-    setMade(model && plate ? { bricks: model, plate } : null);
-    setScreen("done");
-  }, []);
+  const finish = useCallback(() => setScreen("done"), []);
 
   useGameSession({
     screen,
@@ -136,7 +131,6 @@ export function BrickShell({
                 world={world}
                 onPlay={(picked) => {
                   const i = inLesson ? lessonIndex : picked;
-                  playClickSound();
                   // The "How to Play" card opens first; play starts on its Play.
                   gate(() => {
                     const clip = modules?.[i]?.clip;
@@ -170,20 +164,11 @@ export function BrickShell({
           )}
           {screen === "done" && (
             <motion.div key="done" className="bk-layer" {...SCREEN_TRANSITION}>
-              <Done
-                title={title}
-                hero={made?.bricks ?? active?.hero ?? hero}
-                heroPlate={made?.plate ?? active?.heroPlate ?? heroPlate}
-                seed={run + title.length}
-                doneClip={active?.doneClip ?? doneClip}
-                onAgain={() => {
-                  playClickSound();
-                  setRun((r) => r + 1);
-                  setScreen("play");
-                }}
-                onHome={home}
-                world={world}
-                onExit={exit}
+              <GameEnd
+                world={world ?? <Playroom roomy />}
+                cast={BRICK_CAST}
+                cheerId={cheerFor(run + title.length)}
+                thenId={active?.doneClip ?? doneClip}
               />
             </motion.div>
           )}
@@ -262,6 +247,9 @@ function Splash({
   onExit: () => void;
 }) {
   useSayOnEnter(welcomeClip ? [welcomeClip] : []);
+  // a lesson with a painted start menu (one Play, no module cards)
+  const menu = usePlaceMenu();
+  if (menu && !modules) return <PlaceMenu menu={menu} onPlay={() => onPlay(0)} onExit={onExit} />;
   return (
     <div className="bk-splash">
       {world ?? <Playroom roomy />}
@@ -298,6 +286,7 @@ function Splash({
                 key={m.id}
                 className="bk-module font-rounded font-black"
                 onClick={() => {
+                  playClickSound();
                   onPlay(i);
                 }}
                 initial={{ y: 18, opacity: 0 }}
@@ -322,7 +311,10 @@ function Splash({
         ) : (
           <motion.button
             className="bk-play font-rounded font-black"
-            onClick={() => onPlay(0)}
+            onClick={() => {
+              playClickSound();
+              onPlay(0);
+            }}
             whileTap={{ scale: 0.94 }}
             whileHover={{ scale: 1.04 }}
             aria-label={`Play ${title}`}
@@ -333,77 +325,6 @@ function Splash({
             Play
           </motion.button>
         )}
-      </div>
-    </div>
-  );
-}
-
-function Done({
-  title,
-  hero,
-  heroPlate,
-  seed,
-  doneClip,
-  onAgain,
-  onHome,
-  world,
-  onExit,
-}: {
-  title: string;
-  hero: readonly Brick[];
-  heroPlate: { w: number; d: number };
-  seed: number;
-  doneClip?: string;
-  onAgain: () => void;
-  onHome: () => void;
-  world?: ReactNode;
-  onExit: () => void;
-}) {
-  const cheer = cheerFor(seed);
-  useFinaleCheer(cheer, doneClip);
-  return (
-    <div className="bk-done">
-      {world ?? <Playroom roomy />}
-      <GodRays />
-      <ChipRain count={40} />
-      <BrickRain count={18} />
-      <NavPillButton
-        label="Back"
-        ariaLabel="Back to the start of this game"
-        tone="builder"
-        surface="strong"
-        pinned
-        onClick={() => {
-          playClickSound();
-          onHome();
-        }}
-      />
-      <LeavePill className="bk-leave" onExit={onExit} />
-      <div className="bk-splash-col pl-safe-center">
-        <motion.div
-          className="bk-done-card"
-          initial={{ scale: 0.7, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 220, damping: 16 }}
-        >
-          <ModelView bricks={hero} plate={heroPlate} size={260} />
-          <p className="bk-done-cheer font-rounded font-black">{clipText(cheer)}</p>
-          <p className="bk-tagline font-rounded font-bold">{title}</p>
-          <div className="bk-done-row">
-            <button className="bk-btn bk-btn--go font-rounded font-black" onClick={onAgain}>
-              Play again
-            </button>
-            <button
-              className="bk-btn font-rounded font-black"
-              onClick={() => {
-                playClickSound();
-                onHome();
-              }}
-            >
-              Home
-            </button>
-          </div>
-        </motion.div>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { FriendPic } from "@shared/art/Friend";
 import { playPickUpSound, playStarPop } from "@shared/audio/sfx";
 import { clipText, playClip, playSequence } from "@shared/audio/voice";
 import { cssVars } from "@shared/styles/cssVars";
@@ -45,14 +46,10 @@ export type PageProps = RoundProps & {
   half: number;
   world?: ReactNode;
   cls?: string;
-  /** A child in the corner of the page, who jumps when it is won. */
+  /** Mini in the corner of the page, who jumps when it is won. */
   kid?: boolean;
 };
 export type Page = ReturnType<typeof usePlayPage>;
-
-/** The child in the corner: a whole figure, arms up (Openclipart 302972,
- *  "happy boy standing", public domain). */
-const KID = "/games/asset/kid.svg";
 
 export const ENTER = { type: "spring", stiffness: 240, damping: 17 } as const;
 
@@ -109,14 +106,9 @@ export function Frame({
       }
     >
       {rp.kid && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={KID}
-          alt=""
-          className={`owd-kid ${p.solved ? "is-happy" : ""}`}
-          draggable={false}
-          aria-hidden="true"
-        />
+        <span className="owd-kid" aria-hidden="true">
+          <FriendPic who="mini" cheer={p.solved} />
+        </span>
       )}
       <div className={`owd-board owd-board--${page}`}>{children}</div>
     </NgStage>

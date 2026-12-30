@@ -34,14 +34,6 @@ export interface LetterDefinition {
 
 export type StickerTheme = "garden" | "ocean" | "sky" | "forest" | "safari" | "space";
 
-export interface StickerDefinition {
-  id: string;
-  name: string;
-  /** SVG path data or component key */
-  icon: string;
-  color: string;
-}
-
 export interface GameProgress {
   currentLetterIndex: number;
   completedLetters: string[];

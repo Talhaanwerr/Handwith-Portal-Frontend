@@ -48,9 +48,11 @@ interface GameState {
   /** Step to the next letter; false when the run is finished. */
   advance: () => boolean;
   completeCurrentLetter: () => void;
-  resetProgress: () => void;
-  resetLowercaseProgress: () => void;
-  resetNumbersProgress: () => void;
+  /** The run's last letter is done: the end. A module with every letter done
+   *  starts over, so the next play (the report's Replay) opens a shelf with
+   *  nothing ticked. A run that ended with letters still open keeps them, and
+   *  the other modules keep their own progress. */
+  finishModule: () => void;
 }
 
 /** The progress record for whichever module is active — one place, so the
@@ -206,22 +208,18 @@ export const useGameStore = create<GameState>()(
         }
       },
 
-      resetProgress: () =>
-        set({
-          progress: { ...defaultProgress },
-          screen: "home",
-        }),
-
-      resetLowercaseProgress: () =>
-        set({
-          lowercaseProgress: { ...defaultProgress },
-          screen: "home",
-        }),
-
-      resetNumbersProgress: () =>
-        set({
-          numbersProgress: { ...defaultProgress },
-          screen: "home",
+      finishModule: () =>
+        set((s) => {
+          const key =
+            s.module === "lowercase"
+              ? "lowercaseProgress"
+              : s.module === "numbers"
+                ? "numbersProgress"
+                : "progress";
+          const full = s[key].completedLetters.length >= symbolsFor(s.module).length;
+          return full
+            ? { [key]: { ...defaultProgress }, run: null, screen: "completion" }
+            : { run: null, screen: "completion" };
         }),
     }),
     {

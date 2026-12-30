@@ -71,10 +71,6 @@
   color: var(--color-kitchen-ink);
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
 }
-.mm-heading--finale {
-  color: var(--color-kitchen-ink);
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
-}
 
 /* ── Characters & station ── */
 
@@ -83,9 +79,6 @@
 }
 .mm-chef-level {
   width: calc(var(--mm-pot, 240px) * 0.62);
-}
-.mm-chef-finale {
-  width: clamp(104px, 22vmin, 156px);
 }
 /** The white cooking-station card the pot + tray live on. */
 .mm-station {

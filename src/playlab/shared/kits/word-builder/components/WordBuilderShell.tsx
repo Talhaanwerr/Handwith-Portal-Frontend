@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { YayaFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -32,6 +33,7 @@ export function makeWordBuilder(id: ModuleId): ComponentType {
       <div className="apa-game wbd-game tot-wood">
         <NgShell
           title={`Word Builder: ${id} words`}
+          guide={YayaFriend}
           guided
           single
           roundCount={ROUNDS}

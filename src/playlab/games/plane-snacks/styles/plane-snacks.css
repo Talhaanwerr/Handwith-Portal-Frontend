@@ -359,6 +359,10 @@
   z-index: 1;
   display: block;
 }
+/** A flat picture (the banana) stands on the shelf, it does not float. */
+.psn-item-pic .apa-thing {
+  object-position: 50% 100%;
+}
 .psn-item-shadow {
   position: absolute;
   left: 16%;

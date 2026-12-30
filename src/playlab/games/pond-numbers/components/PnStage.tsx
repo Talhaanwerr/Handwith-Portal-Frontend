@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import { Picture } from "@shared/art/PictureArt";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ROUND_COUNT } from "@shared/art/pond-numbers/rounds";
@@ -38,7 +38,7 @@ export function PnStage({
       <TotWorld scene="garden" />
 
       <div className="pn-teacher-slot" aria-hidden="true">
-        <Teacher cheer={cheer} say={say} />
+        <Mushi cheer={cheer} say={say} />
       </div>
 
       <div className="pn-main">{children}</div>

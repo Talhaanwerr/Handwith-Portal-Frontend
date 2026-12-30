@@ -114,14 +114,14 @@ function Wall({ api }: { api: PlayApi }) {
       thenAfter([cheerFor(li + 1), "brick-pattern-done"], () => {
         setWon(false);
         if (li + 1 >= PATTERNS.length) {
-          api.finish(all, plate);
+          api.finish();
           return;
         }
         setBricks(givenBricks(li + 1));
         setLi(li + 1);
       });
     },
-    [api, level.length, li, plate, thenAfter]
+    [api, level.length, li, thenAfter]
   );
 
   // The hand shows the RIGHT brick, never a wrong one.

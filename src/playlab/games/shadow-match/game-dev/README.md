@@ -209,6 +209,9 @@ SFX: pick-up (start of a drag), star pop (right), incorrect (wrong), plus the ki
 
 - `styles/shadow-match.css`, prefix `shm-` (grepped clear). The Library icon uses its own SVG
   filter id `shm-ic-black`.
+- The board (`.tot-wood .shm-find-board`, `.tot-wood .shm-long-board`): one solid white box, as
+  big as what is on it, holding the picture and its shadows together, so the painted room never
+  mixes with the thing to match or the shadows to pick from.
 - A shadow (`.shm-sil`): the picture with `filter: brightness(0)` at opacity 0.72, scaled by
   `transform: scale(var(--shm-sx), var(--shm-sy))` (set from `size`). The filter is on a static
   element only — nothing animated carries it (GAME_DEV lag rule).

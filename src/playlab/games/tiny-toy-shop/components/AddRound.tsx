@@ -43,9 +43,10 @@ function towards(el: Element | null, basket: Element | null): [number, number] {
 /**
  * ADD THEM UP — one round (TAP THE TOTAL).
  *
- * The customer brings two little groups of one toy, laid on the counter with
- * a + between. Three big number buttons: tap the total and the two groups
- * slide together into the basket; a wrong number shakes and is crossed out.
+ * The customer brings two groups of one toy, laid on one white card with a
+ * + between. Three big number buttons: tap the total and the two groups
+ * slide together into the basket, and the card shows the sum in numbers;
+ * a wrong number shakes and is crossed out.
  */
 function AddRoundOf({
   rounds,
@@ -58,6 +59,8 @@ function AddRoundOf({
 }: RoundProps & { rounds: readonly AddRoundData[] }) {
   const r = rounds[round];
   const sum = r.a + r.b;
+  // a group stands at most two wide: how many toy widths the card holds
+  const cols = Math.min(r.a, 2) + Math.min(r.b, 2);
   const stageRef = useRef<HTMLDivElement>(null);
   const basketRef = useRef<HTMLDivElement>(null);
   const groupA = useRef<HTMLDivElement>(null);
@@ -143,12 +146,10 @@ function AddRoundOf({
         </>
       }
     >
-      <div className="tys-board">
-        <ShopCustomer who={r.customer} happy={solved}>
-          <span className="tys-ask font-rounded font-black">?</span>
-        </ShopCustomer>
+      <div className="tys-board tys-board--add">
+        <ShopCustomer who={r.customer} happy={solved} />
         <div className="tys-shop">
-          <div className="tys-sum">
+          <div className="tys-sum" data-cols={cols}>
             <motion.div
               ref={groupA}
               className="tys-group"
@@ -159,9 +160,14 @@ function AddRoundOf({
             >
               <ToyRow toy={r.toy} n={r.a} />
             </motion.div>
-            <span className="tys-plus font-rounded font-black" aria-hidden="true">
+            <motion.span
+              className="tys-plus font-rounded font-black"
+              aria-hidden="true"
+              animate={{ opacity: slide ? 0 : 1 }}
+              transition={glide}
+            >
               +
-            </span>
+            </motion.span>
             <motion.div
               ref={groupB}
               className="tys-group"
@@ -172,6 +178,17 @@ function AddRoundOf({
             >
               <ToyRow toy={r.toy} n={r.b} />
             </motion.div>
+            {slide && (
+              <motion.p
+                className="tys-total font-rounded font-black"
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.45, duration: 0.3, ease: "easeOut" }}
+              >
+                {r.a} + {r.b} = {sum}
+              </motion.p>
+            )}
           </div>
           <div className="tys-counter tys-counter--add">
             <div className="tys-choices">

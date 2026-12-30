@@ -20,8 +20,9 @@ The child drags each word onto the picture it names.
 - When all four are matched: praise clip, then the site darkens and a panel shows "Well
   done!" with 1–3 stars (3 for no misses, 2 for 1–2 misses, 1 otherwise — `starsFor` in
   `src/playlab/shared/art/cvc-match/words.ts`) and a Next / Finish button.
-- After the module's last board: "The house is built!" screen with the star total, Play
-  again and Back to Games.
+- **The end** (after the module's last board): `GameEnd` over the building site: confetti and
+  falling stars, the cheer `instr-site-built`, nothing to press. The Library's report (Home,
+  Replay, Next lesson) opens over it.
 
 Real numbers (from `MODULES` in `src/playlab/shared/art/cvc-match/words.ts`, cut by
 `boardsFor` into boards of `PER_BOARD = 4`):
@@ -53,15 +54,15 @@ would break the `placed` map, which is keyed by word).
 
 ## 3. File map
 
-- `CvcMatchGame.tsx` (181 lines) — root: screen router, lesson handling, history buckets,
-  stars banking, the between-boards panel.
-- `store/cvcStore.ts` (70) — zustand store `useCvcStore`, persisted best stars per board.
-- `components/BoardScreen.tsx` (345, biggest TSX) — one board: four picture cards with drop
+- `CvcMatchGame.tsx` (172 lines) — root: screen router, lesson handling, history buckets,
+  the run's stars, the between-boards panel, the end.
+- `store/cvcStore.ts` (47) — zustand store `useCvcStore`, session only.
+- `components/BoardScreen.tsx` (341, biggest TSX) — one board: four picture cards with drop
   zones, four word tiles, drag and drop, demo hand, top bar, how-to strip.
-- `components/CvcScreens.tsx` (208) — `SplashScreen`, `ModuleScreen` (vowel picker),
-  `RoundDone` (the lit panel between boards), `AllDone` (end of module).
+- `components/CvcScreens.tsx` (155) — `SplashScreen`, `ModuleScreen` (vowel picker),
+  `RoundDone` (the lit panel between boards).
 - `components/CvcMatchIcon.tsx` (43) — Library card picture.
-- `styles/cvc-match.css` (686, biggest file) — all `cv-` rules, including the rules for
+- `styles/cvc-match.css` (524, biggest file) — all `cv-` rules, including the rules for
   the shared `SiteScene` (see section 10).
 
 No `NEW-CLIPS.json` / `HOW-TO-PLAY.json` in this folder. The word data is NOT in this
@@ -76,10 +77,11 @@ because `WordPicture` imports its `CvcWord` type).
 
 ```
 whole game:  splash --Play--> pick --vowel (gate: How to Play)--> play --last board--> complete
-                ^               |  Back                         |  Back -> pick       | Play again -> pick
-                +---------------+                               +---------------------+
-lesson:      splash --Play (gate: How to Play)--> play --> complete --Play again--> play (same vowel)
+                ^               |  Back                         |  Back -> pick
+                +---------------+                               +
+lesson:      splash --Play (gate: How to Play)--> play --> complete
                 ^------------------- Back --------+
+complete = the end: no buttons, the Library's report opens over it
 ```
 
 - `setScreen` is called by the screens' buttons; `beginModule` sets `screen: "play"`;
@@ -95,26 +97,23 @@ setScreen("splash"), silentScreen: "splash" })`.
 
 ### 4.2 State
 
-Store `useCvcStore` (`store/cvcStore.ts`), zustand + `persist`:
+Store `useCvcStore` (`store/cvcStore.ts`), plain zustand:
 
 | Field / action     | Meaning                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| `screen`           | current screen (not persisted)                                                        |
+| `screen`           | current screen                                                                        |
 | `moduleId`         | vowel being practised, default `MODULES[0].id` ("a")                                  |
 | `boardIndex`       | 0-based board within the module; equals `boards.length` once complete                 |
 | `misses`           | wrong drops on the current board                                                      |
-| `best`             | best stars per board id (`"a-1"` …), the only persisted field                         |
 | `setScreen(s)`     | set screen                                                                            |
 | `beginModule(id)`  | `moduleId = id`, `boardIndex = 0`, `misses = 0`, `screen = "play"`                    |
 | `nextBoard(count)` | `boardIndex + 1`; if that reaches `count`, `screen = "complete"`, else reset `misses` |
 | `addMiss()`        | `misses + 1`                                                                          |
-| `bank(id, stars)`  | `best[id] = max(old, stars)`                                                          |
 
-Persist: key `"cvc-match-progress"`, no `version`, `partialize: (s) => ({ best })`.
-`merge` keeps only `numberMap(asRecord(persisted)?.best, id => BOARD_IDS.has(id), 0, 3)`
-(`@shared/utils/persisted`), where `BOARD_IDS` is every board id `boardsFor` produces.
+Nothing is persisted.
 
-Local state in the root: `solved` (panel up). In `BoardScreen`: `placed` (picture id →
+Local state in the root: `solved` (panel up), `earned` (the sum of this run's board stars).
+In `BoardScreen`: `placed` (picture id →
 word), `cheer`, `hand` (demo path), `touched`.
 
 ### 4.3 Data model
@@ -153,7 +152,7 @@ CvcMatchGame (GameStage > .cv-root)
 │  │   ├─ .cv-words: fixed .cv-word-slot buttons (pointer-down starts drag)
 │  │   ├─ .cv-ghost (drag ghost, ghostRef), TeachingHand (first board only)
 │  │   └─ .cv-howto strip
-│  └─ AllDone { totalStars, onAgain, onExitPortal }   — SiteScene, Confetti, two buttons
+│  └─ GameEnd { world: TotWorld scene="site", cheerId: "instr-site-built", stars }   — the end
 └─ AnimatePresence: RoundDone { stars, last, onNext } (when `solved && screen === "play"`)
 ```
 
@@ -171,7 +170,7 @@ CvcMatchGame (GameStage > .cv-root)
 - `handDelay()` / `markHandShown()` from `@shared/hooks/useIdleHand` (the game times its own hand).
 - `useScheduler` (cancel-on-unmount timeouts), `useSayOnEnter`, `cheerFor`, `playClip`,
   `sayAfter`, `wordClip` (`@shared/audio/wordClips`), `cssVars`.
-- `numberMap`, `asRecord` from `@shared/utils/persisted` in the store `merge`.
+- `GameEnd` for the end.
 
 ## 5. Round lifecycle
 
@@ -192,15 +191,13 @@ CvcMatchGame (GameStage > .cv-root)
    - right picture → `playSnapSound()`, `cheer` on for 1200 ms, `placed[word] = word`,
      word clip again; when all four are placed: `sayAfter(cheerFor(board.id))` and
      `schedule(onSolved, 620)`.
-6. `onSolved` = root `solve`: `bank(board.id, starsFor(misses))`, `solved = true` → the
+6. `onSolved` = root `solve`: `starsFor(misses)` is added to `earned`, `solved = true` → the
    `RoundDone` panel (Confetti 40, `StarRow`).
 7. Next → `advance`: `solved = false`, `nextBoard(boards.length)`; the next board mounts, or
    the store moves to `complete`.
-8. `AllDone` says `instr-site-built`; total stars = sum of this module's boards in a lesson,
-   or the sum of ALL saved boards in the whole game. "Play again" → picker (whole game) or
-   `pick(lesson)` (lesson).
-   Only `best` is saved; leaving mid-module loses the place (store `screen`, `boardIndex` are
-   not persisted, and `onEnter` resets to splash).
+8. The end: `GameEnd` says `instr-site-built`; its stars are the average of the run's board
+   stars, rounded, at least 1. Replay in the Library's report remounts the game.
+   Nothing is saved; leaving mid-module loses the place (`onEnter` resets to splash).
 
 ## 6. Lessons (split games only)
 
@@ -208,8 +205,7 @@ CvcMatchGame (GameStage > .cv-root)
   (`CvcMatchGame.tsx:65-66`), else the game behaves as the whole game.
 - Lesson differences: splash Play calls `gate(() => pick(lesson), lesson)` (How to Play card
   for that vowel, then the boards, no picker); BoardScreen Back goes to the splash, not the
-  picker; history `"pick"` maps to splash; `AllDone` Play again replays the same vowel; the
-  star total counts only that vowel's boards.
+  picker; history `"pick"` maps to splash.
 - Back to Games is the splash's pinned pill and the board's raw exit pill; both call
   `router.replace(PORTAL_ROUTE)`.
 - Because the game is in `LESSON_HOME_GAMES`, GamePlayer does not show the card before
@@ -223,7 +219,7 @@ Voice (all in `src/playlab/shared/audio/manifest.json`, files in `public/audio/i
 - `instr-site-pick-vowel` — picker ("Pick a vowel to build with.").
 - `instr-site-drag-word`, `instr-site-blend` — first board of a run.
 - `instr-try-again` — wrong drop.
-- `instr-site-built` — end screen ("The site is built!").
+- `instr-site-built` — the end ("The site is built!").
 - Word clips via `wordClip(word)` (`src/playlab/shared/audio/wordClips.ts`): all 49 words
   have one (e.g. `cat` → `name-cat`, `bag` → `word-bag`, `cob` → `word-cob`).
 - Praise: `cheerFor(board.id)` — seeds on the first letter, so each module always gets the
@@ -260,8 +256,7 @@ No `NEW-CLIPS.json`; no unrecorded clips found (every id above has a file).
   `ANIMAL_PHOTO` entry in `src/playlab/shared/art/PictureArt.tsx`, or
   `public/games/cvc-match/icons/<word>.svg`) and a recorded clip in `WORD_CLIPS`
   (`src/playlab/shared/audio/wordClips.ts`, backed by `manifest.json` and an mp3).
-  Inserting words in the middle re-cuts boards: saved stars stay attached to the board id
-  (`a-2`), not to the words.
+  Inserting words in the middle re-cuts boards.
 - **Add a module**: a new `MODULES` entry (`id`, `label`, `preview`, `aria`, `words`); add
   `.cv-pick .pl-cs-btn--<id>` colours in `cvc-match.css`; add the lesson to
   `split("cvc-match", …)` in `src/constants/gameLessons.ts`, its id to the "Build-a-Word"
@@ -287,8 +282,6 @@ No `NEW-CLIPS.json`; no unrecorded clips found (every id above has a file).
   tiles use the word as React key.
 - The words row is always "pictures rotated by two"; with 4 pictures no word sits under its
   own picture. Changing `PER_BOARD` changes that guarantee.
-- `best` total on the whole-game end screen adds every saved board of every module, not the
-  module just played.
 - `boardsFor` silently drops words that do not fill a full board.
 - Sizes come from the viewport (`vmin`, `dvh`), not from a container, so inside a boxed play
   area the board is sized by the window.
@@ -329,21 +322,17 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 <!-- /AUTO:DEAD-CODE -->
 
-- `components/BoardScreen.tsx:47,86,199-211` — the `inLesson` prop is never passed
-  (`CvcMatchGame.tsx:145-153`), so the lesson-only "Back to Games" branch never runs. Remove
+- `components/BoardScreen.tsx:47,86,195-211` — the `inLesson` prop is never passed
+  (`CvcMatchGame.tsx:131-139`), so the lesson-only "Back to Games" branch never runs. Remove
   the prop and branch (current lesson behaviour, Back to the title, matches the root's
   comment).
-- `components/BoardScreen.tsx:91,156-157,197` — `cheer` state has no visible effect because
-  `SiteScene` returns early when `calm` is set; it still re-renders the board 1.2 s after
-  every match. Same for `CvcScreens.tsx:171` (`<SiteScene cheer calm />`). Remove it, or
-  let `calm` show the worker.
 - Stale comments: `CvcMatchGame.tsx:36-43` ("Fifty CVC words … twelve words over three
   boards", "The pictures are Twemoji") — 49 distinct words, module i has 2 boards, pictures
   are Fluent 3D / photos / SVG.
 
 ### Duplication
 
-- `CvcMatchGame.tsx:91-94` — `exitPortal` re-implements `useLeaveGame()`
+- `CvcMatchGame.tsx:80-83` — `exitPortal` re-implements `useLeaveGame()`
   (`src/playlab/shared/lesson/GameLesson.tsx:37-40`); word-quiz and blend-read do the same.
 - `CvcScreens.tsx:15-68` `SplashScreen` is the same title / subtitle / Play button / exit
   pill screen as word-quiz's `QuizScreens.tsx:26-106`. Low priority; a shared splash would
@@ -351,7 +340,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Oversized / mixed responsibilities
 
-- `components/BoardScreen.tsx:78-344` — one ~265-line component holds the demo-hand timing
+- `components/BoardScreen.tsx:78-341` — one ~265-line component holds the demo-hand timing
   effect, drag/drop wiring, match/miss rules, audio and the render. Split a `useDemoHand`
   hook (lines 121-142) and memoised card / tile components.
 - `styles/cvc-match.css:33-170` — rules for the shared `SiteScene` (and the `.cv-pic-*`
@@ -360,15 +349,11 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Security
 
-None found. Client-only; the one persisted field (`best`) goes through a `merge` that keeps
-only known board ids and whole numbers 0–3. No HTML injection, URL values, fetches or
+None found. Client-only; nothing is persisted. No HTML injection, URL values, fetches or
 `window.open`.
 
 ### Other issues noticed
 
-- `components/CvcScreens.tsx:181` — the end screen shows "The house is built!" while the
-  clip said on that screen (`instr-site-built`, line 168) says "The site is built!". Use
-  `clipText("instr-site-built")`.
 - `src/playlab/shared/art/cvc-match/words.ts:42-63` (this game's data) — module i has only
   6 distinct words and board `i-2` repeats `lip`, `pin`; e/o/u repeat two words on board 3.
   Nothing checks the data. Add a `checkModules()` (length multiple of 4, unique within a

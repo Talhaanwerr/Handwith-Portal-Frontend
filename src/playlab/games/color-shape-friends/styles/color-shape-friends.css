@@ -753,84 +753,12 @@
   height: auto;
 }
 
-/* ── Celebration: the star card ────────────────────────────────────────── */
+/* ── The end: Berry and Splash cheer either side of the report ─────────── */
 
 .csf-done {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
   overflow: hidden;
-}
-.csf-done-tint {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(255, 250, 235, 0.65),
-    rgba(255, 210, 140, 0.35)
-  );
-}
-.csf-done-card {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  max-width: min(92vw, 560px);
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(6px, 2vmin, 18px);
-  padding: clamp(14px, 3.6vmin, 40px) clamp(20px, 5vmin, 56px);
-  border-radius: clamp(18px, 3.4vmin, 34px);
-  background: #ffffff;
-  box-shadow:
-    0 clamp(5px, 1.2vmin, 10px) 0 #f2c46b,
-    0 18px 38px rgba(120, 60, 10, 0.3);
-}
-.csf-done-title {
-  margin: 0;
-  font-size: clamp(24px, 7.4vmin, 60px);
-  line-height: 1;
-  color: #f4553d;
-  text-align: center;
-}
-.csf-done-sub {
-  margin: 0;
-  font-size: clamp(13px, 3vmin, 22px);
-  color: #7a3b12;
-  text-align: center;
-}
-.csf-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 1.8vmin, 16px);
-}
-.csf-done-btn {
-  min-height: 48px;
-  padding: 0.55em 1.4em;
-  border: 0;
-  border-radius: 999px;
-  background: #fff0d2;
-  font-size: clamp(14px, 2.8vmin, 22px);
-  line-height: 1;
-  color: #7a3b12;
-  cursor: pointer;
-  box-shadow:
-    inset 0 -0.28em 0 rgba(0, 0, 0, 0.08),
-    0 0.16em 0 #e5c48d;
-}
-.csf-done-btn--go {
-  background: #4cb33a;
-  color: #ffffff;
-  box-shadow:
-    inset 0 -0.28em 0 rgba(0, 0, 0, 0.18),
-    0 0.16em 0 #2f7f22;
-}
-.csf-done-btn:focus-visible {
-  outline: 4px solid #6f35bc;
-  outline-offset: 3px;
 }
 .csf-done-friend {
   position: absolute;
@@ -885,24 +813,6 @@
   .csf-done {
     --csf-guide-h: min(calc(var(--csf-avail) * 0.75), 26cqw);
   }
-  .csf-done-card {
-    max-width: min(60cqw, 820px);
-    gap: 2.4cqh;
-    padding: 4.4cqh 6cqh;
-  }
-  .csf-done-title {
-    font-size: min(9cqh, 84px);
-  }
-  .csf-done-sub {
-    font-size: min(3.6cqh, 32px);
-  }
-  .csf-done-stars {
-    zoom: 1.5;
-  }
-  .csf-done-btn {
-    min-height: 60px;
-    font-size: min(3.4cqh, 30px);
-  }
   .csf-stage--colors .csf-table-items {
     display: grid;
     grid-template-columns: repeat(2, var(--csf-tile));
@@ -945,10 +855,6 @@
   }
   .csf-stage--shapes .csf-easels {
     gap: clamp(8px, 2vw, 20px);
-  }
-  /* the three buttons wrap to two rows so Berry and Splash stay in view */
-  .csf-done-card {
-    max-width: 60vw;
   }
 }
 

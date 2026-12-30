@@ -183,3 +183,20 @@
     font-size: clamp(18px, 6cqw, 30px);
   }
 }
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: landscape) {
+  .stk-play:has(> .ng-teacher-slot > .mushi) .stk-canvas {
+    width: 80cqw;
+  }
+  .stk-play--free:has(> .ng-teacher-slot > .mushi) {
+    --stk-card: min(14cqh, 7cqw);
+  }
+  .stk-play--free:has(> .ng-teacher-slot > .mushi) .stk-tray {
+    gap: 1.5cqw;
+    padding-inline: 1.6cqw;
+  }
+  .stk-play--free:has(> .ng-teacher-slot > .mushi) .stk-done {
+    padding: 0 2.4cqw;
+  }
+}

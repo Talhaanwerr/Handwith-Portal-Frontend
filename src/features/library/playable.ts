@@ -1,5 +1,7 @@
 import { GAMES } from "@/constants/games";
-import type { LibraryContentItem, GameTitleLesson } from "./api";
+import { GAME_LESSONS } from "@/constants/gameLessons";
+import { SHELF_TITLES } from "@/constants/shelfTitles";
+import type { GameTitleCard, GameTitleLesson, LibraryContentItem } from "./api";
 
 const PLAYLAB_IDS = new Set(GAMES.map((g) => g.id));
 
@@ -89,4 +91,21 @@ export function resolvePlayableFromLesson(lesson: GameTitleLesson): Playable {
     reason:
       "This lesson has no playable content linked yet. Ask an admin to set a file or embed URL.",
   };
+}
+
+/**
+ * The course a whole PlayLab game now lives in, for the older single-game
+ * records: each such game is split into lessons, and its lessons sit in a
+ * course on the shelf. Found by the course's name, since its id is the
+ * backend's own.
+ */
+export function courseOfGame(
+  gameId: string,
+  courses: readonly GameTitleCard[]
+): GameTitleCard | undefined {
+  const ids = new Set([gameId, ...GAME_LESSONS.filter((l) => l.game === gameId).map((l) => l.id)]);
+  const name = SHELF_TITLES.find((t) => t.ids.some((id) => ids.has(id)))
+    ?.title.trim()
+    .toLowerCase();
+  return name ? courses.find((c) => c.name.trim().toLowerCase() === name) : undefined;
 }

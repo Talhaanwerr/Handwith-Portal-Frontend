@@ -19,6 +19,10 @@ import { cssVars } from "@shared/styles/cssVars";
  * much is left, and that something happens at the end — while being part of
  * the world rather than a strip of interface laid over it. And it is a
  * reward: you do not fill a bar, you put treasure away.
+ *
+ * On an upright phone or tablet there is no wall beside the doors for it, so
+ * the stylesheet draws only its lamps, as a strip of keys in the top corner;
+ * the key flies to the lamp it lights.
  */
 
 interface VaultProps {
@@ -47,6 +51,9 @@ export function Vault({ keys, open, flash, mouthRef }: VaultProps) {
       className="dc-vault"
       data-open={open ? "yes" : undefined}
       data-flash={flash ? "yes" : undefined}
+      // how many are in: on an upright screen the stylesheet aims the key at
+      // the lamp it will light
+      style={cssVars({ "--dc-keys": keys })}
       role="status"
       aria-label={`${keys} of ${LEVELS_PER_CORRIDOR} keys in the vault`}
     >

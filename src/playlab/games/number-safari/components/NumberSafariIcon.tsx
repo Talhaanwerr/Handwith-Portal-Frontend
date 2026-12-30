@@ -1,6 +1,6 @@
 "use client";
 
-import { Thing as CountingThing } from "@shared/art/counting/CountingArt";
+import { Ant } from "@shared/art/counting/CountingArt";
 import { Diorama, At, Hand, Art } from "@shared/components/icons/IconParts";
 
 /** A number in a coloured circle — the counting games' one control. */
@@ -40,7 +40,7 @@ export function NumberSafariIcon() {
       </At>
       <At x={4} y={62} w={26} z={2}>
         <Art>
-          <CountingThing theme="ant" index={0} />
+          <Ant />
         </Art>
       </At>
 
@@ -49,7 +49,7 @@ export function NumberSafariIcon() {
       </At>
       <At x={33} y={62} w={26} z={2}>
         <Art>
-          <CountingThing theme="ant" index={1} />
+          <Ant />
         </Art>
       </At>
 
@@ -61,7 +61,7 @@ export function NumberSafariIcon() {
       </At>
       <At x={62} y={62} w={26} z={2}>
         <Art>
-          <CountingThing theme="ant" index={2} />
+          <Ant />
         </Art>
       </At>
 

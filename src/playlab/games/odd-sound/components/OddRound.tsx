@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { FriendStand } from "@shared/art/FriendStand";
 import { LitSign, ShowPicture, ShowStage } from "@shared/kits/show/components/ShowStage";
 import { ShowGuideBar, ShowHand, lineText } from "@shared/kits/show/components/ShowGuide";
 import { ROUNDS, TOTAL_ROUNDS, oddOf } from "@games/odd-sound/constants/rounds";
@@ -153,6 +154,7 @@ export function OddRound({ index, onSolved, onBack, onExitPortal }: OddRoundProp
   return (
     <div className="pgs-screen odd-screen" ref={screenRef}>
       <ShowStage />
+      <FriendStand who="yaya" cheer={chosen !== null} />
 
       <NavPillButton
         label="Back"

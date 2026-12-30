@@ -3,13 +3,12 @@
 import { motion } from "framer-motion";
 import { ChoiceScreen, type Choice } from "@shared/components/game/ChoiceScreen";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { StarRow } from "@shared/components/ui/StarRow";
-import { Confetti } from "@shared/components/game/Confetti";
 import { playClickSound } from "@shared/audio/sfx";
 import { MazeWorker } from "@games/math-maze/components/MazeWorker";
+import { PlaceMenu, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { MazeTitle } from "@games/math-maze/components/MazeTitle";
 import { MazePreview } from "@games/math-maze/components/MazePreview";
-import type { LevelId, Maze } from "@games/math-maze/constants/mazes";
+import type { LevelId } from "@games/math-maze/constants/mazes";
 
 /* ── The way in ──────────────────────────────────────────────────────────── */
 
@@ -20,6 +19,9 @@ export function SplashScreen({
   onStart: () => void;
   onExitPortal: () => void;
 }) {
+  // a lesson's painted start menu
+  const menu = usePlaceMenu();
+  if (menu) return <PlaceMenu menu={menu} say={TAP_PLAY} onPlay={onStart} onExit={onExitPortal} />;
   return (
     <div className="mz-splash">
       <NavPillButton
@@ -135,80 +137,6 @@ export function PickScreen({
         onPick={onPick}
         options={OPTIONS}
       />
-    </div>
-  );
-}
-
-/* ── The prize ───────────────────────────────────────────────────────────── */
-
-export function DoneScreen({
-  maze,
-  stars,
-  onNext,
-  onChoose,
-  onExitPortal,
-}: {
-  maze: Maze;
-  stars: number;
-  /** The next maze of the same run (its mazes are dealt in turn). */
-  onNext: () => void;
-  /** Back to the maze picker (left out when the game is one lesson). */
-  onChoose?: () => void;
-  onExitPortal: () => void;
-}) {
-  return (
-    <div className="mz-done">
-      <Confetti count={48} />
-
-      <motion.div
-        className="mz-done-card"
-        initial={{ scale: 0.84, opacity: 0, y: 14 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 220, damping: 18 }}
-      >
-        <h2 className="mz-done-title font-rounded font-black">You reached the prize!</h2>
-        <MazeTitle from={maze.from} to={maze.to} />
-        <StarRow earned={stars} total={3} size={44} />
-
-        <div className="mz-done-buttons">
-          <button
-            type="button"
-            className="mz-done-btn mz-done-btn--go font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onNext();
-            }}
-          >
-            Next maze
-          </button>
-          {onChoose && (
-            <button
-              type="button"
-              className="mz-done-btn font-rounded font-black"
-              onClick={() => {
-                playClickSound();
-                onChoose();
-              }}
-            >
-              Choose a maze
-            </button>
-          )}
-          <button
-            type="button"
-            className="mz-done-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onExitPortal();
-            }}
-          >
-            Back to Games
-          </button>
-        </div>
-      </motion.div>
-
-      <div className="mz-done-worker" aria-hidden="true">
-        <MazeWorker mood="cheer" />
-      </div>
     </div>
   );
 }

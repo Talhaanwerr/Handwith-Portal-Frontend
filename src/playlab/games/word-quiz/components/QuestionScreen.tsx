@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { QuizPicture } from "@games/word-quiz/components/QuizArt";
+import { FriendStand } from "@shared/art/FriendStand";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { QuizProgress } from "@games/word-quiz/components/QuizProgress";
 import { QUESTIONS, TOTAL_QUESTIONS } from "@games/word-quiz/constants/questions";
@@ -33,8 +34,8 @@ interface QuestionScreenProps {
  * Tapping a word IS the answer. The right word turns green, says itself, and
  * the next question arrives once it has been said. A wrong word is shown at
  * once — it turns red, shakes, is crossed out and "Try again!" is said — and
- * the child simply picks again; it can't be picked twice. The review at the
- * end still records the child's FIRST pick, so the score stays honest.
+ * the child simply picks again; it can't be picked twice. The score at the
+ * end still counts the child's FIRST pick, so the stars stay honest.
  */
 export function QuestionScreen({ index, onAnswer, onBack, onExitPortal }: QuestionScreenProps) {
   const question = QUESTIONS[index];
@@ -42,7 +43,7 @@ export function QuestionScreen({ index, onAnswer, onBack, onExitPortal }: Questi
   const [chosen, setChosen] = useState<string | null>(null);
   /** Wrong tiles already tried on this question. */
   const [wrong, setWrong] = useState<readonly string[]>([]);
-  /** The first word tapped — what the review scores. */
+  /** The first word tapped: what the score counts. */
   const first = useRef<string | null>(null);
   const schedule = useScheduler();
   const { thenAfter } = useAfterVoice();
@@ -86,6 +87,7 @@ export function QuestionScreen({ index, onAnswer, onBack, onExitPortal }: Questi
   return (
     <div className="wq-screen">
       <TotWorld scene="camp" />
+      <FriendStand who="yaya" cheer={chosen !== null} />
 
       <NavPillButton
         label="Back"

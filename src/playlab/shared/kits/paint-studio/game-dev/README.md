@@ -247,8 +247,11 @@ The kit defines clip ids but plays nothing itself.
 - **Breakpoints:**
   - `@container ng (max-height: 520px)` (line 163): a phone on its side, with smaller gaps and
     `--ps-pot: min(17cqh, 9cqw)`.
-  - `@container ng (orientation: portrait)` (line 174): the picture on top and the pots in
-    rows of 4 (or 3 for `--few`).
+  - `@container ng (orientation: portrait)` (line 177): the picture on top and the pots in
+    rows of 4 (or 3 for `--few`). The board stands lower here (`.ps-game .ng-main` starts at
+    `124px + 5.6cqh`): the instruction bar is under the pills on an upright screen and the
+    paper's tape reaches above its frame. `.ps-board` is `justify-content: safe center`, so
+    pots that are taller than the room left spill down into the floor, never up under the bar.
 - **Motion:**
   - The pattern fills are static (comment in `PatternDefs.tsx`): a moving fill would repaint
     the whole part.

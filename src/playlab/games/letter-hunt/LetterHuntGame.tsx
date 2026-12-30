@@ -4,10 +4,12 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useHuntStore, type HuntScreen } from "@games/letter-hunt/store/huntStore";
 import { HuntSplash, HuntHome } from "@games/letter-hunt/components/HuntScreens";
 import { HuntLevel } from "@games/letter-hunt/components/HuntLevel";
@@ -41,6 +43,10 @@ export function LetterHuntGame() {
    *  (the How to Play card) → Free / 5 Star → the hunt. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash. Its Play shows the
+   *  How to Play card and opens the letter page, which then starts straight away. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   // Back button: from "level" (play), returns to "home" (menu) instead of
   // exiting straight to the portal. "play" popped-to has no meaningful target
@@ -78,7 +84,7 @@ export function LetterHuntGame() {
       {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="hunt-game tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <HuntSplash />
             </motion.div>
@@ -100,10 +106,18 @@ export function LetterHuntGame() {
           )}
           {screen === "complete" && (
             <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <HuntComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+              <HuntComplete />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash"}
+            say={TAP_PLAY}
+            onPlay={() => gate(() => setScreen("home"))}
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
+        )}
       </div>
     </GameStage>
   );

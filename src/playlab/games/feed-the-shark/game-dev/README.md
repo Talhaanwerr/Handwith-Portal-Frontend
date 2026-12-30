@@ -30,9 +30,8 @@ top right.
 
 The splash (title "Letters A–Z" / "Feed the Shark") speaks "Letters A to Z — feed the shark!"
 and has one big Start button that reads "Continue" when a run is saved mid-way. Each mode keeps
-its own place. After round 13 the finale (`SharkComplete`) says "Amazing!", "You fed the sharks
-all 26 letters!", shows a full shark and an Aa … Zz badge, with Play Again (from A–B) and Back
-to Games.
+its own place. After round 13 comes `GameEnd` over the sea: confetti and falling stars, the cheer
+"Amazing!", nothing to press. The Library's report (Home, Replay, Next lesson) opens over it.
 
 ## 2. How it is wired into the portal
 
@@ -50,16 +49,15 @@ to Games.
 
 ## 3. File map
 
-| File                                       | Purpose                                                                                 |
-| ------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `FeedTheSharkGame.tsx` (115)               | Root: `GameStage`, screen router, `useGameSession`, lesson key → mode, How to Play gate |
-| `store/sharkStore.ts` (82)                 | zustand + `persist` store `useSharkStore` (screen, round, mode, per-mode places)        |
-| `constants/letters.ts` (22)                | `LetterPair`, `LETTERS` (26), `ROUNDS` (13 pairs), `TOTAL_ROUNDS`                       |
-| `components/SharkSplash.tsx` (168)         | Home: title, shark + two fish chips, mode toggle, Start/Continue, intro clip            |
-| `components/SharkLevel.tsx` (402, biggest) | One round: sharks, fish, drag engine, feeding rules, round celebration                  |
-| `components/SharkComplete.tsx` (131)       | Finale: cheer, full shark, Aa–Zz badge, Play Again / Back to Games                      |
-| `components/FeedTheSharkIcon.tsx` (23)     | Library card picture                                                                    |
-| `styles/feed-the-shark.css` (122)          | `fs-` rules — this game's sizes, and also the shared `OceanBackdrop`'s rules (see 8)    |
+| File                                       | Purpose                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `FeedTheSharkGame.tsx` (117)               | Root: screen router, `useGameSession`, lesson → mode, How to Play gate, `GameEnd`    |
+| `store/sharkStore.ts` (82)                 | zustand + `persist` store `useSharkStore` (screen, round, mode, per-mode places)     |
+| `constants/letters.ts` (22)                | `LetterPair`, `LETTERS` (26), `ROUNDS` (13 pairs), `TOTAL_ROUNDS`                    |
+| `components/SharkSplash.tsx` (168)         | Home: title, shark + two fish chips, mode toggle, Start/Continue, intro clip         |
+| `components/SharkLevel.tsx` (402, biggest) | One round: sharks, fish, drag engine, feeding rules, round celebration               |
+| `components/FeedTheSharkIcon.tsx` (23)     | Library card picture                                                                 |
+| `styles/feed-the-shark.css` (113)          | `fs-` rules — this game's sizes, and also the shared `OceanBackdrop`'s rules (see 8) |
 
 The art is not in this folder: `FriendlyShark` and `LetterFish` are in
 `src/playlab/shared/art/SharkArt.tsx`; `OceanBackdrop` and `BubbleStream` in
@@ -75,11 +73,11 @@ The art is not in this folder: `FriendlyShark` and `LetterFish` are in
 splash ──gate(handleStart, mode)──► play (SharkLevel, key play-<roundIndex>) ×13
   ▲                                     │ nextRound()
   └── Back pill (setScreen("splash")) ◄─┤
-                                        └─ roundIndex reaches 13 ─► complete ─Play Again─► play (from A–B)
+                                        └─ roundIndex reaches 13 ─► complete (GameEnd, no buttons)
 ```
 
-- `handleStart`: `resetProgress()` first if the run is finished, then `play`.
-  `handlePlayAgain`: `resetProgress()`, `play`. There is no "start from A–B" while a run is in progress.
+- `handleStart`: `resetProgress()` first if the run is finished, then `play` (so Replay, which
+  remounts to the splash, starts from A–B). There is no "start from A–B" while a run is in progress.
 - History: `toBucket` = `"menu"` for splash, `"play"` otherwise. `handlePop("menu")` → splash;
   `handlePop("play")` → `complete` if `roundIndex >= TOTAL_ROUNDS`, else `play`.
 - `onEnter`: in a lesson `setMode(lesson)`; always `setScreen("splash")`.
@@ -138,8 +136,7 @@ FeedTheSharkGame
    │    · 2 × shark (halo while dragging, FriendlyShark {letter, fedLower}, ⭐ when fed)
    │    · fish tray (LetterFish on a white plate, draggable) · ghost
    │    · CelebrationOverlay(sparkles=false) › GodRays · BubblePops · CelebrationMotif(bubble) · SwimIn · FriendlyShark
-   └─ SharkComplete {onPlayAgain, onExitPortal}
-        OceanBackdrop · BubbleStream · CelebrationSparkles · FriendlyShark "A" fed "z" · 26 tiles · Button ×2
+   └─ GameEnd (world = OceanBackdrop + BubbleStream, cheer-amazing)
 ```
 
 ### 4.5 Shared code used
@@ -150,12 +147,12 @@ FeedTheSharkGame
   `BubbleStream` (`@shared/worlds/OceanBackdrop`), `ANIMAL_ART` (celebration swimmers).
 - UI: `NavPillButton` (`tone="ocean"`), `Button`.
 - Celebration: `CelebrationOverlay`, `CelebrationMotif` + `useLetterFall`, `BubblePops`, `GodRays`,
-  `SwimIn`, `CelebrationSparkles` (finale).
+  `SwimIn`, `GameEnd` (finale).
 - Hooks/utils: `useScheduler`, `useStopVoiceOnLeave`, `useElementSize`, `cssVars`, `unit`.
 - Audio: `playClip`, `preloadClips`, `clipText`, `stopVoice`; SFX `playClickSound`,
   `playCorrectSound`, `playIncorrectSound`, `playCelebrationSound`.
 - Not used: `useDragDrop`, `findDropTarget` / `toRootPoint` (hand-written), `TeachingHand` /
-  `useIdleHand` (this game has no hint hand), `StartOptions`, `AlphabetFinale`, `cheerFor`.
+  `useIdleHand` (this game has no hint hand), `StartOptions`, `cheerFor`.
 
 ## 5. Round lifecycle
 
@@ -175,8 +172,8 @@ One round = one `SharkLevel` mount (key `play-<roundIndex>`).
    - Wrong shark: `playIncorrectSound`, `wrongShake` 550 ms.
 5. **Round done** (2 fed): after `NEXT_FISH_MS` (900) `celebrating` + `cheer-great-job`;
    `onRoundComplete` (= `nextRound`) after 900 + `ROUND_DONE_MS` (3400) ms.
-6. `nextRound` saves the new round; after round 13 → `complete`. `SharkComplete` plays
-   `cheer-amazing` after 350 ms, then `playCelebrationSound`.
+6. `nextRound` saves the new round; after round 13 → `complete`. `GameEnd` says
+   `cheer-amazing` after 400 ms, then `playCelebrationSound`.
 
 Back during play: `stopVoice()` and `setScreen("splash")`. Timers go through `useScheduler` or
 are cleared in effect cleanups. The splash plays `shark-intro` after 500 ms and stops the voice
@@ -205,7 +202,7 @@ Clips in `src/playlab/shared/audio/manifest.json`:
 | `shark-instruction`     | "Drag the little fish to the shark with its matching letter!" | round 1 only (600 ms), and the instruction pill text every round |
 | `letter-a` … `letter-z` | letter names                                                  | each correct feed (id from the lowercase letter)                 |
 | `cheer-great-job`       | "Great job!"                                                  | round celebration (spoken and shown)                             |
-| `cheer-amazing`         | "Amazing!"                                                    | finale (spoken and shown); also preloaded by every round         |
+| `cheer-amazing`         | "Amazing!"                                                    | finale (spoken only); also preloaded by every round              |
 
 All recorded. SFX: `playClickSound` (splash/back/mode buttons), `playCorrectSound`,
 `playIncorrectSound`, `playCelebrationSound` (finale). Music: the shared track via
@@ -213,13 +210,13 @@ All recorded. SFX: `playClickSound` (splash/back/mode buttons), `playCorrectSoun
 
 ## 8. Styling and layout
 
-- CSS: `styles/feed-the-shark.css` (122 lines), prefix `fs-`. **The prefix is not private:**
+- CSS: `styles/feed-the-shark.css` (113 lines), prefix `fs-`. **The prefix is not private:**
   `src/playlab/shared/worlds/OceanBackdrop.tsx` (lines 136, 166, 172, 186) uses `fs-bubble`,
   `fs-rays`, `fs-sand`, `fs-seabed`, whose rules are here (lines 14–31), and
   `src/playlab/games/feed-the-fish/components/FeedRound.tsx:63` uses `fs-bg`. ocean-abc,
   ocean-hunt and feed-the-fish render `OceanBackdrop`, so they depend on this file.
 - Sizes are `clamp()` in `vmin`/`vh`: shark `clamp(150px, 36vmin, 300px)`, fish/ghost
-  `clamp(84px, 18vmin, 132px)`, splash shark, fish chips, cheer shark, finale shark, cheer text.
+  `clamp(84px, 18vmin, 132px)`, splash shark, fish chips, cheer shark, cheer text.
   The fish row uses Tailwind arbitrary values `min-h-[clamp(96px,20vmin,150px)]` and
   `pb-[clamp(16px,6vh,56px)]`.
 - Breakpoint: one `(orientation: landscape) and (max-height: 560px)` block (plus one for
@@ -292,14 +289,13 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 **Copy-pasted blocks (10+ identical code lines):**
 
 - 10 lines, 3 copies: `src/playlab/games/feed-the-shark/components/SharkLevel.tsx:180-189` · `src/playlab/games/magnet-match/components/MagnetLevel.tsx:211-220,291-300`
-- 10 lines, 2 copies: `src/playlab/games/feed-the-shark/components/SharkComplete.tsx:24-37` · `src/playlab/games/magnet-match/components/MagnetComplete.tsx:26-38`
 
 <!-- /AUTO:DEAD-CODE -->
 
 - `src/playlab/games/feed-the-shark/FeedTheSharkGame.tsx:18` — a doc comment attached to nothing
   (left from a local transition constant). Delete it.
 - `src/playlab/games/feed-the-shark/components/SharkLevel.tsx:113` preloads `cheer-amazing` every
-  round; only `SharkComplete` plays it. Harmless; drop it from the list.
+  round; only the finale (`GameEnd`) plays it. Harmless; drop it from the list.
 
 ### Duplication
 
@@ -307,9 +303,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   and the nearest-centre hit loop (177-195) is the same as `magnet-match/components/MagnetLevel.tsx:288-306`.
   The shared `findDropTarget` (`src/playlab/shared/utils/pointer.ts`, whose header names Feed the
   Shark) and `useDragDrop` already do this. Move to `useDragDrop`.
-- `components/SharkComplete.tsx` is the same screen as `magnet-match/components/MagnetComplete.tsx`
-  (cheer then `playCelebrationSound`, `CelebrationSparkles`, 26-letter badge, Play Again / Back to
-  Games). Use the shared `AlphabetFinale` like dino-dig, jungle-spy and letter-hunt.
 - `components/SharkSplash.tsx:27-34` plays its intro with a hand-written `setTimeout` +
   `playClip` + `stopVoice`; `useSayOnEnter` (+ the screen's own stop) is the shared way.
 

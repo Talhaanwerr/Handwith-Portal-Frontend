@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { CandyDefs } from "@shared/art/candy/CandyDefs";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
@@ -15,7 +16,8 @@ import { ACTIVITIES } from "@games/color-paint/constants/activities";
 import { PaintSplash } from "@games/color-paint/components/PaintSplash";
 import { PaintIntro } from "@games/color-paint/components/PaintIntro";
 import { PaintLevel } from "@games/color-paint/components/PaintLevel";
-import { PaintFinale } from "@games/color-paint/components/PaintFinale";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
@@ -39,7 +41,9 @@ function toStep(screen: PaintScreen): string {
 export function ColorPaintGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
-  const { screen, index, setScreen, advance, restart } = usePaintStore();
+  /** A lesson's painted start menu stands in for this game's own title screen. */
+  const menu = usePlaceMenu();
+  const { screen, index, setScreen, advance, finish } = usePaintStore();
 
   const handlePop = useCallback(
     (step: string) => {
@@ -63,10 +67,10 @@ export function ColorPaintGame() {
     router.replace(PORTAL_ROUTE);
   }, [router]);
 
-  /** One object finished: the next one, or the rainbow. */
+  /** One object finished: the next one, or the end. */
   const onObjectDone = useCallback(() => {
-    if (!advance()) setScreen("finale");
-  }, [advance, setScreen]);
+    if (!advance()) finish();
+  }, [advance, finish]);
 
   const activity = ACTIVITIES[Math.min(index, ACTIVITIES.length - 1)];
 
@@ -77,7 +81,7 @@ export function ColorPaintGame() {
       <CandyDefs />
       <GameStage>
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <PaintSplash
                 onPlay={() => gate(() => setScreen("intro"))}
@@ -87,7 +91,11 @@ export function ColorPaintGame() {
           )}
           {screen === "intro" && (
             <motion.div key="intro" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <PaintIntro onStart={() => setScreen("level")} onExitPortal={exitPortal} />
+              <PaintIntro
+                onStart={() => setScreen("level")}
+                onExitPortal={exitPortal}
+                onBack={menu ? () => setScreen("splash") : undefined}
+              />
             </motion.div>
           )}
           {screen === "level" && (
@@ -108,11 +116,18 @@ export function ColorPaintGame() {
             </motion.div>
           )}
           {screen === "finale" && (
+            // all seven are painted: the report comes up over the art room
             <motion.div key="finale" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <PaintFinale onPlayAgain={restart} onExitPortal={exitPortal} />
+              <GameEnd world={<TotWorld scene="artroom" />} cheerId="cheer-you-did-it" />
             </motion.div>
           )}
         </AnimatePresence>
+        <PlaceMenuLayer
+          show={screen === "splash"}
+          say={TAP_PLAY}
+          onPlay={() => gate(() => setScreen("intro"))}
+          onExit={exitPortal}
+        />
       </GameStage>
     </div>
   );

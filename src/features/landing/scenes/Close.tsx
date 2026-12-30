@@ -91,7 +91,7 @@ export function Close() {
             Ready to play?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-xl font-bold opacity-90">
-            Five friends, five skills and over 200 lessons are waiting.
+            Three friends, five skills and over 200 lessons are waiting.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href={ROUTES.LIBRARY_REGISTER} className="lp-btn lp-btn--white">
@@ -101,9 +101,9 @@ export function Close() {
               See the games
             </Link>
           </div>
-          {/* the five friends, standing together at the bottom */}
-          <div className="mx-auto mt-auto flex max-w-5xl items-end justify-center gap-[2vw] pt-10">
-            {["zara", "leo", "ayaan", "mei", "amara"].map((n, i) => (
+          {/* the three friends, standing together at the bottom */}
+          <div className="mx-auto mt-auto flex max-w-5xl items-end justify-center gap-[5vw] pt-10">
+            {["yaya", "mushi", "mini"].map((n, i) => (
               <Image
                 key={n}
                 src={`/landing/characters/${n}.png`}

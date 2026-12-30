@@ -15,7 +15,7 @@ animal (A Ant, B Bear … X X-ray Fish, Y Yak, Z Zebra — 26 in `constants/anim
    and has a star. Above the tiles is "Found animals n / 26" with a rainbow progress bar.
    Below them are the shared Start options: **Start from A** (every animal from A) and
    **Continue · X** (only animals not yet found). After all 26 are found, Continue becomes
-   **See my alphabet!** and opens the finale. Tapping a tile starts a round at that animal.
+   **See my stars!** and opens the finale. Tapping a tile starts a round at that animal.
    An ABC / abc switch sits on this screen too (hidden in a lesson).
 3. **A round**: the animal's photo (or its SVG drawing) stands in the middle with its name
    under it. Letter "bubbles" are scattered around it: as many as the screen holds (12 to 44).
@@ -31,9 +31,10 @@ animal (A Ant, B Bear … X X-ray Fish, Y Yak, Z Zebra — 26 in `constants/anim
    a **secret door** opens with the next animal's photo inside, plus **Again** / **Next**
    buttons. The whole door is a Next button. On the last animal of the run there is no door,
    only **Again** / **Finish!**.
-5. **Finale** (the shared `AlphabetFinale`): the 26 letters of the case just finished, "You
-   did it!", a monkey, **Play uppercase/lowercase letters again** (which resets that case's
-   progress) and Back to Games.
+5. **Finale**: `GameEnd` over the jungle: confetti and falling stars, the cheer "You did
+   it!", nothing to press. The Library's report (Home, Replay, Next lesson) opens over it. A
+   case with all 26 animals found is reset so Replay starts fresh; a run that ended with
+   animals still to find keeps them.
 
 There are no difficulty levels. The content is 2 cases × 26 animals, with one board per round.
 
@@ -54,15 +55,15 @@ There are no difficulty levels. The content is 2 cases × 26 animals, with one b
 
 ## 3. File map
 
-- `JungleSpyGame.tsx` (89 lines): the root, which runs the screen router. It defines `toBucket` (the history bucket), `handlePop`, `useGameSession` and the lesson key narrowing.
+- `JungleSpyGame.tsx` (92 lines): the root, which runs the screen router. It defines `toBucket` (the history bucket), `handlePop`, `useGameSession` and the lesson key narrowing.
 - `store/jungleStore.ts` (140 lines): the zustand + persist store (screen, case, run, found lists). It also exports `foundFor`.
 - `constants/animals.ts` (51 lines): `JUNGLE_ANIMALS` (26 × `{letter, name, art}`), `animalFor`, `animalPhotoPath`.
-- `components/JungleScreens.tsx` (**513 lines**): `JungleBackdrop` (leaves and a vine), `JungleSplash` (the case pick), `JungleGrid` (A–Z tiles, progress, StartOptions).
+- `components/JungleScreens.tsx` (**401 lines**): `JungleBackdrop` (leaves and a vine), `JungleSplash` (the case pick), `JungleGrid` (A–Z tiles, progress, StartOptions).
 - `components/JungleLevel.tsx` (**1,126 lines**, the largest component in the group): the board-layout maths, the round, and the two-act celebration with the secret door.
-- `components/JungleComplete.tsx` (61 lines): a wrapper around the shared `AlphabetFinale`.
+- `components/JungleComplete.tsx` (19 lines): the shared `GameEnd` over `JungleBackdrop`; it resets the case when all 26 are found.
 - `components/AnimalDisplay.tsx` (41 lines): shows the photo first, falls back to the `ANIMAL_ART` drawing, and is keyed per animal.
 - `components/JungleSpyIcon.tsx` (42 lines): the Library card picture.
-- `styles/jungle-spy.css` (482 lines): every `jsp-` rule.
+- `styles/jungle-spy.css` (480 lines): every `jsp-` rule.
 
 There are no `NEW-CLIPS.json` or `HOW-TO-PLAY.json` files in this folder.
 
@@ -81,7 +82,8 @@ splash ──ABC/abc──▶ grid ──tile/Start/Continue──▶ level     
 
 - `screen` lives in the store (`"splash" | "grid" | "level" | "complete"`). It is set by
   `JungleSplash.pick`, `JungleGrid` (`openLetter`, `onContinue`, `onStartFromA`, Back),
-  `JungleLevel` ("Letters" pill, `goNext`) and `JungleComplete.playAgain` (→ grid).
+  `JungleLevel` ("Letters" pill, `goNext`). `complete` has no button: Replay on the report
+  remounts the game.
 - In the whole game the grid's Back pill leaves the game (`onExitPortal` → `PORTAL_ROUTE`),
   and the splash is only seen on entry. In a lesson, the grid's Back goes to the splash.
 - `toBucket(screen, inLesson)`: in the whole game, `level` and `complete` are `"play"` and
@@ -110,7 +112,7 @@ splash ──ABC/abc──▶ grid ──tile/Start/Continue──▶ level     
 | `jumpTo(letter)`                           | `jumpRunTo(run, letter)` if a run exists, else a fresh run from that letter                                                                               |
 | `advance()`                                | `advanceRun`; returns `false` when the queue is done (the run is still stored)                                                                            |
 | `markFound(l)`                             | adds the uppercase letter to the current case's list once                                                                                                 |
-| `resetProgress(c?)`                        | empties one case's list                                                                                                                                   |
+| `resetProgress(c?)`                        | empties one case's list; `JungleComplete` calls it as the finale opens, for a full board only                                                             |
 
 - Persist key: `"jungle-spy-progress"`. No `version` is set.
 - `partialize`: `{ found, foundLower, letterCase }`.
@@ -173,7 +175,7 @@ JungleSpyGame
    │        GardenScene + HomeEnvironment, CelebrationMotif(leaf, extras = useFallingCast),
    │        .jsp-win-rays, act one (.jsp-win-act: photo leap, CALLED_FRIENDS, heading),
    │        act two (.jsp-door with panels + peek + badge, .jsp-win-buttons Again/Next|Finish)
-   └─ JungleComplete {onExitPortal} AlphabetFinale (backdrop JungleBackdrop, mascot Monkey)
+   └─ JungleComplete                GameEnd (world JungleBackdrop, cheer-you-did-it)
 AnimalDisplay {art} → AnimalPhoto (keyed by art): <img> → onError → ANIMAL_ART[art]
 JungleSpyIcon (Library card only)
 ```
@@ -191,7 +193,7 @@ JungleSpyIcon (Library card only)
 - `CelebrationOverlay`, `CelebrationMotif` (the `leaf` motif plus extras), and `GardenScene` +
   `HomeEnvironment` (`shared/components/animations`, Letter Tracing's garden) as the win
   backdrop.
-- `AlphabetFinale` for the finale.
+- `GameEnd` (`shared/components/game/GameEnd`) for the finale.
 - `ANIMAL_ART` and named animals (`Monkey`, `Frog`, `Lion` …) from
   `shared/components/illustrations/AnimalArt`.
 - Audio: `@shared/audio/sfx` (`playCorrectSound`, `playIncorrectSound`, `playClickSound`,
@@ -234,8 +236,9 @@ JungleSpyIcon (Library card only)
 10. **Saved data.** Only `markFound` on a win writes to storage. A half-finished board is
     never saved.
 11. **Run end.** `runComplete = !run || run.index >= run.queue.length - 1`. On the last round,
-    act two shows Again and Finish! instead of the door. `JungleComplete.playAgain` calls
-    `resetProgress(case)`, then `beginRun(0,"fresh")`, then `setScreen("grid")`.
+    act two shows Again and Finish! instead of the door. `JungleComplete` calls
+    `resetProgress(case)` as it mounts when all 26 are found, and `GameEnd` tells the page the
+    game is over.
 
 ## 6. Lessons (split games only)
 
@@ -251,7 +254,7 @@ JungleSpyIcon (Library card only)
   shown.
 - `toBucket` puts `grid`, `level` and `complete` in `"play"`. `handlePop("menu")` returns to
   the splash.
-- The finale's Back to Games leaves the game, as in the whole game.
+- The finale has no buttons; the report over it is the way on, as in the whole game.
 
 ## 7. Audio
 
@@ -263,7 +266,7 @@ JungleSpyIcon (Library card only)
 | `instr-choose-a-letter`           | grid, 450 ms after mount                                                         | `/audio/instructions/choose-a-letter.mp3`                                           |
 | `instr-next`, `instr-again`       | Next / Again on the win screen. Both are cut off at once (see 11)                | `/audio/instructions/next.mp3`, `again.mp3`                                         |
 | `cheer-great-job`                 | win, followed by `playFanfare()`. Its text is the win heading through `clipText` | `/audio/encouragement/great-job.mp3`                                                |
-| `cheer-you-did-it`                | finale headline and the clip `AlphabetFinale` plays after 900 ms                 | `/audio/encouragement/you-did-it.mp3`                                               |
+| `cheer-you-did-it`                | the finale cheer, said by `GameEnd` after 400 ms                                 | `/audio/encouragement/you-did-it.mp3`                                               |
 
 - SFX: `playCorrectSound`, `playIncorrectSound`, `playClickSound`, `playFanfare`.
 - Music: the shared track through `useGameSession` (silent on `splash`).
@@ -284,7 +287,12 @@ JungleSpyIcon (Library card only)
 - The play area is full width on purpose (it used to be `max-w-3xl`). The animal is pinned at
   `top-[55%] left-1/2` with a translate. That is safe because the translate is on the
   non-animated wrapper.
-- `@media (orientation: landscape) and (max-height: 560px)` appears twice:
+- The letter picker's scroll box has the class `jsp-pick`. On a phone held sideways
+  (`orientation: landscape` and `max-height: 560px`) it has smaller gaps, hides the empty row
+  where the ABC / abc switch would be, and sizes each tile
+  `clamp(44px, (100vw - 96px) / 13, 52px)`, so the whole alphabet is two rows of thirteen
+  with Continue / Start from A under it (before, only A to N showed).
+- `@media (orientation: landscape) and (max-height: 560px)` appears three times:
   - it shrinks `.jsp-animal` and `.jsp-win-photo` so the board has room on a phone held
     sideways;
   - it hides `.jsp-win-friend` and shrinks the door, the win buttons and the badge.
@@ -386,7 +394,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 **Copy-pasted blocks (10+ identical code lines):**
 
-- 10 lines, 3 copies: `src/playlab/games/jungle-spy/components/JungleComplete.tsx:24-39` · `src/playlab/games/ocean-abc/components/OceanComplete.tsx:23-35` · `src/playlab/games/space-letters/components/SpaceComplete.tsx:22-34`
 - 10 lines, 3 copies: `src/playlab/games/jungle-spy/JungleSpyGame.tsx:53-67` · `src/playlab/games/ocean-hunt/OceanHuntGame.tsx:55-67` · `src/playlab/games/space-letters/SpaceLettersGame.tsx:55-67`
 - 13 lines, 2 copies: `src/playlab/games/jungle-spy/components/JungleLevel.tsx:1073-1086,1100-1113`
 
@@ -424,8 +431,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `components/JungleLevel.tsx:101-117`: `useFallingCast` builds the falling coloured letter,
   which shared `useLetterFall` (`shared/components/game/CelebrationMotif.tsx:172`) already
   does. Use `[...FALLING_FRIENDS, ...useLetterFall(display, 4)]`.
-- `components/JungleComplete.tsx:9-10`: `UPPER`/`LOWER` arrays are re-declared in all six
-  `AlphabetFinale` wrappers. Let `AlphabetFinale` take a `case` prop.
 - `JungleGrid` (`JungleScreens.tsx:284-513`) and `space-letters` `SpaceGrid` are the same
   screen shape: A–Z tiles, a "n / 26" ProgressBar, StartOptions and `instr-choose-a-letter`.
   A shared alphabet-shelf component would serve both.
@@ -464,7 +469,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   re-render two or three times per tap, which is the lag pattern GAME_DEV warns about.
   Memoise the bubble, keep the popped set in a ref or in per-bubble state, and shake with
   `shake(el)` from `@shared/utils/shake`.
-- **`components/JungleScreens.tsx`, 513 lines.** It holds three exports. `JungleBackdrop` is
+- **`components/JungleScreens.tsx`, 401 lines.** It holds three exports. `JungleBackdrop` is
   also used by the level and the finale, so move it into its own file.
 
 ### Security

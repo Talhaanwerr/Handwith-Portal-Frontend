@@ -4,6 +4,8 @@ import { useCallback, useMemo, type ComponentType, type ReactNode } from "react"
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -15,7 +17,6 @@ import { playClip } from "@shared/audio/voice";
 import { cheerSeed, type Level } from "@shared/kits/puzzles/constants/levels";
 import type { PuzzleScreen, PuzzleState } from "@shared/kits/puzzles/store/puzzleStore";
 import { PuzzleHome, type PuzzleCard } from "@shared/kits/puzzles/components/PuzzleHome";
-import { PuzzleComplete, type PuzzleFinale } from "@shared/kits/puzzles/components/PuzzleComplete";
 
 /** What a game's level picker is handed. */
 export interface PuzzleLevelsProps<M extends string> {
@@ -45,14 +46,14 @@ export interface PuzzleVoice<M extends string> {
   welcome?: string;
   /** Said the moment a picture is picked ("Let's make the lion!"). */
   picked?: (module: M) => string | undefined;
-  /** Said on the star card once its cheer has finished. */
+  /** Said at the end once the cheer has finished. */
   finished?: (level: Level) => string | undefined;
 }
 
 /** GAME_DEV: no `mode="wait"` on the screen router; the leaving screen takes no taps. */
 
 /** Browser Back walks the game the way a child walked in: pictures → how
- *  hard → the puzzle (and its star card). */
+ *  hard → the puzzle (and its end). */
 function toBucket(screen: PuzzleScreen): "menu" | "level" | "play" {
   if (screen === "home") return "menu";
   if (screen === "level") return "level";
@@ -62,8 +63,8 @@ function toBucket(screen: PuzzleScreen): "menu" | "level" | "play" {
 /**
  * THE GAME AROUND THE PUZZLES — Jigsaw Fun and Tangram Town are both this:
  * the pictures → how hard (the game's `Levels`) → one puzzle (its `Round`) →
- * the star card. Each game hands in its store, words, world, picture cards,
- * level picker, board and what its star card shows; the screens, history,
+ * the end (GameEnd). Each game hands in its store, words, world, picture
+ * cards, level picker, board and what rains at its end; the screens, history,
  * music and cheers are the same.
  */
 export function PuzzleShell<M extends string>({
@@ -77,7 +78,7 @@ export function PuzzleShell<M extends string>({
   cards,
   Levels,
   Round,
-  finale,
+  castOf,
   starsFor,
   voice,
 }: {
@@ -89,12 +90,13 @@ export function PuzzleShell<M extends string>({
   title: string;
   subtitle: string;
   tone: NavTone;
-  /** Behind the picker and the star card (the roomy version of the world). */
+  /** Behind the picker and the end (the roomy version of the world). */
   world: ReactNode;
   cards: readonly PuzzleCard<M>[];
   Levels: ComponentType<PuzzleLevelsProps<M>>;
   Round: ComponentType<PuzzleRoundProps<M>>;
-  finale: (module: M, level: Level) => PuzzleFinale;
+  /** What rains at a finished puzzle's end. */
+  castOf: (module: M) => readonly ReactNode[];
   starsFor: (misses: number) => number;
   /** What the game says on its own screens (optional: silent without). */
   voice?: PuzzleVoice<M>;
@@ -110,6 +112,8 @@ export function PuzzleShell<M extends string>({
   const lessonKey = useGameLesson();
   const lesson = moduleIds.find((m) => m === lessonKey);
   const { gate } = useHowToPlay();
+  /** A lesson's painted start menu stands in for this game's own title screen. */
+  const menu = usePlaceMenu();
   const homeCards = useMemo(
     () => (lesson ? cards.filter((c) => c.id === lesson) : cards),
     [cards, lesson]
@@ -152,17 +156,13 @@ export function PuzzleShell<M extends string>({
     if (module) finish(module, level);
   }, [finish, module, level]);
   const pictureIndex = module ? moduleIds.indexOf(module) : 0;
-  const card = useMemo(
-    () => (module && screen === "complete" ? finale(module, level) : null),
-    [finale, module, level, screen]
-  );
 
   return (
     <GameStage>
       {/* `tot-wood`: the toddler series' painted look */}
       <div className={`${prefix}-root tot-wood`}>
         <AnimatePresence>
-          {screen === "home" && (
+          {screen === "home" && !menu && (
             <motion.div key="home" className={`${prefix}-layer`} {...SCREEN_TRANSITION}>
               <PuzzleHome
                 prefix={prefix}
@@ -210,23 +210,26 @@ export function PuzzleShell<M extends string>({
               />
             </motion.div>
           )}
-          {screen === "complete" && card && (
+          {screen === "complete" && module && (
             <motion.div key="complete" className={`${prefix}-layer`} {...SCREEN_TRANSITION}>
-              <PuzzleComplete
-                prefix={prefix}
+              <GameEnd
                 world={world}
-                finale={card}
-                level={level}
+                cast={castOf(module)}
                 stars={starsFor(misses)}
                 cheerId={cheerFor(cheerSeed(pictureIndex, level, misses + 1))}
-                afterCheer={voice?.finished?.(level)}
-                onPlay={play}
-                onChoose={lesson ? undefined : toHome}
-                onExitPortal={exitPortal}
+                thenId={voice?.finished?.(level)}
               />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "home"}
+            say={TAP_PLAY}
+            onPlay={() => pick(lesson)}
+            onExit={exitPortal}
+          />
+        )}
       </div>
     </GameStage>
   );

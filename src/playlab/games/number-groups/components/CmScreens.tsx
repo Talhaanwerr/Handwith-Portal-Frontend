@@ -1,19 +1,16 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { cssVars } from "@shared/styles/cssVars";
-import { unit } from "@shared/utils/hash";
 import { playClickSound } from "@shared/audio/sfx";
-import { clipText, playClip, stopVoice } from "@shared/audio/voice";
-import { cheerFor } from "@shared/audio/cheers";
+import { playClip, stopVoice } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
-import { useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
-import { ROUND_COUNT, starsFor, type ModuleInfo } from "@shared/kits/ng/constants/kit";
+import { PlaceMenu, usePlaceMenu } from "@shared/components/game/PlaceMenu";
+import type { ModuleInfo } from "@shared/kits/ng/constants/kit";
 import { StarShape, TileFace, WoodCard } from "@shared/kits/wood-ui/components/WoodUi";
-import { FruitPic, GiftPic, PlatePic, ThingPic } from "@games/number-groups/components/CmArt";
-import { CmButton, CmLeave, CmPrompt, Spots } from "@games/number-groups/components/CmKit";
+import { FruitPic, PlatePic, ThingPic } from "@games/number-groups/components/CmArt";
+import { CmLeave, CmPrompt, Spots } from "@games/number-groups/components/CmKit";
 import type { ModuleId } from "@games/number-groups/constants/rounds";
 
 /** "Tap Play to start." — the one-lesson title screen's ask. */
@@ -65,10 +62,10 @@ const POP = (delay: number) => ({
 /* ── The title screen ─────────────────────────────────────────────────────── */
 
 /**
- * THE TITLE SCREEN — the meadow, Mei with the game's name, and the game's two
+ * THE TITLE SCREEN — the meadow, the game's name, and the game's two
  * modules as two wooden cards to tap, each with its picture, its name and
  * the best stars so far. Opened as ONE lesson (`solo`): that lesson's card
- * and one big green Play button.
+ * and the big green Play button every game has.
  */
 export function CmHome({
   title,
@@ -93,6 +90,12 @@ export function CmHome({
   useSayOnEnter(only ? [welcomeClip, only.clip, PLAY_CLIP] : [welcomeClip, ask]);
   const { gate } = useHowToPlay();
   const shown = only ? [only] : modules;
+  // a lesson's painted start menu
+  const menu = usePlaceMenu();
+  if (menu && only)
+    return (
+      <PlaceMenu menu={menu} onPlay={() => gate(() => onPick(only.id))} onExit={onExitPortal} />
+    );
 
   return (
     <div className={`cm-screen cm-home ${only ? "cm-home--solo" : ""}`}>
@@ -132,121 +135,25 @@ export function CmHome({
         ))}
         {only && (
           <motion.div className="cm-play-at" {...POP(0.25)}>
-            <CmButton
-              tone="green"
-              icon="play"
-              label="Play"
-              ariaLabel={`Play ${title}`}
+            <button
+              type="button"
+              className="ng-solo-btn font-rounded font-black"
               onClick={() => {
+                playClickSound();
                 // the welcome and the module's line were said here already:
                 // drop what is still queued and go — the round says its prompt
                 stopVoice();
                 gate(() => onPick(only.id));
               }}
-            />
+              aria-label={`Play ${title}`}
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M6,3.5 L16.5,10 L6,16.5 Z" fill="currentColor" />
+              </svg>
+              Play
+            </button>
           </motion.div>
         )}
-      </div>
-      <CmLeave onExitPortal={onExitPortal} />
-    </div>
-  );
-}
-
-/* ── The finish ───────────────────────────────────────────────────────────── */
-
-const CONFETTI = ["#ffc21f", "#ff5c8a", "#4ba3ff", "#3fd3a5", "#9b6bff", "#ff9a2e"];
-
-/**
- * THE FINISH — a present on the meadow with light turning behind it. The
- * stars the run earned (from how few misses it took) rise above it one by
- * one, Mei cheers in her card, confetti falls, and three buttons lead on:
- * Play again, Pick another (not in a one-lesson game), Back to Games.
- */
-export function CmDone({
-  info,
-  cheerSeed,
-  doneClip,
-  misses,
-  solo,
-  onPlayAgain,
-  onChoose,
-  onExitPortal,
-  onRecord,
-}: {
-  info: ModuleInfo<ModuleId>;
-  cheerSeed: number;
-  /** The game's own line, said after the cheer. */
-  doneClip: string;
-  misses: number;
-  solo: boolean;
-  onPlayAgain: () => void;
-  onChoose: () => void;
-  onExitPortal: () => void;
-  onRecord: (m: ModuleId, stars: number) => void;
-}) {
-  const stars = starsFor(misses);
-  const cheerId = useMemo(() => cheerFor(cheerSeed), [cheerSeed]);
-
-  useEffect(() => {
-    onRecord(info.id, stars);
-  }, [info.id, stars, onRecord]);
-
-  useFinaleCheer(cheerId, doneClip);
-
-  return (
-    <div className="cm-screen cm-done">
-      <div className="cm-confetti" aria-hidden="true">
-        {Array.from({ length: 22 }, (_, i) => (
-          <span
-            key={i}
-            className="cm-confetto"
-            style={cssVars({
-              "--cm-x": `${(4 + unit(i * 17 + 3) * 92).toFixed(1)}%`,
-              "--cm-c": CONFETTI[i % CONFETTI.length],
-              "--cm-d": `${(unit(i * 5 + 1) * 2.4).toFixed(2)}s`,
-              "--cm-t": `${(2.8 + unit(i * 11 + 7) * 1.8).toFixed(2)}s`,
-              "--cm-r": `${Math.round(unit(i * 3 + 2) * 360)}deg`,
-            })}
-          />
-        ))}
-      </div>
-
-      <div className="cm-frame">
-        <CmPrompt
-          cheer
-          title={clipText(cheerId)}
-          subtitle={`${info.name} · ${ROUND_COUNT} rounds`}
-        />
-
-        <span className="cm-burst" aria-hidden="true" />
-        <motion.span
-          className="cm-gift"
-          aria-hidden="true"
-          initial={{ scale: 0.3, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 220, damping: 13, delay: 0.3 }}
-        >
-          <GiftPic />
-        </motion.span>
-        <div className="cm-prize-stars" role="img" aria-label={`${stars} of 3 stars`}>
-          {[0, 1, 2].map((i) => (
-            <motion.span
-              key={i}
-              className="cm-prize-star"
-              data-i={i}
-              initial={{ y: 60, scale: 0.2, opacity: 0 }}
-              animate={{ y: 0, scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 230, damping: 13, delay: 0.95 + i * 0.22 }}
-            >
-              <StarShape lit={i < stars} />
-            </motion.span>
-          ))}
-        </div>
-
-        <div className="cm-done-buttons">
-          <CmButton tone="green" icon="replay" label="Play again" onClick={onPlayAgain} />
-          {!solo && <CmButton label="Pick another" onClick={onChoose} />}
-        </div>
       </div>
       <CmLeave onExitPortal={onExitPortal} />
     </div>

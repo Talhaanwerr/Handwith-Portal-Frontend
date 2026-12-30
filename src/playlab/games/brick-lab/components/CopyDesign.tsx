@@ -49,10 +49,10 @@ export function CopyDesign({ api }: { api: PlayApi }) {
         playClickSound();
         setChosen(null);
       }}
-      onBuilt={(bricks) => {
+      onBuilt={() => {
         const next = new Set(done).add(chosen);
         setDone(next);
-        if (next.size >= DESIGNS.length) api.finish(bricks, DESIGNS[chosen].plate);
+        if (next.size >= DESIGNS.length) api.finish();
         else setChosen(null);
       }}
     />

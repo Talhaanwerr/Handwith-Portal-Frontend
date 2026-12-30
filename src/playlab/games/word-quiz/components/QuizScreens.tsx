@@ -1,21 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { QuizPicture } from "@games/word-quiz/components/QuizArt";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
-import { ScoreDonut } from "@games/word-quiz/components/ScoreDonut";
-import {
-  QUESTIONS,
-  TOTAL_QUESTIONS,
-  isCorrect,
-  type Answer,
-} from "@games/word-quiz/constants/questions";
+import { TOTAL_QUESTIONS, starsFor } from "@games/word-quiz/constants/questions";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { Confetti } from "@shared/components/game/Confetti";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { cheerFor } from "@shared/audio/cheers";
-import { sayAfter } from "@shared/audio/voice";
-import { playClickSound, playFanfare } from "@shared/audio/sfx";
+import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 
 /* ── The way in ──────────────────────────────────────────────────────────── */
@@ -104,102 +96,20 @@ export function SplashScreen({
   );
 }
 
-/* ── The review ──────────────────────────────────────────────────────────── */
-
-interface ReviewProps {
-  answers: readonly Answer[];
-  score: number;
-  onAgain: () => void;
-  onExitPortal: () => void;
-}
+/* ── The end ─────────────────────────────────────────────────────────────── */
 
 /**
- * YOUR ANSWERS — every question again, with what the child chose, beside a
- * score panel that stays put while the list scrolls.
- *
- * The verdict lives here and nowhere else: during play nothing is marked, so
- * this is the first time a child sees which ones they got. A wrong answer is
- * shown BESIDE the right word rather than merely crossed out, because reading
- * the pair is the lesson.
+ * THE END — the snowy camp behind the report (GameEnd). The answers are not
+ * listed: the report opens straight away, and the first picks that were right
+ * decide the stars it shows.
  */
-export function ReviewScreen({ answers, score, onAgain, onExitPortal }: ReviewProps) {
-  useEffect(() => {
-    playFanfare();
-    void sayAfter("instr-snow-review");
-    void sayAfter(cheerFor(score));
-  }, [score]);
-
+export function EndScreen({ score }: { score: number }) {
   return (
-    <div className="wq-review">
-      <TotWorld scene="camp" />
-      <Confetti count={44} />
-
-      <NavPillButton
-        label="Back to Games"
-        ariaLabel="Back to the game portal"
-        tone="arctic"
-        surface="strong"
-        pinned
-        onClick={() => {
-          playClickSound();
-          onExitPortal();
-        }}
-      />
-
-      <div className="wq-review-grid">
-        <section className="wq-answers" aria-label="Your answers">
-          <h2 className="wq-answers-title font-rounded font-black">Your answers</h2>
-
-          <ul className="wq-answer-list">
-            {answers.map((answer) => {
-              const question = QUESTIONS[answer.question];
-              const right = isCorrect(answer);
-              return (
-                <li
-                  className={`wq-answer ${right ? "wq-answer--right" : "wq-answer--wrong"}`}
-                  key={answer.question}
-                >
-                  <span className="wq-answer-num font-rounded font-black">
-                    {answer.question + 1}
-                  </span>
-                  <span className="wq-answer-pic">
-                    <QuizPicture word={question.word} />
-                  </span>
-                  <span className="wq-answer-words">
-                    <span className="wq-answer-chosen font-rounded font-black">
-                      {answer.chosen}
-                    </span>
-                    {!right && (
-                      <span className="wq-answer-right font-rounded font-bold">
-                        {question.word}
-                      </span>
-                    )}
-                  </span>
-                  <span className="wq-answer-mark" aria-label={right ? "correct" : "not correct"} />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <aside className="wq-score" aria-label="Total score">
-          <h2 className="wq-score-title font-rounded font-black">Total Score</h2>
-          <ScoreDonut score={score} total={TOTAL_QUESTIONS} />
-          <button
-            type="button"
-            className="wq-again font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onAgain();
-            }}
-          >
-            <span className="wq-play-glyph" aria-hidden="true">
-              ▶
-            </span>
-            Play Again
-          </button>
-        </aside>
-      </div>
-    </div>
+    <GameEnd
+      world={<TotWorld scene="camp" />}
+      cheerId="instr-snow-review"
+      thenId={cheerFor(score)}
+      stars={starsFor(score)}
+    />
   );
 }

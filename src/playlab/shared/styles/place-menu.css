@@ -1,0 +1,135 @@
+/* ─── The painted start menu of a lesson (PlaceMenu.tsx) ──────────────────
+   `.pm-place` is a box of the picture's own shape, grown until it covers the
+   stage. Everything on it is placed in % of that box and sized in its own
+   units (cqw), so the sign stays on the building and Play on the door. */
+.pm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+.pm-root {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  container: pm-stage / size;
+  background: var(--pm-sky);
+}
+.pm-place {
+  --pm-w: max(100cqw, 100cqh * 16 / 9);
+  position: absolute;
+  top: calc((100cqh - var(--pm-w) * 9 / 16) * 0.62);
+  left: calc((100cqw - var(--pm-w)) / 2);
+  width: var(--pm-w);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+.pm-pic {
+  position: absolute;
+  inset: 0;
+  background: var(--pm-wide) center / 100% 100% no-repeat;
+}
+/* one shared sign, laid over the blank one painted in the picture */
+.pm-sign {
+  position: absolute;
+  bottom: calc(100% - var(--pm-sign-w));
+  left: 34.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 31%;
+  aspect-ratio: 1000 / 342;
+  padding-bottom: 1.2cqw;
+  background: url("/games/menu/sign.webp") center / 100% 100% no-repeat;
+  color: #6a3510;
+  line-height: 1.04;
+  text-align: center;
+  white-space: nowrap;
+  filter: drop-shadow(0 0.5cqw 0.5cqw rgb(58 28 8 / 0.33));
+}
+.pm-course {
+  margin: 0 0 0.2cqw;
+  color: #85562a;
+  font-size: 1.7cqw;
+  font-weight: 800;
+}
+/* a long name is set smaller, so it always stays on one line of the sign */
+.pm-lesson {
+  margin: 0;
+  font-size: min(3.9cqw, 33cqw / var(--pm-n) + 0.58cqw);
+  font-weight: 900;
+}
+.pm-play {
+  position: absolute;
+  top: calc(var(--pm-play-w) - 6.2cqw);
+  left: 43.8%;
+  display: grid;
+  place-items: center;
+  width: 12.4%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0.62cqw solid #fff;
+  border-radius: 50%;
+  background: #27a567;
+  color: #fff;
+  box-shadow:
+    0 0.55cqw 0 #17683f,
+    0 1.1cqw 1.4cqw rgb(58 28 8 / 0.33);
+  cursor: pointer;
+}
+.pm-play svg {
+  width: 46%;
+  margin-left: 9%;
+}
+.pm-play:hover {
+  background: #2bb070;
+}
+.pm-play:active {
+  background: #21905a;
+}
+.pm-play:focus-visible {
+  outline: 0.5cqw solid #ffd34d;
+  outline-offset: 0.3cqw;
+}
+
+/* Upright: the tall picture. It fades into its own sky at the top, and on a
+   very tall phone it stands at the bottom with that sky above it. */
+@container pm-stage (max-aspect-ratio: 4 / 5) {
+  .pm-place {
+    --pm-w: max(104cqw, 76cqh * 9 / 16);
+    top: calc((100cqh - var(--pm-w) * 16 / 9) * 0.6);
+    aspect-ratio: 9 / 16;
+  }
+  .pm-pic {
+    background-image: var(--pm-tall);
+    mask-image: linear-gradient(transparent, #000 9%);
+  }
+  .pm-sign {
+    bottom: calc(100% - var(--pm-sign-t));
+    left: 17%;
+    width: 66%;
+    padding-bottom: 2.6cqw;
+  }
+  .pm-course {
+    font-size: 3.6cqw;
+  }
+  .pm-lesson {
+    font-size: min(8.2cqw, 69.9cqw / var(--pm-n) + 1.23cqw);
+  }
+  .pm-play {
+    top: calc(var(--pm-play-t) - 14cqw);
+    left: 36%;
+    width: 28%;
+    border-width: 1.3cqw;
+    box-shadow:
+      0 1.1cqw 0 #17683f,
+      0 2.2cqw 3cqw rgb(58 28 8 / 0.33);
+  }
+}
+@container pm-stage (max-aspect-ratio: 9 / 16) {
+  .pm-place {
+    top: auto;
+    bottom: 0;
+  }
+}

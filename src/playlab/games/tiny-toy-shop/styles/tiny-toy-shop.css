@@ -9,6 +9,10 @@
 .tys-play {
   --tys-t: min(20cqh, 11cqw);
   --tys-l: min(11cqh, 6cqw);
+  /* one toy in the customer's bubble or in the sum (set by how many there
+     are), and the space between two of them */
+  --tys-b: min(14cqh, 9cqw);
+  --tys-g: min(0.6cqh, 0.4cqw);
 }
 .tys-board {
   display: flex;
@@ -19,13 +23,14 @@
   height: 100%;
 }
 
-/* the customer, with the picture bubble over their head */
+/* the customer, with the picture bubble over their head: the bubble is the
+   big part, what is asked for has to be easy to see */
 .tys-customer {
   display: flex;
   flex: none;
   flex-direction: column;
   align-items: center;
-  width: min(36cqh, 17cqw);
+  width: min(52cqh, 26cqw);
   padding-bottom: 6cqh;
 }
 .tys-bubble {
@@ -33,10 +38,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 70%;
-  min-height: 12cqh;
+  width: 100%;
+  /* as tall as four toys need, so no round moves the board */
+  min-height: min(31.5cqh, 20cqw);
   margin-bottom: 2.6cqh;
-  padding: 1.4cqh 1.8cqh;
+  padding: min(1.4cqh, 0.8cqw) min(1.8cqh, 1cqw);
   border-radius: 3cqh;
   background: #ffffff;
   box-shadow: 0 0.8cqh 0 rgba(60, 40, 20, 0.18);
@@ -52,26 +58,32 @@
   border-top: 1.9cqh solid #ffffff;
 }
 .tys-pal {
-  width: 100%;
+  width: min(36cqh, 17cqw);
   aspect-ratio: 140 / 162;
 }
-.tys-ask {
-  color: #2e9e6a;
-  font-size: 9cqh;
-  line-height: 1;
-}
 
-/* a row of little toys (the bubble, the groups) */
+/* the toys asked for (the bubble, the groups of the sum): big when few */
 .tys-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6cqh;
+  gap: var(--tys-g);
 }
 .tys-row-toy {
   display: block;
-  width: min(8cqh, 4.2cqw);
-  height: min(8cqh, 4.2cqw);
+  width: var(--tys-b);
+  height: var(--tys-b);
+}
+.tys-bubble .tys-row[data-n="1"] {
+  --tys-b: min(26cqh, 14cqw);
+}
+.tys-bubble .tys-row[data-n="2"] {
+  --tys-b: min(19cqh, 10.5cqw);
+}
+/* three and four stand two side by side */
+.tys-bubble .tys-row:is([data-n="3"], [data-n="4"]) {
+  --tys-b: min(14cqh, 9cqw);
+  max-width: calc(var(--tys-b) * 2 + var(--tys-g) + 1px);
 }
 .tys-row-toy img,
 .tys-row-toy svg,
@@ -211,29 +223,67 @@
   line-height: 1;
 }
 
-/* ─── Add Them Up ──────────────────────────────────────────────────────── */
+/* ─── Add Them Up: both groups and the + on one white card ─────────────── */
+.tys-board--add .tys-customer {
+  width: min(36cqh, 17cqw);
+}
 .tys-sum {
+  position: relative;
   display: flex;
-  flex: 1 1 auto;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 2.4cqw;
+  gap: min(2cqh, 1.6cqw);
+  width: 100%;
+  min-height: min(34cqh, 20cqw);
+  padding: min(2cqh, 1.2cqw) min(2.4cqh, 1.5cqw);
+  border-radius: 3.6cqh;
+  background: #ffffff;
+  box-shadow: 0 1cqh 0 rgba(60, 40, 20, 0.18);
+}
+/* how many toy widths the card holds: 1 + 1 · 2 + 1 · 2 + 2 */
+.tys-sum[data-cols="2"] {
+  --tys-b: min(27cqh, 14.5cqw);
+}
+.tys-sum[data-cols="3"] {
+  --tys-b: min(19cqh, 11.5cqw);
+}
+.tys-sum[data-cols="4"] {
+  --tys-b: min(19cqh, 9.6cqw);
 }
 .tys-group {
-  padding: 1.6cqh 1.8cqh;
+  padding: min(1.6cqh, 1cqw) min(1.8cqh, 1.1cqw);
   border-radius: 2.4cqh;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 0.8cqh 0 rgba(60, 40, 20, 0.18);
+  background: #fff3d6;
+  box-shadow: inset 0 0 0 0.5cqh #f2cf8a;
 }
-.tys-group .tys-row-toy {
-  width: min(13cqh, 7cqw);
-  height: min(13cqh, 7cqw);
+/* never more than two side by side: three and four stand in two rows */
+.tys-group .tys-row {
+  max-width: calc(var(--tys-b) * 2 + var(--tys-g) + 1px);
 }
 .tys-plus {
   color: #ffffff;
   font-size: min(14cqh, 8cqw);
   line-height: 1;
   text-shadow: 0 0.8cqh 0 #1f7a4f;
+}
+.tys-sum .tys-plus {
+  color: #2e9e6a;
+  font-size: calc(var(--tys-b) * 0.8);
+  text-shadow: none;
+}
+/* the sum in numbers, once the toys are in the basket */
+.tys-total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: #1f7a4f;
+  font-size: min(20cqh, 10.5cqw);
+  line-height: 1;
+  white-space: nowrap;
 }
 .tys-counter--add {
   align-items: center;
@@ -302,42 +352,98 @@
 /* ─── Portrait ─────────────────────────────────────────────────────────── */
 @media (orientation: portrait) {
   .tys-play {
-    --tys-t: min(24cqw, 11cqh);
+    --tys-t: min(24cqw, 13cqh);
     --tys-l: min(12cqw, 6cqh);
+    --tys-b: min(19cqw, 11cqh);
+    --tys-g: min(1cqw, 0.6cqh);
   }
+  /* customer, shelf and counter stand together in the middle */
   .tys-board {
     flex-direction: column;
     align-items: center;
+    gap: 2cqh;
   }
   .tys-customer {
     flex-direction: row;
-    width: auto;
-    height: 18cqh;
+    justify-content: center;
+    width: 100%;
     padding-bottom: 0;
     gap: 3cqw;
   }
   .tys-pal {
     width: auto;
-    height: 100%;
+    height: min(22cqh, 34cqw);
   }
   .tys-bubble {
+    width: min(58cqw, 36cqh);
+    min-height: min(25.5cqh, 44cqw);
     margin-bottom: 0;
+    padding: min(1.4cqh, 2.4cqw) min(1.8cqh, 3cqw);
+  }
+  /* the bubble's tail points across at the customer */
+  .tys-bubble::after {
+    left: auto;
+    right: -1.8cqh;
+    bottom: 50%;
+    margin: 0 0 -1.4cqh;
+    border-top: 1.4cqh solid transparent;
+    border-bottom: 1.4cqh solid transparent;
+    border-left: 1.9cqh solid #ffffff;
+    border-right: 0;
+  }
+  .tys-bubble .tys-row[data-n="1"] {
+    --tys-b: min(34cqw, 21cqh);
+  }
+  .tys-bubble .tys-row[data-n="2"] {
+    --tys-b: min(24cqw, 14cqh);
+  }
+  .tys-bubble .tys-row:is([data-n="3"], [data-n="4"]) {
+    --tys-b: min(19cqw, 11cqh);
   }
   .tys-shop {
+    flex: none;
     max-width: none;
     width: 100%;
-  }
-  .tys-row-toy {
-    width: min(8cqw, 4.2cqh);
-    height: min(8cqw, 4.2cqh);
+    height: auto;
   }
   .tys-basket {
     width: min(42cqw, 20cqh);
     height: min(26cqw, 12cqh);
   }
+  .tys-board--add .tys-customer {
+    width: 100%;
+  }
+  .tys-board--add .tys-pal {
+    height: min(14cqh, 26cqw);
+  }
+  .tys-sum {
+    gap: min(1.6cqw, 2cqh);
+    min-height: min(28cqh, 52cqw);
+    padding: min(2cqh, 3cqw);
+  }
+  .tys-sum[data-cols="2"] {
+    --tys-b: min(27cqw, 16cqh);
+  }
+  .tys-sum[data-cols="3"] {
+    --tys-b: min(18cqw, 10cqh);
+  }
+  .tys-sum[data-cols="4"] {
+    --tys-b: min(15cqw, 10cqh);
+  }
+  .tys-group {
+    padding: min(1.6cqh, 2.4cqw);
+  }
+  .tys-total {
+    font-size: min(17cqw, 11cqh);
+  }
   .tys-counter--add {
     flex-direction: column;
     gap: 2cqh;
+    padding-top: 2.6cqh;
+  }
+  .tys-counter--add .tys-basket {
+    width: min(36cqw, 16cqh);
+    height: min(22cqw, 10cqh);
   }
 }
 
@@ -365,6 +471,10 @@
   .tys-game .ng-done-center {
     left: 4cqw;
     right: 4cqw;
+  }
+  /* no teacher along the bottom either: the board has that room too */
+  .tys-game .ng-main {
+    bottom: 4cqh;
   }
 }
 

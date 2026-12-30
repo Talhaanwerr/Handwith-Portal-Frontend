@@ -8,36 +8,37 @@ import { ROUTES } from "@/constants";
 import { libraryApi } from "@/features/library/api";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { resolvePlayable } from "@/features/library/playable";
+import { PlayerBar, type PlayerMode } from "@/features/library/components/player/PlayerBar";
+import { PlayerFrame } from "@/features/library/components/player/PlayerFrame";
+import { LessonBoard } from "@/features/library/components/player/LessonBoard";
 import { GamePlayer } from "@/features/super-admin/library/GamePlayer";
-import { PartyPopper } from "lucide-react";
-import { libButton, libEyebrow, libMarker } from "@/features/library/theme";
+import { libButton } from "@/features/library/theme";
 import { leaveFinishedGame } from "@/features/library/play-history";
 import { LoadingBlocks } from "@/features/library/components/LoadingBlocks";
 
 type Summary = {
   durationSecs: number;
-  score: number | null;
-  completionPct: number | null;
-  skillLabels: string[];
+  completionPct: number;
+  /** Given by the game when its last round is done; missing when it was left early. */
+  stars?: number;
 };
-
-function formatDuration(secs: number): string {
-  const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  if (m <= 0) return `${s}s`;
-  return `${m}m ${s.toString().padStart(2, "0")}s`;
-}
 
 function LibraryPlayContent() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
   const id = params.id;
-  const sessionId = searchParams.get("sessionId");
+  const childId = searchParams.get("childId");
 
   const startedAt = useRef<number | null>(null);
+  const savedSession = useRef<string | null>(null);
+  const [mode, setMode] = useState<PlayerMode>("full");
+  /** The play being tracked: the one this page opened with, then one per Replay. */
+  const [sessionId, setSessionId] = useState(() => searchParams.get("sessionId"));
+  /** Bumped by Replay, to start the game again. */
+  const [run, setRun] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
-  const [isFinishing, setIsFinishing] = useState(false);
+  const [isRestarting, setIsRestarting] = useState(false);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["library", "browse", id],
@@ -50,37 +51,46 @@ function LibraryPlayContent() {
 
   useEffect(() => {
     startedAt.current = Date.now();
-  }, [id]);
+  }, [id, run]);
 
-  async function finishPlay() {
-    if (!item || isFinishing) return;
-    setIsFinishing(true);
-
+  /** Ends the play and shows its board: the game's own last round (`stars`), or the bar's ✕. */
+  async function finishPlay(stars?: number) {
+    if (summary) return;
     const start = startedAt.current ?? Date.now();
     const durationSecs = Math.max(1, Math.round((Date.now() - start) / 1000));
-    const completionPct = Math.min(100, Math.round((durationSecs / 120) * 100));
-    const skillLabels = item.tags.filter((t) => t.category === "SKILL_AREA").map((t) => t.label);
+    // the game played to its end is all done; one left early counts by the
+    // time spent in it
+    const completionPct =
+      stars != null ? 100 : Math.min(100, Math.round((durationSecs / 120) * 100));
+    setSummary({ durationSecs, completionPct, stars });
 
-    if (sessionId) {
+    if (!sessionId || savedSession.current === sessionId) return;
+    savedSession.current = sessionId;
+    try {
+      await ensureLibraryAccessToken();
+      await libraryApi.completeSession(sessionId, { durationSecs, completionPct, score: null });
+    } catch {
+      // the board still shows; the play just is not saved
+    }
+  }
+
+  /** Starts the game again, as a new tracked play when this one was tracked. */
+  async function replay() {
+    setIsRestarting(true);
+    let next: string | null = null;
+    if (childId) {
       try {
         await ensureLibraryAccessToken();
-        await libraryApi.completeSession(sessionId, {
-          durationSecs,
-          completionPct,
-          score: null,
-        });
+        const res = await libraryApi.startSession({ childProfileId: childId, contentItemId: id });
+        next = res.data?.id ?? null;
       } catch {
-        // Still show local summary if API fails.
+        // the game still starts; this play just is not tracked
       }
     }
-
-    setSummary({
-      durationSecs,
-      score: null,
-      completionPct,
-      skillLabels,
-    });
-    setIsFinishing(false);
+    setSessionId(next);
+    setSummary(null);
+    setRun((r) => r + 1);
+    setIsRestarting(false);
   }
 
   if (isLoading) {
@@ -104,62 +114,6 @@ function LibraryPlayContent() {
     );
   }
 
-  if (summary) {
-    return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-5 px-4 text-center">
-        <span
-          aria-hidden
-          className="border-lib-ink bg-lib-neon text-lib-ink grid h-16 w-16 -rotate-6 place-items-center rounded-3xl border-2 shadow-[0_4px_0_#1b2547]"
-        >
-          <PartyPopper className="h-8 w-8" />
-        </span>
-        <p className={libEyebrow}>Session complete</p>
-        <h1 className="font-heading text-lib-ink text-4xl font-semibold">
-          <span className={libMarker}>Well done!</span>
-        </h1>
-        <p className="text-lib-ink/70">
-          You practiced <span className="text-lib-ink font-bold">{item.title}</span>.
-        </p>
-        <dl className="border-lib-ink grid w-full grid-cols-2 gap-3 rounded-3xl border-2 bg-white p-5 text-left text-sm shadow-[0_5px_0_#1b2547]">
-          <div>
-            <dt className={libEyebrow}>Time</dt>
-            <dd className="font-heading text-lib-ink mt-0.5 text-xl font-semibold">
-              {formatDuration(summary.durationSecs)}
-            </dd>
-          </div>
-          <div>
-            <dt className={libEyebrow}>Completion</dt>
-            <dd className="font-heading text-lib-ink mt-0.5 text-xl font-semibold">
-              {summary.completionPct}%
-            </dd>
-          </div>
-          <div className="col-span-2">
-            <dt className={libEyebrow}>Skills</dt>
-            <dd className="text-lib-ink mt-0.5 font-semibold">
-              {summary.skillLabels.length > 0 ? summary.skillLabels.join(", ") : "General practice"}
-            </dd>
-          </div>
-        </dl>
-        <div className="flex w-full flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            className={libButton("primary", "lg", "flex-1")}
-            onClick={() => leaveFinishedGame(router, `${ROUTES.LIBRARY_GAME}/${id}`)}
-          >
-            Back to details
-          </button>
-          <button
-            type="button"
-            className={libButton("secondary", "lg", "flex-1")}
-            onClick={() => router.replace(ROUTES.LIBRARY_BROWSE)}
-          >
-            Browse more
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   if (playable.kind === "unavailable") {
     return (
       <div className="mx-auto max-w-lg space-y-4 px-4 py-12 text-center">
@@ -172,44 +126,62 @@ function LibraryPlayContent() {
     );
   }
 
-  // Full-viewport shell so PlayLab games get a real height chain (h-full → 100dvh).
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white">
-      <div className="bg-lib-ink flex shrink-0 items-center justify-between gap-3 px-4 py-2.5 text-white">
-        <div className="min-w-0">
-          <p className="font-heading truncate text-base font-semibold">{item.title}</p>
-          <p className="text-xs text-white/60">Playing in library</p>
-        </div>
-        <button
-          type="button"
-          className={libButton(
-            "secondary",
-            "sm",
-            "bg-lib-neon border-white shadow-none hover:bg-white"
-          )}
-          onClick={finishPlay}
-          disabled={isFinishing}
-        >
-          {isFinishing ? "Saving…" : "I'm done"}
-        </button>
-      </div>
+  // left early: the game is taken down (and goes quiet) behind the board
+  const leftEarly = summary !== null && summary.stars == null;
 
-      <div className="relative min-h-0 flex-1">
-        {playable.kind === "playlab" ? (
-          <div className="absolute inset-0">
-            <GamePlayer gameId={playable.gameId} exitTo={`/library/game/${id}`} libraryPage />
-          </div>
-        ) : (
-          <iframe
-            title={item.title}
-            src={playable.url}
-            className="h-full w-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
+  // the same frame as a lesson: Minimize, Full screen and ✕ on the bar, the board at the end
+  return (
+    <PlayerFrame
+      minimized={mode === "min"}
+      quiet={leftEarly}
+      bar={
+        <PlayerBar
+          gameName={item.title}
+          lessonNumber={null}
+          lessonCount={0}
+          mode={mode}
+          onMode={setMode}
+          // ✕ ends the play: it is saved and its board shows. It hides while the board is up.
+          onLeave={summary ? undefined : () => void finishPlay()}
+        />
+      }
+    >
+      {leftEarly ? null : playable.kind === "playlab" ? (
+        <div className="absolute inset-0">
+          <GamePlayer
+            key={run}
+            gameId={playable.gameId}
+            onFinish={(stars) => void finishPlay(stars)}
+            exitTo={`${ROUTES.LIBRARY_GAME}/${id}`}
+            libraryPage
           />
-        )}
-      </div>
-    </div>
+        </div>
+      ) : (
+        <iframe
+          key={run}
+          title={item.title}
+          src={playable.url}
+          className="h-full w-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      )}
+
+      {summary && (
+        <LessonBoard
+          lessonNumber={null}
+          lessonCount={0}
+          lessonName={item.title}
+          stars={summary.stars}
+          score={null}
+          completionPct={summary.completionPct}
+          durationSecs={summary.durationSecs}
+          onHome={() => leaveFinishedGame(router, `${ROUTES.LIBRARY_GAME}/${id}`)}
+          onReplay={() => void replay()}
+          busy={isRestarting}
+        />
+      )}
+    </PlayerFrame>
   );
 }
 
