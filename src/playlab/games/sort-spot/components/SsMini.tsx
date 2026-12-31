@@ -2,7 +2,7 @@
 
 import { cssVars } from "@shared/styles/cssVars";
 import { Pic } from "@shared/kits/compare/components/CmpArt";
-import { IconPic, KidIcon } from "@shared/kits/compare/components/KidIcon";
+import { CmpIcon, IconPic } from "@shared/kits/compare/components/CmpIcon";
 import type { SsModule } from "@games/sort-spot/constants/game";
 
 /** Two or three of each lesson's things, for its home card and star card. */
@@ -41,36 +41,36 @@ function Boxes({ a, b, ta, tb }: { a: string; b: string; ta: string; tb: string 
 
 export function SortSpotKindIcon() {
   return (
-    <KidIcon kid="mei" bg="#E6DCFA" floor="#C7B4EE">
+    <CmpIcon bg="#E6DCFA" floor="#C7B4EE">
       <Boxes a="#4CAF6A" b="#F0A223" ta="cat" tb="apple" />
-    </KidIcon>
+    </CmpIcon>
   );
 }
 
 export function SortSpotTypeIcon() {
   return (
-    <KidIcon kid="mei" bg="#D3F0EE" floor="#9ED9D5">
+    <CmpIcon bg="#D3F0EE" floor="#9ED9D5">
       <Boxes a="#E8554E" b="#3A8EDB" ta="banana" tb="juice" />
-    </KidIcon>
+    </CmpIcon>
   );
 }
 
 export function SortSpotColourIcon() {
   return (
-    <KidIcon kid="mei" bg="#FBDAD8" floor="#F2AEAA">
+    <CmpIcon bg="#FBDAD8" floor="#F2AEAA">
       <Boxes a="#E8554E" b="#F2C230" ta="apple" tb="lemon" />
-    </KidIcon>
+    </CmpIcon>
   );
 }
 
 export function SortSpotOddIcon() {
   return (
-    <KidIcon kid="mei" bg="#FDEBC8" floor="#F5CF8C">
+    <CmpIcon bg="#FDEBC8" floor="#F5CF8C">
       <IconPic thing="cap" x={44} y={26} size={24} />
       <IconPic thing="gem" x={71} y={26} size={24} />
       <IconPic thing="bowl" x={44} y={56} size={24} />
       <circle cx={83} cy={68} r={14} fill="none" stroke="#E8554E" strokeWidth={3} />
       <IconPic thing="toys" x={71} y={56} size={24} />
-    </KidIcon>
+    </CmpIcon>
   );
 }

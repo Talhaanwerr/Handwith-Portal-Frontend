@@ -1,8 +1,7 @@
 /**
- * MEASURE IT! — first measuring for three-to-five-year-olds, with Ayaan as
- * the guide. Four lessons (modules), six pages each: a WATCH page that shows
- * the lesson's idea, then five questions, every one the same move — tap the
- * right thing.
+ * MEASURE IT! — first measuring for three-to-five-year-olds. Four lessons
+ * (modules), six pages each: a WATCH page that shows the lesson's idea, then
+ * five questions, every one the same move — tap the right thing.
  *
  *   • tall   — Tall & Short: block towers and flowers standing on one shelf,
  *              bottoms level; tap the tall one, the tallest, the shortest.
@@ -11,7 +10,8 @@
  *   • blocks — Measure with Blocks: a pencil, a train, a caterpillar or a
  *              ribbon lying on a row of blocks; tap how many blocks long.
  *   • tools  — Measuring Tools: a ruler, a scale, a clock, a thermometer;
- *              tap the tool for "how long", "how heavy", "what time"…
+ *              first each lights up in turn and says its name when tapped,
+ *              then tap the tool for "how long", "how heavy", "what time"…
  *
  * Every page is data here; `checkRounds()` proves each has exactly one right
  * answer and that the answer moves from page to page.

@@ -281,8 +281,17 @@ export function playCorrectSound(): void {
   setTimeout(() => tone("success-g5")?.play(), 180);
 }
 
+const incorrectListeners = new Set<() => void>();
+/** Runs `listener` at every "oops", so a guide can react to a wrong answer
+ *  without each game telling it. Returns the way to stop listening. */
+export function onIncorrectSound(listener: () => void): () => void {
+  incorrectListeners.add(listener);
+  return () => void incorrectListeners.delete(listener);
+}
+
 /** Gentle, non-alarming two-note "oops" — never harsh or buzzer-like */
 export function playIncorrectSound(): void {
+  incorrectListeners.forEach((listener) => listener());
   tone("oops-1")?.play();
   setTimeout(() => tone("oops-2")?.play(), 100);
 }

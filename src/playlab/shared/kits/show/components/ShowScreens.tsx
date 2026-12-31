@@ -1,11 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Teacher } from "@shared/art/Teacher";
-import { FinaleRain, useFinaleCheer } from "@shared/kits/puzzles/components/Cheer";
+import { YayaFriend } from "@shared/art/Friend";
 import { LitSign, ShowPicture, ShowStage } from "@shared/kits/show/components/ShowStage";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { StarRow } from "@shared/components/ui/StarRow";
 import { clipText } from "@shared/audio/voice";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
@@ -13,7 +12,7 @@ import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 /**
  * The two screens every show on this stage shares — Phonics Game Show and
  * Sound Show pass their own title, level and showcase; the studio, the lit
- * sign, the host and the finish card are the same.
+ * sign, the host and the end are the same.
  */
 
 /** One picture on the title screen, with the letter it starts with under it. */
@@ -112,9 +111,9 @@ export function ShowSplash({
         Play
       </motion.button>
 
-      {/* the host: Key Quest's teacher, on the title screen only */}
+      {/* the host, on the title screen only (in a round Yaya stands at the side) */}
       <div className="pgs-host">
-        <Teacher cheer={false} say={clipText("instr-tap-play")} />
+        <YayaFriend cheer={false} say={clipText("instr-tap-play")} />
       </div>
     </div>
   );
@@ -124,80 +123,23 @@ export function ShowSplash({
 
 export function ShowDone({
   rain,
-  firstTry,
-  total,
   stars,
-  onAgain,
-  onExitPortal,
 }: {
   /** Words whose pictures rain down at the end. */
   rain: readonly string[];
-  firstTry: number;
-  total: number;
   stars: number;
-  onAgain: () => void;
-  onExitPortal: () => void;
 }) {
-  // "You know your first sounds!", then the celebration sound
-  useFinaleCheer("brick-sound-all");
-  const cast = rain.map((word) => (
-    <span className="jf-cast" key={word}>
-      <ShowPicture word={word} />
-    </span>
-  ));
   return (
-    <div className="pgs-done">
-      <ShowStage />
-      <FinaleRain cast={cast} />
-
-      <NavPillButton
-        label="Back to Games"
-        ariaLabel="Back to the game portal"
-        tone="plum"
-        surface="strong"
-        pinned
-        onClick={() => {
-          playClickSound();
-          onExitPortal();
-        }}
-      />
-
-      <motion.div
-        className="pgs-done-card"
-        initial={{ scale: 0.82, opacity: 0, y: 14 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 220, damping: 18 }}
-      >
-        <h2 className="pgs-done-title font-rounded font-black">{clipText("brick-sound-all")}</h2>
-        <p className="pgs-done-line font-rounded font-bold">
-          {firstTry} of {total} right first time
-        </p>
-
-        <StarRow earned={stars} total={3} size={44} />
-
-        <div className="pgs-done-buttons">
-          <button
-            type="button"
-            className="pgs-done-btn pgs-done-btn--go font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onAgain();
-            }}
-          >
-            Play again
-          </button>
-          <button
-            type="button"
-            className="pgs-done-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onExitPortal();
-            }}
-          >
-            Back to Games
-          </button>
-        </div>
-      </motion.div>
-    </div>
+    <GameEnd
+      world={<ShowStage />}
+      // "You know your first sounds!"
+      cheerId="brick-sound-all"
+      stars={stars}
+      cast={rain.map((word) => (
+        <span className="jf-cast" key={word}>
+          <ShowPicture word={word} />
+        </span>
+      ))}
+    />
   );
 }

@@ -11,7 +11,7 @@ letter at a time, either BIG letters (ABC) or little letters (abc).
 
 - **Home:** title, Penny, an ABC / abc switch (hidden in a lesson), a progress bar ("n / 26 letters
   found"), a grid of all 26 letters (finished ones filled plum), and `StartOptions` (Continue · X /
-  Start from A, or "See my alphabet!" once all 26 are done). Tapping a letter starts there.
+  Start from A, or "See my stars!" once all 26 are done). Tapping a letter starts there.
 - **Mode picker:** Free ("Find the letter once") or 5 Star ("Find all five"), asked every time the
   child comes in from home.
 - **The hunt, per letter:** Penny points at a notebook, the narrator says the letter name, its sound
@@ -25,8 +25,10 @@ letter at a time, either BIG letters (ABC) or little letters (abc).
 - **Letter done:** "The Glass" celebration (a magnifying glass sweeps in, the letter zooms to fill the
   screen and pops into little letters, Penny and the cheer), then the next letter of the run, either
   by the Next button or by itself after 5.8 s.
-- **End of the run:** the alphabet finale (`AlphabetFinale`) for that case; "Hunt … letters again"
-  clears that case's progress.
+- **End of the run:** `GameEnd` over the park: confetti and falling stars, the cheer
+  `cheer-amazing`, nothing to press. The Library's report (Home, Replay, Next lesson) opens over
+  it. A case with all 26 letters done is reset so Replay starts fresh; a run that ended with
+  letters still to do keeps them.
 
 There are no levels or difficulty settings beyond the case (2) and the mode (2). A run is the
 letters from the start point to Z (or only the unfinished ones for Continue).
@@ -53,16 +55,16 @@ How to Play: in the whole game the card opens from the mode picker (`gate(start,
 
 - `LetterHuntGame.tsx` — root: screen router (`AnimatePresence`, cross-fade), `useGameSession`, lesson case.
 - `store/huntStore.ts` (162 lines) — zustand store, persisted progress per case, run queue, `completedFor`.
-- `components/HuntScreens.tsx` (262 lines) — `HuntSplash` (2.1 s auto) and `HuntHome`; also exports `LETTERS`.
+- `components/HuntScreens.tsx` (269 lines) — `HuntSplash` (2.1 s auto) and `HuntHome`; also exports `LETTERS`.
 - `components/HuntModeSelect.tsx` — Free / 5 Star picker on the shared `ModeSelect`, with Back and Back to Games pills.
 - `components/HuntLevel.tsx` (801 lines, the biggest) — board generation, intro choreography, tapping, star flight, the win overlay.
 - `components/HuntLetterField.tsx` — the faint background letters (seeded mulberry32 PRNG, ~65 glyphs).
 - `components/HuntWin.tsx` (232 lines) — "The Glass" celebration timeline and the Next button.
 - `components/HuntWinArt.tsx` — `MagnifyingGlass` SVG.
-- `components/HuntComplete.tsx` — the end-of-alphabet finale on `AlphabetFinale`.
+- `components/HuntComplete.tsx` — the end-of-alphabet finale: the shared `GameEnd`; it resets that case when all 26 are done.
 - `components/PennyArt.tsx` — `PencilPal` (Penny, optional pointing arm) and `Notebook`.
 - `components/LetterHuntIcon.tsx` — Library card scene (`IconParts` + Penny).
-- `styles/letter-hunt.css` (280 lines) — everything `hunt-`.
+- `styles/letter-hunt.css` (330 lines) — everything `hunt-`.
 
 No `NEW-CLIPS.json` or `HOW-TO-PLAY.json` in this folder.
 
@@ -77,8 +79,8 @@ splash ──(2.1 s or tap)──> home ──(Start / Continue / tile)──> [
    mode-select ──Free / 5 Star──> [How to Play in the whole game] ──> level
    level ──letter done──> next letter (same screen, new target)  …  run exhausted ──> complete
    level ──Home pill──> home          mode-select ──Back──> home
-   home ──"See my alphabet!"──> complete ──Play again──> home
-   home / mode-select / complete ──Back to Games──> PORTAL_ROUTE
+   home ──"See my stars!"──> complete   (no buttons; the Library's report opens over it)
+   home / mode-select ──Back to Games──> PORTAL_ROUTE
 ```
 
 - Changed only through the store's `setScreen`.
@@ -103,7 +105,8 @@ splash ──(2.1 s or tap)──> home ──(Start / Continue / tile)──> [
 - Actions: `setScreen`, `setCase`, `setMode`, `beginRun(startAt, intent)` (`buildRun` with that
   case's completed list; "fresh" keeps every letter, "continue" skips finished ones), `jumpTo(letter)`
   (`jumpRunTo` on the current run, or a fresh run from that letter), `advance()` (returns false when
-  the run is used up), `markCompleted(letter)` (into the current case's list), `resetProgress(case?)`.
+  the run is used up), `markCompleted(letter)` (into the current case's list), `resetProgress(case?)`
+  (empties that case's list; `HuntComplete` calls it as the finale opens, for a full board only).
 - Helper `completedFor(state, case)` (`huntStore.ts:157`).
 - `persist` name `letter-hunt-progress`, no version. `partialize`: `currentIndex`, `completed`,
   `completedLower`, `letterCase`. `merge` (`huntStore.ts:136`): `wholeNumber(currentIndex, 0, 25, 0)`,
@@ -157,7 +160,7 @@ LetterHuntGame
    │  ├─ star flight (AnimatePresence)
    │  └─ CelebrationOverlay > HuntWin {shown, cheerId, subtitle, nextLabel, nextAriaLabel, onNext, onDone}
    │                                   → MagnifyingGlass, Ripple, Burst, PencilPal
-   └─ HuntComplete {onExitPortal}      → AlphabetFinale (symbols, cheer-amazing, PencilPal)
+   └─ HuntComplete                     → GameEnd (world TotWorld "park", cheer-amazing)
 ```
 
 ### 4.5 Shared code used
@@ -170,7 +173,8 @@ LetterHuntGame
 - `@shared/utils/scatter` (collision-free placement), `@shared/utils/random` `shuffle`,
   `useElementSize`, `useScheduler`, `cssVars`.
 - UI: `StartOptions`, `ProgressBar`, `StarRow`, `ModeSelect` (shared with Letter Tracing),
-  `AlphabetFinale`, `CelebrationOverlay`, `Burst`, `Ripple`, `CELEBRATION_COLORS`, `HomeEnvironment`.
+  `GameEnd`, `TotWorld`, `CelebrationOverlay`, `Burst`, `Ripple`, `CELEBRATION_COLORS`,
+  `HomeEnvironment`.
 - Audio: `playClip`, `playSequence`, `preloadClips`, `clipText`, `stopVoice`, `cheerFor`; SFX
   `playCorrectSound`, `playIncorrectSound`, `playClickSound`, `playStarPop`, `playFanfare`.
 - Not used: `useIdleHand` / `TeachingHand` (this game has no hint hand), `useDragDrop`.
@@ -236,11 +240,11 @@ All ids are in `src/playlab/shared/audio/manifest.json`.
 - `hunt-find-a` … `hunt-find-z` → `public/audio/hunt/find-*.mp3` ("Can you find A?"; the caption is
   `clipText` of the same id). Also used by `dino-dig`.
 - Cheer: `cheerFor(target)` (deterministic per letter), spoken by `HuntWin` at 3.2 s and shown as the
-  heading. Finale: `cheer-amazing` (`HuntComplete`, through `AlphabetFinale`).
+  heading. Finale: `cheer-amazing` (`HuntComplete`, through `GameEnd`).
 - SFX (`src/playlab/shared/audio/sfx.ts`): `playClickSound`, `playCorrectSound`, `playIncorrectSound`,
   `playStarPop`, `playFanfare`. Music: the shared session music (`useGameSession`).
 - Hard-coded screen text not from clips: the subtitles in `HuntWin` ("You found every A!"), the home
-  text, and the finale sublines. No unrecorded clips are listed for this game.
+  text. No unrecorded clips are listed for this game.
 
 ## 8. Styling and layout
 
@@ -278,9 +282,9 @@ All ids are in `src/playlab/shared/audio/manifest.json`.
   the shelf in `src/constants/shelfTitles.ts`.
 - **Add a third case or a letter subset:** the store keys progress by case (`completed` /
   `completedLower`, `completedFor`, `markCompleted`, `resetProgress`, `merge`); every one of those,
-  `HuntHome`'s switch, `HuntComplete`'s symbols and `shown` in `HuntLevel` must change together.
+  `HuntHome`'s switch and `shown` in `HuntLevel` must change together.
 - Keep in sync: `howToPlay.ts` lines ↔ mode names; `LETTERS` copies (`HuntScreens.tsx:17`,
-  `huntStore.ts:66`, `HuntComplete.tsx:8-9`); the `hunt-find-*` clips ↔ the caption.
+  `huntStore.ts:66`); the `hunt-find-*` clips ↔ the caption.
 
 ## 10. Gotchas
 
@@ -335,7 +339,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 <!-- /AUTO:DEAD-CODE -->
 
-- `components/PennyArt.tsx:13` — `PencilPal`'s `w` prop is never passed (all six uses take the
+- `components/PennyArt.tsx:13` — `PencilPal`'s `w` prop is never passed (all five uses take the
   default `"100%"`). Drop the prop.
 - Stale comments: `components/HuntLevel.tsx:84-85` (an orphaned "Ten hand-placed slots" doc block
   above the real one; `SLOTS` has 20), `HuntLevel.tsx:632` ("six cards"), `HuntLetterField.tsx:84`
@@ -350,10 +354,9 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   and `src/playlab/games/ocean-hunt/store/huntStore.ts:10`. Move `savedLetters` into
   `@shared/utils/persisted` and consider a `createAlphabetRunStore(key)` factory next to
   `@shared/utils/progression`.
-- The A–Z array is written three times in this folder (`HuntScreens.tsx:17`, `huntStore.ts:66`,
-  `HuntComplete.tsx:8-9` as `UPPER`/`LOWER`) and in a dozen other games; a shared
-  `@shared/constants/alphabet` would serve them all.
-- `components/HuntComplete.tsx` is the same thin `AlphabetFinale` wrapper as `ocean-hunt`'s
+- The A–Z array is written twice in this folder (`HuntScreens.tsx:17`, `huntStore.ts:66`) and in a
+  dozen other games; a shared `@shared/constants/alphabet` would serve them all.
+- `components/HuntComplete.tsx` is the same thin `GameEnd` wrapper as `ocean-hunt`'s
   `HuntComplete.tsx`, `jungle-spy`'s `JungleComplete.tsx` and others; acceptable since the finale itself
   is shared.
 

@@ -5,17 +5,20 @@
 > Keep this file current when you change the game. Repo-wide rules: `src/playlab/GAME_DEV.md`.
 
 The Library card is titled "Count the Doors". Inside the game the title sign reads "Key Quest"
-(`DoorScreens.tsx:61`, clip `door-home`). The id, route and CSS prefix are `door-count` / `dc-`.
+(`DoorScreens.tsx:60`, clip `door-home`). The id, route and CSS prefix are `door-count` / `dc-`.
 
 ## 1. What the child does
 
 The game is a school corridor that fills the screen. A cartoon teacher (a photo) stands
-beside the doors, and a steel vault is set in the wall.
+beside the doors, and a steel vault is set in the wall. On an upright phone or tablet there is
+no teacher (he hid behind the doors) and the vault is a small strip of four key lamps in the top
+right corner (the safe covered a third of the question and part of door 3).
 
 **Home.** Two open doors stand in the corridor, one for each module, each with a name plate:
 "Count" with three apples behind it, and "More & Less" with the MORE/LESS arrows
 (`WordArt`). Under each door are a one-line blurb and one key for every corridor already
-cleared in that module. Tapping a door (then the How to Play card) opens the module.
+cleared in that module (a finished module starts with none again). Tapping a door (then the
+How to Play card) opens the module.
 
 **A round.** A sign hangs over a row of 3 or 4 open doors. Each door holds a different number
 of one thing (apples, books, balls, pencils, stars or flowers). The narrator reads the sign:
@@ -33,8 +36,9 @@ one of its four lamps. The next row of doors slides in from the right.
 goes in (except on the module's last door), the four keys dive into a lock, the corridor's
 double door swings open with a fanfare, and the next corridor starts.
 
-**End.** After 12 doors the module ends: "<Module> — every door open!", "12 doors · 12 keys",
-bouncing keys, the teacher saying "Hooray!", and a "Play again" button.
+**The end.** After 12 doors the module ends with `GameEnd` over the school hall: confetti and
+falling stars, the cheer `door-hooray`, nothing to press. The Library's report (Home, Replay,
+Next lesson) opens over it.
 
 | Module    | Doors                 | Corridors                                                                                |
 | --------- | --------------------- | ---------------------------------------------------------------------------------------- |
@@ -58,14 +62,14 @@ bouncing keys, the teacher saying "Hooray!", and a "Play again" button.
 
 | File                                | Purpose                                                                                                                                                                         |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DoorCountGame.tsx` (355)           | Root: screen router, the key / vault / corridor celebration chain (`handleCorrect`, `handleKeyArrive`, `interrupt`), the teacher and the vault while playing, and the Back pill |
+| `DoorCountGame.tsx` (361)           | Root: screen router, the key / vault / corridor celebration chain (`handleCorrect`, `handleKeyArrive`, `interrupt`), the teacher and the vault while playing, and the Back pill |
 | `components/DoorLevel.tsx` (269)    | One round: the sign (`QuestionSign`, `Big`), the door row, the narrator, the idle hand and `pick`                                                                               |
-| `components/DoorScreens.tsx` (258)  | `DoorHome` (the two module doors), `CorridorClear` (keys into the lock, double door opens), `DoorFinal`                                                                         |
-| `components/Vault.tsx` (154)        | `Vault` (progress: four lamps) and `FlyingKey` (the three-act key flight, landing on a timer)                                                                                   |
+| `components/DoorScreens.tsx` (189)  | `DoorHome` (the two module doors), `CorridorClear` (keys into the lock, double door opens)                                                                                      |
+| `components/Vault.tsx` (161)        | `Vault` (progress: four lamps) and `FlyingKey` (the three-act key flight, landing on a timer)                                                                                   |
 | `components/WordArt.tsx` (41)       | The MORE/LESS picture behind the home's More & Less door                                                                                                                        |
 | `components/DoorCountIcon.tsx` (64) | Library card picture, built from `DoorLeaf`, `Item` and `Key`                                                                                                                   |
-| `store/doorStore.ts` (70)           | `useDoorStore` (persisted)                                                                                                                                                      |
-| `styles/door-count.css` (**979**)   | `dc-*` and `dcicon-*`. It also holds the rules for the shared `Teacher` and `DoorArt` (see 10).                                                                                 |
+| `store/doorStore.ts` (69)           | `useDoorStore` (persisted)                                                                                                                                                      |
+| `styles/door-count.css` (**998**)   | `dc-*` and `dcicon-*`. It also holds the rules for the shared `Teacher` and `DoorArt` (see 10).                                                                                 |
 
 Data and art in `shared/`:
 
@@ -80,19 +84,20 @@ There is no `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 ### 4.1 Screen flow
 
 ```
-home ──tap a module door (gate → card)──► play: door 0 … 11 ──► final ──Play again──► play (door 0)
+home ──tap a module door (gate → card)──► play: door 0 … 11 ──► final (the end, no buttons)
  ▲                                          │  after doors 3 and 7: CorridorClear overlay (3 s)
  └──────────── Back pill ───────────────────┘
 home ── Back pill ──► router.replace(PORTAL_ROUTE)
 ```
 
 - `DoorScreen = "home" | "play" | "final"` (`doorStore.ts:7`).
-- `toBucket` (`DoorCountGame.tsx:33`) maps `home` → `"menu"`; `play` and `final` → `"play"`.
+- `toBucket` (`DoorCountGame.tsx:35`) maps `home` → `"menu"`; `play` and `final` → `"play"`.
 - `useGameSession({ screen, step: toBucket(screen), onHistoryPop: handlePop, onEnter: () => setScreen("home") })`.
   There is no `silentScreen`, so the default `"splash"` never matches and music starts on the home screen.
-- `handlePop` (`DoorCountGame.tsx:132`) calls `interrupt()` first. `"menu"` → home. `"play"` →
+- `handlePop` (`DoorCountGame.tsx:133`) calls `interrupt()` first. `"menu"` → home. `"play"` →
   that module's `final` if every door is open, otherwise `play`. In a lesson the module is the
-  lesson's.
+  lesson's. (`nextLevel` puts a finished module's progress back to 0, so after the end this is
+  `play`.)
 - The screens cross-fade in one `AnimatePresence` with `SCREEN_TRANSITION` from
   `@shared/constants/transitions`. Its exit has `pointerEvents: "none"`.
 - Inside `play`, a nested `AnimatePresence mode="sync"` slides rounds with `SLIDE` (0.5 s). The
@@ -105,15 +110,14 @@ home ── Back pill ──► router.replace(PORTAL_ROUTE)
 
 `store/doorStore.ts` — `useDoorStore`, `persist` name `door-count-progress`, no `version`.
 
-| Field / action      | Meaning                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `screen`            | `"home" \| "play" \| "final"` (not persisted)                                         |
-| `moduleId`          | `"count" \| "compare"`, the module being played or last played                        |
-| `progress`          | `{ count, compare }`: 0-based door each module is on. It equals 12 when finished.     |
-| `setScreen(s)`      | plain setter                                                                          |
-| `openModule(id)`    | `moduleId = id`, `screen = "play"`. A finished module's progress is reset to 0 first. |
-| `nextLevel()`       | `progress[moduleId] + 1`. Reaching `levelCount` sets `screen: "final"`.               |
-| `restartModule(id)` | progress 0, `moduleId = id`, `screen = "play"`                                        |
+| Field / action   | Meaning                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `screen`         | `"home" \| "play" \| "final"` (not persisted)                                         |
+| `moduleId`       | `"count" \| "compare"`, the module being played or last played                        |
+| `progress`       | `{ count, compare }`: 0-based door each module is on. It goes back to 0 at the end.   |
+| `setScreen(s)`   | plain setter                                                                          |
+| `openModule(id)` | `moduleId = id`, `screen = "play"`. A finished module's progress is reset to 0 first. |
+| `nextLevel()`    | `progress[moduleId] + 1`. Reaching `levelCount`: progress 0 and `screen: "final"`.    |
 
 - `partialize`: `{ progress, moduleId }`.
 - `merge` (`doorStore.ts:56-67`): `moduleId` via `oneOf(…, MODULE_ORDER, current)`; each
@@ -173,10 +177,10 @@ DoorCountGame
       │     │  │     ├─ motion.button.dc-door-slot × doors → Door { count, paint, theme, won, rattle, delay }
       │     │  │     ├─ TeachingHand (idle)
       │     │  │     └─ Confetti (solved)
-      │     │  └─ DoorFinal { moduleId, onAgain }  → Key × 8, Button, Teacher(cheer, say="Hooray!")
+      │     │  └─ (final) GameEnd { cheerId: "door-hooray" }, over TotWorld scene="hall"
       │     ├─ (playing) Teacher { cheer, say }, Vault { keys, open, flash, mouthRef }, FlyingKey { flight, onArrive }
       │     └─ AnimatePresence → CorridorClear (clearing)
-      └─ NavPillButton (pinned, tone "kitchen")
+      └─ NavPillButton (pinned, tone "kitchen"; not on final)
 ```
 
 ### 4.5 Shared code used
@@ -187,7 +191,7 @@ DoorCountGame
 - `useIdleHand` + `TeachingHand` for the hint hand. The position is measured by hand (see 11).
 - `@shared/art/DoorArt` and `@shared/art/Teacher` (both styled in this game's CSS), and
   `@shared/art/door-count/levels`.
-- `Confetti`, `Ripple` (vault shock, key eruption), `Button` (final), `cssVars`.
+- `Confetti`, `Ripple` (vault shock, key eruption), `GameEnd` (the end), `cssVars`.
 - `registerTarget` and `toRootPoint` from `@shared/utils/pointer`.
 - Voice: `playClip`, `sayAfter`, `stopVoice` and `clipText` from `@shared/audio/voice`;
   `cheerFor` from `@shared/audio/cheers`.
@@ -227,9 +231,9 @@ DoorCountGame
      `CLEAR_MS = 3000` the overlay clears, `nextLevel()` runs, and the vault shows 0 keys again.
    - Otherwise `nextLevel()` runs at 3200 ms.
    - `locked={clearing}` stops taps under the overlay. `solved` already stops them earlier.
-7. **End.** `nextLevel` on door 12 sets `final`. `DoorFinal` says `door-hooray`. "Play again"
-   calls `interrupt()` then `restartModule(moduleId)`.
-8. **Interrupt.** `interrupt()` runs on Back, history pop, opening a module and Play again. It
+7. **End.** `nextLevel` on door 12 sets `final`. `GameEnd` says `door-hooray`. Replay in the
+   Library's report remounts the game on the home screen.
+8. **Interrupt.** `interrupt()` runs on Back, history pop and opening a module. It
    bumps `genRef`, calls `stopVoice()` and resets every overlay flag, so no stale timer can
    advance a screen the child has left.
 9. **Saved.** Only `progress` and `moduleId` are saved, after every door.
@@ -260,10 +264,10 @@ All clips are in `src/playlab/shared/audio/manifest.json`, and the MP3s are in `
 | `cheer-*` via `cheerFor(levelIndex)`                                           | right answer. The numeric seed rotates through the 5 cheers. |
 | `door-key` ("A key!")                                                          | 1.1 s after a right answer                                   |
 | `door-corridor-clear`                                                          | the corridor's double door opens                             |
-| `door-hooray` ("Hooray!")                                                      | `DoorFinal` mount                                            |
+| `door-hooray` ("Hooray!")                                                      | the end (`GameEnd`)                                          |
 
 - Several screen texts are typed instead of read with `clipText`: the sign, the home title, the
-  `CorridorClear` aria-label and the final bubble. They match the clip texts today (see 11).
+  `CorridorClear` aria-label. They match the clip texts today (see 11).
 - SFX: `playKnockSound` (wrong door), `playDoorOpenSound` + `playCorrectSound` (right door),
   `playStarPop` (key born), `playClinkSound` (key into the vault), `playFanfare` (corridor
   cleared), `playClickSound` (buttons). Music is the shared session track.
@@ -282,31 +286,36 @@ All clips are in `src/playlab/shared/audio/manifest.json`, and the MP3s are in `
   - Sizes and horizontal offsets are multiples of `u` measured from the centre, and the corridor
     fills the screen.
   - The vertical budget is in the file header: sign 2–14u, doors 16–74u, floor from 74u.
-- **Portrait**: `@container (max-aspect-ratio: 1 / 1)` (`door-count.css:826`).
+- **Portrait**: `@container (max-aspect-ratio: 1 / 1)` (`door-count.css:773`).
   - `--u: min(1cqh, 1.5cqw)` and `--dc-floor: 70%`
   - door heights are set by `data-n` (34u / 25u / 20u)
-  - the teacher moves to the floor in front (`left`); the vault moves to the top right
+  - no teacher: `.dc-stage .dc-teacher { display: none }`, scoped to this game's stage because
+    other games mount the same `Teacher` and class names are global. He is still mounted, so his
+    praise is only heard there, not read.
+  - the vault is a strip: a steel pill in the top right corner (`right: 16px; top: 12px`, level
+    with the Back pill) holding the four lamps in a row; `.dc-vault-door` is not drawn. A key
+    still flies in: `.dc-vault-mouth` is the next empty lamp (`Vault` passes `--dc-keys` through
+    `cssVars`; a lamp is 4.4u wide and they stand 1.2u apart), and it glows while it waits
 - **The Back pill's gutter**: the sign is
-  `width: min(calc(100% - 340px), calc(112 * var(--u)))` (line 151), or `100% - 130px` in
+  `width: min(calc(100% - 340px), calc(112 * var(--u)))` (line 141), or `100% - 130px` in
   portrait, so it never sits under the pinned pill.
 - z-index:
 
-  | z-index   | Layer                                |
-  | --------- | ------------------------------------ |
-  | 2         | `.dc-doors`                          |
-  | 4         | `.dc-sign`                           |
-  | 5         | `.dc-vault`                          |
-  | 19        | `.dc-erupt`                          |
-  | 20        | `.dc-flying-key`                     |
-  | 30        | `.dc-clear`                          |
-  | 3 / 4 / 7 | final screen: keys / count / buttons |
+  | z-index | Layer            |
+  | ------- | ---------------- |
+  | 2       | `.dc-doors`      |
+  | 4       | `.dc-sign`       |
+  | 5       | `.dc-vault`      |
+  | 19      | `.dc-erupt`      |
+  | 20      | `.dc-flying-key` |
+  | 30      | `.dc-clear`      |
 
   `.dc-teacher` must have **no** z-index or transform (see 10).
 
 - Animation: one CSS keyframe, `dc-spill` (light from an open door). Everything else is Framer:
-  door arrival, sign drop, rattle, key flight, vault door `rotateY`, lock keys, final keys.
+  door arrival, sign drop, rattle, key flight, vault door `rotateY`, lock keys.
   There is no `prefers-reduced-motion` rule.
-- Focus: `.dc-door-slot--tappable:focus-visible` gives keyboard users a ring (line 692).
+- Focus: `.dc-door-slot--tappable:focus-visible` gives keyboard users a ring (line 681).
 
 ## 9. How to extend
 
@@ -321,8 +330,7 @@ All clips are in `src/playlab/shared/audio/manifest.json`, and the MP3s are in `
   - Make sure the clip `door-find-<n>-<theme>` / `door-which-<want>-<theme>` exists in
     `manifest.json` and is recorded. Otherwise the question is silent.
 - **Keep the module length a multiple of 4.** `keysBefore` and `clearsCorridor` assume corridors
-  of `LEVELS_PER_CORRIDOR`. `DoorHome` shows `ceil(levelCount / 4)` keys, and `DoorFinal` draws
-  a fixed 8 keys.
+  of `LEVELS_PER_CORRIDOR`. `DoorHome` shows `ceil(levelCount / 4)` keys.
 - **Add a theme**: add it to `ItemTheme`, `ITEM_NAMES` and `ITEM_NAME_ONE`; draw it in
   `Item` (`src/playlab/shared/art/DoorArt.tsx`); record its clips.
 - **Add a third module**:
@@ -332,7 +340,7 @@ All clips are in `src/playlab/shared/audio/manifest.json`, and the MP3s are in `
   - add a `howToPlay.ts` module entry and a `gameLessons.ts` row
   - check the home layout for 3 doors (`.dc-doors[data-n="3"]`)
 - **Change timings**: `SOLVED_MS`, `CLEAR_MS`, `VAULT_OPEN_MS`, `FLASH_MS`, `KEY_LINE_MS`
-  (`DoorCountGame.tsx:53-62`). `FLIGHT_MS` (`Vault.tsx:42`) must stay below `SOLVED_MS`. Also
+  (`DoorCountGame.tsx:55-64`). `FLIGHT_MS` (`Vault.tsx:46`) must stay below `SOLVED_MS`. Also
   `SHAKE_MS`, `ASK_AFTER_MS` and `DOORS_SETTLED_MS` (`DoorLevel.tsx:24-33`).
 - **Change the teacher**: the photo path is `TEACHER_PHOTO` in `src/playlab/shared/art/Teacher.tsx`.
   Six other games and the `ng` and `show` kits show it, so changing it changes them all.
@@ -340,11 +348,12 @@ All clips are in `src/playlab/shared/audio/manifest.json`, and the MP3s are in `
 ## 10. Gotchas
 
 - **This stylesheet styles shared art.**
-  - `.dc-teacher*` (417-457, portrait at 869) styles `Teacher`. Six other games import
+  - `.dc-teacher*` (407-464; hidden upright at 815, under `.dc-stage` only) styles `Teacher`.
+    Six other games import
     `Teacher` (blend-read, find-the-mouse, number-safari, on-off, pond-numbers, sort-two-ways),
     and so do the `ng` and `show` kits, each of which many games use.
-  - The `DoorArt` rules (`.dc-art` 116, `.dc-mote` 123, `.dc-door*` 252-371, `.dc-leaf*`
-    377-400, `.dc-exit*` 630-663, `.dc-shock` 806) style `DoorArt`; number-hunt draws its
+  - The `DoorArt` rules (`.dc-art` 106, `.dc-mote` 113, `.dc-door*` 246-361, `.dc-leaf*`
+    367-394, `.dc-exit*` 619-660, `.dc-shock` 752) style `DoorArt`; number-hunt draws its
     `Item`.
 
   Renaming or deleting rules here changes those games.
@@ -352,8 +361,8 @@ All clips are in `src/playlab/shared/audio/manifest.json`, and the MP3s are in `
 - **The teacher's blend.** `mix-blend-mode: multiply` on `.dc-teacher-photo` works only if
   nothing between the image and the canvas creates a stacking context. That means no z-index,
   transform, opacity or filter on `.dc-teacher` or its parents. Framer animates the `<img>`
-  itself (comment at `door-count.css:405-416`).
-- **The key lands on a timer** (`FlyingKey`, `Vault.tsx:115-118`), never on
+  itself (comment at `door-count.css:396-405`).
+- **The key lands on a timer** (`FlyingKey`, `Vault.tsx:122-125`), never on
   `onAnimationComplete`. A backgrounded tab would otherwise leave the corridor waiting forever.
 - **`genRef` / `interrupt()` is the cancel mechanism.** A new timer in the celebration chain must
   check `alive()`, or it can fire onto the next screen.
@@ -401,7 +410,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 <!-- /AUTO:DEAD-CODE -->
 
-- `DoorCountGame.tsx:37-42`: two orphan doc comments sit above `SLIDE`. The first says the
+- `DoorCountGame.tsx:39-44`: two orphan doc comments sit above `SLIDE`. The first says the
   screens use `PAGE_TRANSITION`, but the code uses `SCREEN_TRANSITION`; the second
   ("Screens cross-fade…") documents nothing. Low; merge them into one accurate comment.
 - `components/DoorLevel.tsx:91-98`: an orphan JSDoc ("THE DOOR TEACHES ITSELF… loops until the
@@ -411,10 +420,9 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 ### Duplication
 
 - `components/DoorLevel.tsx:232-246` (`QuestionSign`) builds the question text by hand, and the
-  same sentence is the `askClip` clip text. Low. The same goes for `DoorScreens.tsx:61` ("Key
-  Quest" = `door-home`), `DoorScreens.tsx:149` (aria-label = `door-corridor-clear`) and
-  `DoorScreens.tsx:254` (`say="Hooray!"` = `door-hooray`). GAME_DEV says screen text comes from
-  `clipText(id)`. Keep the coloured `Big` word by splitting the clip text around it, or at least
+  same sentence is the `askClip` clip text. Low. The same goes for `DoorScreens.tsx:60` ("Key
+  Quest" = `door-home`) and `DoorScreens.tsx:148` (aria-label = `door-corridor-clear`). GAME_DEV
+  says screen text comes from `clipText(id)`. Keep the coloured `Big` word by splitting the clip text around it, or at least
   read the plain strings with `clipText`.
 - `components/DoorLevel.tsx:112-140` measures the hand in rAF, re-measures on a settle timeout
   and on resize, and keys it by round. That is what `useHandAt` in
@@ -428,7 +436,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   six other games, two kits and number-hunt depend on this game's stylesheet for a shared
   component's look. Move those
   rules into a stylesheet beside `src/playlab/shared/art/` and import it from `playlab.css`.
-- `DoorCountGame.tsx` (355 lines) holds the screen router plus the celebration state machine
+- `DoorCountGame.tsx` (361 lines) holds the screen router plus the celebration state machine
   (`handleCorrect`, 67 lines, six flags). Within limits; if it grows, move the key/vault/corridor
   chain into a `useKeyCelebration` hook.
 
@@ -439,7 +447,7 @@ None found. One persisted store (`door-count-progress`) is checked in `merge` wi
 
 ### Other issues noticed
 
-- `components/DoorCountIcon.tsx` (whole file), with its styles at `styles/door-count.css:919-979`:
+- `components/DoorCountIcon.tsx` (whole file), with its styles at `styles/door-count.css:891-995`:
   the Library card picture is laid out by `.dcicon-*` classes that exist only in this game's
   stylesheet. `GAME_DEV.md:150` and the comments in other icons (e.g.
   `src/playlab/games/burj-lift/components/BurjLiftIcon.tsx:8`) say the Library page does not load
@@ -451,5 +459,3 @@ None found. One persisted store (`door-count-progress`) is checked in `merge` wi
   There is no check function in the repo. (The checks described in the project notes were a
   scratch script outside the repo.) Low. Add a `checkLevels()` covering one answer per level, no
   ties and every `askClip` in the manifest; run it from a shared check script or a test.
-- `components/DoorScreens.tsx:222-236`: the end screen says "12 doors · 12 keys" but draws
-  `LEVELS_PER_CORRIDOR * 2` = 8 keys. Low; draw `total` keys or one per corridor.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronRight, House, Loader2, Lock, RotateCcw, Star } from "lucide-react";
 import { formatClock, starsFor } from "../../title-content";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,9 @@ type Props = {
   lessonNumber: number | null;
   lessonCount: number;
   lessonName: string;
+  /** Stars the game gave at its end; missing when it was left before the end. */
+  stars?: number;
+  /** Null while games do not report a score: its tile is left out. */
   score: number | null;
   completionPct: number | null;
   durationSecs: number;
@@ -20,20 +23,21 @@ type Props = {
   onNext?: () => void;
   nextLocked?: boolean;
   busy?: boolean;
-  /** Short or narrow player (a phone held sideways, or the minimized player). */
-  compact?: boolean;
 };
 
 /**
- * The end of a lesson: a board slides up over the game, whose own last screen
- * stays behind it. It shows only what the backend saves for a lesson — score,
- * how much was done, time played — plus 3 stars worked out from the score.
+ * The end of a lesson, and the only finish card there is: when the game's last
+ * round is done (or the parent ends it) this board slides up over the game's
+ * own world. It shows only what the backend saves for a lesson — score, how
+ * much was done, time played — plus 3 stars: the ones the game gave, or worked
+ * out from the score when it was left early.
  * Three round buttons, like Nex: Home, Replay and the bigger Next.
  */
 export function LessonBoard({
   lessonNumber,
   lessonCount,
   lessonName,
+  stars: earned,
   score,
   completionPct,
   durationSecs,
@@ -42,8 +46,21 @@ export function LessonBoard({
   onNext,
   nextLocked,
   busy,
-  compact,
 }: Props) {
+  // two columns when the player is short (a phone held sideways, or the
+  // minimized player)
+  const layerRef = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const el = layerRef.current;
+    if (!el) return;
+    const measure = () => setCompact(el.clientHeight < 500 && el.clientWidth >= 520);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const [up, setUp] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -53,15 +70,13 @@ export function LessonBoard({
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const stars = starsFor(score, completionPct);
-  // the three numbers the backend saves; "—" until a game reports a score
-  // each number on its own deep tone, like the profile's "at a glance" tiles
+  const stars = earned ?? starsFor(score, completionPct);
+  // the numbers the backend saves, each on its own deep tone, like the
+  // profile's "at a glance" tiles
   const figures = [
-    {
-      value: score != null ? `${Math.round(score)}%` : "—",
-      label: "score",
-      tile: "bg-lib-lilac-deep",
-    },
+    ...(score != null
+      ? [{ value: `${Math.round(score)}%`, label: "score", tile: "bg-lib-lilac-deep" }]
+      : []),
     {
       value: completionPct != null ? `${completionPct}%` : "—",
       label: "done",
@@ -72,6 +87,7 @@ export function LessonBoard({
 
   return (
     <div
+      ref={layerRef}
       className={cn(
         "absolute inset-0 z-20 grid place-items-center p-3",
         // no scrollbar while the board slides up from below
@@ -130,7 +146,12 @@ export function LessonBoard({
           </div>
 
           <div>
-            <dl className={cn("grid grid-cols-3 gap-2", compact ? "mb-3" : "mt-5 mb-6")}>
+            <dl
+              className={cn(
+                "grid auto-cols-fr grid-flow-col gap-2",
+                compact ? "mb-3" : "mt-5 mb-6"
+              )}
+            >
               {figures.map((f) => (
                 <div
                   key={f.label}

@@ -13,7 +13,10 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useMazeStore, type MazeScreen } from "@games/math-maze/store/mazeStore";
 import { LEVEL_ORDER, mazeFor, starsFor, type LevelId } from "@games/math-maze/constants/mazes";
 import { MazeBoard } from "@games/math-maze/components/MazeBoard";
-import { DoneScreen, PickScreen, SplashScreen } from "@games/math-maze/components/MazeScreens";
+import { PickScreen, SplashScreen } from "@games/math-maze/components/MazeScreens";
+import { MazeWorker } from "@games/math-maze/components/MazeWorker";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { CHEER_IDS, cheerFor } from "@shared/audio/cheers";
 
 /** Coarse history buckets, so the browser Back button walks the game the way
  *  a child walked in: title → which maze → playing. */
@@ -126,12 +129,17 @@ export function MathMazeGame() {
 
           {screen === "done" && (
             <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <DoneScreen
-                maze={maze}
+              {/* the prize is reached: the report comes up over the garage with
+                  the builder cheering. The board has just said this maze's
+                  cheer, so the end says the next one in the rotation. */}
+              <GameEnd
+                world={
+                  <div className="mz-done-worker">
+                    <MazeWorker mood="cheer" />
+                  </div>
+                }
+                cheerId={CHEER_IDS[(CHEER_IDS.indexOf(cheerFor(maze.id)) + 1) % CHEER_IDS.length]}
                 stars={starsFor(misses)}
-                onNext={() => begin(level)}
-                onChoose={lesson ? undefined : toPick}
-                onExitPortal={exitPortal}
               />
             </motion.div>
           )}

@@ -26,8 +26,6 @@ interface DinoState {
    *  carry straight over. */
   stonesRound: number;
   stonesRoundLower: number;
-  /** The letters served in the just-finished feed session (finale tiles). */
-  feedLetters: string[];
   /** Feed sessions started this visit — seeds each session's menu, so every
    *  session gets a new mix without Math.random at render. Not saved. */
   feedRun: number;
@@ -41,10 +39,9 @@ interface DinoState {
   startStonesFresh: () => void;
   /** Resume the saved crossing. Only offered when one is saved mid-way. */
   continueStones: () => void;
-  completeFeed: (letters: string[]) => void;
+  completeFeed: () => void;
   /** One dino across; lands on "complete" when all seven have crossed. */
   crossingDone: () => void;
-  playAgain: () => void;
 }
 
 export const useDinoStore = create<DinoState>()(
@@ -55,7 +52,6 @@ export const useDinoStore = create<DinoState>()(
       letterCase: "upper",
       stonesRound: 0,
       stonesRoundLower: 0,
-      feedLetters: [],
       feedRun: 0,
       setScreen: (screen) => set({ screen }),
       startMode: (mode) => set({ mode, screen: "case-select" }),
@@ -78,7 +74,7 @@ export const useDinoStore = create<DinoState>()(
           // this is ever reached with stale state; the UI hides Continue then
           return { mode: "stones", screen: "play", [key]: s[key] >= TOTAL_CROSSINGS ? 0 : s[key] };
         }),
-      completeFeed: (feedLetters) => set({ feedLetters, screen: "complete" }),
+      completeFeed: () => set({ screen: "complete" }),
       crossingDone: () =>
         set((s) => {
           // only a crossing being played moves on: a late timer from a level
@@ -88,13 +84,6 @@ export const useDinoStore = create<DinoState>()(
           const next = s[key] + 1;
           return next >= TOTAL_CROSSINGS ? { [key]: next, screen: "complete" } : { [key]: next };
         }),
-      playAgain: () =>
-        set((s) => ({
-          screen: "play",
-          ...(s.mode === "stones"
-            ? { [s.letterCase === "lower" ? "stonesRoundLower" : "stonesRound"]: 0 }
-            : { feedRun: s.feedRun + 1 }),
-        })),
     }),
     {
       name: "dino-dig-progress",

@@ -651,6 +651,8 @@
 
 @container ng (orientation: portrait) {
   .bjl-play {
+    /* the guide bar is under the pills on every upright screen (ng.css) */
+    --bjl-top: 120px;
     --bjl-btn: max(56px, min(17cqw, 9cqh, 110px));
     /* the tower, the shaft and the column are about 8.2 width units wide */
     --bjl-uw: calc((100cqw - 24px) / 8.2);
@@ -659,7 +661,9 @@
   }
   .bjl-side {
     flex-direction: column-reverse;
-    gap: 3cqh;
+    /* room for the waiting child's bubble between its head and the buttons:
+       with a small gap the bubble was drawn over the Down button */
+    gap: max(3cqh, calc(var(--bjl-wish) * 1.5));
     margin-left: calc(var(--bjk-u) * 0.2);
   }
   .bjl-yard,
@@ -691,7 +695,8 @@
   .bjl-car-wish .bjl-wish--balloon {
     margin-bottom: calc(var(--bjl-wish) * -0.4);
   }
-} /* a phone held upright: the guide bar drops under the pills */
+}
+/* a narrow stage of any shape: the guide bar drops under the pills there too */
 @container ng (max-width: 480px) {
   .bjl-play {
     --bjl-top: 120px;

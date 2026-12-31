@@ -29,7 +29,7 @@ function toBucket(screen: PnScreen): "menu" | "play" {
  */
 export function PondNumbersGame() {
   const router = useRouter();
-  const { screen, module, round, misses, setScreen, toHome, start, advance, miss, restart } =
+  const { screen, module, round, misses, setScreen, toHome, start, advance, miss } =
     usePondNumbersStore();
 
   const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
@@ -88,13 +88,7 @@ export function PondNumbersGame() {
           )}
           {screen === "complete" && module && (
             <motion.div key="complete" className="pn-layer" {...SCREEN_TRANSITION}>
-              <PnComplete
-                module={module}
-                misses={misses}
-                onPlayAgain={restart}
-                onOther={lesson ? undefined : () => start(module === "quick" ? "more" : "quick")}
-                onExitPortal={exitPortal}
-              />
+              <PnComplete module={module} misses={misses} />
             </motion.div>
           )}
         </AnimatePresence>

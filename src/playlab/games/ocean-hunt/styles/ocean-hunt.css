@@ -273,14 +273,6 @@
   line-height: 1;
 }
 
-.oh-finale-heading {
-  font-size: clamp(28px, 7vmin, 44px);
-}
-
-.oh-finale-mascot {
-  width: clamp(120px, 26vmin, 240px);
-}
-
 /* ── the shared celebration overlay (same shape as every other game) ── */
 .oh-win-tint {
   background: rgba(8, 46, 74, 0.86);

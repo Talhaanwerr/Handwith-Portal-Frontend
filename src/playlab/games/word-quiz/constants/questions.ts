@@ -35,7 +35,7 @@ export const QUESTIONS: readonly Question[] = [
 
 export const TOTAL_QUESTIONS = QUESTIONS.length;
 
-/** What the child chose on one question, kept for the review at the end. */
+/** What the child chose on one question, kept for the score at the end. */
 export interface Answer {
   /** Index into QUESTIONS. */
   question: number;
@@ -49,4 +49,11 @@ export function isCorrect(answer: Answer): boolean {
 
 export function scoreOf(answers: readonly Answer[]): number {
   return answers.reduce((n, a) => n + (isCorrect(a) ? 1 : 0), 0);
+}
+
+/** Stars for a finished run: all right but one earns three, six in ten two. */
+export function starsFor(score: number): number {
+  if (score >= TOTAL_QUESTIONS - 1) return 3;
+  if (score >= TOTAL_QUESTIONS * 0.6) return 2;
+  return 1;
 }

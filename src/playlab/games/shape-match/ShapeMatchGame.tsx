@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
@@ -18,7 +19,6 @@ import { useShapeStore, type ShapeScreen } from "@games/shape-match/store/shapeS
 import {
   MODULES,
   ROUNDS_PER_MODULE,
-  TOTAL_MODULES,
   roundAt,
   type Round,
 } from "@games/shape-match/constants/modules";
@@ -117,12 +117,14 @@ export function ShapeMatchGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
   const store = useShapeStore();
-  const { screen, round, finished, openModule, nextRound, nextModule, goHome, resetAll } = store;
+  const { screen, round, finished, openModule, nextRound, goHome, resetAll } = store;
   const moduleIndex = store.module;
   /** Opened as ONE LESSON (one picture): its index, or -1 for the whole game. */
   const lesson = useGameLesson();
   const lessonIndex = lesson ? MODULES.findIndex((m) => m.id === lesson) : -1;
   const inLesson = lessonIndex >= 0;
+  /** A lesson's painted start menu stands in for this game's own title screen. */
+  const menu = usePlaceMenu();
   const [phase, setPhase] = useState<Phase>("play");
   const [aside, setAside] = useState<Aside>("none");
   /** The board he has finished looking over — anything else means he is still
@@ -325,7 +327,7 @@ export function ShapeMatchGame() {
             <Meadow />
 
             <AnimatePresence initial={false}>
-              {screen === "home" && (
+              {screen === "home" && !menu && (
                 <motion.div key="home" className="sm-screen-wrap" {...SCREEN_TRANSITION}>
                   <ShapeHome
                     finished={finished}
@@ -410,21 +412,7 @@ export function ShapeMatchGame() {
 
               {screen === "done" && MODULES[moduleIndex] && (
                 <motion.div key="done" className="sm-screen-wrap" {...SCREEN_TRANSITION}>
-                  <ModuleDone
-                    outing={MODULES[moduleIndex]}
-                    index={moduleIndex}
-                    // in a lesson "next" is the same picture again
-                    hasNext={inLesson || moduleIndex + 1 < TOTAL_MODULES}
-                    onNext={() => {
-                      interrupt();
-                      if (inLesson) openModule(lessonIndex);
-                      else nextModule();
-                    }}
-                    onHome={() => {
-                      interrupt();
-                      goHome();
-                    }}
-                  />
+                  <ModuleDone outing={MODULES[moduleIndex]} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -435,29 +423,44 @@ export function ShapeMatchGame() {
 
         {/* The portal's own control, where every game puts it. It goes back ONE
             step: out of a module to the pictures, and out of the pictures to
-            the Library. */}
-        <NavPillButton
-          label={atHome ? "Back to Games" : inLesson ? "Back" : "Pictures"}
-          ariaLabel={
-            atHome
-              ? "Back to the game portal"
-              : inLesson
-                ? "Back to the start of this game"
-                : "Back to all the pictures"
-          }
-          tone="plum"
-          surface="strong"
-          pinned
-          onClick={() => {
-            playClickSound();
-            if (atHome) {
-              router.replace(PORTAL_ROUTE);
-              return;
+            the Library. At the end the report's own buttons take over. */}
+        {screen !== "done" && !(atHome && menu) && (
+          <NavPillButton
+            label={atHome ? "Back to Games" : inLesson ? "Back" : "Pictures"}
+            ariaLabel={
+              atHome
+                ? "Back to the game portal"
+                : inLesson
+                  ? "Back to the start of this game"
+                  : "Back to all the pictures"
             }
-            interrupt();
-            goHome();
-          }}
-        />
+            tone="plum"
+            surface="strong"
+            pinned
+            onClick={() => {
+              playClickSound();
+              if (atHome) {
+                router.replace(PORTAL_ROUTE);
+                return;
+              }
+              interrupt();
+              goHome();
+            }}
+          />
+        )}
+        {inLesson && (
+          <PlaceMenuLayer
+            show={atHome}
+            say={TAP_PLAY}
+            onPlay={() =>
+              gate(() => {
+                interrupt();
+                openModule(lessonIndex);
+              })
+            }
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
+        )}
       </div>
     </GameStage>
   );

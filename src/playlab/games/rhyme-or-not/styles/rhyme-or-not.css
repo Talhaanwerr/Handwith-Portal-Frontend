@@ -101,6 +101,11 @@
     0 0 0 1cqh rgba(111, 207, 143, 0.45),
     0 1.2cqh 0 rgba(140, 80, 30, 0.35);
 }
+/* answered "No": the question is over, so its "?" goes (its room stays, the
+   cards do not move) */
+.ryn-pair.is-apart .ryn-link {
+  visibility: hidden;
+}
 
 /* ─── The two thumbs ───────────────────────────────────────────────────── */
 .ryn-answers {

@@ -2,6 +2,7 @@
 
 import type { ComponentType } from "react";
 import { CandyDefs } from "@shared/art/candy/CandyDefs";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useRocketCountdownStore } from "@games/rocket-countdown/store/rocketCountdownStore";
@@ -35,6 +36,7 @@ export function RocketCountdownGame() {
     <div className="rkc-game tot-wood">
       <NgShell
         title="Rocket Countdown"
+        guide={Mushi}
         guided
         voice={VOICE}
         store={store}

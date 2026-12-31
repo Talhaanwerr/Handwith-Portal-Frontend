@@ -4,13 +4,15 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
-import { clipText, stopVoice } from "@shared/audio/voice";
+import { clipText, playClip, stopVoice } from "@shared/audio/voice";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import {
   useColorShapeFriendsStore,
   type CsfScreen,
@@ -20,6 +22,7 @@ import {
   PICK_CLIP,
   SORTER_BOARDS,
   TAP_ROUNDS,
+  WELCOME_CLIP,
   promptFor,
   roundCount,
   starsFor,
@@ -41,6 +44,9 @@ function toBucket(screen: CsfScreen): "menu" | "play" {
  *  its way out takes no taps. */
 
 const HOME_PROMPT = clipText(PICK_CLIP);
+
+/** Said on a lesson's painted start menu. */
+const WELCOME: readonly string[] = [WELCOME_CLIP];
 
 /**
  * COLOR & SHAPE FRIENDS — three calm little modules in Berry's art room.
@@ -73,7 +79,11 @@ export function ColorShapeFriendsGame() {
    *  shows only that module's card, which (after the card) starts it; every
    *  Back inside it comes home to that title. */
   const lessonKey = useGameLesson();
-  const lesson = MODULES.find((m) => m.id === lessonKey)?.id;
+  const own = MODULES.find((m) => m.id === lessonKey);
+  const lesson = own?.id;
+  /** A lesson's painted start menu stands in for this game's own title screen. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -109,7 +119,7 @@ export function ColorShapeFriendsGame() {
         <TotWorld scene="artroom" />
 
         <AnimatePresence initial={false}>
-          {screen === "home" && (
+          {screen === "home" && !menu && (
             <motion.div key="home" className="csf-screen-wrap" {...SCREEN_TRANSITION}>
               <HomeScreen best={best} only={lesson} onPick={begin} />
             </motion.div>
@@ -128,25 +138,19 @@ export function ColorShapeFriendsGame() {
           )}
           {screen === "complete" && (
             <motion.div key="complete" className="csf-screen-wrap" {...SCREEN_TRANSITION}>
-              <CompleteScreen
-                module={active}
-                stars={starsFor(misses)}
-                onAgain={() => begin(active)}
-                onChoose={lesson ? undefined : goHome}
-                onExitPortal={exitPortal}
-              />
+              <CompleteScreen module={active} stars={starsFor(misses)} />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {screen === "home" && <Hud prompt={HOME_PROMPT} showTitle progress={null} />}
+        {screen === "home" && !menu && <Hud prompt={HOME_PROMPT} showTitle progress={null} />}
         {screen === "play" && (
           <Hud prompt={promptFor(active, round)} showTitle={false} progress={round / total} />
         )}
 
         {/* Top-left: on the title screen it leaves the game; inside a module
             it goes back to the title screen, the game's home. */}
-        {screen === "home" && (
+        {screen === "home" && !menu && (
           <NavPillButton
             label="Back to Games"
             ariaLabel="Back to the game portal"
@@ -180,6 +184,19 @@ export function ColorShapeFriendsGame() {
               />
             </div>
           </>
+        )}
+        {own && (
+          <PlaceMenuLayer
+            show={screen === "home"}
+            say={WELCOME}
+            onPlay={() =>
+              gate(() => {
+                void playClip(own.clip);
+                begin(own.id);
+              }, own.id)
+            }
+            onExit={exitPortal}
+          />
         )}
       </div>
     </GameStage>

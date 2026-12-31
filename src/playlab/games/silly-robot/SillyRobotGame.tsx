@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useSillyRobotStore } from "@games/silly-robot/store/sillyRobotStore";
@@ -20,7 +21,9 @@ const ROUNDS: Record<ModuleId, ComponentType<RoundProps>> = {
  * Two modules of four rounds in the painted workshop: Fix the Robot (give
  * the robot back the part whose dots match its tummy) and Quick Look (the
  * tummy flashes its dots; tap the number). Shell, stage, celebrations, drag
- * and store are Count & Match's, from `@shared/kits/ng`.
+ * and store are Count & Match's, from `@shared/kits/ng`, in its guided
+ * layout: what the teacher says is in the top bar, never in a bubble over
+ * the dot cards or "Peek again".
  */
 export function SillyRobotGame() {
   const store = useSillyRobotStore();
@@ -29,6 +32,8 @@ export function SillyRobotGame() {
     <div className="srb-game tot-wood">
       <NgShell
         title="Fix the Silly Robot"
+        guide={Mushi}
+        guided
         voice={VOICE}
         store={store}
         modules={MODULES}

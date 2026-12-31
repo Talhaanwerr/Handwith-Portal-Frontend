@@ -51,7 +51,7 @@ export const VOICE: GameVoice = { welcome: "count-welcome", done: "count-done" }
 
 /* ── Count the Plates ─────────────────────────────────────────────────────── */
 
-/** Letter Treats' fruit (VOCAB_ART keys). */
+/** The fruit on the plates, each a photo in `public/games/photos`. */
 export type Fruit = "apple" | "orange" | "lemon" | "banana" | "pineapple";
 
 export interface PlateRound {

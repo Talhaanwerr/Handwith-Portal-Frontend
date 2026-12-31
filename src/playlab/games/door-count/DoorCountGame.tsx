@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useScheduler } from "@shared/hooks/useScheduler";
@@ -24,8 +25,9 @@ import {
   type ModuleId,
 } from "@shared/art/door-count/levels";
 import { DoorLevel } from "@games/door-count/components/DoorLevel";
-import { CorridorClear, DoorFinal, DoorHome } from "@games/door-count/components/DoorScreens";
-import { Teacher } from "@shared/art/Teacher";
+import { CorridorClear, DoorHome } from "@games/door-count/components/DoorScreens";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { Mushi } from "@shared/art/Friend";
 import { PaintedArt, TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { FlyingKey, Vault, type KeyFlight } from "@games/door-count/components/Vault";
 
@@ -80,8 +82,7 @@ const KEY_LINE_MS = 1100;
 export function DoorCountGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
-  const { screen, moduleId, progress, setScreen, openModule, nextLevel, restartModule } =
-    useDoorStore();
+  const { screen, moduleId, progress, setScreen, openModule, nextLevel } = useDoorStore();
   /** The teacher is mid-jump: this door has been answered. */
   const [cheer, setCheer] = useState(false);
   /** The won key is in the air, and where it is going. */
@@ -129,6 +130,8 @@ export function DoorCountGame() {
   /** On the home doors: the pill leaves the game. Anywhere else: it comes
    *  back here first. */
   const atHome = screen === "home";
+  /** A lesson's painted start menu stands in for the home doors. */
+  const menu = usePlaceMenu();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -271,7 +274,7 @@ export function DoorCountGame() {
                 screen; its floor meets the wall where the doors stand */}
               <TotWorld scene="hall" />
               <AnimatePresence initial={false}>
-                {screen === "home" && (
+                {atHome && !menu && (
                   <motion.div key="home" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
                     <DoorHome
                       progress={progress}
@@ -300,21 +303,17 @@ export function DoorCountGame() {
                 )}
 
                 {screen === "final" && (
+                  // every door of the part is open: the report comes up over the
+                  // painted hallway, with "Hooray! You opened every door!"
                   <motion.div key="final" className="dc-screen-wrap" {...SCREEN_TRANSITION}>
-                    <DoorFinal
-                      moduleId={moduleId}
-                      onAgain={() => {
-                        interrupt();
-                        restartModule(moduleId);
-                      }}
-                    />
+                    <GameEnd world={null} cheerId="door-hooray" />
                   </motion.div>
                 )}
               </AnimatePresence>
 
               {playing && (
                 <>
-                  <Teacher cheer={cheer} say={cheer ? clipText(cheerFor(levelIndex)) : undefined} />
+                  <Mushi cheer={cheer} say={cheer ? clipText(cheerFor(levelIndex)) : undefined} />
                   <Vault
                     keys={keys}
                     open={vaultOpen}
@@ -332,29 +331,41 @@ export function DoorCountGame() {
           {/* The portal's own control, where every game puts it, and it goes
             back ONE step: out of a module to the two doors, and out of the
             two doors to the Library. Kitchen is the tone whose ink (#8A5A2E)
-            is already the corridor's woodwork. */}
-          <NavPillButton
-            label={atHome ? "Back to Games" : "Back"}
-            ariaLabel={
-              atHome
-                ? "Back to the game portal"
-                : lesson
-                  ? "Back to the door"
-                  : "Back to the two doors"
-            }
-            tone="kitchen"
-            surface="strong"
-            pinned
-            onClick={() => {
-              playClickSound();
-              if (atHome) {
-                router.replace(PORTAL_ROUTE);
-                return;
+            is already the corridor's woodwork. The end has nothing to press:
+            the report is the way on. */}
+          {screen !== "final" && !(menu && atHome) && (
+            <NavPillButton
+              label={atHome ? "Back to Games" : "Back"}
+              ariaLabel={
+                atHome
+                  ? "Back to the game portal"
+                  : lesson
+                    ? "Back to the door"
+                    : "Back to the two doors"
               }
-              interrupt();
-              setScreen("home");
-            }}
-          />
+              tone="kitchen"
+              surface="strong"
+              pinned
+              onClick={() => {
+                playClickSound();
+                if (atHome) {
+                  router.replace(PORTAL_ROUTE);
+                  return;
+                }
+                interrupt();
+                setScreen("home");
+              }}
+            />
+          )}
+
+          {lesson && (
+            <PlaceMenuLayer
+              show={atHome}
+              say={TAP_PLAY}
+              onPlay={() => gate(() => open(lesson), lesson)}
+              onExit={() => router.replace(PORTAL_ROUTE)}
+            />
+          )}
         </div>
       </PaintedArt>
     </GameStage>

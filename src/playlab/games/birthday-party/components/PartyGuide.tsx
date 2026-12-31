@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, memo, useContext, type Ref } from "react";
+import { createContext, memo, useContext } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { GuideProps } from "@shared/kits/ng/components/NgGuide";
-import { AgeBadge, BirthdayFriend } from "@games/birthday-party/components/PartyArt";
+import { BirthdayFriend } from "@games/birthday-party/components/PartyArt";
 import type { FriendId } from "@games/birthday-party/constants/rounds";
 
 /** Two hops, the second smaller — the teacher's jump, in the friend's own
@@ -14,16 +14,9 @@ const BREATHE = { y: ["0%", "-2%", "0%"] };
 /**
  * THE BIRTHDAY FRIEND AS THE GUIDE — big, in the teacher's corner, saying
  * the teacher's lines in the teacher's bubble (the `dc-teacher*` classes, so
- * the kit's slot places the bubble exactly as it places his). In Candles on
- * the Cake the friend wears their age badge.
+ * the kit's slot places the bubble exactly as it places his).
  */
-function PartyGuideFigure({
-  who,
-  age,
-  badgeRef,
-  cheer,
-  say,
-}: GuideProps & { who: FriendId; age?: number; badgeRef?: Ref<HTMLSpanElement> }) {
+function PartyGuideFigure({ who, cheer, say }: GuideProps & { who: FriendId }) {
   const timing = cheer
     ? { duration: 1.1, ease: "easeOut" as const }
     : { duration: 3.2, repeat: Infinity, ease: "easeInOut" as const };
@@ -45,11 +38,6 @@ function PartyGuideFigure({
       <span className="dc-teacher-shadow" aria-hidden="true" />
       <motion.span className="bdc-guide-fig" animate={cheer ? HOP : BREATHE} transition={timing}>
         <BirthdayFriend who={who} happy={cheer} />
-        {age !== undefined && (
-          <span ref={badgeRef} className="bdc-guide-badge">
-            <AgeBadge age={age} />
-          </span>
-        )}
       </motion.span>
     </div>
   );
@@ -60,17 +48,11 @@ export const BoGuide = memo(function BoGuide(props: GuideProps) {
   return <PartyGuideFigure {...props} who="bo" />;
 });
 
-/** This round's birthday friend, their age, and the badge to bounce. */
-export interface CandleGuest {
-  who: FriendId;
-  age: number;
-  badgeRef: Ref<HTMLSpanElement>;
-}
-export const CandleGuestContext = createContext<CandleGuest | null>(null);
+/** This round's birthday friend. */
+export const CandleGuestContext = createContext<FriendId | null>(null);
 
-/** The guide in Candles on the Cake: whoever's birthday it is, with the badge. */
+/** The guide in Candles on the Cake: whoever's birthday it is. */
 export const CandleGuide = memo(function CandleGuide(props: GuideProps) {
-  const guest = useContext(CandleGuestContext);
-  if (!guest) return <PartyGuideFigure {...props} who="bo" />;
-  return <PartyGuideFigure {...props} {...guest} />;
+  const who = useContext(CandleGuestContext);
+  return <PartyGuideFigure {...props} who={who ?? "bo"} />;
 });

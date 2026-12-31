@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -13,12 +14,9 @@ import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useCvcStore, type CvcScreen } from "@games/cvc-match/store/cvcStore";
 import { boardsFor, moduleById, starsFor } from "@shared/art/cvc-match/words";
 import { BoardScreen } from "@games/cvc-match/components/BoardScreen";
-import {
-  AllDone,
-  ModuleScreen,
-  RoundDone,
-  SplashScreen,
-} from "@games/cvc-match/components/CvcScreens";
+import { ModuleScreen, RoundDone, SplashScreen } from "@games/cvc-match/components/CvcScreens";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
@@ -45,25 +43,19 @@ function toBucket(screen: CvcScreen): "menu" | "pick" | "play" {
 export function CvcMatchGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
-  const {
-    screen,
-    moduleId,
-    boardIndex,
-    misses,
-    best,
-    setScreen,
-    beginModule,
-    nextBoard,
-    addMiss,
-    bank,
-  } = useCvcStore();
+  const { screen, moduleId, boardIndex, misses, setScreen, beginModule, nextBoard, addMiss } =
+    useCvcStore();
   /** The board is solved and the panel is up. */
   const [solved, setSolved] = useState(false);
+  /** The stars of the boards solved in this run: the report shows their average. */
+  const [earned, setEarned] = useState(0);
   /** Opened as ONE LESSON (one vowel): the title's Play opens the "How to
    *  Play" card and then that vowel's boards — no sound picker. Back comes
    *  home to the title. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey && moduleById(lessonKey)?.id === lessonKey ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the title. */
+  const menu = usePlaceMenu();
 
   const activeModule = moduleById(moduleId);
   const boards = useMemo(() => boardsFor(activeModule), [activeModule]);
@@ -96,32 +88,28 @@ export function CvcMatchGame() {
   const pick = useCallback(
     (id: string) => {
       setSolved(false);
+      setEarned(0);
       beginModule(id);
     },
     [beginModule]
   );
 
   const solve = useCallback(() => {
-    bank(board.id, starsFor(misses));
+    setEarned((e) => e + starsFor(misses));
     setSolved(true);
-  }, [bank, board.id, misses]);
+  }, [misses]);
 
   const advance = useCallback(() => {
     setSolved(false);
     nextBoard(boards.length);
   }, [nextBoard, boards.length]);
 
-  // a lesson counts its own boards only
-  const totalStars = lesson
-    ? boards.reduce((a, b) => a + (best[b.id] ?? 0), 0)
-    : Object.values(best).reduce((a, b) => a + b, 0);
-
   return (
     <GameStage>
       {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="cv-root tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen
                 onStart={() => (lesson ? gate(() => pick(lesson), lesson) : setScreen("pick"))}
@@ -157,14 +145,27 @@ export function CvcMatchGame() {
 
           {screen === "complete" && (
             <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <AllDone
-                totalStars={totalStars}
-                onAgain={() => (lesson ? pick(lesson) : setScreen("pick"))}
-                onExitPortal={exitPortal}
+              {/* the sound's last board is full: the report comes up over the site */}
+              <GameEnd
+                world={
+                  <div className="cv-done ct-world">
+                    <TotWorld scene="site" />
+                  </div>
+                }
+                cheerId="instr-site-built"
+                stars={Math.max(1, Math.round(earned / boards.length))}
               />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash"}
+            say={TAP_PLAY}
+            onPlay={() => gate(() => pick(lesson), lesson)}
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
+        )}
 
         <AnimatePresence>
           {solved && screen === "play" && (

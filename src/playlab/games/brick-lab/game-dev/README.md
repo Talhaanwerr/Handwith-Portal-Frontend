@@ -105,6 +105,9 @@ All in the manifest; no `NEW-CLIPS.json`.
 Kit sheet `bricks.css`: `.bk-pick*` (picker grid), `.bk-ref*` (reference card), `.bk-copy-*`
 (Copy the Design section from line 1569, breakpoints 760 px / 520 px height), `.bk-swatches`,
 `.bk-hud`. `copyInset` keeps 66 px (short), 226 px (narrow, card above) or 96 px clear.
+On a phone held sideways the picker shows all eight designs on one screen (four across, two
+rows) and the hint ("Keep going! The picture has more bricks.") is one readable line at the
+top left: see "The design picker on a sideways phone" in the kit doc.
 
 ## 9. How to extend
 

@@ -6,7 +6,7 @@ import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { StarRow } from "@shared/components/ui/StarRow";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import { Picture } from "@shared/art/PictureArt";
 import { Backdrop } from "@games/on-off/components/OoArt";
 import type { Dir } from "@games/on-off/constants/scenes";
@@ -79,7 +79,7 @@ export function OoHome({
       <Backdrop id="room" />
 
       <div className="oo-teacher-slot" aria-hidden="true">
-        <Teacher cheer={false} />
+        <Mushi cheer={false} />
       </div>
       <div className="oo-says oo-says--home font-rounded font-black" aria-hidden="true">
         Let&apos;s play!

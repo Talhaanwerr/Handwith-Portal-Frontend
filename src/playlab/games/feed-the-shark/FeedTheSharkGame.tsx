@@ -1,21 +1,27 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
+import { preloadClips } from "@shared/audio/voice";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useSharkStore, type SharkScreen } from "@games/feed-the-shark/store/sharkStore";
 import { TOTAL_ROUNDS } from "@games/feed-the-shark/constants/letters";
 import { SharkSplash } from "@games/feed-the-shark/components/SharkSplash";
 import { SharkLevel } from "@games/feed-the-shark/components/SharkLevel";
-import { SharkComplete } from "@games/feed-the-shark/components/SharkComplete";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { OceanBackdrop, BubbleStream } from "@shared/worlds/OceanBackdrop";
 
 /** Screens cross-fade (no mode="wait"), so a leaving screen must not take taps. */
+
+/** Said on the painted start menu: "Letters A to Z. Feed the shark!" */
+const WELCOME: readonly string[] = ["shark-intro"];
 
 /** Coarse history bucket: splash is "menu", gameplay + completion collapse
  *  into "play" (13 auto-advancing rounds must not stack 13 history entries —
@@ -34,6 +40,11 @@ export function FeedTheSharkGame() {
    *  Back from play returns to the splash. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "one" || lessonKey === "both" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash. */
+  const menu = usePlaceMenu();
+  useEffect(() => {
+    if (menu) preloadClips(["shark-instruction"]);
+  }, [menu]);
 
   // Back button: from gameplay, retreat to the splash instead of exiting
   // straight to the portal.
@@ -73,15 +84,10 @@ export function FeedTheSharkGame() {
     setScreen("play");
   }, [roundIndex, resetProgress, setScreen]);
 
-  const handlePlayAgain = useCallback(() => {
-    resetProgress();
-    setScreen("play");
-  }, [resetProgress, setScreen]);
-
   return (
     <GameStage>
       <AnimatePresence>
-        {screen === "splash" && (
+        {screen === "splash" && !menu && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <SharkSplash
               onStart={() => gate(handleStart, mode)}
@@ -102,14 +108,28 @@ export function FeedTheSharkGame() {
           </motion.div>
         )}
         {screen === "complete" && (
-          <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <SharkComplete
-              onPlayAgain={handlePlayAgain}
-              onExitPortal={() => router.replace(PORTAL_ROUTE)}
+          // all 26 letters are fed: the report comes up over the sea
+          <motion.div key="complete" className="fs-bg absolute inset-0" {...SCREEN_TRANSITION}>
+            <GameEnd
+              world={
+                <>
+                  <OceanBackdrop />
+                  <BubbleStream />
+                </>
+              }
+              cheerId="cheer-amazing"
             />
           </motion.div>
         )}
       </AnimatePresence>
+      {lesson && (
+        <PlaceMenuLayer
+          show={screen === "splash"}
+          say={WELCOME}
+          onPlay={() => gate(handleStart, lesson)}
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
+      )}
     </GameStage>
   );
 }

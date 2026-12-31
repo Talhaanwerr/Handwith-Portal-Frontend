@@ -178,7 +178,10 @@ SFX: `playStarPop`, `playPickUpSound`, `playIncorrectSound` (via `usePlayPage.mi
 - `styles/word-builder.css`, prefix `wbd-` (unique). Wrapper `apa-game` hides the teacher.
 - Sizes from the `ng` container: `--wbd-tile: min(24cqh, 12cqw)`, `--wbd-pic: min(54cqh, 30cqw)`.
 - `@container ng (max-height: 520px)` (css:225): smaller tile/picture; `@container ng (orientation: portrait)`
-  (css:236): picture on top, letters below (`flex-direction: column`).
+  (css:236): picture on top, letters below (`flex-direction: column`). There the tile is
+  `min(19cqw, 12cqh)` (four tiles and the board's rim fit a 393px phone), the board may use
+  the floor down to `bottom: 9cqh` (no teacher stands under it) and is `safe center`, so the
+  picture never rises under the instruction bar.
 - Tiles: `.wbd-tile` (`.is-heard` glow ring, `.is-saying` lifted, `.is-pulse` keyframe `wbd-pulse`);
   slots `.wbd-slot--drop` (`.is-lit`, `.is-hint`, `.is-filled`), `.wbd-slot--gap` for "?".
 - Only `transform` / `box-shadow` animate.

@@ -114,6 +114,36 @@
   border-top: 1.6cqh solid #ffffff;
 }
 
+/* A friend (Mushi, Mini or Yaya: shared/art/Friend.tsx) in the teacher's place.
+   Their pictures lie on top of one another, and they are slim, so they may
+   stand taller than they are wide. The classes are named after Mushi, the first. */
+.ng-teacher-slot:has(> .mushi) {
+  width: auto;
+  height: min(52cqh, 29cqw);
+  aspect-ratio: 232 / 306;
+}
+.dc-teacher.mushi .mushi-pic,
+.nm-pal .mushi-pic,
+.owd-kid .mushi-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  /* the teacher is a drawing on white and is multiplied; a friend is cut out */
+  mix-blend-mode: normal;
+}
+/* the pick-one screen has cards from edge to edge: a friend would stand behind
+   them, so nobody does (one card, a lesson of its own, leaves room) */
+.ng-home:not(.ng-home--solo) > .ng-teacher-slot:has(> .mushi) {
+  display: none;
+}
+.ng-teacher-slot .mushi .dc-teacher-shadow {
+  left: 29%;
+  width: 42%;
+}
+
 /* ─── Chrome ───────────────────────────────────────────────────────────── */
 .ng-leave {
   padding: 0 16px;
@@ -740,7 +770,7 @@
   aspect-ratio: 1;
   margin-top: 8%;
 }
-/* ─── The finish ───────────────────────────────────────────────────────── */
+/* ─── The break card between a lesson's parts (NgCheckpoint) ───────────── */
 .ng-done-center {
   position: absolute;
   left: 22cqw;
@@ -769,50 +799,11 @@
     0 3cqh 4cqh rgba(60, 40, 20, 0.22);
   text-align: center;
 }
-.ng-done-pic {
-  --u: calc(22cqh / 60);
-  position: relative;
-  display: block;
-  width: min(34cqh, 40cqw);
-  height: 22cqh;
-  border-radius: 2.4cqh;
-  background: color-mix(in srgb, var(--ng-accent) 14%, #ffffff);
-  overflow: hidden;
-  container-type: size;
-}
 .ng-done-title {
   margin: 0;
   font-size: clamp(20px, 8cqh, 54px);
   line-height: 1.05;
   color: var(--ng-edge);
-}
-.ng-done-sub {
-  margin: 0;
-  font-size: clamp(11px, 3.6cqh, 22px);
-  color: #6a5a4a;
-}
-.ng-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.6cqh;
-  margin-top: 0.6cqh;
-}
-.ng-done-btn {
-  min-height: 44px;
-  padding: 1.2cqh 3cqh;
-  border: 0;
-  border-radius: 9999px;
-  background: #fbeedd;
-  color: #8a5a2e;
-  font-size: clamp(13px, 4.2cqh, 24px);
-  box-shadow: 0 0.7cqh 0 #ecd6b8;
-  cursor: pointer;
-}
-.ng-done-btn--go {
-  background: #3dab72;
-  color: #ffffff;
-  box-shadow: 0 0.7cqh 0 #2b8a57;
 }
 
 /* ─── Short landscape phones: the home cards need the room ─────────────── */
@@ -942,11 +933,6 @@
   .ng-done-title {
     font-size: clamp(20px, 8cqw, 40px);
   }
-  .ng-done-pic {
-    --u: calc(16cqh / 60);
-    width: 60cqw;
-    height: 16cqh;
-  }
 }
 
 /* ─── The guided layout (`<NgShell guided>`, see NgGuided.ts) ─────────────
@@ -969,6 +955,17 @@
   width: min(34cqh, 16cqw);
   height: min(34cqh, 16cqw);
 }
+.ng-root--guided .ng-teacher-slot:has(> .mushi) {
+  width: auto;
+  height: min(46cqh, 29cqw);
+}
+@media (orientation: portrait) {
+  .ng-teacher-slot:has(> .mushi),
+  .ng-root--guided .ng-teacher-slot:has(> .mushi) {
+    width: auto;
+    height: min(24cqh, 44cqw);
+  }
+}
 .ng-root--guided .ng-teacher-slot .dc-teacher-says:not(.ng-says-keep) {
   display: none;
 }
@@ -976,6 +973,74 @@
   .ng-root--guided .ng-teacher-slot {
     width: min(16cqh, 28cqw);
     height: min(18cqh, 34cqw);
+  }
+}
+
+/* ─── The guide bar on an upright screen ─────────────────────────────────
+   guide-bar.css drops the bar under the corner pills on a stage up to 480px
+   wide (a phone). Every upright board of this kit starts 124px down (see
+   `.ng-main` above), so here the bar does that on a tablet held upright too:
+   between the pills it had 456px of a 768px screen, and a long trail of
+   stars left no room for the words at all. Words and stars stop growing
+   sooner than on a wide screen, and a long trail (seven stars or more, as in
+   Rainbow Words' twelve) is drawn smaller, so the words keep most of the bar.
+   No `.ng-root` in the selectors on purpose: only a bar inside an `ng` stage
+   can match, and a game's own rule for its bar still wins. */
+@container ng (orientation: portrait) {
+  .pl-guidebar {
+    top: 68px;
+    max-width: calc(100% - 24px);
+  }
+  .pl-guidebar-text {
+    font-size: clamp(13px, 3.4cqmin, 20px);
+  }
+  .pl-guidebar .pl-guidebar-progress > * {
+    width: clamp(16px, 4.6cqmin, 24px);
+    height: clamp(16px, 4.6cqmin, 24px);
+  }
+  .pl-guidebar .pl-guidebar-progress:has(> :nth-child(7)) > * {
+    width: clamp(14px, 2.6cqmin, 20px);
+    height: clamp(14px, 2.6cqmin, 20px);
+  }
+}
+/* a phone: a long line takes a third line rather than ending in dots, and a
+   long trail of stars takes a row of its own, the words the full width under
+   it (beside twelve stars they had 73px of a 393px phone) */
+@container ng (max-width: 480px) {
+  .pl-guidebar-text {
+    font-size: 13px;
+    -webkit-line-clamp: 3;
+  }
+  .pl-guidebar:has(.pl-guidebar-progress > :nth-child(7)) {
+    top: 64px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+    border-radius: 22px;
+  }
+  .pl-guidebar:has(.pl-guidebar-progress > :nth-child(7)) .pl-guidebar-text {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+    -webkit-line-clamp: 2;
+  }
+}
+/* a phone held sideways: the bar stays between the pills, 355px of a 667px
+   screen. A long trail folds into two rows of small stars, as tall as the two
+   lines of words beside it (in one row twelve stars left the words 80px, and
+   lines that needed four to seven were cut at two); the longest instruction
+   may take a third line. */
+@container ng (orientation: landscape) and (max-height: 480px) {
+  .pl-guidebar-text {
+    -webkit-line-clamp: 3;
+  }
+  .pl-guidebar .pl-guidebar-progress:has(> :nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(6, auto);
+    gap: 2px 3px;
+  }
+  .pl-guidebar .pl-guidebar-progress:has(> :nth-child(7)) > * {
+    width: 13px;
+    height: 13px;
   }
 }
 

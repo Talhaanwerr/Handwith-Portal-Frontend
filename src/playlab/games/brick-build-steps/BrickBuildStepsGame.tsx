@@ -165,7 +165,7 @@ function Steps({ api }: { api: PlayApi }) {
       setWon(false);
       setBricks([]);
       setStep(0);
-      if (mi + 1 >= STEP_MODELS.length) api.finish(STEP_MODELS[mi].steps, model.plate);
+      if (mi + 1 >= STEP_MODELS.length) api.finish();
       else setMi(mi + 1);
     });
   }, [api, mi, model, step, thenAfter]);

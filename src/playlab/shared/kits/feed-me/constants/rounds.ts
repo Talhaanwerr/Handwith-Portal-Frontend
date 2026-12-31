@@ -9,7 +9,7 @@
  * name, and that the right food is never in the same seat twice running.
  */
 
-import { fluentSrc } from "@shared/constants/fluent3d";
+import { artSrc } from "@shared/art/painted";
 import { wordClip } from "@shared/audio/wordClips";
 import { distinct, type GameVoice, type ModuleInfo } from "@shared/kits/ng/constants/kit";
 
@@ -38,7 +38,8 @@ export const LESSONS: Record<ModuleId, Lesson> = {
     edge: "#BE7A0C",
     scene: "barn",
     meals: [
-      ["cat", "milk"],
+      // a cat laps milk from a bowl: the bowl's photo, still called "milk"
+      ["cat", "milk-bowl"],
       ["hen", "cob"],
       ["pup", "meat"],
       ["mouse", "cheese"],
@@ -91,7 +92,11 @@ export const ASK = "fdm-ask";
 export const YUM = "fdm-yum";
 export const TRY = "instr-try-again";
 
-export const sayOf = (thing: string): string => wordClip(thing) ?? "";
+/** A picture that is not called by its own id. */
+const CALLED: Readonly<Record<string, string>> = { "milk-bowl": "milk" };
+/** What a thing is called: its spoken word, and its label for a screen reader. */
+export const nameOf = (thing: string): string => CALLED[thing] ?? thing;
+export const sayOf = (thing: string): string => wordClip(nameOf(thing)) ?? "";
 
 /** A page: the animal, the three foods offered, and the seat of its own. */
 export function pageOf(
@@ -120,8 +125,8 @@ export function checkRounds(has: (clip: string) => boolean = () => true): string
     need(distinct(l.meals.map((x) => x[0])), `${m}: an animal twice`);
     need(distinct(l.meals.map((x) => x[1])), `${m}: a food twice`);
     for (const t of l.meals.flat()) {
-      need(!!fluentSrc(t), `${m}: ${t} has no picture`);
-      need(!!wordClip(t), `${m}: ${t} has no recording`);
+      need(!!artSrc(t), `${m}: ${t} has no picture`);
+      need(!!sayOf(t), `${m}: ${t} has no recording`);
     }
     let last = -1;
     for (let r = 0; r < ROUNDS; r++) {

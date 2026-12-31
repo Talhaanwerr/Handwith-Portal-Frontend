@@ -2,10 +2,9 @@
  * The Library card's scene for Fruit Puzzles — a warm kitchen wall, the
  * wooden table, a white plate, and on it the red apple in two halves pulled a
  * little apart. Inline SVG only (the Library page does not load playlab.css);
- * the apple is the game's own Fluent picture, seen through each half's
- * outline. Nothing moves.
+ * the apple is the game's own photo, seen through each half's outline. Nothing moves.
  */
-const APPLE = "/games/fluent3d/red_apple.png";
+const APPLE = "/games/photos/apple.webp";
 
 /** The two halves: the apple's left and right, split by a gentle wavy seam. */
 const HALVES = [

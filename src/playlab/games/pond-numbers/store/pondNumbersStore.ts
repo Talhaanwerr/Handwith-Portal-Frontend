@@ -18,7 +18,6 @@ interface PnState {
   start: (module: ModuleId) => void;
   advance: () => void;
   miss: () => void;
-  restart: () => void;
 }
 
 /**
@@ -44,5 +43,4 @@ export const usePondNumbersStore = create<PnState>()((set) => ({
       return next >= ROUND_COUNT ? { round: next, screen: "complete" as const } : { round: next };
     }),
   miss: () => set((s) => (s.screen === "play" ? { misses: s.misses + 1 } : {})),
-  restart: () => set({ round: 0, misses: 0, screen: "play" }),
 }));

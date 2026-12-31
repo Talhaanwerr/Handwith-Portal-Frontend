@@ -17,7 +17,7 @@ letter is shown with an object word (A apple, B ball …). The card title is "Sp
    - 26 tiles A–Z (or a–z); a built letter has a star;
    - "Letters built n / 26" with a progress bar;
    - the shared Start options: **Start from A/a**, **Continue · x**, and **See my
-     alphabet!** once all 26 are built.
+     stars!** once all 26 are built.
 
    Tapping a tile starts a round at that letter.
 
@@ -46,9 +46,10 @@ letter is shown with an object word (A apple, B ball …). The card title is "Sp
    - a galaxy burst follows, with stars, ripples and the celebration sound;
    - at 4.5 s, the object, "Great job!", **Again** and **Next** (or **Finish!** on the run's
      last letter).
-6. **Finale** (`AlphabetFinale`): the 26 letters of the case, "You did it!", **Play
-   uppercase/lowercase letters again** (which resets that case and goes to the grid), and
-   Back to Games.
+6. **Finale**: `GameEnd` over the night sky: confetti and falling stars, the cheer "You did
+   it!", nothing to press. The Library's report (Home, Replay, Next lesson) opens over it. A
+   case with all 26 letters built is reset so Replay starts fresh; a run that ended with
+   letters still to build keeps them.
 
 Rounds per run: 26 from Start from A, or only the unbuilt letters with Continue. There are no
 other levels.
@@ -70,16 +71,16 @@ other levels.
 
 ## 3. File map
 
-- `SpaceLettersGame.tsx` (104 lines): the root, which runs the screen router. It defines `toBucket`, `handlePop`, `useGameSession`, and keys the grid per case and the level per letter + case.
+- `SpaceLettersGame.tsx` (107 lines): the root, which runs the screen router. It defines `toBucket`, `handlePop`, `useGameSession`, and keys the grid per case and the level per letter + case.
 - `store/spaceStore.ts` (140 lines): the zustand + persist store, with `builtFor`, `displayLetter`, and `ALPHA` exported as `SPACE_ALPHA`.
-- `components/SpaceScreens.tsx` (354 lines): `SpaceBackdrop` (the gradient wash, `SpaceScene` in wide and tall forms, the optional photo layer and a vignette), `SpaceSplash`, `SpaceModeSelect` (the case plates), `SpaceGrid`.
+- `components/SpaceScreens.tsx` (337 lines): `SpaceBackdrop` (the gradient wash, `SpaceScene` in wide and tall forms, the optional photo layer and a vignette), `SpaceSplash`, `SpaceModeSelect` (the case plates), `SpaceGrid`.
 - `components/SpaceLevel.tsx` (**602 lines**): one round. It handles the glyph fit, piece geometry, the tray scatter, the drag, landing, the hint hand and the celebration overlay.
 - `components/SpaceWin.tsx` (274 lines): the timed celebration (orbit, rocket, constellation, burst, then the praise and buttons).
-- `components/SpaceWinArt.tsx` (38 lines): the `Rocket` and `Star` SVGs.
+- `components/SpaceWinArt.tsx` (37 lines): the `Rocket` and `Star` SVGs.
 - `components/VocabObject.tsx` (46 lines): the object card. It shows the photo first, falls back to `ANCHOR_ART`, and is keyed per letter.
-- `components/SpaceComplete.tsx` (49 lines): a wrapper around `AlphabetFinale`.
+- `components/SpaceComplete.tsx` (19 lines): the shared `GameEnd` over `SpaceBackdrop`; it resets the case when all 26 are built.
 - `components/SpaceLettersIcon.tsx` (56 lines): the Library card picture.
-- `styles/space-letters.css` (**622 lines**): the `spl-` rules (screens) and the `sap-` rules (puzzle and win).
+- `styles/space-letters.css` (**577 lines**): the `spl-` rules (screens) and the `sap-` rules (puzzle and win).
 
 There are no `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `constants/` files. The letter data comes
 from shared code (4.3).
@@ -91,8 +92,8 @@ from shared code (4.3).
 ```
 splash ──2 s / tap──▶ mode ──plate──▶ grid ──tile / Start / Continue (gate)──▶ level ⟲ (Next) ──▶ complete
   │                    │  ▲            │  ▲                                     │                  │
-  └─ Back to Games ────┴──┼─(portal)   │  └──────────── "Letters" pill ───────┘   Play again ──▶ grid
-                          └── Back ────┘                                           Back to Games ──▶ portal
+  └─ Back to Games ────┴──┼─(portal)   │  └──────────── "Letters" pill ───────┘   (no buttons: the
+                          └── Back ────┘                                           Library's report)
 ```
 
 - The store's `screen` is one of `"splash" | "mode" | "grid" | "level" | "complete"`.
@@ -109,7 +110,7 @@ splash ──2 s / tap──▶ mode ──plate──▶ grid ──tile / Star
   - `SpaceModeSelect`'s Back → portal, in both the whole game and a lesson;
   - `SpaceGrid` → `level`, or `complete` when all are built, and Back → `mode`;
   - `SpaceLevel`'s "Letters" → `grid`, and `goNext` → the next letter or `complete`;
-  - `SpaceComplete.playAgain` → `grid`.
+  - `complete` has no button: Replay on the report remounts the game.
 
 ### 4.2 State
 
@@ -127,7 +128,7 @@ splash ──2 s / tap──▶ mode ──plate──▶ grid ──tile / Star
 | `jumpTo(letter)`                           | `jumpRunTo(run, letter)`, or a fresh run from that letter when there is no run                 |
 | `advance()`                                | moves the run on. Returns `false` when it is exhausted                                         |
 | `markBuilt(l)`                             | adds the letter to the current case's list once                                                |
-| `resetProgress(c?)`                        | empties one case's list                                                                        |
+| `resetProgress(c?)`                        | empties one case's list; `SpaceComplete` calls it as the finale opens, for a full board only   |
 
 - Persist key: `"space-letters-progress"`. No `version`.
 - `partialize`: `{ built, builtLower, letterCase }`.
@@ -206,7 +207,7 @@ SpaceLettersGame
    │                                                     nextLabel, onAgain, onNext}
    │        CelebrationMotif(sparkle), glow, trail svg, orbiting LetterPieces, Glyph constellation,
    │        Rocket, Ripple, Burst(Star ×36), then [VocabObject, heading, Again, Next|Finish!]
-   └─ SpaceComplete {onExitPortal}   AlphabetFinale (backdrop SpaceBackdrop)
+   └─ SpaceComplete                  GameEnd (world SpaceBackdrop, cheer-you-did-it)
 SpaceLettersIcon (Library card only)
 ```
 
@@ -215,7 +216,7 @@ SpaceLettersIcon (Library card only)
 - Shell: `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`,
   `useHowToPlay().gate`.
 - Screens: `NavPillButton` (tone `space`, surface `strong`), `ProgressBar`, `StartOptions`,
-  `StarRow`, `AlphabetFinale`.
+  `StarRow`, `GameEnd`.
 - World: `SpaceScene` (`@shared/worlds/SpaceScene`). Its `spl-scene*` CSS lives in this game
   (see 11).
 - Puzzle: `LetterPuzzle` (`LetterAssembly`, `LetterPiece`, `Glyph`, `useGlyphFit`, `piecesFor`)
@@ -323,8 +324,8 @@ handKey)` arms the hand. A rAF measures the next unplaced piece (`looseRefs`) an
 
 ## 8. Styling and layout
 
-- `styles/space-letters.css` (622 lines) uses two prefixes:
-  - `spl-` for the screens, backdrop and finale;
+- `styles/space-letters.css` (577 lines) uses two prefixes:
+  - `spl-` for the screens and backdrop;
   - `sap-` for the puzzle stage and the win.
 
   Neither appears in another stylesheet. The only other mentions are the `--sap-` example in
@@ -437,7 +438,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 **Copy-pasted blocks (10+ identical code lines):**
 
-- 10 lines, 3 copies: `src/playlab/games/jungle-spy/components/JungleComplete.tsx:24-39` · `src/playlab/games/ocean-abc/components/OceanComplete.tsx:23-35` · `src/playlab/games/space-letters/components/SpaceComplete.tsx:22-34`
 - 10 lines, 3 copies: `src/playlab/games/jungle-spy/JungleSpyGame.tsx:53-67` · `src/playlab/games/ocean-hunt/OceanHuntGame.tsx:55-67` · `src/playlab/games/space-letters/SpaceLettersGame.tsx:55-67`
 - 10 lines, 3 copies: `src/playlab/games/ocean-abc/components/OceanScreens.tsx:73-86` · `src/playlab/games/ocean-hunt/components/HuntScreens.tsx:70-83` · `src/playlab/games/space-letters/components/SpaceScreens.tsx:92-105`
 - 11 lines, 2 copies: `src/playlab/games/ocean-abc/components/BuildStage.tsx:89-103` · `src/playlab/games/space-letters/components/SpaceLevel.tsx:219-233`
@@ -481,9 +481,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `components/SpaceLevel.tsx:61-68`: `hash01` is a private FNV-1a string hash.
   `@shared/utils/hash` has only the numeric `unit(n)`. Add a string variant there and import
   it.
-- `components/SpaceComplete.tsx:8-9`: the `UPPER`/`LOWER` arrays are repeated in all six
-  `AlphabetFinale` wrappers. Derive them from `SPACE_ALPHA`, or let `AlphabetFinale` take the
-  case.
 
 ### Oversized / mixed responsibilities
 

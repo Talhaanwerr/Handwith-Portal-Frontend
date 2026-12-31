@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -15,7 +16,10 @@ import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { useFoodSortStore, type FoodScreen } from "@games/food-sort/store/foodSortStore";
 import { MODULE_IDS, moduleById, type ModuleId } from "@games/food-sort/constants/activities";
 import { SortingBoard } from "@games/food-sort/components/SortingBoard";
-import { AllDone, PickScreen, SplashScreen } from "@games/food-sort/components/FoodScreens";
+import { PickScreen, SplashScreen } from "@games/food-sort/components/FoodScreens";
+import { Helper } from "@games/food-sort/components/Helper";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { cheerFor } from "@shared/audio/cheers";
 
 /** Coarse history buckets, so the browser Back button walks the game the way
  *  a child walked in: title → which module → playing. */
@@ -57,6 +61,8 @@ export function FoodSortGame() {
   /** Opened as ONE LESSON (one table set): straight into it, out after it. */
   const lessonKey = useGameLesson();
   const lesson = MODULE_IDS.find((m) => m === lessonKey);
+  /** A lesson's painted start menu stands in for this game's own title screen. */
+  const menu = usePlaceMenu();
 
   const current = moduleById(moduleId);
   const total = current.activities.length;
@@ -113,7 +119,7 @@ export function FoodSortGame() {
         <TotWorld scene="kitchen" />
 
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen onStart={start} onExitPortal={exitPortal} />
             </motion.div>
@@ -142,16 +148,29 @@ export function FoodSortGame() {
 
           {screen === "done" && (
             <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <AllDone
-                label={current.label}
-                tables={total}
-                onAgain={() => begin(moduleId)}
-                onChoose={lesson ? undefined : toPick}
-                onExitPortal={exitPortal}
+              {/* the module's last table is sorted: the report comes up over the
+                  kitchen, with the helper cheering in its corner. No stars are
+                  counted: sorting cannot be failed. */}
+              <GameEnd
+                world={
+                  <div className="sf-done-helper">
+                    <Helper cheer />
+                  </div>
+                }
+                cheerId={cheerFor(moduleId)}
+                thenId="instr-sort-done"
               />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash"}
+            say={TAP_PLAY}
+            onPlay={start}
+            onExit={exitPortal}
+          />
+        )}
       </div>
     </GameStage>
   );

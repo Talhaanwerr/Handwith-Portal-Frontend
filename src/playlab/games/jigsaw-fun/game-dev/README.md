@@ -25,10 +25,10 @@ cut lines and the best stars at any level. The child picks a picture, then "How 
 A round is one picture at one level: real knobbed pieces sit in a box the picture's colour; the
 child drags each onto the wooden board. Dropped anywhere in its own cell, a piece glides in with
 confetti; dropped in another empty cell it goes back with a thud (a miss, the box piece shakes);
-dropped anywhere else it just goes back. The last piece in: a star stamps on the corner, the seams
-melt away, the picture's animal rains down with confetti, then the star card: stars
-(0–1 misses → 3, 2–5 → 2, more → 1), "Play again", "Try N pieces", "Another picture",
-"Back to Games". 6 pictures × 3 levels = 18 distinct puzzles.
+dropped anywhere else it just goes back. The last piece in: a star stamps on the corner and the
+seams melt away, then the game ends (`GameEnd`): the park stays, the picture's animal rains down
+with confetti, nothing is left to press, and the Library's report card comes up with the stars
+(0–1 misses → 3, 2–5 → 2, more → 1). 6 pictures × 3 levels = 18 distinct puzzles.
 
 ## 2. How it is wired into the portal
 
@@ -45,7 +45,7 @@ melt away, the picture's animal rains down with confetti, then the star card: st
 
 ## 3. File map
 
-- `JigsawFunGame.tsx` (86) — `CARDS`, `finale()`, `VOICE`, and the `PuzzleShell` call.
+- `JigsawFunGame.tsx` (75) — `CARDS`, `castOf()` (what rains at the end), `VOICE`, and the `PuzzleShell` call.
 - `store/jigsawFunStore.ts` — `createPuzzleStore` with name `jigsaw-fun-progress`.
 - `components/JfLevels.tsx` (113) — the "How many pieces?" picker on the shared `ChoiceScreen`.
 - `components/JigsawRound.tsx` (168) — one puzzle on `usePuzzleBoard` + `PuzzleStage`; `MADE` clips.
@@ -96,7 +96,7 @@ From `src/playlab/shared/kits/puzzles/constants/jigsaw.ts`:
 ```
 JigsawFunGame → PuzzleShell { prefix: "jf", tone: "kitchen", world: <TotWorld scene="park" />,
                               cards: CARDS, Levels: JfLevels, Round: JigsawRound,
-                              finale, starsFor, voice: VOICE }
+                              castOf, starsFor, voice: VOICE }
   JfLevels { module, best, onPick, onBack, onExitPortal, gated }
     └─ .jf-pick (CSS vars) > ChoiceScreen (3 plates) + LeavePill
   JigsawRound { module, level, onMiss, onSolved, onHome, onExitPortal }
@@ -104,8 +104,8 @@ JigsawFunGame → PuzzleShell { prefix: "jf", tone: "kitchen", world: <TotWorld 
          tray: JigsawPieceSvg in TrayPiece × n, children: board.layers }
 ```
 
-Home card art: `<JigsawBoard module level="hard" placed={all} idPrefix="jf-h" />`. Star card art:
-`<JigsawBoard … solved idPrefix="jf-f" />`, hero and cast: `<Picture id={scene.picture} />`.
+Home card art: `<JigsawBoard module level="hard" placed={all} idPrefix="jf-h" />`. The end
+(`GameEnd`) rains four of `<Picture id={scene.picture} />` (`castOf`); there is no star card.
 
 ### 4.5 Shared code used
 
@@ -126,9 +126,9 @@ The puzzles kit (shell, store, board hook, stage, cheers, `svgUrl`); `TotWorld`;
    at `CELL + 2·PIECE_PAD`. Miss: `jigsaw-wrong` + `onMiss`. Idle: `jigsaw-idle` once.
 4. Last piece: `cheerId = cheerFor(cheerSeed(index, level))`, then `madeId` if the picture has one
    (`MADE`: lion, whale, train); the board's plate shows `clipText(madeId)` or the typed
-   `You made the <name>!`. After 3.3 s `finish` → star card.
-5. Star card: `useFinaleCheer` → `voice.finished(level)`: `jigsaw-done-more` below Hard,
-   `jigsaw-done-hard` at Hard. Line: "You finished the <name> in N pieces!"; up button "Try N pieces".
+   `You made the <name>!`. After 3.3 s `finish` → the end.
+5. The end (`GameEnd`): the cheer, then `voice.finished(level)`: `jigsaw-done-hard` at Hard,
+   nothing below Hard. No card and no buttons: the Library's report card comes up.
 
 ## 6. Lessons
 
@@ -148,7 +148,7 @@ Not recorded and not in the manifest: `jigsaw-made-unicorn`, `-cake`, `-planet`.
 (`JigsawRound.tsx:36`) leaves them out on purpose; those pictures show the typed line silently and
 let the cheer speak.
 
-Cheers: `cheerFor(cheerSeed(...))` on the board and on the star card (different seed). SFX from the
+Cheers: `cheerFor(cheerSeed(...))` on the board and at the end (different seed). SFX from the
 kit. No music.
 
 ## 8. Styling and layout
@@ -157,7 +157,8 @@ All rules are in `src/playlab/shared/kits/puzzles/styles/puzzles.css`, prefix `j
 game for its own screens; the celebration classes are shared, see the kit doc). The level plates
 are `.jf-pick .pl-cs-*` overrides painted from the CSS variables set in `JfLevels`. Sizes are in
 `cqh`/`cqw`; portrait at `@media (orientation: portrait)` (`puzzles.css:779`): board on top, box
-below, picker 2 × 3. The Library icon is inline-styled.
+below, picker 2 × 3. The Library icon is inline-styled. The level cards keep `zoom: 1` (never
+the shared menu zoom) and a lesson's single picture card is big and centred: see the kit doc.
 
 ## 9. How to extend
 
@@ -180,7 +181,7 @@ below, picker 2 × 3. The Library icon is inline-styled.
 - `JigsawScene` uses flat colours only: gradient ids would be shared by every copy (one per placed
   piece) and tie them all to the first one the document finds.
 - SVG ids are `${idPrefix}-${module}-${level}-${i}`; each use passes its own `idPrefix` (`jf-b` board,
-  `jf-t` tray, `jf-ghost`, `jf-glide`, `jf-h` home, `jf-f` finale). Reusing a prefix in two places on
+  `jf-t` tray, `jf-ghost`, `jf-glide`, `jf-h` home). Reusing a prefix in two places on
   one screen makes clip paths collide.
 - The picture inside a piece is `pictureSrc` (Twemoji SVG) while the cast/hero are `Picture`
   (Fluent 3D first), so the same animal can look different on the board and in the rain.

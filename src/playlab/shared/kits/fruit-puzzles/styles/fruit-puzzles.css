@@ -21,7 +21,7 @@
 .frp-board {
   /* the room under the guide bar */
   --frp-room: calc(97cqh - max(66px, 15cqh));
-  --frp-plate: min(var(--frp-room), calc(92cqw / var(--frp-wide, 2)));
+  --frp-plate: min(var(--frp-room), calc((94cqw - var(--mushi-side, 2cqw)) / var(--frp-wide, 2)));
   --frp-pu: calc(var(--frp-plate) * var(--frp-k, 0.8) / 100);
   display: flex;
   align-items: center;
@@ -157,7 +157,7 @@
 }
 @container ng (orientation: portrait) {
   .frp-board {
-    --frp-room: calc(97cqh - 124px);
+    --frp-room: calc(100cqh - var(--mushi-floor, 3cqh) - 124px);
     --frp-plate: min(92cqw, calc(var(--frp-room) / var(--frp-tall, 2)));
     --frp-pu: calc(var(--frp-plate) * var(--frp-kp, 0.8) / 100);
     flex-direction: column;

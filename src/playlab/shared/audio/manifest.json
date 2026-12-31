@@ -10378,8 +10378,8 @@
     },
     "lkc-welcome": {
       "file": "/audio/look-compare/welcome.mp3",
-      "text": "Welcome to Look and Compare! I'm Zara.",
-      "speak": "Welcome to Look and Compare! I'm Zara.",
+      "text": "Welcome to Look and Compare!",
+      "speak": "Welcome to Look and Compare!",
       "speakUntilRecorded": true
     },
     "lkc-done": {
@@ -10534,8 +10534,8 @@
     },
     "msr-welcome": {
       "file": "/audio/measure-it/welcome.mp3",
-      "text": "Welcome to Measure It! I'm Ayaan.",
-      "speak": "Welcome to Measure It! I'm Ayaan.",
+      "text": "Welcome to Measure It!",
+      "speak": "Welcome to Measure It!",
       "speakUntilRecorded": true
     },
     "msr-done": {
@@ -10744,8 +10744,8 @@
     },
     "ssp-welcome": {
       "file": "/audio/sort-spot/welcome.mp3",
-      "text": "Welcome to Sort and Spot! I'm Mei.",
-      "speak": "Welcome to Sort and Spot! I'm Mei.",
+      "text": "Welcome to Sort and Spot!",
+      "speak": "Welcome to Sort and Spot!",
       "speakUntilRecorded": true
     },
     "ssp-done": {

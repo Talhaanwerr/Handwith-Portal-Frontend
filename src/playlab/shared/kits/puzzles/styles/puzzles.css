@@ -561,6 +561,12 @@
   grid-template-columns: repeat(3, var(--cw));
   gap: 2.6cqh 3cqh;
 }
+/* a lesson's own menu holds one picture: a single big card in the middle,
+   not a small one in the first of three columns */
+.jf-cards:has(> :only-child) {
+  --cw: min(40cqh, 28cqw);
+  grid-template-columns: var(--cw);
+}
 .jf-card {
   display: flex;
   flex-direction: column;
@@ -628,8 +634,13 @@
   color: #8a6a4a;
   font-size: clamp(12px, 3.8cqh, 22px);
 }
-.jf-pick div:has(> .pl-cs-btn) {
+/* The three plates are sized to fill the row as they are (3 × 27cqw and two
+   gaps; upright, each is a row 88cqw wide), so the shared menu zoom
+   (utilities.css, `--pl-pick`) must not grow them: it wrapped "Hard" under
+   the screen on a laptop and ran the upright rows off both sides. */
+.jf-pick .pl-menu-big .pl-cs-row {
   gap: 3cqw;
+  zoom: 1;
 }
 .jf-pick .pl-cs-btn {
   --pw: min(42cqh, 27cqw);
@@ -683,103 +694,14 @@
   letter-spacing: 0.02em;
 }
 
-/* ─── The finale ───────────────────────────────────────────────────────── */
-.jf-done-row {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  align-items: safe center;
-  justify-content: center;
-  gap: 5cqw;
-  padding: 12cqh 4cqw 3cqh;
-}
-.jf-frame {
-  position: relative;
-  flex: none;
-  width: min(48cqh, 30cqw);
-  aspect-ratio: 1;
-  padding: 2.4cqh;
-  border-radius: 1.8cqh;
-  background: linear-gradient(135deg, #f7d76a, #d99a1e 45%, #f5c84c 70%, #c98a14);
-  box-shadow:
-    0 2cqh 4cqh rgba(80, 50, 0, 0.35),
-    inset 0 0 0 0.6cqh rgba(255, 255, 255, 0.35);
-}
-.jf-frame-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0.8cqh;
-  background: #ffffff;
-}
-.jf-frame-hero {
-  position: absolute;
-  left: 50%;
-  top: -17cqh;
-  display: block;
-  width: 22cqh;
-  height: 22cqh;
-  margin-left: -11cqh;
-}
-.jf-done-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.6cqh;
-  width: min(56cqw, 100cqh);
-  padding: 3.2cqh 3.6cqh;
-  border-radius: 4cqh;
-  background: #ffffff;
-  box-shadow:
-    0 1.2cqh 0 var(--jf-accent),
-    0 3cqh 4cqh rgba(80, 50, 20, 0.2);
-  text-align: center;
-}
-.jf-done-title {
-  margin: 0;
-  font-size: clamp(20px, 8cqh, 50px);
-  line-height: 1.05;
-  color: #c0620b;
-}
-.jf-done-sub {
-  margin: 0;
-  font-size: clamp(12px, 3.6cqh, 20px);
-  color: #8a6a4a;
-}
-.jf-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.4cqh;
-}
-.jf-done-btn {
-  min-height: 44px;
-  padding: 1.2cqh 3cqh;
-  border: 0;
-  border-radius: 9999px;
-  background: #fbefe0;
-  color: #8a5a2e;
-  font-size: clamp(13px, 4cqh, 22px);
-  box-shadow: 0 0.7cqh 0 #ecd6b8;
-  cursor: pointer;
-}
-.jf-done-btn--go {
-  background: #3dab72;
-  color: #ffffff;
-  box-shadow: 0 0.7cqh 0 #2b8a57;
-}
-.jf-done-btn--up {
-  background: var(--jf-accent);
-  color: #ffffff;
-  box-shadow: 0 0.7cqh 0 color-mix(in srgb, var(--jf-accent) 70%, #000000);
-}
-
 /* ─── Portrait: board on top, box below; picker 2 × 3 ──────────────────── */
 @media (orientation: portrait) {
   .jf-plate {
     top: 68px;
     max-width: 94cqw;
+  }
+  .jf-plate-text {
+    font-size: min(4.6cqh, 4.4cqw);
   }
   .jf-mat,
   .jf-box {
@@ -819,6 +741,10 @@
     --cw: min(22cqh, 42cqw);
     grid-template-columns: repeat(2, var(--cw));
   }
+  .jf-cards:has(> :only-child) {
+    --cw: min(30cqh, 58cqw);
+    grid-template-columns: var(--cw);
+  }
   /* the three plates stacked, each a wide row: sample, number, name */
   .jf-pick .pl-cs-title {
     font-size: min(6.4cqh, 8.4cqw);
@@ -833,31 +759,5 @@
   }
   .jf-pick .pl-cs-btn::before {
     height: 12cqh;
-  }
-  .jf-done-row {
-    flex-direction: column;
-    gap: 2.4cqh;
-    padding-top: 15cqh;
-  }
-  .jf-frame {
-    width: min(28cqh, 56cqw);
-  }
-  .jf-frame-hero {
-    top: -12cqh;
-    width: 16cqh;
-    height: 16cqh;
-    margin-left: -8cqh;
-  }
-  .jf-done-card {
-    width: 92cqw;
-    gap: 1.4cqh;
-    padding: 2.4cqh 4cqw;
-  }
-  .jf-done-title {
-    font-size: min(6cqh, 11cqw);
-  }
-  .jf-done-btn {
-    padding: 1cqh 3.4cqw;
-    font-size: clamp(13px, 4cqw, 18px);
   }
 }

@@ -19,6 +19,7 @@
  * `makeLesson()` (components/WordLesson.tsx).
  */
 
+import { foodPhoto } from "@shared/art/painted";
 import { fluentSrc } from "@shared/constants/fluent3d";
 import { paintedSrc, totPhoto } from "@shared/kits/tot-kit/components/TotArt";
 import { wordClip } from "@shared/audio/wordClips";
@@ -119,9 +120,9 @@ export const PUZZLE = "jigsaw-pieces-4";
 /** A word's picture: the real photo for an animal that has one (the
  *  portal's own photos), else its Fluent 3D picture. */
 export const picOf = (w: string): string => totPhoto(w) ?? paintedSrc(w) ?? fluentSrc(w) ?? "";
-/** The Fluent 3D picture only — for the shadow page, whose dark outlines
- *  need a cut-out picture, not a photo. */
-export const shapeOf = (w: string): string => fluentSrc(w) ?? "";
+/** For the shadow page, whose dark outlines need a cut-out picture: a food's
+ *  photo, else the Fluent 3D picture (an animal's photo has its own frame). */
+export const shapeOf = (w: string): string => foodPhoto(w) ?? fluentSrc(w) ?? "";
 /** The recorded clip that says a word (every lesson word has one). */
 export const sayOf = (w: string): string => wordClip(w) ?? "";
 

@@ -1,56 +1,23 @@
 "use client";
 
-import { AlphabetFinale } from "@shared/components/game/AlphabetFinale";
-import { PencilPal } from "@games/letter-hunt/components/PennyArt";
-import { useHuntStore } from "@games/letter-hunt/store/huntStore";
-import { clipText } from "@shared/audio/voice";
+import { useEffect } from "react";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { LETTERS } from "@games/letter-hunt/components/HuntScreens";
+import { completedFor, useHuntStore } from "@games/letter-hunt/store/huntStore";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
-const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const LOWER = "abcdefghijklmnopqrstuvwxyz".split("");
-
-interface HuntCompleteProps {
-  onExitPortal?: () => void;
-}
-
 /**
- * Every letter hunted down — the finale for whichever CASE the child was
- * playing, so the BIG letters and the little letters are each their own
- * achievement with their own celebration.
+ * The run is over, in whichever CASE the child was playing: the report comes
+ * up over the park (GameEnd). A case with every letter hunted down starts over
+ * here, so Replay opens a board with nothing ticked; the other case keeps its
+ * own progress.
  */
-export function HuntComplete({ onExitPortal }: HuntCompleteProps) {
-  const { letterCase, resetProgress, setScreen } = useHuntStore();
-  const lower = letterCase === "lower";
-
-  const playAgain = () => {
-    resetProgress(letterCase); // only the case just finished starts over
-    setScreen("home");
-  };
-
-  return (
-    <AlphabetFinale
-      symbols={lower ? LOWER : UPPER}
-      headline={clipText("cheer-amazing")}
-      subline={
-        lower
-          ? "You hunted down every lowercase letter!"
-          : "You hunted down every uppercase letter!"
-      }
-      clipId="cheer-amazing"
-      backdrop={<TotWorld scene="park" />}
-      mascot={
-        <div className="hunt-finale-mascot">
-          <PencilPal />
-        </div>
-      }
-      rootClassName="bg-wash-lavender-sky"
-      headlineClassName="hunt-finale-heading text-plum"
-      sublineClassName="text-plum/70"
-      tileClassName="bg-plum"
-      primaryClassName="bg-plum"
-      onPlayAgain={playAgain}
-      playAgainLabel={lower ? "Hunt lowercase letters again" : "Hunt uppercase letters again"}
-      onExitPortal={onExitPortal}
-    />
-  );
+export function HuntComplete() {
+  const letterCase = useHuntStore((s) => s.letterCase);
+  // only a full board starts over: a run that ended with letters still open keeps them
+  useEffect(() => {
+    const state = useHuntStore.getState();
+    if (completedFor(state, letterCase).length >= LETTERS.length) state.resetProgress(letterCase);
+  }, [letterCase]);
+  return <GameEnd world={<TotWorld scene="park" />} cheerId="cheer-amazing" />;
 }

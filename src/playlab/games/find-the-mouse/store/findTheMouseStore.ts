@@ -27,8 +27,6 @@ interface FtmState {
   advance: () => void;
   /** One wrong tap. */
   miss: () => void;
-  /** Replay the current mode from round 0. */
-  restartMode: () => void;
 }
 
 /**
@@ -51,5 +49,4 @@ export const useFindTheMouseStore = create<FtmState>()((set) => ({
       return next >= ROUND_COUNT ? { round: next, screen: "complete" as const } : { round: next };
     }),
   miss: () => set((s) => ({ misses: s.misses + 1 })),
-  restartMode: () => set({ round: 0, misses: 0, screen: "play" }),
 }));

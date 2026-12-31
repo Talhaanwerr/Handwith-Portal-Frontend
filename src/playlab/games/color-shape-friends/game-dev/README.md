@@ -31,10 +31,10 @@ tapped ("That one is blue.") and asks the question again. A wrong hole in the So
 shakes and Berry says "Oops, not that hole. Try another one!". The cube stays lifted and
 nothing is crossed out. Each wrong tap counts as a miss.
 
-After the last round a star card appears with confetti, a cheer, the module's done line
-("You know your colors!") and a fanfare. Stars are 3 for no misses, 2 for up to 3 misses,
-and 1 for more. The card's buttons are Play again, Choose another (not shown in a lesson)
-and Back to Games.
+**The end** (after the last round): `GameEnd` with Berry and his friend Splash cheering either
+side, confetti and falling stars, a cheer and then the module's done line ("You know your
+colors!"), nothing to press. The Library's report (Home, Replay, Next lesson) opens over it.
+Stars are 3 for no misses, 2 for up to 3 misses, and 1 for more.
 
 ## 2. How it is wired into the portal
 
@@ -54,19 +54,19 @@ and Back to Games.
 
 | File                                        | Purpose                                                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `ColorShapeFriendsGame.tsx` (186)           | Root: session/history, lesson key, TotWorld, screen router, HUD, pills                                              |
+| `ColorShapeFriendsGame.tsx` (181)           | Root: session/history, lesson key, TotWorld, screen router, HUD, pills                                              |
 | `store/colorShapeFriendsStore.ts` (77)      | zustand store: screen, module, round, misses and best stars (persisted)                                             |
 | `constants/rounds.ts` (421)                 | Modules, colour/shape/sorter round data (dealt, not hand-typed), prompts, `starsFor`, self-check run in development |
 | `components/HomeScreen.tsx` (138)           | Title screen: Berry and the module cards with miniatures and best stars, gated by How to Play                       |
 | `components/TapRound.tsx` (127)             | One Colors or Shapes round: the held card and the tiles on the table or easels                                      |
 | `components/SorterRound.tsx` (185)          | One Sorter board: tap a cube, then tap a hole                                                                       |
-| `components/CompleteScreen.tsx` (118)       | Star card: cheer, done line, fanfare, confetti and the three buttons                                                |
+| `components/CompleteScreen.tsx` (36)        | The end: `GameEnd` with Berry and Splash, the cheer and the done line                                               |
 | `components/Hud.tsx` (69)                   | Top plate: the "Rainbow Shapes" title on home, the prompt, the progress bar                                         |
 | `components/ShapeTapButton.tsx` (84)        | One memoised tappable tile (idle / wrong / found)                                                                   |
 | `components/HeldCard.tsx` (41)              | The card Berry holds: a colour splat or an ink shape outline                                                        |
 | `components/Friends.tsx` (312)              | `BerryArt` and `SplashArt` SVG characters with moods, blinking and a `still` mode                                   |
 | `components/ColorShapeFriendsIcon.tsx` (34) | Library card picture                                                                                                |
-| `styles/color-shape-friends.css` (1209)     | All `csf-` styles                                                                                                   |
+| `styles/color-shape-friends.css` (997)      | All `csf-` styles                                                                                                   |
 
 There are no notes files (`NEW-CLIPS.json`, `HOW-TO-PLAY.json`, `cards/`).
 
@@ -76,15 +76,15 @@ There are no notes files (`NEW-CLIPS.json`, `HOW-TO-PLAY.json`, `cards/`).
 
 ```
            begin(module)                 nextRound() after the last round
-  home ─────────────────────▶ play ─────────────────────────────▶ complete
-   ▲   (card → gate → begin)   │  ▲ nextRound() = next round           │
-   │                           │  └───────────────────────────────────┤ Play again → begin(module)
-   └──── goHome() ◀────────────┴── Back pill / Choose another ◀───────┘
+  home ─────────────────────▶ play ─────────────────────────────▶ complete (the end, no buttons)
+   ▲   (card → gate → begin)   │  ▲ │
+   │                           │  └─┘ nextRound() = next round
+   └──── goHome() ◀────────────┘ Back pill
 ```
 
-- `screen` lives in the store. The changes are made by `begin` (HomeScreen card, CompleteScreen
-  Play again, history forward in a lesson), `nextRound` (TapRound/SorterRound `onSolved`) and
-  `goHome` (Back pill, Choose another, history back, entry).
+- `screen` lives in the store. The changes are made by `begin` (HomeScreen card, history
+  forward in a lesson), `nextRound` (TapRound/SorterRound `onSolved`) and `goHome` (Back pill,
+  history back, entry).
 - `useGameSession` (root `:87-94`):
   - `step: toBucket(screen)`: `home` → `"menu"`; `play` and `complete` → `"play"`.
   - `onHistoryPop: handlePop`: `"menu"` → `goHome()`. A forward to `"play"` calls `begin(lesson)`
@@ -180,9 +180,8 @@ ColorShapeFriendsGame
    │  │     ├─ BerryArt idle|point|cheer
    │  │     ├─ .csf-slot motion.button ×4 (Cube when filled)
    │  │     └─ .csf-block button ×4 in the toy box (Cube)
-   │  └─ CompleteScreen {module, stars, onAgain, onChoose?, onExitPortal}
-   │     ├─ Confetti 48, BerryArt + SplashArt mood="cheer"
-   │     └─ card: cheer text, "<name> · N rounds", StarRow, buttons
+   │  └─ CompleteScreen {module, stars}
+   │     └─ GameEnd → .csf-done: BerryArt + SplashArt mood="cheer"
    ├─ Hud {prompt, showTitle, progress}, on home and play only
    └─ NavPillButton: "Back to Games" (home) | "Back" + .pl-exit-pill "Back to Games" (play)
 ```
@@ -199,7 +198,7 @@ ColorShapeFriendsGame
 | `@shared/audio/voice` (`playClip`, `sayAfter`, `stopVoice`, `clipText`), `@shared/audio/sfx`, `cheerFor`                          | Voice, sound effects, plate text, the cheer                             |
 | `TotWorld` (tot kit), `EaselArt` (`@shared/worlds/SceneDecor`)                                                                    | The room and the easels                                                 |
 | `ShapeGlyph`, `Tick`, `Twinkle` (`@shared/art/shapes/ShapeArt`); `HUES`, `SHAPE_PATHS` (`@shared/art/shapes/shapes`); `CrossMark` | Tiles, the held card, wrong and right marks                             |
-| `StarRow`, `ProgressBar`, `Confetti`, `Burst`                                                                                     | Stars, HUD bar, celebration, tile sparkle                               |
+| `StarRow`, `ProgressBar`, `GameEnd`, `Burst`                                                                                      | Stars, HUD bar, the end, tile sparkle                                   |
 | `unit` (`@shared/utils/hash`), `asRecord` (`@shared/utils/persisted`), `cssVars`                                                  | Dealing rounds, the persisted merge, cube colours                       |
 | `Diorama`, `At`, `Hand` (`@shared/components/icons/IconParts`)                                                                    | Library icon (sized with Tailwind, so it doesn't need `playlab.css`)    |
 
@@ -238,10 +237,10 @@ and has no hint hand.
    - **No match:** `playIncorrectSound()`, "Oops, not that hole…" and `onMiss()`. The hole
      shakes for 420 ms (`shakeSlot`) and the block stays lifted.
 
-**End of a module.** `CompleteScreen` gets `stars = starsFor(misses)`. The best stars were
-already saved by `nextRound`. Its effect chains `playClip(cheerFor(module))` → `sayAfter(doneClip)`
-→ `playFanfare()`, and a `live` flag stops the chain if the screen is left. Only `best` is
-persisted; a run in progress is not.
+**End of a module.** `CompleteScreen` gets `stars = starsFor(misses)` and passes them to
+`GameEnd`. The best stars were already saved by `nextRound`. `GameEnd` plays
+`cheerFor(module)`, then `playCelebrationSound()`, then `sayAfter(doneClip)`, and stops the
+voice if the screen is left. Only `best` is persisted; a run in progress is not.
 
 ## 6. Lessons
 
@@ -253,7 +252,6 @@ persisted; a run in progress is not.
   Tapping it runs `gate(start, m.id)`: that module's How to Play card first, then round 1.
 - In a lesson:
   - The Back pill returns to the title screen (aria "Back to the title screen").
-  - `CompleteScreen` gets `onChoose={undefined}`, so there is no "Choose another" (root `:134`).
   - A history forward re-runs `begin(lesson)`.
 - Best stars are shared between the lesson and the whole game (one store, one persist key).
 
@@ -263,7 +261,7 @@ persisted; a run in progress is not.
   lines 6528–6760), with files in `public/audio/friends/`. All 48 are recorded.
   - `friends-welcome`, `friends-pick-a-game`
   - `friends-mode-{colors,shapes,sorter}` (card tap) and `friends-done-{colors,shapes,sorter}`
-    (finish card)
+    (the end)
   - `friends-find-{red,blue,yellow,green,purple,orange}`, `friends-tap-{triangle,circle,square,star,heart,rectangle}`
   - `friends-is-<colour word>` ×7 (pink too) and `friends-is-<shape>` ×7 (diamond too). Any hue
     in `ALL_HUES` or any tile shape can be a wrong pick.
@@ -272,43 +270,42 @@ persisted; a run in progress is not.
     are used by `src/playlab/shared/kits/bricks/geometry.ts:33-34`.
 - Clip ids are built from data in `wrongClipFor` (`rounds.ts:120`), `blockClipFor` (`:125`) and
   the round builders. `checkAllRounds` reports a missing one in development.
-- `clipText` supplies the plate text (`prompt`, `HOME_PROMPT`, `SORTER_PROMPT`) and the star
-  card title (`clipText(cheer) || "Great job!"`).
+- `clipText` supplies the plate text (`prompt`, `HOME_PROMPT`, `SORTER_PROMPT`).
 - `cheerFor(module)` picks the cheer (see section 11; it is fixed per module).
 - Sound effects: `playClickSound`, `playCorrectSound`, `playIncorrectSound`, `playSnapSound`,
-  `playFanfare`.
+  `playCelebrationSound` (the end, played by `GameEnd`).
 - Music: from `useGameSession` once the screen leaves home.
 - No `NEW-CLIPS.json`; nothing is waiting to be recorded.
 
 ## 8. Styling and layout
 
 - **File and prefix.** The only file is
-  `src/playlab/games/color-shape-friends/styles/color-shape-friends.css` (1209 lines), with the
+  `src/playlab/games/color-shape-friends/styles/color-shape-friends.css` (997 lines), with the
   prefix `csf-`, used by no other game.
 - **Units.**
   - The base sizes use `clamp()` with `vmin` / `vh` (`--csf-tile`, `--csf-block`, `--csf-guide-h`,
     `--csf-floor-h`), so they follow the shorter side.
   - `.csf-root` has `container-type: size` (`:30`). The tall and upright layouts switch to `cqh`
     / `cqw`, and the tall-landscape layout also uses `--csf-avail`
-    (`calc(100cqh - var(--csf-top) - var(--csf-stand))`, `:965`).
+    (`calc(100cqh - var(--csf-top) - var(--csf-stand))`, `:792`).
 - **Layouts:**
   - Base: short landscape and the default.
-  - `@media (orientation: landscape) and (min-height: 560px)` (`:960`): tablets and desktops. The
+  - `@media (orientation: landscape) and (min-height: 560px)` (`:787`): tablets and desktops. The
     four Colors tiles go 2 × 2 on a two-tier shelf.
-  - `(orientation: landscape) and (max-height: 360px)` (`:1042`): phones; keeps the easels clear of
+  - `(orientation: landscape) and (max-height: 360px)` (`:851`): phones; keeps the easels clear of
     the window.
-  - `(orientation: portrait)` (`:1064`): its own layout. The floor is high, Berry stands
+  - `(orientation: portrait)` (`:864`): its own layout. The floor is high, Berry stands
     bottom-left and the plate drops below the pills.
 - **z-index:**
   - the world (`.tw-world`) first in the root, `.csf-hud` 15.
   - Inside the stage: `.csf-held` 2, `.csf-table-items` 1, `.csf-tile-tick` 2,
     `.csf-block--selected` 2.
-  - Star card: `.csf-done-card` 2, `.csf-done-friend` 1.
+  - At the end: `.csf-done-friend` 1.
   - The tall and portrait layouts put the shelf tiers behind the tiles at -1 / -2.
 - **Motion** is framer-motion:
   - The tile shake is an `x` keyframe over 0.4 s and the hole shake 0.36 s; cards stagger in;
     Berry bounces on `cheer`.
-  - Arm swings rotate around `transform-origin` points set with `!important` (`:268-279`).
+  - Arm swings rotate around `transform-origin` points set with `!important` (`:171-177`).
   - `still` turns all of this off for the Library icon.
   - The file has no `prefers-reduced-motion` rules.
 
@@ -336,7 +333,7 @@ persisted; a run in progress is not.
   Recheck the answer slots afterwards.
 - **Add a module.** Keep these in sync:
   - `ModuleId` (`:27`), `MODULES`, `isModuleId` (`:77`), `roundCount` and `promptFor`
-  - the root's render branch (`ColorShapeFriendsGame.tsx:122-125`)
+  - the root's render branch (`ColorShapeFriendsGame.tsx:123-126`)
   - `Miniature` in `HomeScreen.tsx`, and `.csf-card--<id>` / `.csf-mini--<id>` in the CSS
   - `modules.<id>` in `howToPlay.ts:172`
   - the split in `gameLessons.ts:95` and the `range` in `shelfTitles.ts:190`
@@ -358,7 +355,7 @@ persisted; a run in progress is not.
 
 - **Two `friends-block-*` clips belong to the bricks kit.** `friends-block-black` and
   `friends-block-white` look unused from this game, but the bricks kit plays them.
-- **`tapRound && active !== "sorter"` (root `:122`) is not redundant.** The second test narrows
+- **`tapRound && active !== "sorter"` (root `:123`) is not redundant.** The second test narrows
   `active` to `"colors" | "shapes"` for `TapRound`'s `module` prop.
 - **The answer slots are hand-set.** If `COLOR_SLOTS` / `SHAPE_SLOTS` is shorter than its target
   list, `placed()` gets `undefined` and puts the answer first, without an error.
@@ -370,7 +367,7 @@ persisted; a run in progress is not.
   has no colour (`HeldCard.tsx:11-13`).
 - **History forward in the whole game is a no-op.** The history entry is `"play"` but the title
   screen stays.
-- **No HUD on the star card.** The HUD unmounts on `complete`.
+- **No HUD at the end.** The HUD unmounts on `complete`.
 - **`cheerFor` reads only the first letter** of a string seed (`src/playlab/shared/audio/cheers.ts:38-41`).
 
 ## 11. Code health (audit, Dec 4 2026)
@@ -413,7 +410,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   script or a test so CI fails on it.
 - `src/playlab/games/color-shape-friends/ColorShapeFriendsGame.tsx:40-41`: a doc comment about
   cross-fading screens is attached to nothing; the next line is `HOME_PROMPT`. Low. Fix: move it
-  above the `AnimatePresence` at `:110`, or delete it.
+  above the `AnimatePresence` at `:111`, or delete it.
 
 ### Duplication
 
@@ -431,7 +428,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Oversized / mixed responsibilities
 
-- `color-shape-friends.css` (1209 lines): three full layouts (base, tall landscape, portrait),
+- `color-shape-friends.css` (997 lines): three full layouts (base, tall landscape, portrait),
   each placing every activity again. Low. Splitting per layout or per activity would make it
   easier to review.
 
@@ -444,7 +441,7 @@ None found.
 
 ### Other issues noticed
 
-- `src/playlab/games/color-shape-friends/components/CompleteScreen.tsx:37`: `cheerFor(module)`
+- `src/playlab/games/color-shape-friends/components/CompleteScreen.tsx:31`: `cheerFor(module)`
   uses a string seed, so only the first letter counts.
   - Colors always gets `cheer-well-done`. Shapes and Sorter both always get `cheer-wonderful`.
   - Low. Fix: pass a number seed that varies per run.
@@ -464,7 +461,7 @@ None found.
   - Low. Fix: rename it "Colour Sorter", or add shaped blocks.
 - The spelling is mixed: "Colors" in the game (`rounds.ts:45`, clip "Colors! Find the color.")
   but "Rainbow Colours" on the lesson card (`gameLessons.ts:96`) and "colour" in How to Play. Low.
-- `src/playlab/games/color-shape-friends/ColorShapeFriendsGame.tsx:143`: the progress bar is
+- `src/playlab/games/color-shape-friends/ColorShapeFriendsGame.tsx:138`: the progress bar is
   `round / total` and the HUD unmounts on `complete`, so the bar never looks full (the last view
   is 5/6, or 3/4 in the Sorter). Low.
 - `src/playlab/games/color-shape-friends/components/ShapeTapButton.tsx:40` says a tap re-renders

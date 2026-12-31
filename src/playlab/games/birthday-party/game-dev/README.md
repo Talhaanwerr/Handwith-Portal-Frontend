@@ -10,7 +10,7 @@
 A birthday party in Candy Land (Letter Treats' candy world). Maths: one-to-one correspondence and
 numeral to quantity, 1 to 5. The guide in the corner is not the teacher but a birthday friend
 (Bo on the title screen, in One for Each and on the star card; in Candles on the Cake, whoever's
-birthday it is, wearing an age badge).
+birthday it is). Their age is on a big badge on the board, not on the friend.
 
 Two modules, four rounds each (`ROUND_COUNT` = 4 from the kit):
 
@@ -28,7 +28,10 @@ Two modules, four rounds each (`ROUND_COUNT` = 4 from the kit):
   friend says "I am … three!" (bubble shows "I am 3!"). The child drags candles from the tray onto
   the cake (one drop zone; candles fill spots from the middle outwards, `spotOrder`), each counted
   aloud and shown big on the cake (`bdc-tally`). Tapping a candle on the cake takes it off. A
-  "Done!" button stands asleep until the first candle is on. Done with the right number: the
+  "Done!" button stands asleep until the first candle is on. The age badge (`bdc-age`) is the
+  number to match: upright it is big on top of the board and Done is at the bottom, beside the
+  friend (no bubble there: the words are in the bar on top); lying down the badge stands right
+  of the cake with Done under it. Done with the right number: the
   candles light one by one, "Blow them out!", and each tapped flame goes out while the number
   still burning is said (4, 3, 2, 1). The last one wins the round. Done with the wrong number: a
   miss, nothing is crossed out (it is a set being built), the candles on the cake are counted
@@ -98,7 +101,8 @@ NgComplete (stars, Play again / Pick another / Back to Games)
 - `CandlesRound` local state: `phase` (`"place" | "check" | "light" | "blow" | "won"`), `lit`,
   `blown` (spot indices), `counting`, `talking` (the "I am N!" bubble), `tally` (big number on the
   cake); refs `checkRun`, `sayingRef` (a countdown number is still being said, so the next flame
-  waits), `badgeRef`, `spotRefs`, `doneRef`, `cakeRef`.
+  waits), `badgeRef` (the board's badge, bounced by `showAge()`), `spotRefs`, `doneRef`,
+  `cakeRef`.
 - The drag state (`filled`, flights, `count`, `busy`) lives in the shared `useFillDrag`.
 
 ### 4.3 Data model
@@ -137,11 +141,11 @@ BirthdayPartyGame
       │        ├─ div.bdc-party: PartyTable + Seat × n (GuestHead, plate, cupcake)
       │        └─ div.bdc-under: tray of TrayCupcake × cupcakes, or NumberButton × 3
       ├─ CandlesRound(RoundProps)
-      │  └─ CandleGuestContext.Provider {who, age, badgeRef}
+      │  └─ CandleGuestContext.Provider (the round's `FriendId`)
       │     └─ GuideProvider guide=CandleGuide      (the round's own friend in the corner)
       │        └─ NgStage playClass="bdc-play bdc-play--candles"
       │           └─ div.bdc-candles-board
-      │              ├─ div.bdc-friend > .bdc-done-slot > button.bdc-done
+      │              ├─ div.bdc-rail: span.bdc-age (AgeBadge) + .bdc-done-slot > button.bdc-done
       │              └─ div.bdc-cake-col: div.bdc-cake (Spot × candles, CakeArt, bdc-tally)
       │                                   + tray of TrayCandle × candles
       └─ NgComplete (ModuleMini, BoGuide cheering)
@@ -157,7 +161,7 @@ BirthdayPartyGame
   `GameVoice`, `ModuleInfo`.
 - The guide: `BoGuide` is passed as `NgShell guide=`, so the title screen, One for Each and the
   star card show Bo. `CandlesRound` wraps its own `NgStage` in `GuideProvider guide={CandleGuide}`
-  and `CandleGuestContext`, so the round's own friend (with the badge) stands there instead.
+  and `CandleGuestContext`, so the round's own friend stands there instead.
   The figure reuses the teacher's class names (`dc-teacher`, `dc-teacher-says`,
   `dc-teacher-shadow`) so the kit's `.ng-teacher-slot` rules place it; its bubble carries
   `ng-says-keep` so the guided layout does not hide it (`ng.css`: `.ng-root--guided
@@ -237,11 +241,15 @@ Unrecorded clips: none — all 11 entries of `NEW-CLIPS.json` exist as MP3s.
   kit's `ng-`; the world is Candy Land (`lt-wash`, `ltw-` from `shared/styles/candy.css`).
 - Sized in container units (`cqh`/`cqw`) of the kit's `.ng-root`. Main variables:
   `--bdc-c` (cupcake), `--bdc-num` (number buttons), `--bdc-s` (seat width, from `--bdc-n`),
-  `--bdc-fw`/`--bdc-cw`/`--bdc-ch`/`--bdc-tw` (friend, cake width/height, tray candle),
+  `--bdc-fw`/`--bdc-bw`/`--bdc-cw`/`--bdc-ch`/`--bdc-tw` (the badge-and-Done column, the badge,
+  cake width/height, tray candle), `--bdc-band` (upright Candles: the strip under the board
+  where the friend and Done stand),
   `--bdc-gs` (the guide's square slot), and in guided landscape `--bdc-side`/`--bdc-room`
   (equal side margins around the friend's column).
-- Breakpoints: `@media (orientation: portrait)` (lines 639 and 748) and a guided-landscape block
-  (line 768 on) that resizes the home cards, the done card and both boards to `--bdc-room`.
+- Breakpoints: two `@media (orientation: portrait)` blocks and a guided-landscape block that
+  resizes the home cards, the done card and both boards to `--bdc-room`. Upright, Candles makes
+  `.bdc-rail` `display: contents`, so the badge is the board's first row and `.bdc-done-slot` is
+  placed under `.ng-main` (`top: 100%`), in the friend's strip.
 - `.bdc-game` (line 715) enlarges the kit's teacher slot to the friend's size and moves
   `.ng-main` right (27cqw landscape; 3cqw portrait).
 - z-index: inside seats head 1 / plate 2 / cupcake 3; tally 2; badge 2; hats 1. The flights and

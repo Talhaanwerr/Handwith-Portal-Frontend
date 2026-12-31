@@ -3,12 +3,13 @@
 import { type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { type Thing } from "@shared/art/numbers/matchRounds";
-import { paintedSrc, totPhoto, usePainted } from "@shared/kits/tot-kit/components/TotArt";
+import { usePaintedSrc } from "@shared/art/painted";
+import { totPhoto, usePainted } from "@shared/kits/tot-kit/components/TotArt";
 
 /**
  * EVERYTHING THIS GAME DRAWS.
  *
- * Twelve things to count, the card they sit on, the socket under it, the
+ * The things to count, the card they sit on, the socket under it, the
  * number chip in the tray, and the sticker a round wins. All flat vector
  * with a heavy outline — one visual language, so a cupcake and a boat feel
  * like they came out of the same box of stickers.
@@ -19,9 +20,9 @@ import { paintedSrc, totPhoto, usePainted } from "@shared/kits/tot-kit/component
 
 const OUTLINE = "#2E2A3D";
 
-/* ── The twelve things ───────────────────────────────────────────────────── */
+/* ── The things (the apple is a real photo) ──────────────────────────────── */
 
-const THINGS: Record<Thing, ReactNode> = {
+const THINGS: Partial<Record<Thing, ReactNode>> = {
   cupcake: (
     <>
       <path d="M11 18h18l-2.4 14a2 2 0 0 1-2 1.7h-9.2a2 2 0 0 1-2-1.7Z" fill="#E39A63" />
@@ -33,17 +34,6 @@ const THINGS: Record<Thing, ReactNode> = {
       <circle cx="20" cy="6.6" r="2.6" fill="#E0413F" />
       <path d="M20 4.4c.6-1.4 1.8-2 2.6-1.8" stroke="#5FAF3A" strokeWidth="1.5" fill="none" />
       <path d="M14 15.4h2.4M22 13.6h2.6M17.6 11.8h1.8" stroke="#7FC7F0" strokeWidth="1.6" />
-    </>
-  ),
-  apple: (
-    <>
-      <path
-        d="M20 11c6.6-3.4 12 1.4 12 8.4C32 27 26.6 34 20 34S8 27 8 19.4C8 12.4 13.4 7.6 20 11Z"
-        fill="#E0413F"
-      />
-      <path d="M13.6 15.2c1.2-1.8 3-2.6 4.4-2.4" stroke="#FF8A87" strokeWidth="2.4" fill="none" />
-      <path d="M20 11V6.4" stroke="#8A5A2E" strokeWidth="2.4" />
-      <path d="M20.6 8.4c2.4-3 5.6-3.2 7-2.4.4 3-2.4 5.4-7 4.6Z" fill="#5FAF3A" />
     </>
   ),
   balloon: (
@@ -165,13 +155,15 @@ const THINGS: Record<Thing, ReactNode> = {
   ),
 };
 
-/** One thing, drawn to fill its span — or, in Number Match on the toddler
- *  series' painted look, its photo or painting where there is one. */
+/** One thing, filling its span: a food's photo; in a game on the toddler
+ *  series' painted look an animal's photo or a painting; else its drawing. */
 export function ThingArt({ thing }: { thing: Thing }) {
-  const painted = usePainted() ? (totPhoto(thing) ?? paintedSrc(thing)) : null;
-  if (painted)
+  const animal = usePainted() ? totPhoto(thing) : null;
+  const own = usePaintedSrc(thing);
+  const src = animal ?? own;
+  if (src)
     // eslint-disable-next-line @next/next/no-img-element -- a small static picture
-    return <img src={painted} alt="" className="nm-art nm-art--painted" draggable={false} />;
+    return <img src={src} alt="" className="nm-art nm-art--painted" draggable={false} />;
   return (
     <svg viewBox="0 0 40 40" className="nm-art" aria-hidden="true">
       {THINGS[thing]}

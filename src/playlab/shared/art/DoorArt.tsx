@@ -6,7 +6,7 @@ import type { DoorPaint, ItemTheme } from "@shared/art/door-count/levels";
 import { Ripple } from "@shared/components/game/Ripple";
 import { unit } from "@shared/utils/hash";
 import { cssVars } from "@shared/styles/cssVars";
-import { paintedSrc, usePainted } from "@shared/kits/tot-kit/components/TotArt";
+import { usePaintedSrc } from "@shared/art/painted";
 
 /**
  * Everything this game draws: the doors, the things behind them, the keys
@@ -19,32 +19,6 @@ import { paintedSrc, usePainted } from "@shared/kits/tot-kit/components/TotArt";
  */
 
 /* ── The things ───────────────────────────────────────────────────────────── */
-
-const Apple = () => (
-  <svg viewBox="0 0 60 60" className="dc-art" aria-hidden="true">
-    <path
-      d="M30 15 Q31 7 36 5"
-      stroke="#7A4A22"
-      strokeWidth="3.2"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <path d="M32 12 Q44 5 46 13 Q38 17 32 12 Z" fill="#5FAF3A" />
-    <path
-      d="M30 18 Q16 9 9 23 Q4 37 14 49 Q22 58 30 53 Q38 58 46 49 Q56 37 51 23 Q44 9 30 18 Z"
-      fill="#E0413F"
-    />
-    <path d="M30 53 Q40 57 46 49 Q52 41 51 31 Q48 45 38 51 Z" fill="#C22F33" opacity="0.55" />
-    <path
-      d="M18 25 Q13 31 15 41"
-      stroke="#FF9B98"
-      strokeWidth="3.4"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <circle cx="21" cy="21" r="2.2" fill="#FFC9C7" />
-  </svg>
-);
 
 const Book = () => (
   <svg viewBox="0 0 60 60" className="dc-art" aria-hidden="true">
@@ -144,8 +118,7 @@ const Flower = () => (
   </svg>
 );
 
-const ITEM_ART: Record<ItemTheme, () => React.ReactElement> = {
-  apple: Apple,
+const ITEM_ART: Partial<Record<ItemTheme, () => React.ReactElement>> = {
   book: Book,
   ball: Ball,
   pencil: Pencil,
@@ -155,14 +128,14 @@ const ITEM_ART: Record<ItemTheme, () => React.ReactElement> = {
 
 /** One countable thing. */
 export function Item({ theme }: { theme: ItemTheme }) {
-  // a game on the toddler series' painted look shows the painted thing
-  // where there is one (apple, ball, star, flower); the rest stay drawn
-  const painted = usePainted() ? paintedSrc(theme) : null;
-  const Art = ITEM_ART[theme];
-  if (painted)
+  // the apple is a real photo everywhere; a game on the toddler series'
+  // painted look shows a painted ball, star and flower; the rest stay drawn
+  const src = usePaintedSrc(theme);
+  if (src)
     // eslint-disable-next-line @next/next/no-img-element -- a small static picture
-    return <img src={painted} alt="" className="dc-art dc-art--painted" draggable={false} />;
-  return <Art />;
+    return <img src={src} alt="" className="dc-art dc-art--painted" draggable={false} />;
+  const Art = ITEM_ART[theme];
+  return Art ? <Art /> : null;
 }
 
 /* ── The door ─────────────────────────────────────────────────────────────── */

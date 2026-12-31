@@ -178,8 +178,20 @@
   .ps-play {
     --ps-pot: min(10cqh, 20cqw);
   }
+  /* the guide bar is under the pills here and may take two lines; the paper
+     reaches above its frame (1.5cqh, its tilted corner and the two strips of
+     tape: about 4cqh in all), so the board stands that much lower (same
+     size: the bottom moves with it) and the bar never covers the paper */
+  .ps-game .ng-main {
+    top: calc(124px + 5.6cqh);
+    bottom: 19.4cqh;
+  }
+  /* `safe`: three big pots in two rows are taller than the room left for
+     them, and that extra must go down into the empty floor, never up under
+     the bar */
   .ps-board {
     flex-direction: column;
+    justify-content: safe center;
     gap: 3cqh;
   }
   .ps-frame {

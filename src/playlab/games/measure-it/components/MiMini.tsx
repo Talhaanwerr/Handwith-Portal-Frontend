@@ -10,7 +10,7 @@ import {
   Thermometer,
   Tower,
 } from "@shared/kits/compare/components/CmpArt";
-import { IconPic, KidIcon } from "@shared/kits/compare/components/KidIcon";
+import { CmpIcon, IconPic } from "@shared/kits/compare/components/CmpIcon";
 import type { MiModule } from "@games/measure-it/constants/game";
 
 /** Each lesson in miniature, for its home card and the star card. */
@@ -64,10 +64,10 @@ export function MiMini({ id }: { id: MiModule }) {
 
 export function MeasureItTallIcon() {
   return (
-    <KidIcon kid="ayaan" bg="#FDE3CF" floor="#F4BE92">
+    <CmpIcon bg="#FDE3CF" floor="#F4BE92">
       <Tower n={4} color="#3A8EDB" edge="#1F5C9C" box={{ x: 50, y: 30, w: 15, h: 60 }} />
       <Tower n={2} color="#F0A223" edge="#BE7A0C" box={{ x: 74, y: 60, w: 15, h: 30 }} />
-    </KidIcon>
+    </CmpIcon>
   );
 }
 
@@ -81,17 +81,17 @@ export function MeasureItHeavyIcon() {
   const panY = y0 + ((SCALE.pivotY + SCALE.drop) / SCALE.h) * h;
   const dy = (40 / SCALE.h) * h;
   return (
-    <KidIcon kid="ayaan" bg="#E6DCFA" floor="#C7B4EE">
+    <CmpIcon bg="#E6DCFA" floor="#C7B4EE">
       <ScaleArt tilt={-1} still box={{ x: x0, y: y0, w, h }} />
       <IconPic thing="elephant" x={at(90) - 9} y={panY + dy - 17} size={18} />
       <IconPic thing="mouse" x={at(510) - 6} y={panY - dy - 11} size={12} />
-    </KidIcon>
+    </CmpIcon>
   );
 }
 
 export function MeasureItBlocksIcon() {
   return (
-    <KidIcon kid="ayaan" bg="#D3F0EE" floor="#9ED9D5">
+    <CmpIcon bg="#D3F0EE" floor="#9ED9D5">
       <LongThing kind="pencil" len={3} color="#E8554E" box={{ x: 44, y: 44, w: 51, h: 17 }} />
       {[0, 1, 2].map((i) => (
         <rect
@@ -104,17 +104,17 @@ export function MeasureItBlocksIcon() {
           fill={["#3A8EDB", "#F0A223", "#4CAF6A"][i]}
         />
       ))}
-    </KidIcon>
+    </CmpIcon>
   );
 }
 
 export function MeasureItToolsIcon() {
   return (
-    <KidIcon kid="ayaan" bg="#FBDAD8" floor="#F2AEAA">
+    <CmpIcon bg="#FBDAD8" floor="#F2AEAA">
       <IconPic thing="ruler" x={44} y={26} size={26} />
       <IconPic thing="clock" x={70} y={26} size={26} />
       <ScaleTool box={{ x: 44, y: 54, w: 26, h: 26 }} />
       <Thermometer box={{ x: 70, y: 54, w: 26, h: 26 }} />
-    </KidIcon>
+    </CmpIcon>
   );
 }

@@ -79,6 +79,30 @@
   width: clamp(48px, 6vw, 60px);
 }
 
+/* The letter-choosing screen on a phone held sideways: everything on one
+   screen. The title moves up beside the Back pill, the board runs the whole
+   width with thirteen tiles to a row (two rows, not four) and the gaps
+   tighten. Before, only A to N showed, and the rest of the alphabet and the
+   Continue button were below the fold. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .jsp-pick.jsp-pick {
+    gap: 6px;
+    padding: 12px 8px 8px;
+  }
+  /* in a lesson the ABC / abc switch is on the title screen: no empty row */
+  .jsp-pick > :has(> .hidden) {
+    display: none;
+  }
+  .jsp-pick > .jsp-letter-grid {
+    gap: 4px;
+    max-width: none;
+  }
+  /* 96px: the screen's and the board's own padding and the twelve gaps */
+  .jsp-pick .jsp-letter-tile {
+    width: clamp(44px, calc((100vw - 96px) / 13), 52px);
+  }
+}
+
 .jsp-progress-fill {
   background: linear-gradient(90deg, #ff8fa3, #ffd93d, #8fd6a8, #74b9ff, #c9a9f5);
 }
@@ -463,15 +487,6 @@
 }
 
 /** The hanging vine on the splash's canopy. */
-/* ── Finale ── */
-
-.jsp-finale-heading {
-  font-size: clamp(30px, 7.5vmin, 52px);
-}
-.jsp-finale-mascot {
-  width: clamp(88px, 20vmin, 150px);
-}
-
 /* ── The painted look (`.tot-wood`, as the toddler series) ── */
 .jsp-game {
   position: relative;

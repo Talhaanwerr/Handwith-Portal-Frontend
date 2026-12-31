@@ -20,12 +20,16 @@ Four parts, chosen on a menu of four big cards:
   "Your turn". The child traces each stroke from the purple dot. In 5 Star mode each full
   trace earns a star and the board resets (no demo on repeats) until five stars. A scribble
   away from the line gives a soft "oops" and a wiggle, never an error. Then a celebration
-  card with a cheer offers Again or Next. After the last letter of the run a "You did it!"
-  screen shows.
+  card with a cheer offers Again or Next. **The end** (after the last letter of the run):
+  `GameEnd` over the garden: confetti and falling stars, the cheer `cheer-you-did-it`, nothing
+  to press. The Library's report (Home, Replay, Next lesson) opens over it. A module with
+  every symbol done starts over there, so Replay opens an empty shelf; a run that ended with
+  symbols still to do keeps them.
 - **Letter Order (sequencing).** Pick Easy / Medium / Hard (3, 6 or 9 letters). Shuffled
   capital tiles go into empty slots in ABC order by drag. A wrong slot shakes the tile and
   says "Try again"; a full row says "Well done!" and the next puzzle comes. An idle hand
-  shows the next move. After the last puzzle of the level: "Amazing!" and Play Again.
+  shows the next move. **The end** (after the last puzzle of the level): `GameEnd` with the
+  cheer `cheer-amazing`, nothing to press; the report opens over it.
 
 ## 2. How it is wired into the portal
 
@@ -42,35 +46,32 @@ Four parts, chosen on a menu of four big cards:
 
 ## 3. File map
 
-- `LetterTracingGame.tsx` (321) — `toBucket`, `LESSON_MODULES`, the root: store wiring, lesson
-  handling, history, every screen handler, the screen switch.
-- `store/gameStore.ts` (262) — zustand + persist: screen, module, practice mode, session
+- `LetterTracingGame.tsx` (322) — `toBucket`, `LESSON_MODULES`, the root: store wiring, lesson
+  handling, history, every screen handler, the screen switch, the end.
+- `store/gameStore.ts` (256) — zustand + persist: screen, module, practice mode, session
   `run`, three progress records; `readProgress` validation.
 - `constants/symbols.ts` (30) — `LETTER_SYMBOLS`, `LOWERCASE_SYMBOLS`, `NUMBER_SYMBOLS`,
   `symbolsFor(module)`.
 - `constants/numberData.ts` (168) — `NUMBER_DATA`: digits 1–10 as `LetterDefinition`s.
-- `constants/rewards.ts` (61) — `STICKERS` (26), `BACKGROUND_THEMES`, `getThemeForProgress`,
+- `constants/rewards.ts` (31) — `BACKGROUND_THEMES`, `getThemeForProgress`,
   `getThemeColors`.
 - `hooks/useAudio.ts` (157) — `introClips`, `wordClipIndex`, `useAudio()` (intro sequence,
   preloading, sfx and voice helpers, `useStopVoiceOnLeave`).
-- `components/screens/SplashScreen.tsx` (115) — title, auto-advance after 2.8 s, tap to skip.
-- `components/screens/MainMenuScreen.tsx` (200) — the four module cards (`only` = one card in a
+- `components/screens/SplashScreen.tsx` (91) — title, auto-advance after 2.8 s, tap to skip.
+- `components/screens/MainMenuScreen.tsx` (172) — the four module cards (`only` = one card in a
   lesson), Back to Games pill.
-- `components/screens/HomeScreen.tsx` (245) — themed shelf of letters/numbers, Free / 5 Star
+- `components/screens/HomeScreen.tsx` (239) — themed shelf of letters/numbers, Free / 5 Star
   switch, `StartOptions` (Continue + Start from A/1), Back.
 - `components/screens/ModeSelectScreen.tsx` (31) — thin wrapper over shared `ModeSelect`.
-- `components/screens/TracingScreen.tsx` (396) — one letter: intro, anchor card, stars,
+- `components/screens/TracingScreen.tsx` (398) — one letter: intro, anchor card, stars,
   caption, replay and hear buttons, `TracingCanvas`.
-- `components/screens/CelebrationScreen.tsx` (165) — cheer, jingle, Again / Next.
-- `components/screens/CompletionScreen.tsx` (146) — "You did it!" badge, sticker preview,
-  Play Again.
-- `components/screens/LetterSequencingScreen.tsx` (740) — Letter Order: puzzle generation,
-  difficulty picker, drag and drop, hint hand, success screen.
+- `components/screens/CelebrationScreen.tsx` (166) — cheer, jingle, Again / Next.
+- `components/screens/LetterSequencingScreen.tsx` (700) — Letter Order: puzzle generation,
+  difficulty picker, drag and drop, hint hand, the end.
 - `components/ui/AnchorWordCard.tsx` (115) — the anchor picture (photo, SVG fallback),
   `hero` / `docked` / `hidden`.
-- `components/illustrations/StickerDisplay.tsx` (318) — sticker SVGs for the completion screen.
 - `components/LetterTracingIcon.tsx` (29) — Library card art.
-- `styles/letter-tracing.css` (300) — `lt-` classes and the kit's `.trace-canvas` classes.
+- `styles/letter-tracing.css` (249) — `lt-` classes and the kit's `.trace-canvas` classes.
 
 ## 4. Architecture
 
@@ -81,10 +82,10 @@ splash → main-menu ─(gate)→ home ──→ mode-select (once per session) 
                     └(gate)→ sequencing                                   │
 tracing → celebration ─ Again → tracing
                       └ Next  → tracing (next in run) | completion (run over)
-completion → Play Again → main-menu (lesson: home)
+completion = the end: no buttons, the Library's report opens over it
 ```
 
-`home` Continue when every symbol is done goes straight to `completion`. Home / Back from
+`home` Continue when every symbol is done starts a fresh run from the top. Home / Back from
 tracing and sequencing → `main-menu`. History uses three buckets (`toBucket`): `entry`
 (splash), `menu` (main-menu, home, mode-select), `play` (the rest). A popped `menu` always
 lands on `main-menu`; a popped `play` restores `tracing` if a run of this module exists, else
@@ -97,7 +98,8 @@ picked; session only), `run` (`LetterRun` from `@shared/utils/progression`, sess
 `progress` / `lowercaseProgress` / `numbersProgress` (`GameProgress`: `currentLetterIndex`,
 `completedLetters`, `unlockedStickers`, `currentTheme`). Actions: `setScreen`, `setModule`
 (clears `run`), `setPracticeMode`, `beginRun(startAt, "fresh" | "continue")`, `jumpTo(letter)`,
-`advance()`, `goToLetter`, `completeCurrentLetter`, three `reset*Progress`.
+`advance()`, `goToLetter`, `completeCurrentLetter`, `finishModule()` (clears `run`, sets `screen` to `"completion"`, and resets the current
+module's record when every symbol in it is done).
 Persist key `letter-tracing-progress`, `version: 1` with a `migrate` (old lowercase records
 stored capitals), `merge` that runs `readProgress` on each record (index clamped, unknown
 symbols dropped) and `partialize` that keeps only the three progress records.
@@ -133,9 +135,9 @@ LetterTracingGame → GameStage (withRotatePrompt={false}) → AnimatePresence
   TracingScreen key=tracing-<letter> → RotateDevicePrompt, AnchorWordCard, StarRow,
       replay / hear buttons, TracingCanvas key=<letter>-<attempt>-<replayToken>
   CelebrationScreen key=celebration-<letter>
-  CompletionScreen → CelebrationSparkles, StickerDisplay ×10
+  GameEnd (completion; cheer-you-did-it)
   LetterSequencingScreen → RotateDevicePrompt, NavPillButton, slots, tiles, drag ghost,
-      TeachingHand
+      TeachingHand; GameEnd (success; cheer-amazing)
 ```
 
 ### 4.5 Shared code used
@@ -143,6 +145,7 @@ LetterTracingGame → GameStage (withRotatePrompt={false}) → AnimatePresence
 Kit: `TracingCanvas`, `LETTER_DATA`, `LOWERCASE_LETTER_DATA`, `ANCHOR_ART`, `getLetterWord`,
 types. Shared: `GameStage`, `useGameSession`, `useGameLesson`, `useHowToPlay().gate`,
 `SCREEN_TRANSITION`, `StartOptions`, `ModeSelect`, `NavPillButton`, `StarRow`, `Button`,
+`GameEnd`,
 `RotateDevicePrompt`, `CelebrationSparkles`, `HomeEnvironment`, tot-kit's `TotWorld`,
 `useElementSize`, `useIdleHand` + `TeachingHand`, `useAfterVoice().thenAfter`, voice
 (`playClip`, `playSequence`, `preloadClips`, `clipText`), sfx, `cheerFor`,
@@ -166,14 +169,15 @@ Next (`instr-next`) → `advance()` → `tracing` or `completion`.
 **Letter Order.** `startGame(difficulty)` → `instr-put-letters-in-order`. Drop on an occupied
 slot or the wrong slot → incorrect sound (+ `instr-try-again` for a wrong slot), tile shakes
 for 0.9 s and is not placed. Right slot → correct sound. Full row →
-`thenAfter(["cheer-well-done"])` → next puzzle, or `success` + `cheer-amazing`.
+`thenAfter(["cheer-well-done"])` → next puzzle, or `success` = `GameEnd` with
+`cheer-amazing`.
 
 ## 6. Lessons (split games only)
 
 `useGameLesson()` returns `uppercase`, `lowercase`, `numbers` or `sequencing`. In a lesson
 the game opens on the splash (`onEnter: openTitle`), the menu shows only that module's card
-(`MainMenuScreen only`), `handleSelectModule` always picks the lesson's module, and Play Again
-on the completion screen returns to `home`. A popped `play` step restores tracing only if the
+(`MainMenuScreen only`), `handleSelectModule` always picks the lesson's module, and Replay
+in the report starts again on the splash. A popped `play` step restores tracing only if the
 saved run belongs to the lesson's module. The lesson keys must equal the `Module` values and
 the `howToPlay.ts` module keys.
 
@@ -182,7 +186,8 @@ the `howToPlay.ts` module keys.
 Voice: `letter-a..z`, `phonics-a..z`, `word-a..z` (anchor words; `word-y` says "yo-yo"),
 `number-1..10`, `instr-choose-a-letter`, `instr-choose-a-number` (home), `instr-watch-carefully`,
 `instr-your-turn`, `instr-again`, `instr-next`, `instr-try-again`,
-`instr-put-letters-in-order`, `cheer-well-done`, `cheer-amazing`, `cheerFor(...)`. Sfx: correct,
+`instr-put-letters-in-order`, `cheer-well-done`, `cheer-amazing`, `cheer-you-did-it`,
+`cheerFor(...)`. Sfx: correct,
 incorrect, chime, star pop, fanfare, celebration. All clip ids above are in the manifest.
 
 ## 8. Styling and layout
@@ -204,7 +209,8 @@ painting now covers. The Letter Order drag ghost moves by CSS variables
 ## 9. How to extend
 
 - **Add a module:** add it to `Module` (kit `types.ts`), `symbolsFor`, a progress record in
-  the store (state, `merge`, `partialize`, `goToLetter`, `completeCurrentLetter`, a reset), a
+  the store (state, `merge`, `partialize`, `goToLetter`, `completeCurrentLetter`,
+  `finishModule`), a
   card in `MainMenuScreen`, the data pick in `LetterTracingGame.tsx` and `HomeScreen.tsx`, a
   lesson in `gameLessons.ts` + `LESSON_MODULES`, `howToPlay.ts` and `shelfTitles.ts`. Check the
   data and clips by hand; there is no check function.
@@ -212,12 +218,13 @@ painting now covers. The Letter Order drag ghost moves by CSS variables
   it also changes Ocean ABC's Trace stage.
 - **Add an anchor photo:** drop `<word>.jpg` (lowercase, spaces → dashes) in
   `public/games/letter-tracing/objects/`; Pirate Match and Space Letters pick it up too.
-- **Change Letter Order sizes:** `generatePuzzles` and the size switch at line 342.
+- **Change Letter Order sizes:** `generatePuzzles` and the size switch at line 340.
 
 ## 10. Gotchas
 
 - Start from A must not reset progress: it builds a fresh run (comment at
-  `LetterTracingGame.tsx:163–167`). Only `CompletionScreen` still resets (section 11).
+  `LetterTracingGame.tsx:162–165`). Only `finishModule`, at the end of a run, resets, and only
+  a module with every symbol done.
 - The run is session-only. On reload with `?step=play` there is no run, so Back lands on the
   menu.
 - `practiceMode` is not persisted: every session asks Free / 5 Star again on the first letter
@@ -267,29 +274,26 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   returned by `useAudio` but never used. Low. Remove them.
 - `constants/numberData.ts:168` — `NUMBER_SYMBOLS` is exported but every import uses the one
   in `constants/symbols.ts:13`. Low. Delete the copy in `numberData.ts`.
-- `styles/letter-tracing.css:275–287` — `.lt-hint-halo` and `.lt-hint-hand` are not used by
+- `styles/letter-tracing.css:223–236` — `.lt-hint-halo` and `.lt-hint-hand` are not used by
   any component. Low. Remove.
-- `store/gameStore.ts:186–189` — `unlockedStickers` is saved for every letter but nothing
-  reads it (the completion screen shows `STICKERS` directly). Low. Read it on the completion
-  screen or drop it.
+- `store/gameStore.ts:188–197` — `unlockedStickers` is saved for every letter but nothing
+  reads it. Low. Drop it.
 - `hooks/useAudio.ts:55–56` and the `speakLetterIntro` comment (~line 95) still say capitals
   speak only the name; `introClips` (line 52) now adds the anchor word. Low. Update the
   comments.
 
 ### Duplication
 
-- `components/screens/CompletionScreen.tsx:24–28` — rebuilds the symbol lists already in
-  `constants/symbols.ts`. Low. Use `symbolsFor(module)`.
 - `store/gameStore.ts:171–177` — `completeCurrentLetter` re-implements `currentProgressOf`
   (line 58) instead of calling it. Low. Call it.
-- The module → progress / data ternary appears in `LetterTracingGame.tsx:69–76` and
-  `components/screens/HomeScreen.tsx:28–29`. Low. Export one selector from the store.
+- The module → progress / data ternary appears in `LetterTracingGame.tsx:71–78` and
+  `components/screens/HomeScreen.tsx:26–27`. Low. Export one selector from the store.
 
 ### Oversized / mixed responsibilities
 
-- `components/screens/LetterSequencingScreen.tsx` (740 lines) — puzzle generation, drag and
+- `components/screens/LetterSequencingScreen.tsx` (700 lines) — puzzle generation, drag and
   drop, hint hand, and three phases (difficulty, play, success) in one component. Low. Move
-  `generatePuzzles` to `constants/` and split the difficulty and success screens out.
+  `generatePuzzles` to `constants/` and split the difficulty screen out.
 
 ### Security
 
@@ -298,21 +302,14 @@ no HTML injection, no network.
 
 ### Other issues noticed
 
-- `components/screens/CompletionScreen.tsx:42–47` with `LetterTracingGame.tsx:211–214` —
-  medium bug. The completion screen appears whenever a run ends, not only when every symbol is
-  done: tapping X on the shelf builds a fresh X–Z run, and after Z the child sees "You learned
-  all 26 letters!". Its Play Again then calls `resetProgress` / `resetLowercaseProgress` /
-  `resetNumbersProgress`, wiping the saved record. That is the destructive reset that Start
-  from A was changed to avoid (`LetterTracingGame.tsx:163–167`). Fix: show completion only
-  when `completedLetters.length === symbols.length` (else go back to `home`), and make Play
-  Again start a fresh run (`beginRun(0, "fresh")`) instead of resetting.
-- `components/screens/CompletionScreen.tsx:97, 112` — "You collected 26 stickers" and the
-  sticker preview always show all of `STICKERS`, whatever the child earned. Low. Use
-  `unlockedStickers`.
-- `components/screens/LetterSequencingScreen.tsx:552` — the heading text "Put the letters in
+- `LetterTracingGame.tsx:208–211` — low. The end opens whenever a run ends, not only when
+  every symbol is done: tapping X on the shelf builds a fresh X–Z run, and after Z the report
+  opens as if the lesson were finished. The saved record is kept (`finishModule` resets only a
+  full module).
+- `components/screens/LetterSequencingScreen.tsx:512` — the heading text "Put the letters in
   ABC order" is typed in and differs from the spoken clip "Put the letters in order!". Low.
   Use `clipText("instr-put-letters-in-order")`.
-- `components/screens/LetterSequencingScreen.tsx:277, 305` — the shake `setTimeout`s are not
+- `components/screens/LetterSequencingScreen.tsx:276, 304` — the shake `setTimeout`s are not
   cleared on unmount. Low. Use `useScheduler`.
 - `components/screens/TracingScreen.tsx:247` and `components/screens/HomeScreen.tsx:60` — Back
   is a custom round button, not the shared `NavPillButton` the other screens (and the repo

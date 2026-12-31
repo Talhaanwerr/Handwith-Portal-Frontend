@@ -15,7 +15,8 @@ What the kit gives:
 
 - `makeLessonGame(...)` (`components/TotKit.tsx:95`): turns one lesson (one module id) into a
   whole Library game. It wraps the `ng` kit's `NgShell` in `guided` and `single` mode, so the
-  child sees one big Play card, a fixed number of pages, and then the star card.
+  child sees one big Play card, a fixed number of pages, and then the end (`GameEnd`, nothing to
+  press; the Library's report opens over it).
 - `useTapOne(...)` (`components/TotKit.tsx:37`): the state of a "tap the one right thing" row.
   It tracks which card was found, wiggle counters, element refs, the teaching hand, and the
   one-miss pulse hint.
@@ -75,16 +76,15 @@ There is no `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/` folder here. Those 
 The kit uses `NgShell` from `src/playlab/shared/kits/ng/components/NgShell.tsx` unchanged:
 
 ```
-home (one Play card, single) --Play (How to Play gate)--> play: page 0 … page N-1 --> complete (stars)
-      ^                                                                                  |
-      +------------------------------- Play again / Back -------------------------------+
+home (one Play card, single) --Play (How to Play gate)--> play: page 0 … page N-1 --> complete (no buttons)
+      ^                                                          |
+      +------------------------- Back pill ----------------------+
 ```
 
 - `NgShell` owns the screens `home → play → complete` through the store's `screen` field.
 - It calls `useGameSession` with the buckets `menu` / `play`. `onHistoryPop` is the shell's
   `handlePop`, `onEnter` is `toHome`, and the silent screen is `home`.
-- `single` plus exactly one module gives one big Play card and no "Pick another" on the star
-  card (`NgShell.tsx:33–37`).
+- `single` plus exactly one module gives one big Play card (`NgShell.tsx:33–36`).
 - `guided` turns on the guided layout: everything centred, the instruction in the guide bar,
   and `FirstPlayHand` on round 0.
 - Each round is keyed `${module}-${round}`, so every page mounts fresh.
@@ -95,10 +95,10 @@ home (one Play card, single) --Play (How to Play gate)--> play: page 0 … page 
   made once for each card inside `makeLessonGame` (`TotKit.tsx:121`).
 - Fields: `screen`, `module`, `round`, `misses`, `best`.
 - Actions:
-  - `setScreen`, `toHome`, `start`, `restart`.
+  - `setScreen`, `toHome`, `start`.
   - `advance`: only while `screen === "play"`. Past the last round it goes to `complete`.
   - `miss`: adds one to `misses`.
-  - `record(m, stars)`: called by `NgComplete` on the star card.
+  - `record(m, stars)`: called by `NgComplete` at the end.
 - `persist` key: the `storeKey` passed in, e.g. `feed-me-farm-progress`. No `version`.
 - `partialize`: keeps only `best`.
 - `merge`: `numberMap(asRecord(persisted)?.best, ids, 1, 3)`. Only the known id survives, and
@@ -184,8 +184,9 @@ pages). Peek-a-Boo and Make It use their own input code; see their docs.
    pictures, via `castOf`) rains.
 7. **Advance.** `NgShell` calls `advance()`. The round key changes, so the next page mounts
    fresh. After the last page the screen goes to `complete`.
-8. **End.** `NgComplete` shows `starsFor(misses)`, plays `voice.done` and calls `record(id, stars)`.
-   Only `best` is saved, under the series `storeKey`.
+8. **End.** `NgComplete` calls `record(id, stars)` with `starsFor(misses)` and renders `GameEnd`,
+   which plays the cheer and then `voice.done`. It has no card and no buttons. Only `best` is
+   saved, under the series `storeKey`.
 
 ## 6. Lessons (split games only)
 

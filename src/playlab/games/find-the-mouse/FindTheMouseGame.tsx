@@ -4,16 +4,19 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { playClip } from "@shared/audio/voice";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import {
   useFindTheMouseStore,
   type FtmScreen,
 } from "@games/find-the-mouse/store/findTheMouseStore";
 import { ROUND_COUNT } from "@games/find-the-mouse/constants/scene";
-import { FtmSplash } from "@games/find-the-mouse/components/FtmSplash";
+import { FtmSplash, LESSON_LINES, MODE_CLIPS } from "@games/find-the-mouse/components/FtmSplash";
 import { FtmPeekRound } from "@games/find-the-mouse/components/FtmPeekRound";
 import { FtmCountRound } from "@games/find-the-mouse/components/FtmCountRound";
 import { FtmComplete } from "@games/find-the-mouse/components/FtmComplete";
@@ -35,18 +38,8 @@ function toBucket(screen: FtmScreen): "menu" | "play" {
  */
 export function FindTheMouseGame() {
   const router = useRouter();
-  const {
-    screen,
-    mode,
-    round,
-    misses,
-    setScreen,
-    toPicker,
-    startMode,
-    advance,
-    miss,
-    restartMode,
-  } = useFindTheMouseStore();
+  const { screen, mode, round, misses, setScreen, toPicker, startMode, advance, miss } =
+    useFindTheMouseStore();
 
   const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
   /** Opened as ONE LESSON (Peek-a-Mouse or Count the Mice): the title shows
@@ -54,6 +47,9 @@ export function FindTheMouseGame() {
    *  back comes home to that title. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "peek" || lessonKey === "count" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for this game's own title screen. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -79,7 +75,7 @@ export function FindTheMouseGame() {
       {/* `tot-wood`: the toddler series' painted look */}
       <div className="ftm-root tot-wood">
         <AnimatePresence>
-          {screen === "picker" && (
+          {screen === "picker" && !menu && (
             <motion.div key="picker" className="ftm-layer" {...SCREEN_TRANSITION}>
               <FtmSplash only={lesson} onPick={startMode} onExitPortal={exitPortal} />
             </motion.div>
@@ -111,18 +107,23 @@ export function FindTheMouseGame() {
 
           {screen === "complete" && mode && (
             <motion.div key="complete" className="ftm-layer" {...SCREEN_TRANSITION}>
-              <FtmComplete
-                mode={mode}
-                misses={misses}
-                onPlayAgain={restartMode}
-                onChooseMode={
-                  lesson ? undefined : () => startMode(mode === "peek" ? "count" : "peek")
-                }
-                onExitPortal={exitPortal}
-              />
+              <FtmComplete mode={mode} misses={misses} />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "picker"}
+            say={LESSON_LINES}
+            onPlay={() =>
+              gate(() => {
+                void playClip(MODE_CLIPS[lesson]);
+                startMode(lesson);
+              }, lesson)
+            }
+            onExit={exitPortal}
+          />
+        )}
       </div>
     </GameStage>
   );

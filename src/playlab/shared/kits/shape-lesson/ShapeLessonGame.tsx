@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { MiniFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { GameVoice, ModuleInfo } from "@shared/kits/ng/constants/kit";
 import type { ModuleStore } from "@shared/kits/ng/store/createModuleStore";
@@ -81,6 +82,7 @@ export function ShapeLessonGame({
       <LessonContext.Provider value={lesson}>
         <NgShell
           title={L.title}
+          guide={MiniFriend}
           guided
           single
           roundCount={LESSON_PAGES}

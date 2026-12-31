@@ -111,13 +111,13 @@ function Spell({ api }: { api: PlayApi }) {
       setWon(true);
       playStarPop();
       // Sound it out, then say it whole: c — a — t … cat! The next word (or the
-      // star card) comes only once the whole line has finished playing.
+      // end) comes only once the whole line has finished playing.
       thenAfter(
         [...word.text.split("").map((l) => `phonics-${l}`), word.clip, cheerFor(wi + 1)],
         () => {
           setWon(false);
           setBricks([]);
-          if (wi + 1 >= SPELL_WORDS.length) api.finish(all, SPELL_PLATE);
+          if (wi + 1 >= SPELL_WORDS.length) api.finish();
           else setWi(wi + 1);
         },
         180

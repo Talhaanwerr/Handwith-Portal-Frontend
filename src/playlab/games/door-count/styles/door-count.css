@@ -101,16 +101,6 @@
     rgba(90, 60, 20, 0.09) calc(16 * var(--u)) calc(16.8 * var(--u))
   );
 }
-.dc-scene--final {
-  background:
-    radial-gradient(58% 46% at 50% 40%, #ffe9a8 0 60%, transparent 61%),
-    linear-gradient(
-      #f6dc9a 0 58%,
-      #eccf86 58% calc(var(--dc-floor) - 2 * var(--u)),
-      #8a6a3a calc(var(--dc-floor) - 2 * var(--u)) var(--dc-floor),
-      #c9a878 var(--dc-floor) 100%
-    );
-}
 
 /** Any SVG in this game fills the box its parent gives it. */
 .dc-art {
@@ -757,49 +747,6 @@
   aspect-ratio: 1;
 }
 
-/** The two ways on from the end of a module. */
-.dc-final-buttons {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(4 * var(--u));
-  z-index: 7;
-  display: flex;
-  justify-content: center;
-  gap: calc(2 * var(--u));
-}
-
-.dc-final-count {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(24 * var(--u));
-  z-index: 4;
-  margin: 0;
-  text-align: center;
-  font-size: calc(5.4 * var(--u));
-  color: #6b4a1e;
-}
-.dc-final-keys {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(36 * var(--u));
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(4 * var(--u));
-  height: calc(20 * var(--u));
-}
-.dc-final-key {
-  display: block;
-  height: 100%;
-}
-.dc-final-key .dc-art {
-  width: auto;
-}
-
 /** The shockwave out of the doorway when the answer is found. Green, so it
  *  reads as the same "yes" as the ring around the frame. */
 .dc-shock {
@@ -816,10 +763,11 @@
  * size of a thumbnail, and two thirds of the screen empty.
  *
  * So a tall screen gets its own corridor. The unit is tied to the width the
- * screen actually has, the row of doors is sized so that however many there
- * are still fit across it, and the two things that stood out to the sides —
- * the teacher and the vault — move to where a tall screen has room: the
- * teacher onto the floor in front, the vault onto the wall above.
+ * screen actually has, and the row of doors is sized so that however many
+ * there are still fit across it. The two things that stood out to the sides
+ * have no side to stand at here: the teacher leaves (in front he was hidden
+ * behind the doors), and the vault becomes a strip of keys in the top corner
+ * (on the wall it covered the question and the third door).
  */
 
 @container (max-aspect-ratio: 1 / 1) {
@@ -862,23 +810,65 @@
     font-size: calc(5.2 * var(--u));
   }
 
-  /* THE TEACHER STANDS IN FRONT. On a wide screen he stands off to one side
-     of the doors; a tall screen has no side, so he comes forward onto the
-     floor where there is room for him. */
-  .dc-teacher {
+  /* NO TEACHER. Scoped to this game's own stage, because other games mount
+     the same `Teacher` and class names are global. */
+  .dc-stage .dc-teacher:not(.mushi) {
+    display: none;
+  }
+  /* Mushi is slim enough for the free floor under the doors */
+  .dc-stage .dc-teacher.mushi {
+    position: fixed;
     right: auto;
-    left: calc(-2 * var(--u));
-    bottom: calc(100% - var(--dc-floor) - 14 * var(--u));
-    width: calc(34 * var(--u));
-    height: calc(34 * var(--u));
+    left: -1vw;
+    bottom: 1.5vh;
+    width: auto;
+    height: min(19vh, 38vw);
+    aspect-ratio: 232 / 306;
   }
 
-  /* AND THE VAULT GOES ON THE WALL, top right, where the back pill is not. */
+  /* AND THE VAULT IS A STRIP OF KEYS in the top right corner, level with the
+     back pill: its four lamps in a row on a steel bar, no door. */
   .dc-vault {
     left: auto;
-    right: calc(2 * var(--u));
-    top: max(calc(3 * var(--u)), 76px);
-    width: calc(26 * var(--u));
+    right: 16px;
+    top: 12px;
+    width: auto;
+    padding: calc(1 * var(--u)) calc(2 * var(--u));
+    border-radius: 999px;
+  }
+  .dc-vault-body {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+  }
+  .dc-vault-door {
+    display: none;
+  }
+  .dc-vault-inside,
+  .dc-vault[data-open="yes"] .dc-vault-inside {
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .dc-vault-lamps {
+    margin-top: 0;
+  }
+  /* A key still flies in. Its mouth is the next empty lamp (a lamp is 4.4u
+     wide and they stand 1.2u apart; `--dc-keys` is how many are in), which
+     glows while it waits for its key. */
+  .dc-vault-mouth {
+    width: calc(4.4 * var(--u));
+    height: calc(7 * var(--u));
+    border-radius: calc(1.6 * var(--u));
+    translate: calc((min(var(--dc-keys), 3) - 1.5) * 5.6 * var(--u)) 0;
+  }
+  .dc-vault[data-open="yes"] .dc-vault-mouth {
+    background: rgba(255, 226, 150, 0.3);
+    box-shadow: 0 0 calc(2.4 * var(--u)) rgba(255, 214, 120, 0.9);
+    transition:
+      box-shadow 0.25s ease,
+      background 0.25s ease;
   }
 
   /* ── the home screen: two doors, side by side, with room to read them ── */

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { GAMES } from "@/constants/games";
-import { GamePlayer } from "@/features/super-admin/library/GamePlayer";
+import { GamePreview } from "@/features/super-admin/library/GamePreview";
 
 interface Props {
   params: Promise<{ gameId: string }>;
@@ -18,5 +18,5 @@ export default async function GamePlayerPage({ params }: Props) {
   const game = GAMES.find((g) => g.id === gameId);
   if (!game) notFound();
 
-  return <GamePlayer gameId={game.id} />;
+  return <GamePreview gameId={game.id} title={game.title} />;
 }

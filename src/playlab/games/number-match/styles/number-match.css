@@ -407,9 +407,7 @@
   z-index: 41;
 }
 
-/* ── The friend ───────────────────────────────────────────────────────────── *
- * No z-index, no filter, no transform on this wrapper: every one of those
- * would make a stacking context and kill the multiply blend on the photo. */
+/* ── The friend ───────────────────────────────────────────────────────────── */
 
 .nm-pal {
   position: absolute;
@@ -425,23 +423,18 @@
   height: calc(46 * var(--u));
 }
 
-.nm-pal-photo {
-  position: absolute;
-  bottom: calc(2.4 * var(--u));
-  left: 0;
-  width: 100%;
-  height: calc(100% - 2.4 * var(--u));
-  object-fit: contain;
-  object-position: bottom center;
-  user-select: none;
-  -webkit-user-drag: none;
+/* on the right of the board, so he is turned round to point at it */
+.nm-pal .mushi-pic {
+  bottom: calc(1.4 * var(--u));
+  height: calc(100% - 1.4 * var(--u));
+  transform: scaleX(-1);
 }
 
 .nm-pal-shadow {
   position: absolute;
   bottom: calc(0.6 * var(--u));
-  left: 18%;
-  width: 64%;
+  left: 29%;
+  width: 42%;
   height: calc(2.4 * var(--u));
   border-radius: 50%;
   background: rgba(120, 86, 40, 0.22);
@@ -720,11 +713,6 @@
 .nm-final-page .nm-page-slot {
   width: calc(9 * var(--u));
   height: calc(9 * var(--u));
-}
-
-.nm-final-count {
-  color: #6b5a3e;
-  font-size: calc(4.4 * var(--u));
 }
 
 /* ── Quieter when the device asks for it ──────────────────────────────────── */

@@ -24,9 +24,9 @@ export interface PuzzleState<M extends string> {
   /** Play the chosen picture at `level` — a fresh puzzle, no misses yet. */
   play: (level: Level) => void;
   miss: () => void;
-  /** That puzzle is done: keep its stars if they beat the best, show the card.
+  /** That puzzle is done: keep its stars if they beat the best, then the end.
    *  Only while that very puzzle is on screen — a finished board's delayed
-   *  call must not pull a child who already went Back onto a star card. */
+   *  call must not end the game for a child who already went Back. */
   finish: (module: M, level: Level) => void;
 }
 

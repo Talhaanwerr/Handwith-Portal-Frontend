@@ -50,31 +50,39 @@
   width: var(--rkc-r);
   height: var(--rkc-r);
   margin: 0 calc(var(--rkc-r) * -0.19);
+  /* its picture is a square with empty sides that reach over the fuel tank
+     beside it: a tap there must go through to the tank ("tap to take one out") */
+  pointer-events: none;
 }
 .rkc-rocket-art {
   position: absolute;
   inset: 0;
   display: block;
 }
-/* the fuel window, over the rocket's porthole */
+/* the fuel window, over the rocket's porthole: how many cells it needs, as
+   big as the rocket's body lets it be, in heavy digits (the stroke thickens
+   them past the font's own heaviest weight) */
 .rkc-window {
   position: absolute;
   left: 50%;
-  top: 26%;
+  top: 22.5%;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24%;
+  width: 31%;
   aspect-ratio: 1;
-  margin-left: -12%;
-  border: calc(var(--rkc-r) * 0.02) solid #c9cfdd;
+  margin-left: -15.5%;
+  border: calc(var(--rkc-r) * 0.022) solid #ffffff;
   border-radius: 50%;
   background: #0b1330;
-  color: #ffe27a;
-  font-size: calc(var(--rkc-r) * 0.16);
+  color: #ffd93d;
+  font-size: calc(var(--rkc-r) * 0.25);
   line-height: 1;
-  box-shadow: inset 0 0 calc(var(--rkc-r) * 0.03) rgba(91, 127, 255, 0.9);
+  -webkit-text-stroke: calc(var(--rkc-r) * 0.008) currentColor;
+  box-shadow:
+    inset 0 0 calc(var(--rkc-r) * 0.03) rgba(91, 127, 255, 0.9),
+    0 0 0 calc(var(--rkc-r) * 0.012) rgba(11, 19, 48, 0.55);
 }
 /* the big flame, only in flight */
 .rkc-exhaust {
@@ -358,7 +366,8 @@
 
 /* ─── Fuel the Rocket ──────────────────────────────────────────────────── */
 .rkc-play--fuel {
-  --rkc-r: min(66cqh, 22cqw);
+  /* the rocket is the tallest thing on the board: it tells what to do */
+  --rkc-r: min(72cqh, 40cqw);
   --rkc-c: max(48px, min(15cqh, 8cqw));
   --rkc-tk: max(52px, min(15cqh, 9cqw));
   --rkc-cd: min(34cqh, 24cqw);
@@ -763,10 +772,16 @@
   }
 
   .rkc-play--fuel {
-    --rkc-r: min(44cqw, 28cqh);
+    --rkc-r: min(96cqw, 40cqh);
     --rkc-c: max(48px, min(17cqw, 8cqh));
     --rkc-tk: max(52px, 15cqw);
     --rkc-cd: 50cqw;
+  }
+  /* no teacher stands under this board, so it runs nearly to the bottom of
+     an upright screen (the stage's "turn sideways" tip keeps the last strip)
+     and the rocket has the room to be big */
+  .rkc-game .rkc-play--fuel .ng-main {
+    bottom: 8cqh;
   }
   .rkc-fuel-board {
     flex-direction: column;
@@ -777,7 +792,7 @@
     gap: 6cqw;
   }
   .rkc-tank {
-    height: min(28cqh, calc(var(--rkc-tk) * 4));
+    height: min(36cqh, calc(var(--rkc-tk) * 4));
   }
   .rkc-crate {
     grid-template-columns: repeat(3, var(--rkc-c));
@@ -798,7 +813,7 @@
   width: 100%;
   height: 100%;
 }
-.rkc-game .ng-teacher-slot {
+.rkc-game .ng-teacher-slot:not(:has(> .mushi)) {
   display: none;
 }
 .rkc-game .ng-main {
@@ -821,5 +836,19 @@
   }
   .rkc-game .ng-root--guided .rkc-count-board {
     left: 3.6cqw;
+  }
+}
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@media (orientation: portrait) {
+  .rkc-play--fuel:has(> .ng-teacher-slot > .mushi) {
+    --rkc-r: min(80cqw, 32cqh);
+    --rkc-c: max(46px, min(15cqw, 7cqh));
+  }
+  .rkc-play--fuel:has(> .ng-teacher-slot > .mushi) .rkc-fuel-board {
+    gap: 2.5cqh;
+  }
+  .rkc-play--fuel:has(> .ng-teacher-slot > .mushi) .rkc-tank {
+    height: min(29cqh, calc(var(--rkc-tk) * 4));
   }
 }

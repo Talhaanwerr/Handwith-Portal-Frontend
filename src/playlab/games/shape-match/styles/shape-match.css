@@ -848,6 +848,15 @@
   gap: calc(3 * var(--u));
   justify-content: center;
 }
+/* a lesson's own menu shows only its picture: one big card to tap, not a
+   small one alone in a row of four */
+.sm-picker--solo {
+  --sm-card: calc(46 * var(--u));
+  grid-template-columns: var(--sm-card);
+}
+.sm-picker--solo .sm-card-name {
+  font-size: calc(5 * var(--u));
+}
 
 .sm-card {
   position: relative;
@@ -988,28 +997,6 @@
     linear-gradient(180deg, #7b2bc4 0%, #9c28c8 45%, #c72fb0 100%);
 }
 
-.sm-orb {
-  position: absolute;
-  left: var(--sm-x);
-  top: var(--sm-y);
-  width: var(--sm-w);
-  aspect-ratio: 1;
-  margin-left: calc(var(--sm-w) * -0.5);
-  margin-top: calc(var(--sm-w) * -0.5);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 236, 160, 0.9) 0%, rgba(255, 120, 220, 0) 70%);
-  pointer-events: none;
-}
-
-.sm-reward-title {
-  color: #ffffff;
-  font-size: calc(8.4 * var(--u));
-  line-height: 1;
-  text-align: center;
-  text-shadow: 0 calc(0.9 * var(--u)) 0 rgba(70, 10, 90, 0.5);
-  z-index: 2;
-}
-
 .sm-reward-frame {
   width: calc(62 * var(--u));
   border-radius: calc(3 * var(--u));
@@ -1042,61 +1029,6 @@
   to {
     background-position: -80% 0;
   }
-}
-
-.sm-reward .sm-buttons {
-  z-index: 3;
-}
-
-/* The five places a friend can stand. In CSS rather than in the component,
-   because where they fit depends on the SHAPE of the screen: the party has a
-   picture in the middle of it and Leo in the bottom-left corner, and both of
-   those move when the screen turns. */
-/* A guest is a BUTTON now: poke one and it jumps and throws sparkle. It
-   carries no chrome of its own — the animal is the whole control. */
-.sm-guest {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  touch-action: manipulation;
-  width: var(--sm-w);
-  aspect-ratio: 1;
-  margin-left: calc(var(--sm-w) * -0.5);
-  margin-top: calc(var(--sm-w) * -0.5);
-}
-
-.sm-guest[data-spot="1"] {
-  --sm-w: calc(15 * var(--u));
-  left: 88%;
-  top: 18%;
-}
-.sm-guest[data-spot="2"] {
-  --sm-w: calc(13 * var(--u));
-  left: 94%;
-  top: 48%;
-}
-.sm-guest[data-spot="3"] {
-  --sm-w: calc(14 * var(--u));
-  left: 86%;
-  top: 78%;
-}
-.sm-guest[data-spot="4"] {
-  --sm-w: calc(12 * var(--u));
-  left: 74%;
-  top: 93%;
-}
-.sm-guest:focus-visible {
-  outline: calc(0.7 * var(--u)) solid #ffffff;
-  outline-offset: calc(0.6 * var(--u));
-  border-radius: 50%;
-}
-
-.sm-guest svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 /* ── PORTRAIT ─────────────────────────────────────────────────────────────── *
@@ -1156,6 +1088,13 @@
     /* four to a row and two rows: three rows of three ran into Leo */
     grid-template-columns: repeat(4, var(--sm-card));
     gap: calc(2 * var(--u));
+  }
+  .sm-picker--solo {
+    --sm-card: calc(36 * var(--u));
+    grid-template-columns: var(--sm-card);
+  }
+  .sm-picker--solo .sm-card-name {
+    font-size: calc(4.4 * var(--u));
   }
 
   .sm-card-name {
@@ -1267,8 +1206,7 @@
     display: none;
   }
 
-  /* the party: a narrower picture, lifted clear of Leo, and one friend fewer
-     because a tall screen has fewer corners to stand in */
+  /* the party: a narrower picture, lifted clear of Leo */
   .sm-reward {
     justify-content: flex-start;
     padding: calc(12 * var(--u)) calc(3 * var(--u)) calc(34 * var(--u));
@@ -1277,34 +1215,6 @@
 
   .sm-reward-frame {
     width: calc(50 * var(--u));
-  }
-
-  .sm-reward-title {
-    max-width: calc(40 * var(--u));
-    font-size: calc(6 * var(--u));
-  }
-
-  /* A tall screen has only two free bands — the strip between the back pill
-     and the title, and everything below the picture that is not Leo's. */
-  .sm-guest[data-spot="1"] {
-    --sm-w: calc(11 * var(--u));
-    left: 91%;
-    top: 7%;
-  }
-  .sm-guest[data-spot="2"] {
-    --sm-w: calc(11 * var(--u));
-    left: 88%;
-    top: 79%;
-  }
-  .sm-guest[data-spot="3"] {
-    --sm-w: calc(12 * var(--u));
-    left: 44%;
-    top: 92%;
-  }
-  .sm-guest[data-spot="4"] {
-    --sm-w: calc(11 * var(--u));
-    left: 66%;
-    top: 92%;
   }
 }
 

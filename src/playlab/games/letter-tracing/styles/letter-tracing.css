@@ -33,17 +33,6 @@
   padding: 0.6cqh 2cqh;
 }
 
-/* The end screen's letter tiles: two rows on a wide screen, so the whole screen
-   (Play Again included) fits a laptop without scrolling. */
-.lt-finale-tiles {
-  max-width: 320px;
-}
-@media (min-width: 700px) {
-  .lt-finale-tiles {
-    max-width: 600px;
-  }
-}
-
 /* ── Tracing board ── */
 
 /** The canvas itself — square, fluid via --trace-size (see .trace-stage). */

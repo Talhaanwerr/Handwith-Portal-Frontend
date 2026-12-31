@@ -551,87 +551,6 @@
   aspect-ratio: 1;
 }
 
-/* ─── The finish ───────────────────────────────────────────────────────── */
-.stw-done-center {
-  position: absolute;
-  left: 20cqw;
-  right: 2cqw;
-  top: 0;
-  bottom: 2cqh;
-  z-index: 5;
-  display: flex;
-  align-items: safe center;
-  justify-content: center;
-  padding-top: 8px;
-}
-.stw-done-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.6cqh;
-  width: min(70cqw, 128cqh);
-  padding: 3.4cqh 4cqh 3.4cqh;
-  border-radius: 4.6cqh;
-  background: #ffffff;
-  box-shadow:
-    0 1.2cqh 0 #e8b77e,
-    0 3cqh 4cqh rgba(80, 50, 20, 0.22);
-  text-align: center;
-}
-.stw-done-title {
-  margin: 0;
-  font-size: clamp(18px, min(7.6cqh, 4.6cqw), 50px);
-  line-height: 1.05;
-  color: #8a5a2e;
-}
-.stw-done-sub {
-  margin: 0;
-  font-size: clamp(11px, 3.4cqh, 20px);
-  color: #a2784c;
-}
-.stw-done-ways {
-  display: flex;
-  justify-content: center;
-  gap: 4cqh;
-}
-.stw-done-way {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6cqh;
-  width: min(30cqh, 19cqw);
-}
-.stw-mini--done {
-  padding: 4%;
-}
-.stw-done-rule {
-  font-size: clamp(10px, 3cqh, 18px);
-  color: #6b5a48;
-}
-.stw-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.6cqh;
-}
-.stw-done-btn {
-  min-height: 44px;
-  padding: 1.2cqh 3cqh;
-  border: 0;
-  border-radius: 9999px;
-  background: #fbeedd;
-  color: #8a5a2e;
-  font-size: clamp(13px, 4.2cqh, 24px);
-  box-shadow: 0 0.7cqh 0 #ecd3b1;
-  cursor: pointer;
-}
-.stw-done-btn--go {
-  background: #3dab72;
-  color: #ffffff;
-  box-shadow: 0 0.7cqh 0 #2b8a57;
-}
-
 /* ─── Portrait: the trays on top, the bubble and bank under them ───────── */
 @media (orientation: portrait) {
   .stw-trail {
@@ -684,8 +603,7 @@
     border-right: 1.6cqh solid #ffffff;
     border-left: 0;
   }
-  .stw-home-col,
-  .stw-done-center {
+  .stw-home-col {
     left: 4cqw;
     right: 4cqw;
     bottom: 24cqh;
@@ -741,14 +659,5 @@
   }
   .stw-mode-stars {
     margin-top: 0;
-  }
-  .stw-done-card {
-    width: 92cqw;
-  }
-  .stw-done-title {
-    font-size: clamp(20px, 7.4cqw, 40px);
-  }
-  .stw-done-way {
-    width: 34cqw;
   }
 }

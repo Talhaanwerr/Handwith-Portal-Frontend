@@ -198,27 +198,11 @@
 /* ─── The child in the corner (Try It!) ──────────────────────────────────── */
 .owd-kid {
   position: absolute;
-  left: 0.5cqw;
+  left: -2cqw;
   bottom: 1cqh;
-  width: min(24cqh, 10cqw);
-  height: auto;
+  height: min(40cqh, 20cqw);
+  aspect-ratio: 232 / 306;
   pointer-events: none;
-  user-select: none;
-  transform-origin: 50% 100%;
-  animation: owd-kid-bob 3.2s ease-in-out infinite;
-}
-.owd-kid.is-happy {
-  animation: owd-kid-jump 0.55s ease-out 3;
-}
-@keyframes owd-kid-bob {
-  50% {
-    transform: translateY(-3%) rotate(-3deg);
-  }
-}
-@keyframes owd-kid-jump {
-  40% {
-    transform: translateY(-22%) scale(1.06);
-  }
 }
 
 /* ─── A lesson's home card ─────────────────────────────────────────────── */
@@ -260,9 +244,9 @@
 @container ng (orientation: portrait) {
   /* upright, the child stands on the floor under the board */
   .owd-kid {
-    left: 5cqw;
-    bottom: -30cqw;
-    width: 24cqw;
+    left: 0;
+    bottom: -34cqw;
+    height: 40cqw;
   }
   .owd-play {
     --owd-card: min(20cqw, 13cqh);

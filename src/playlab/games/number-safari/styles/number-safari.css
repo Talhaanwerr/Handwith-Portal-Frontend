@@ -43,6 +43,10 @@
   -webkit-user-select: none;
   /* the number circle — every layout below is built around it */
   --ns-bubble: 14cqh;
+  /* a number to CHOOSE from: the same circle here, bigger on a phone (the
+     layouts at the bottom of this file), where the line's own size is what
+     five creatures leave each other and is small */
+  --ns-pick: var(--ns-bubble);
 }
 .ns-screen {
   position: absolute;
@@ -174,6 +178,17 @@
   margin-left: calc(var(--ns-bubble) / -2);
   margin-top: calc(var(--ns-bubble) / -2);
   box-shadow: 0 2cqh 4cqh rgba(0, 0, 0, 0.3);
+}
+
+/** Two or three numbers to choose from (`.ns-level--few`) are drawn at
+ *  `--ns-pick`. The copy under the finger is in on it, so a number does not
+ *  change size as it is picked up; the one flying into the gap shrinks on its
+ *  way there (LevelScreen). Four are left at the line's size: they would not
+ *  fit across a phone. */
+.ns-level--few .ns-choices,
+.ns-level--few .ns-panel-choices,
+.ns-level--few .pl-drag-ghost {
+  --ns-bubble: var(--ns-pick);
 }
 
 /** Ten and up: two digits in the same circle, so the glyph steps down rather
@@ -609,47 +624,6 @@
   aspect-ratio: 1;
   margin-top: -4cqh;
 }
-.ns-splash-teacher {
-  position: absolute;
-  /* far enough in from the edge that his speech bubble, which is wider than
-     he is, stays on screen (at 2% it was cut off on the right) */
-  right: 6%;
-  bottom: 0;
-  z-index: 1;
-  width: 28cqh;
-  height: 50cqh;
-  pointer-events: none;
-}
-.ns-splash-teacher .dc-teacher {
-  position: absolute;
-  inset: 0;
-  right: auto;
-  bottom: auto;
-  width: 100%;
-  height: 100%;
-}
-.ns-splash-teacher .dc-teacher-shadow {
-  position: absolute;
-  left: 18%;
-  bottom: 1%;
-  width: 54%;
-  height: 2.4cqh;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(60, 70, 20, 0.4), transparent 70%);
-}
-.ns-splash-teacher .dc-teacher-says {
-  position: absolute;
-  left: 50%;
-  bottom: 92%;
-  padding: 0.8cqh 2cqh;
-  translate: -50% 0;
-  white-space: nowrap;
-  border-radius: 2cqh;
-  background: #ffffff;
-  font-size: 4.2cqh;
-  color: #2f8f4f;
-  box-shadow: 0 0.8cqh 1.6cqh rgba(40, 50, 10, 0.25);
-}
 .ns-play {
   position: relative;
   z-index: 2;
@@ -737,58 +711,6 @@
 
 /* ── The end of a run ────────────────────────────────────────────────────── */
 
-.ns-done {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.ns-done-card {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2.4cqh;
-  padding: 5cqh 8cqh;
-  border-radius: 5cqh;
-  background: #ffffff;
-  box-shadow: 0 2cqh 5cqh rgba(90, 50, 10, 0.3);
-}
-.ns-done-title {
-  font-size: 9cqh;
-  line-height: 1;
-  color: #e07a1f;
-}
-.ns-done-line {
-  margin-top: -1.2cqh;
-  font-size: 3.6cqh;
-  color: #8a6a3a;
-}
-.ns-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2cqh;
-}
-.ns-done-btn {
-  min-height: 44px;
-  padding: 1.8cqh 4cqh;
-  border: 0;
-  border-radius: 999px;
-  background: #f1e4cf;
-  font-size: 3.6cqh;
-  line-height: 1;
-  color: #7a5520;
-  cursor: pointer;
-  box-shadow: inset 0 -0.8cqh 0 rgba(0, 0, 0, 0.1);
-}
-.ns-done-btn--go {
-  background: #2f6fd0;
-  color: #ffffff;
-}
 .ns-done-teacher {
   position: absolute;
   left: 2%;
@@ -815,20 +737,6 @@
   border-radius: 50%;
   background: radial-gradient(circle, rgba(120, 70, 10, 0.4), transparent 70%);
 }
-.ns-done-teacher .dc-teacher-says {
-  position: absolute;
-  left: 50%;
-  bottom: 92%;
-  padding: 0.8cqh 2cqh;
-  translate: -50% 0;
-  white-space: nowrap;
-  border-radius: 2cqh;
-  background: #ffffff;
-  font-size: 4.2cqh;
-  color: #2f8f4f;
-  box-shadow: 0 0.8cqh 1.6cqh rgba(90, 60, 10, 0.25);
-}
-
 /* ── On narrow screens, deliberately nothing ─────────────────────────────
    Blend & Seek hides this same teacher in portrait, and copying that here was
    a mistake worth recording: ITS layout reflows with the viewport, so a figure
@@ -855,6 +763,8 @@
        stations and their gaps leave each one; 20cqw ran the first and last
        creature off the screen on every phone held upright */
     --ns-bubble: min(14cqh, 17cqw);
+    /* three to choose from share the width, not five: half as big again */
+    --ns-pick: min(17cqh, 26cqw);
   }
   /* the bar drops below the two pinned pills instead of running under them */
   .ns-progress {
@@ -938,6 +848,12 @@
     flex-direction: row;
     gap: 4cqw;
   }
+  /* the hill is taller for the bigger numbers, and holds them clear of the
+     bar and of the turn-sideways tip along the bottom edge */
+  .ns-level--few .ns-panel {
+    height: 34cqh;
+    padding-bottom: 9cqh;
+  }
 
   /* the teacher would stand on the numbers at this width */
   .ns-teacher-slot {
@@ -967,12 +883,9 @@
     font-size: min(4.4cqh, 3.6cqw);
   }
 
-  /* the title screen stacks from the top, so the teacher has the bottom of
-     a tall screen to himself instead of standing on the ants and the Play
-     button; the title is capped by the WIDTH, or "Number" alone is wider than
-     a phone held upright */
+  /* the title screen stays clear of the back pill; the title is capped by
+     the WIDTH, or "Number" alone is wider than a phone held upright */
   .ns-splash {
-    justify-content: flex-start;
     padding-top: max(11cqh, 76px);
   }
   .ns-title {
@@ -987,19 +900,43 @@
   .ns-splash-thing {
     width: min(16cqh, 14cqw);
   }
-  .ns-splash-teacher {
-    width: min(22cqh, 34cqw);
-    height: min(40cqh, 62cqw);
-    opacity: 0.9;
-  }
-  .ns-splash-teacher .dc-teacher-says,
-  .ns-done-teacher .dc-teacher-says {
-    font-size: min(4.2cqh, 4.6cqw);
-  }
-  /* the end card is the middle of the screen; he stands under it */
   .ns-done-teacher {
     width: min(26cqh, 30cqw);
     height: min(48cqh, 55cqw);
+  }
+}
+
+/* ── A phone on its side ─────────────────────────────────────────────────
+   Short, so the height is what runs out. The line of creatures moves up under
+   the two pills and the numbers to choose from get everything below it, in
+   the middle, whichever corner the wide picture keeps them in (at the top
+   they sat on the line's own board). */
+@media (max-width: 760px) and (orientation: landscape) {
+  .ns-canvas {
+    --ns-pick: min(24cqh, 26cqw);
+  }
+  .ns-line {
+    top: max(64px, 19cqh);
+    translate: none;
+  }
+  .ns-choices--top-left,
+  .ns-choices--bottom-right {
+    top: auto;
+    bottom: 7cqh;
+  }
+  .ns-level--few .ns-count-things {
+    top: max(64px, 16cqh);
+    height: 40cqh;
+  }
+  .ns-level--few .ns-panel {
+    height: 40cqh;
+  }
+}
+/* A phone on its side that is wider than 760px keeps the wide picture; there
+   is room in it for the numbers to choose from to be half as big again. */
+@media (min-width: 761px) and (max-height: 480px) and (orientation: landscape) {
+  .ns-canvas {
+    --ns-pick: 21cqh;
   }
 }
 

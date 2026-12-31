@@ -319,9 +319,7 @@ export function SpaceGrid() {
                   }
             }
             continueLabel={
-              runComplete
-                ? "See my alphabet!"
-                : `Continue · ${displayLetter(nextUnbuilt, letterCase)}`
+              runComplete ? "See my stars!" : `Continue · ${displayLetter(nextUnbuilt, letterCase)}`
             }
             onStartFromA={() => {
               playClickSound();

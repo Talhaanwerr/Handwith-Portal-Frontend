@@ -442,10 +442,6 @@
      360px phone (7 × 36 + gaps < 360) and stay inside max-w-lg on desktop */
   width: clamp(36px, 9vmin, 60px);
 }
-.dd-dino-parade {
-  /* the finale parade — same one-row constraint, slightly bigger */
-  width: clamp(38px, 9.5vmin, 66px);
-}
 
 /* ── Round-complete overlay ── */
 
@@ -454,14 +450,6 @@
 }
 .dd-cheer {
   font-size: clamp(24px, 6vmin, 40px);
-}
-
-/* ── Finale ── */
-
-.dd-finale-heading {
-  font-size: clamp(30px, 8vmin, 56px);
-  color: var(--color-dino-orange);
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
 }
 
 /* ── River Crossing start screen ── */

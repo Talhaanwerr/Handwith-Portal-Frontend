@@ -287,3 +287,20 @@
   background: var(--tw-board-bg);
   box-shadow: var(--tw-board-drop);
 }
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: landscape) {
+  .rbw-play:not(.rbw-play--meet, .rbw-play--catch, .rbw-play--fill):has(
+      > .ng-teacher-slot > .mushi
+    ) {
+    --rbw-h: min(24cqh, 10.6cqw);
+  }
+  .rbw-play--fill:has(> .ng-teacher-slot > .mushi) {
+    --rbw-h: min(18cqh, 9.6cqw);
+    --rbw-pic: min(30cqh, 17cqw);
+  }
+  .rbw-play--fill:has(> .ng-teacher-slot > .mushi) .rbw-top {
+    gap: 2.5cqw;
+    max-width: 78cqw;
+  }
+}

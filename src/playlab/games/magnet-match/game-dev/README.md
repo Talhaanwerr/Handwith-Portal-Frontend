@@ -30,8 +30,9 @@ saved mid-way, and "Start from A/a". Each case keeps its own place in the alphab
 
 A ghost hand (`TeachingHand`) shows the first move of a group: from the first unmatched tray
 magnet to its hole — at once if it is the first hint of the session, otherwise after 10 s
-without a pick-up. After group 9 the finale (`MagnetComplete`) says "Amazing!", shows the happy
-chef and all 26 letters in the chosen case, with Play Again (from a) and Back to Games.
+without a pick-up. After group 9 comes `GameEnd` over the kitchen: confetti and falling stars,
+the cheer "Amazing!", nothing to press. The Library's report (Home, Replay, Next lesson) opens
+over it.
 
 ## 2. How it is wired into the portal
 
@@ -49,19 +50,18 @@ chef and all 26 letters in the chosen case, with Play Again (from a) and Back to
 
 ## 3. File map
 
-| File                                        | Purpose                                                                                                         |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `MagnetMatchGame.tsx` (110)                 | Root: `GameStage`, screen router, `useGameSession`, lesson key, How to Play gate, start / start-from-A handlers |
-| `store/magnetStore.ts` (86)                 | zustand + `persist` store `useMagnetStore` (screen, group, case, per-case places)                               |
-| `constants/letters.ts` (32)                 | `LOWERCASE`, `GROUPS` (9), `TOTAL_GROUPS`, `LetterCase`, `caseLetter`, `letterClipId`, `MAGNET_COLORS`          |
-| `components/MagnetSplash.tsx` (165)         | Home: kitchen, chef + station preview, case switch, `StartOptions`                                              |
-| `components/MagnetLevel.tsx` (620, biggest) | One group: narration, teaching hand, drag engine, landing, pot/tray render, celebration                         |
-| `components/MagnetWin.tsx` (194)            | The group celebration (soup fountain, horseshoe magnet, letters snap on)                                        |
-| `components/MagnetWinArt.tsx` (87)          | Celebration props: `HorseshoeMagnet`, `CarrotSlice`, `Pea`, `Noodle`, `Sparkle`                                 |
-| `components/MagnetComplete.tsx` (127)       | Finale: cheer, chef, 26-letter badge, Play Again / Back to Games                                                |
-| `components/MagnetArt.tsx` (246)            | `ChefArt`, `SoupPot`, `OwlArt`, `PuzzleMagnet` (coloured piece or grey hole)                                    |
-| `components/MagnetMatchIcon.tsx` (45)       | Library card picture                                                                                            |
-| `styles/magnet-match.css` (353)             | All `mm-` rules, the `--mm-pot` size chain, and the kitchen backdrop's rules (see 8)                            |
+| File                                        | Purpose                                                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `MagnetMatchGame.tsx` (112)                 | Root: screen router, `useGameSession`, lesson key, How to Play gate, start handlers, `GameEnd`         |
+| `store/magnetStore.ts` (86)                 | zustand + `persist` store `useMagnetStore` (screen, group, case, per-case places)                      |
+| `constants/letters.ts` (32)                 | `LOWERCASE`, `GROUPS` (9), `TOTAL_GROUPS`, `LetterCase`, `caseLetter`, `letterClipId`, `MAGNET_COLORS` |
+| `components/MagnetSplash.tsx` (165)         | Home: kitchen, chef + station preview, case switch, `StartOptions`                                     |
+| `components/MagnetLevel.tsx` (620, biggest) | One group: narration, teaching hand, drag engine, landing, pot/tray render, celebration                |
+| `components/MagnetWin.tsx` (194)            | The group celebration (soup fountain, horseshoe magnet, letters snap on)                               |
+| `components/MagnetWinArt.tsx` (87)          | Celebration props: `HorseshoeMagnet`, `CarrotSlice`, `Pea`, `Noodle`, `Sparkle`                        |
+| `components/MagnetArt.tsx` (183)            | `ChefArt`, `SoupPot`, `OwlArt`, `PuzzleMagnet` (coloured piece or grey hole)                           |
+| `components/MagnetMatchIcon.tsx` (45)       | Library card picture                                                                                   |
+| `styles/magnet-match.css` (356)             | All `mm-` rules and the `--mm-pot` size chain (see 8)                                                  |
 
 No `NEW-CLIPS.json` / `HOW-TO-PLAY.json` notes files.
 
@@ -75,11 +75,12 @@ No `NEW-CLIPS.json` / `HOW-TO-PLAY.json` notes files.
 splash ──gate(handleStart | handleStartFromA)──► play (MagnetLevel, key play-<groupIndex>) ×9
   ▲                                                 │ nextGroup()
   └── Back pill (setScreen("splash")) ◄─────────────┤
-                                                    └─ groupIndex reaches 9 ─► complete ─Play Again─► play (from a)
+                                                    └─ groupIndex reaches 9 ─► complete (GameEnd, no buttons)
 ```
 
 - `handleStart`: if the run is finished (`groupIndex >= TOTAL_GROUPS`) `resetProgress()`, then
-  `play`. `handleStartFromA`: always `resetProgress()`, then `play`. Both go through `gate()`.
+  `play` (so after a Replay, which remounts to the splash, the run starts from a).
+  `handleStartFromA`: always `resetProgress()`, then `play`. Both go through `gate()`.
 - History: `toBucket` = `"menu"` for splash, `"play"` otherwise. `handlePop("menu")` → splash;
   `handlePop("play")` → `complete` if `groupIndex >= TOTAL_GROUPS`, else `play`.
 - `onEnter`: in a lesson `setLetterCase(lesson)`; always `setScreen("splash")`.
@@ -131,15 +132,14 @@ alphabet. If you change the grouping, check by hand that the last group is not e
 MagnetMatchGame
 └─ GameStage › AnimatePresence (SCREEN_TRANSITION)
    ├─ MagnetSplash {groupIndex, onStart, onStartFromA, onExitPortal}
-   │    KitchenBackdrop · NavPillButton "Back to Games" · ChefArt · SoupPot · PuzzleMagnet ×3
+   │    TotWorld "kitchen" · NavPillButton "Back to Games" · ChefArt · SoupPot · PuzzleMagnet ×3
    │    · case radiogroup (not in a lesson) · StartOptions
    ├─ MagnetLevel {groupIndex, onGroupComplete=nextGroup}
-   │    KitchenBackdrop · NavPillButton "Back" · ProgressBar · OwlArt · instruction pill
+   │    TotWorld "kitchen" · NavPillButton "Back" · ProgressBar · OwlArt · instruction pill
    │    · ChefArt · pot (SoupPot + 3 holes: halo / burst / PuzzleMagnet gray|coloured)
    │    · tray (PuzzleMagnet ×3, draggable) · TeachingHand · flight · ghost
    │    · CelebrationOverlay(sparkles=false) › MagnetWin {letters, groupIndex, total}
-   └─ MagnetComplete {onPlayAgain, onExitPortal}
-        KitchenBackdrop · CelebrationSparkles · ChefArt · 26 letter tiles · Button ×2
+   └─ GameEnd (world = TotWorld scene="kitchen", cheer-amazing)
 ```
 
 `PuzzleMagnet {letter, colorIndex, gray?, size}` reads `letterCase` from the store itself.
@@ -148,13 +148,13 @@ MagnetMatchGame
 
 - Root contract: `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`,
   `useGameLesson`, `useHowToPlay().gate`.
-- `KitchenBackdrop` (`src/playlab/shared/worlds/KitchenBackdrop.tsx`, also used by food-sort) —
-  note its CSS lives in this game's stylesheet (section 8).
-- UI: `NavPillButton` (`tone="kitchen"`), `StartOptions`, `ProgressBar`, `Button`.
+- `TotWorld scene="kitchen"` (`src/playlab/shared/kits/tot-kit/components/TotArt`), the painted
+  kitchen behind the splash, the level and the end. food-sort uses it too.
+- UI: `NavPillButton` (`tone="kitchen"`), `StartOptions`, `ProgressBar`.
 - Hint: `TeachingHand` + `handDelay()` / `markHandShown()` from `useIdleHand` (the game times its
   own hand).
 - Celebration: `CelebrationOverlay`, `CelebrationMotif` (`motif="steam"`), `Burst`, `Ripple`,
-  `CelebrationSparkles` (finale).
+  `GameEnd` (finale).
 - Hooks/utils: `useScheduler`, `useStopVoiceOnLeave`, `useElementSize`, `cssVars`, `unit`.
 - Audio: `playClip`, `playSequence`, `preloadClips`, `clipText`, `stopVoice`; SFX
   `playClickSound`, `playStarPop`, `playIncorrectSound`, `playCelebrationSound`.
@@ -183,7 +183,7 @@ One group = one `MagnetLevel` mount (key `play-<groupIndex>`).
    `onGroupComplete` (= `nextGroup`) after 700 + `GROUP_DONE_MS` (3800) ms. `MagnetWin` runs its own
    timeline (`FOUNTAIN_S` 0.45, `MAGNET_S` 1.1, `SNAP_S` 1.7 s with a `playStarPop` clack).
 6. `nextGroup` saves the new place; after group 9 the store switches to `complete`.
-   `MagnetComplete` plays `cheer-amazing` after 350 ms, then `playCelebrationSound`.
+   `GameEnd` says `cheer-amazing` after 400 ms, then `playCelebrationSound`.
 
 Back during play: `stopVoice()` and `setScreen("splash")`. All timers go through `useScheduler`
 or are cleared in effect cleanups.
@@ -198,7 +198,7 @@ keeps `useGameLesson()` only if it is one of those.
 - `magnet-match` is in `LESSON_HOME_GAMES`: the game mounts on its splash, the case switch is
   hidden (`MagnetSplash`, `!inLesson`), and Continue / Start call `gate(…)`, which shows the How
   to Play card (the flat list, so both lessons show the same lines).
-- Back from play goes to the splash (the lesson's home). The finale has no "next module" to hide.
+- Back from play goes to the splash (the lesson's home). The finale is the same as the whole game.
 - After a lesson the store keeps the lesson's case, so opening the whole game next starts on it.
 
 ## 7. Audio
@@ -211,7 +211,7 @@ Clips in `src/playlab/shared/audio/manifest.json`:
 | `magnet-excellent`        | "Excellent work!" | group celebration (manifest gives it the `cheer` tone) |
 | `letter-a` … `letter-z`   | letter names      | uppercase case, on intro and on each landing           |
 | `phonics-a` … `phonics-z` | letter sounds     | lowercase case, same places                            |
-| `cheer-amazing`           | "Amazing!"        | finale (`MagnetComplete`)                              |
+| `cheer-amazing`           | "Amazing!"        | finale (`GameEnd`)                                     |
 
 `magnet-soup` (`/audio/magnet/soup.mp3`) is in the manifest but nothing plays it. All used clips
 are recorded. SFX: `playClickSound` (pick-up), `playStarPop` (landing and the `MagnetWin`
@@ -221,16 +221,13 @@ voice for the letter.
 
 ## 8. Styling and layout
 
-- CSS: `styles/magnet-match.css` (353 lines), prefix `mm-`. **The prefix is not private:**
-  `src/playlab/shared/worlds/KitchenBackdrop.tsx` (lines 25, 30, 56, 83, 94, 112, 168) uses
-  `mm-wall`, `mm-backsplash`, `mm-fixtures-left/right`, `mm-flame`, `mm-steam`, `mm-counter`, and
-  their rules live here (lines 84–121, plus the short-landscape block at 50–61). food-sort's
-  kitchen depends on this file.
+- CSS: `styles/magnet-match.css` (356 lines), prefix `mm-`. The kitchen itself is not drawn here:
+  it is `TotWorld`. `.mm-game` is the box the screens stand in.
 - One size chain on `.mm-stage`: `--mm-pot: clamp(210px, min(72vh, 42vw), 600px)`,
   `--mm-magnet = 0.28 × pot`, `--mm-slot = 0.2 × pot`. `MagnetLevel` passes the sizes as CSS
   strings (`var(--mm-magnet, 77px)`, `var(--mm-slot, 46px)`) into `PuzzleMagnet`'s `--pl-size`.
 - Breakpoints: `(orientation: landscape) and (max-height: 560px)` → pot
-  `clamp(120px, min(52vh, 32vw), 300px)` and the kitchen counter/backsplash/fixtures shrink;
+  `clamp(120px, min(52vh, 32vw), 300px)`;
   `(orientation: portrait)` → pot `clamp(170px, min(56vh, 60vw), 600px)`, `.mm-play-row` becomes a
   column with the chef above the station. The celebration hides its chef on short landscape.
 - Holes are staggered left/right with `--pl-ml` (±14%) inside `.mm-slot-column`.
@@ -244,8 +241,7 @@ voice for the letter.
 
 - **Change the group size:** `GROUPS` slices by 3 in `constants/letters.ts`. Also update
   `lettersDone = Math.min(groupIndex * 3, 26)` (`MagnetLevel.tsx:351`) and check the pot (3 holes
-  in `.mm-slot-column`) and the tray still fit at 568 × 320. `MagnetWin` and `MagnetComplete` read
-  the group itself.
+  in `.mm-slot-column`) and the tray still fit at 568 × 320. `MagnetWin` reads the group itself.
 - **Add a case / mode:** extend `LetterCase` and `letterClipId`, `CASES` in the store, the
   splash radiogroup, `gameLessons.ts`, `shelfTitles.ts`, and `howToPlay.ts` (turn the flat list
   into `default` + `modules` if the lines differ).
@@ -254,8 +250,8 @@ voice for the letter.
   600 ms / 280 ms intro, `FOUNTAIN_S` / `MAGNET_S` / `SNAP_S` (MagnetWin). Keep `GROUP_DONE_MS`
   long enough for the `MagnetWin` timeline.
 - **Colours:** `MAGNET_COLORS` (rotates by position in the group).
-- **Moving the kitchen CSS:** if you rename or remove `mm-wall` … `mm-counter`, move them with
-  `KitchenBackdrop` (food-sort uses it).
+- **The kitchen scene:** it is the shared `TotWorld scene="kitchen"`; change it in the tot kit
+  (food-sort uses it too).
 - Keep in sync: `GROUPS` ↔ progress maths ↔ How to Play ↔ lesson keys ↔ `MagnetMatchIcon`.
 
 ## 10. Gotchas
@@ -304,7 +300,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 - 10 lines, 3 copies: `src/playlab/games/feed-the-shark/components/SharkLevel.tsx:180-189` · `src/playlab/games/magnet-match/components/MagnetLevel.tsx:211-220,291-300`
 - 11 lines, 2 copies: `src/playlab/games/magnet-match/components/MagnetLevel.tsx:212-223,292-303`
-- 10 lines, 2 copies: `src/playlab/games/feed-the-shark/components/SharkComplete.tsx:24-37` · `src/playlab/games/magnet-match/components/MagnetComplete.tsx:26-38`
 
 <!-- /AUTO:DEAD-CODE -->
 
@@ -312,8 +307,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   is not played by any code. Remove it or use it.
 - `src/playlab/games/magnet-match/MagnetMatchGame.tsx:18` — a doc comment attached to nothing
   (left from a local transition constant). Delete it.
-- `src/playlab/games/magnet-match/components/MagnetComplete.tsx:79` says the alphabet is shown
-  lowercase; it renders the chosen case. Fix the comment.
 
 ### Duplication
 
@@ -322,10 +315,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   288-306) — the same loop as `feed-the-shark/components/SharkLevel.tsx:177-195`. The shared
   `findDropTarget` in `src/playlab/shared/utils/pointer.ts` (its header names these two games)
   and the shared `useDragDrop` hook already do this. Move to `useDragDrop`.
-- `components/MagnetComplete.tsx` and `feed-the-shark/components/SharkComplete.tsx` are the same
-  screen (cheer clip then `playCelebrationSound`, `CelebrationSparkles`, 26-letter badge, Play
-  Again / Back to Games) with different backdrops and art. dino-dig, jungle-spy and letter-hunt
-  already use the shared `AlphabetFinale`; use it here too.
 - `trayOrder` (`MagnetLevel.tsx:62-68`) is the same seeded shuffle as dino-dig's `seededOrder`.
 
 ### Oversized / mixed responsibilities
@@ -334,10 +323,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   measuring, drag engine, landing rules, timers and the full pot/tray render. Split: drag →
   `useDragDrop`; hint → a small `useMagnetHint` hook; a `<PotSlot>` component for 448-526 and a
   `<MagnetTray>` for 531-559.
-- `styles/magnet-match.css:50-61, 84-121` holds the rules of the shared
-  `src/playlab/shared/worlds/KitchenBackdrop.tsx`, which food-sort also renders. A shared world
-  depends on one game's stylesheet; move those rules to a shared stylesheet (e.g.
-  `src/playlab/shared/styles/kitchen.css`) with a non-game prefix.
 - `components/MagnetArt.tsx:163-166` — art reads game state (`useMagnetStore`) instead of taking
   the case as a prop, so it cannot be reused without the store and the Library icon depends on it.
 

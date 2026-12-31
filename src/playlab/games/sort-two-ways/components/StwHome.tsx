@@ -7,7 +7,7 @@ import { playClickSound } from "@shared/audio/sfx";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
 import { MODULES, slotsOf, type ModuleId } from "@games/sort-two-ways/constants/boards";
@@ -15,7 +15,7 @@ import { MODULES, slotsOf, type ModuleId } from "@games/sort-two-ways/constants/
 /** What each card says when it is tapped: its name and its two rules. The
  *  line runs on into the round, where the first board's prompt queues behind
  *  it. */
-const MODE_CLIP: Record<ModuleId, string> = {
+export const MODE_CLIP: Record<ModuleId, string> = {
   shapes: "sort2-mode-shapes",
   animals: "sort2-mode-animals",
   sweets: "sort2-mode-sweets",
@@ -46,7 +46,7 @@ export function StwHome({
       <TotWorld scene="living" />
 
       <div className="stw-teacher-slot stw-teacher-slot--home" aria-hidden="true">
-        <Teacher cheer={false} say={clipText("mouse-pick-one")} />
+        <Mushi cheer={false} say={clipText("mouse-pick-one")} />
       </div>
 
       <div className="stw-home-col">

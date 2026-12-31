@@ -128,7 +128,11 @@ async function refreshPortalAccessToken(): Promise<string> {
   return newAccessToken;
 }
 
-async function handleUnauthorizedRefresh(scope: RefreshScope): Promise<string> {
+/** `refused`: the token the failed request carried; the library refresh must not reuse it. */
+async function handleUnauthorizedRefresh(
+  scope: RefreshScope,
+  refused?: string | null
+): Promise<string> {
   const state = refreshState[scope];
 
   if (!state.isRefreshing) {
@@ -139,7 +143,7 @@ async function handleUnauthorizedRefresh(scope: RefreshScope): Promise<string> {
     try {
       let newToken: string;
       if (scope === "library") {
-        const r = await refreshLibrarySession();
+        const r = await refreshLibrarySession(refused);
         if (r.kind === "unreachable") {
           unreachable = true;
           throw new ApiError("Could not reach Handwith. Check your connection.", 503);
@@ -219,7 +223,7 @@ async function request<T>(
   });
 
   if (res.status === 401 && !isRetry && !isCredentialAuthPath(path)) {
-    await handleUnauthorizedRefresh(libraryScope ? "library" : "portal");
+    await handleUnauthorizedRefresh(libraryScope ? "library" : "portal", token);
     return request<T>(method, path, body, options, true);
   }
 

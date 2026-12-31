@@ -117,9 +117,35 @@ const PAINTED = new Set([
   "zucchini",
 ]);
 
-/** The painted picture of a thing, or undefined when it has none. */
+/**
+ * REAL PHOTOS — the pictures in `public/games/photos/` (cut-outs, transparent
+ * round the thing). Wherever a food has one it is shown instead of any drawing
+ * of it, in every game: the painted look or not. To swap in another food, drop
+ * `<name>.webp` in that folder and add the name here.
+ */
+export const PHOTO_BASE = "/games/photos/";
+const FOOD_PHOTO = new Set([
+  "apple",
+  "apple-green",
+  "banana",
+  "cob",
+  "icecream",
+  "juice",
+  "lemon",
+  "milk",
+  "milk-bowl",
+  "orange",
+  "pineapple",
+  "soup",
+]);
+
+/** A food's real photo, or undefined when there is none yet. */
+export const foodPhoto = (thing: string): string | undefined =>
+  FOOD_PHOTO.has(thing) ? `${PHOTO_BASE}${thing}.webp` : undefined;
+
+/** A food's photo, else a thing's painted picture, else undefined. */
 export const paintedSrc = (thing: string): string | undefined =>
-  PAINTED.has(thing) ? `${PAINTED_BASE}${thing}.webp` : undefined;
+  foodPhoto(thing) ?? (PAINTED.has(thing) ? `${PAINTED_BASE}${thing}.webp` : undefined);
 
 /** Games that keep their own pictures and scenes (the user's choice, Dec 22):
  *  the sea games, the pirate games and Dino Dig, and — back on their earlier
@@ -152,13 +178,14 @@ const PaintedCtx = createContext(false);
 export const PaintedArt = PaintedCtx.Provider;
 export const usePainted = () => useContext(PaintedCtx);
 
-/** A thing's painted picture when the game wears the painted look and the
- *  thing has one, else undefined (the caller keeps its own picture). */
+/** A food's photo in every game; any other thing's painted picture when the
+ *  game wears the painted look and the thing has one; else undefined (the
+ *  caller keeps its own picture). */
 export const usePaintedSrc = (thing: string): string | undefined => {
   const on = usePainted();
-  return on ? paintedSrc(thing) : undefined;
+  return on ? paintedSrc(thing) : foodPhoto(thing);
 };
 
-/** A thing's painted picture, else its Fluent 3D one — for pictures in games
- *  that always wear the painted look (the switch is not read here). */
+/** A thing's photo or painted picture, else its Fluent 3D one — for pictures
+ *  in games that always wear the painted look (the switch is not read here). */
 export const artSrc = (thing: string): string | null => paintedSrc(thing) ?? fluentSrc(thing);

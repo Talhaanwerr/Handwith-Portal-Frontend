@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import { Picture } from "@shared/art/PictureArt";
 import { CheeseBlock, Kitchen } from "@games/find-the-mouse/components/SceneArt";
 import { ROUND_COUNT } from "@games/find-the-mouse/constants/scene";
@@ -44,7 +44,7 @@ export function FtmStage({
       <Kitchen />
 
       <div className="ftm-teacher-slot" aria-hidden="true">
-        <Teacher cheer={cheer} say={say} />
+        <Mushi cheer={cheer} say={say} />
       </div>
 
       <CheeseBlock>{children}</CheeseBlock>

@@ -19,7 +19,10 @@ other so a pair never sits on the same row.
 - Open water / a tap with no movement: nothing happens.
 - When every letter of the round is matched: a treasure-chest celebration (`MatchWin`), the
   cheer, then the next round by itself.
-- After the last letter of the run: the shared alphabet finale (`AlphabetFinale`).
+- After the last letter of the run: `GameEnd` over the pirate sea (confetti, falling stars, the
+  cheer `cheer-you-did-it`, nothing to press). The Library's report (Home, Replay, Next lesson)
+  opens over it. A case with all 26 letters matched is reset so Replay starts fresh; a run
+  that ended with letters still to match keeps them.
 
 Choices: letter case (BIG `upper` / small `lower`) and difficulty (`easy` / `hard`).
 A run walks the alphabet A–Z: 26 rounds, one _target_ letter per round (only the target is
@@ -32,7 +35,7 @@ marked done; the other letters on the board are practice).
 
 Progress is kept per difficulty and per case (four alphabets in all). The doorway screen offers
 "Start from A" and, when there is saved progress, "Continue · <next letter>" (or "See my
-alphabet!" when all 26 are done).
+stars!" when all 26 are done).
 
 ## 2. How it is wired into the portal
 
@@ -52,12 +55,12 @@ alphabet!" when all 26 are done).
 - `PirateMatchGame.tsx` — root. Screen router (`AnimatePresence`, no `mode`), `useGameSession`, lesson handling, history buckets (`toBucket`, `handlePop`).
 - `store/matchStore.ts` — zustand + `persist` store (`useMatchStore`), `doneFor`, `displayLetter`.
 - `constants/rounds.ts` — `ALPHA`, `MatchDifficulty`, the deal (`roundLetters`, `buildRound`), pair maths (`roundSize`, `pairsIn`).
-- `components/MatchScreens.tsx` (277 lines) — `MatchSplash`, `MatchCaseSelect`, `MatchDifficultySelect`, `MatchStart` (the doorway).
+- `components/MatchScreens.tsx` (278 lines) — `MatchSplash`, `MatchCaseSelect`, `MatchDifficultySelect`, `MatchStart` (the doorway).
 - `components/MatchLevel.tsx` (579 lines, the biggest) — one round: board, drag, hint hand + `TraceTrail`, landing, audio, advance; also `ObjectPicture`.
 - `components/MatchWin.tsx` — the per-round treasure celebration shown inside `CelebrationOverlay`.
-- `components/MatchComplete.tsx` — the end-of-alphabet finale (`AlphabetFinale`).
+- `components/MatchComplete.tsx` — the end-of-alphabet finale: the shared `GameEnd`; it resets that case when all 26 are matched.
 - `components/PirateMatchIcon.tsx` — Library card picture.
-- `styles/pirate-match.css` (422 lines) — all `pm-` rules, plus the `pm-world-*` placement that the shared `PirateWorld` relies on (see 10).
+- `styles/pirate-match.css` (412 lines) — all `pm-` rules, plus the `pm-world-*` placement that the shared `PirateWorld` relies on (see 10).
 
 No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/` in this folder.
 
@@ -70,8 +73,8 @@ No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/` in this folder.
 ```
 Whole game:
  splash ──(2 s or tap)──> case ──pick──> difficulty ──pick──> start ──Start/Continue (gate)──> level ⇄ level … ──> complete
-   ^                        │Back          │Back                 │Back          │Back (pill)              │Play again → level
-   └────────────────────────┘              └──> case             └──> case       └──> start                 │Back to Games → portal
+   ^                        │Back          │Back                 │Back          │Back (pill)              (no buttons:
+   └────────────────────────┘              └──> case             └──> case       └──> start               Library's report)
 
 Lesson (easy / hard):
  splash ──> case ──pick (gate: How to Play card)──> start ──Start/Continue (no second card)──> level … ──> complete
@@ -94,21 +97,21 @@ lesson, then `setScreen("splash")`. `silentScreen` is the default `"splash"`.
 
 `useMatchStore` in `store/matchStore.ts`, `persist` name `"pirate-match-progress"`, no `version`.
 
-| Field / action              | Meaning                                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `screen`                    | current screen (not persisted)                                                                                     |
-| `letterCase`                | `"upper"` / `"lower"` (persisted)                                                                                  |
-| `difficulty`                | `"easy"` / `"hard"` (persisted)                                                                                    |
-| `currentLetter`             | uppercase target of the round (not persisted)                                                                      |
-| `run`                       | `LetterRun` from `@shared/utils/progression` (`{ queue, index }`), not persisted                                   |
-| `done`, `doneLower`         | uppercase letters finished in the current difficulty, per case                                                     |
-| `byDifficulty`              | `{ easy?: {done, doneLower}, hard?: {...} }` — the other difficulty's lists                                        |
-| `setScreen`, `setCase`      | plain setters                                                                                                      |
-| `setDifficulty(d)`          | stashes the live lists under the old difficulty and swaps in `d`'s                                                 |
-| `beginRun(startAt, intent)` | `buildRun(ALPHA, startAt, doneForCase, intent)`; `"fresh"` = whole tail from A, `"continue"` = only undone letters |
-| `advance()`                 | `advanceRun`; returns false when the run is finished                                                               |
-| `markDone(l)`               | adds the uppercase letter to the current case's list once                                                          |
-| `resetProgress(c?)`         | empties one case's list (current difficulty only)                                                                  |
+| Field / action              | Meaning                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `screen`                    | current screen (not persisted)                                                                                         |
+| `letterCase`                | `"upper"` / `"lower"` (persisted)                                                                                      |
+| `difficulty`                | `"easy"` / `"hard"` (persisted)                                                                                        |
+| `currentLetter`             | uppercase target of the round (not persisted)                                                                          |
+| `run`                       | `LetterRun` from `@shared/utils/progression` (`{ queue, index }`), not persisted                                       |
+| `done`, `doneLower`         | uppercase letters finished in the current difficulty, per case                                                         |
+| `byDifficulty`              | `{ easy?: {done, doneLower}, hard?: {...} }` — the other difficulty's lists                                            |
+| `setScreen`, `setCase`      | plain setters                                                                                                          |
+| `setDifficulty(d)`          | stashes the live lists under the old difficulty and swaps in `d`'s                                                     |
+| `beginRun(startAt, intent)` | `buildRun(ALPHA, startAt, doneForCase, intent)`; `"fresh"` = whole tail from A, `"continue"` = only undone letters     |
+| `advance()`                 | `advanceRun`; returns false when the run is finished                                                                   |
+| `markDone(l)`               | adds the uppercase letter to the current case's list once                                                              |
+| `resetProgress(c?)`         | empties one case's list (current difficulty only); `MatchComplete` calls it as the finale opens, for a full board only |
 
 `partialize` saves `done`, `doneLower`, `letterCase`, `difficulty` and `byDifficulty` with the
 live difficulty's lists folded in. `merge` (`matchStore.ts:135-160`) checks every field with
@@ -153,7 +156,7 @@ PirateMatchGame
       │   ├─ CelebrationOverlay → MatchWin { shown, letters, cheerId }
       │   ├─ TraceTrail + TeachingHand (hint)
       │   └─ flying letter (motion.div) · drag ghost (.pm-ghost.pl-at)
-      └─ MatchComplete { onExitPortal }         AlphabetFinale(backdrop=PirateWorld, mascot=PirateParrot)
+      └─ MatchComplete                          GameEnd (world=PirateWorld, cheer-you-did-it)
 ```
 
 ### 4.5 Shared code used
@@ -163,7 +166,7 @@ PirateMatchGame
 - `CaseSelectScreen`, `ChoiceScreen`, `StartOptions`, `ProgressBar`, `NavPillButton` (`tone="pirate"`), `StarRow`.
 - `@shared/utils/progression` (`buildRun`, `advanceRun`, `continueLetter`), `@shared/utils/persisted`.
 - `useIdleHand` (when the hand shows), `TeachingHand`, `useScheduler`, `useStopVoiceOnLeave`, `useElementSize`, `toRootPoint` / `registerTarget` (`@shared/utils/pointer`), `cssVars`.
-- `CelebrationOverlay`, `Burst`, `Ripple`, `AlphabetFinale`.
+- `CelebrationOverlay`, `Burst`, `Ripple`, `GameEnd`.
 - `@shared/art/spaceVocab` (`ANCHOR_ART`, `getLetterWord`, `objectPhotoPath`).
 - Not used: `useDragDrop` (the drag is hand-rolled, see 11), `useSayOnEnter`.
 
@@ -177,7 +180,7 @@ PirateMatchGame
 6. **`land`**: `stopVoice`, `playCorrectSound`, `playStarPop`, add to `matched`. Not the last pair → `playSequence(["letter-x", wordClip(x)], 200)`. Last pair → `markDone(currentLetter)` and `playSequence([letter, word, cheerId], 220)`; when that audio really ends, `schedule(…, ADVANCE_MS = 2200)` calls `advance()` and, if the run is over, `setScreen("complete")`. `aliveRef` / `advancedRef` stop a late promise from moving a round that has gone.
 7. **Celebration**: as soon as `matched` is full, `CelebrationOverlay` (tint `pm-win-tint`, no sparkles) shows `MatchWin`: chest lands and rocks; lid opens at `OPEN_S = 1.0 s` (`playStarPop`); treasure `Burst` at 1.05 s (28 pieces: coins, gems, the round's letters); the big letter rises at 1.2 s (`playChime`, `Ripple`); parrot at 1.5 s; heading `clipText(cheerId)` at 1.9 s.
 8. **Next round**: `advance()` changes `currentLetter`, the level remounts (new key).
-9. **End**: `MatchComplete` → `AlphabetFinale` with `clipId="cheer-you-did-it"`; "Play again" = `resetProgress(case)` + `beginRun(0, "fresh")` + `level`. Saved: only the done lists (via `persist`).
+9. **End**: `MatchComplete` → `GameEnd` with `cheerId="cheer-you-did-it"`; on mount it calls `resetProgress(case)` when all 26 are matched. Saved: only the done lists (via `persist`).
 
 ## 6. Lessons (split games only)
 
@@ -187,7 +190,7 @@ PirateMatchGame
 - The difficulty screen is never shown. `MatchCaseSelect` is the lesson's home: its Back reads "Back to Games" and leaves the game; its pick opens the How to Play card through `gate()` and goes to the doorway.
 - `MatchStart` skips the second `gate()` in a lesson.
 - History: splash/case are "menu", everything else "play"; a pop to "menu" lands on `case`.
-- `MatchComplete` is the same in a lesson (Play again / Back to Games from `AlphabetFinale`).
+- `MatchComplete` is the same in a lesson (`GameEnd`; the Library's report is the way on).
 
 ## 7. Audio
 
@@ -262,7 +265,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - 14 lines, 2 copies: `src/playlab/games/ocean-hunt/store/huntStore.ts:57-73,66-80` · `src/playlab/games/pirate-match/store/matchStore.ts:87-103,96-110`
 - 12 lines, 2 copies: `src/playlab/games/ocean-hunt/components/HuntScreens.tsx:252-267` · `src/playlab/games/pirate-match/components/MatchScreens.tsx:259-274`
 - 11 lines, 2 copies: `src/playlab/games/pirate-match/components/MatchLevel.tsx:182-193` · `src/playlab/games/space-letters/components/SpaceLevel.tsx:249-260`
-- 10 lines, 2 copies: `src/playlab/games/ocean-hunt/components/HuntComplete.tsx:20-32` · `src/playlab/games/pirate-match/components/MatchComplete.tsx:21-33`
 
 <!-- /AUTO:DEAD-CODE -->
 
@@ -275,7 +277,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `components/MatchLevel.tsx:158-303` — hand-rolled drag (`cardAt` with `SNAP_MIN_PX`/`SNAP_RATIO`, `startDrag`/`moveDrag`/`endDrag`, `movedRef`, `--pl-x/--pl-y` ghost) is the same code as `games/ocean-hunt/components/HuntLevel.tsx:169-297` and `games/space-letters/components/SpaceLevel.tsx:226-376`. The shared `useDragDrop` + `findDropTarget` (`@shared/hooks/useDragDrop`, `@shared/utils/pointer`) already do this. Medium.
 - `components/MatchLevel.tsx:553-579` — `ObjectPicture`/`ObjectPictureInner` (photo first, `ANCHOR_ART` fallback, remount by letter) repeats `games/space-letters/components/VocabObject.tsx`. Move one copy into `src/playlab/shared/art/` next to `spaceVocab.ts`. Low.
 - `store/matchStore.ts:17-23, 87-118, 166-173` — the per-case alphabet store (`savedLetters`, `beginRun`, `advance`, `markDone`, `resetProgress`, `doneFor`, `displayLetter`) is copied in ocean-hunt, ocean-abc, space-letters, jungle-spy and letter-hunt stores. A shared slice/helpers in `@shared/utils/progression` would remove six copies. Medium.
-- `components/MatchComplete.tsx:9-10` — `UPPER`/`LOWER` re-declare `ALPHA` from `constants/rounds.ts` (the same pair is in five other `*Complete.tsx` files). Low.
 - `pirate-match.css:34-54` — see Gotchas: shared `PirateWorld` depends on these game rules. Move them to `src/playlab/shared/styles/pirate.css` under a `pp-world-*` name. Medium.
 
 ### Oversized / mixed responsibilities

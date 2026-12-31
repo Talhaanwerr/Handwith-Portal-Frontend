@@ -164,32 +164,6 @@
   width: clamp(120px, 26vmin, 220px);
 }
 
-/* ── Finale ── */
-
-.cp-rainbow {
-  width: min(88vw, 60vh, 560px);
-  height: auto;
-  display: block;
-}
-.cp-finale-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(6px, 1.4vmin, 14px);
-}
-.cp-finale-crayon {
-  width: clamp(34px, 7vmin, 56px);
-}
-.cp-finale-object {
-  position: relative;
-  width: clamp(44px, 9vmin, 72px);
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 3px solid var(--color-blush-pale);
-  overflow: hidden;
-}
-
 /* Short landscape (a phone on its side): stacked, the crayons fell off the
    bottom of the screen. So the card takes the left and the full height, and
    the ask, the crayons (three to a row, so free play's six make two rows) and
@@ -233,8 +207,5 @@
   }
   .cp-crayon-art {
     height: clamp(44px, 16vh, 120px);
-  }
-  .cp-rainbow {
-    width: min(70vw, 48vh, 460px);
   }
 }

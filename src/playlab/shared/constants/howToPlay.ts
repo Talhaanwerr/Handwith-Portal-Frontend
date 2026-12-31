@@ -241,7 +241,7 @@ export const HOW_TO_PLAY: Readonly<Record<string, HowToPlayEntry>> = {
     },
   },
   "look-compare": {
-    default: ["Look at the pictures.", "Tap the one Zara asks for."],
+    default: ["Look at the pictures.", "Tap the one you are asked for."],
     modules: {
       large: ["Look at the sizes.", "Tap the large one, the largest or the smallest."],
       same: ["Look at the picture at the top.", "Tap the one below that is just the same."],
@@ -249,12 +249,12 @@ export const HOW_TO_PLAY: Readonly<Record<string, HowToPlayEntry>> = {
     },
   },
   "measure-it": {
-    default: ["Look and listen to Ayaan.", "Tap the right one."],
+    default: ["Look and listen.", "Tap the right one."],
     modules: {
       tall: ["Look at how tall each one is.", "Tap the tall one, the tallest or the shortest."],
       heavy: ["Look at the two things on the scale.", "Tap the heavier one or the lighter one."],
       blocks: ["Count the blocks under it.", "Tap the number that says how long it is."],
-      tools: ["Listen to the question.", "Tap the tool that measures it."],
+      tools: ["Tap each tool to hear its name.", "Then tap the tool that measures it."],
     },
   },
   "sort-spot": {

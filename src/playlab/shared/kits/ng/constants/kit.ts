@@ -20,7 +20,7 @@ export interface ModuleInfo<Id extends string = string> {
 }
 
 /** A game's own lines around its modules: said on its title screen (before
- *  "Pick one!") and on its star card (after the cheer). Clip ids. */
+ *  "Pick one!") and at its end (after the cheer). Clip ids. */
 export interface GameVoice {
   welcome: string;
   done: string;

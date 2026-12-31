@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { FriendStand } from "@shared/art/FriendStand";
 import { NavPillButton, type NavTone } from "@shared/components/ui/NavPillButton";
 import { playClickSound } from "@shared/audio/sfx";
 import { LeavePill } from "@shared/kits/puzzles/components/JfStage";
@@ -55,6 +56,7 @@ export function PuzzleStage({
       style={{ [`--${prefix}-accent`]: accent } as CSSProperties}
     >
       {world}
+      <FriendStand who="mushi" cheer={solved} />
 
       <div className={`${prefix}-plate ${solved ? `${prefix}-plate--done` : ""}`}>
         <p className={`${prefix}-plate-text font-rounded font-black`} aria-live="polite">

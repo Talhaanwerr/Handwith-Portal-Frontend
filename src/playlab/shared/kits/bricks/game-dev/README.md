@@ -302,6 +302,18 @@ sin pitch + tall + 0.6)) · zoom`, never below 4 px/stud. `tall` grows with the 
   `levels`), so the camera eases out as a tower rises.
 - Breakpoints: `max-height: 520px` (short landscape phones, many blocks), `orientation:
 portrait` (tray becomes a bottom strip), `max-width: 900px / 760px / 700px` for card sizes.
+- **The tray on a phone.** Upright, a tray of up to five bricks shares the strip's width
+  (`.bk-tray-row:not(:has(> :nth-child(6)))`: each brick `flex: 1 1 0`, never wider than
+  `--bk-item`), so all five letter bricks show without scrolling. `BrickBoard` draws the
+  Turn button only when some tray brick is not square (`tray.some((k) => k.w !== k.d)`):
+  turning a square brick changes nothing.
+- **The design picker on a sideways phone.** `.bk-pick` is a size container (`bk-pick`), so
+  its cards can be sized from the room the Library frame really gives (the kit's `vh` is the
+  whole window). `@media (orientation: landscape) and (max-height: 520px)`: four cards across,
+  two rows, each model `calc((100cqh - 48px) / 2 - 33px)` tall, the `.bk-pick-kind` line hidden.
+- **Copy the Design on a sideways phone.** `.bk-copy-msg` is anchored top-left with
+  `max-width: calc(100% - 176px)` (it was centred with `100% - 520px`, a 36px strip on a
+  667px phone), and `.bk-copy-actions` starts at `left: 8px` so the buttons clear the camera.
 - z-index inside the board: scene 3, tray 10, camera buttons and swatch bar 12, tools 15,
   held brick 40; title card layer 5.
 - Performance rules the kit follows (keep them): no render per finger move (held brick moves

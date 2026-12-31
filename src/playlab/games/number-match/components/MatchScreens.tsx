@@ -7,11 +7,9 @@ import { Sticker, ThingArt } from "@shared/art/numbers/MatchArt";
 import { Pal } from "@games/number-match/components/Pal";
 import { BookPage } from "@games/number-match/components/StickerBook";
 import { Button } from "@shared/components/ui/Button";
-import { CelebrationMotif } from "@shared/components/game/CelebrationMotif";
-import { Confetti } from "@shared/components/game/Confetti";
-import { GodRays } from "@shared/components/game/GodRays";
+import { GameEnd } from "@shared/components/game/GameEnd";
 import { playClickSound } from "@shared/audio/sfx";
-import { playClip, sayAfter } from "@shared/audio/voice";
+import { playClip } from "@shared/audio/voice";
 
 /**
  * The screens either side of the game: the one it opens on, and the one it
@@ -156,66 +154,37 @@ export function MatchHome({ done, onStart, onRestart }: HomeProps) {
 
 /* ── THE END ─────────────────────────────────────────────────────────────── */
 
-export function MatchFinal({ onAgain }: { onAgain: () => void }) {
+/** The book is full: its pages are laid out behind the report (GameEnd), the
+ *  friend jumps, and "The book is full!" is said. */
+export function MatchFinal() {
   const pages = Math.ceil(TOTAL_ROUNDS / ROUNDS_PER_PAGE);
 
-  /** "The book is full! Every one!" — the friend's bubble, said aloud. */
-  useEffect(() => {
-    void sayAfter("pals-book-full");
-  }, []);
-
   return (
-    <div className="nm-screen nm-final">
-      <GodRays />
-
-      <motion.h1
-        className="nm-title pl-title-card font-rounded font-black"
-        initial={{ y: "-50%", opacity: 0, scale: 0.7 }}
-        animate={{ y: "0%", opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 180, damping: 12 }}
-      >
-        The book is full!
-      </motion.h1>
-
-      <div className="nm-final-book">
-        {Array.from({ length: pages }, (_, i) => (
-          <motion.div
-            key={i}
-            className="nm-final-page"
-            initial={{ y: "26%", opacity: 0, rotate: i % 2 ? 5 : -5 }}
-            animate={{ y: "0%", opacity: 1, rotate: i % 2 ? 1.5 : -1.5 }}
-            transition={{ delay: 0.2 + i * 0.18, type: "spring", stiffness: 170, damping: 14 }}
-          >
-            <BookPage page={pageOf(i * ROUNDS_PER_PAGE)} filled={ROUNDS_PER_PAGE} />
-          </motion.div>
-        ))}
-      </div>
-
-      <motion.p
-        className="nm-final-count font-rounded font-black"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.9 }}
-      >
-        {TOTAL_ROUNDS} rounds · {TOTAL_ROUNDS} stickers
-      </motion.p>
-
-      <div className="nm-home-buttons">
-        <Button
-          size="lg"
-          aria-label="Play again with a new sticker book"
-          onClick={() => {
-            playClickSound();
-            onAgain();
-          }}
-        >
-          Play again
-        </Button>
-      </div>
-
-      <Pal cheer say="Every one!" />
-      <Confetti count={54} />
-      <CelebrationMotif motif="sparkle" count={16} />
-    </div>
+    <GameEnd
+      world={
+        <div className="nm-screen nm-final">
+          <div className="nm-final-book">
+            {Array.from({ length: pages }, (_, i) => (
+              <motion.div
+                key={i}
+                className="nm-final-page"
+                initial={{ y: "26%", opacity: 0, rotate: i % 2 ? 5 : -5 }}
+                animate={{ y: "0%", opacity: 1, rotate: i % 2 ? 1.5 : -1.5 }}
+                transition={{
+                  delay: 0.2 + i * 0.18,
+                  type: "spring",
+                  stiffness: 170,
+                  damping: 14,
+                }}
+              >
+                <BookPage page={pageOf(i * ROUNDS_PER_PAGE)} filled={ROUNDS_PER_PAGE} />
+              </motion.div>
+            ))}
+          </div>
+          <Pal cheer />
+        </div>
+      }
+      cheerId="pals-book-full"
+    />
   );
 }

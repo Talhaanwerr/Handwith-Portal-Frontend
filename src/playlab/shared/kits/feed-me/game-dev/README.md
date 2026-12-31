@@ -26,7 +26,7 @@ Lessons (`LESSONS`, `rounds.ts:33`), one Library card each:
 
 | Card id          | Title                   | Scene                    | Meals (animal / food)                                      |
 | ---------------- | ----------------------- | ------------------------ | ---------------------------------------------------------- |
-| `feed-me-farm`   | Feed Me: Farm Friends   | `barn`, accent `#F0A223` | cat / milk, hen / cob, pup / meat, mouse / cheese          |
+| `feed-me-farm`   | Feed Me: Farm Friends   | `barn`, accent `#F0A223` | cat / milk-bowl, hen / cob, pup / meat, mouse / cheese     |
 | `feed-me-jungle` | Feed Me: Jungle Friends | `park`, accent `#4CAF6A` | monkey / banana, panda / leaf, elephant / nut, bear / fish |
 | `feed-me-wild`   | Feed Me: Wild Friends   | `park`, accent `#3A8EDB` | frog / bug, rabbit / apple, penguin / fish, giraffe / leaf |
 
@@ -83,7 +83,7 @@ fresh `FeedPage`, keyed by round.
 - **`checkRounds(has)`** (`rounds.ts:111`) checks:
   - every line exists;
   - no animal and no food appears twice in a lesson;
-  - every thing has a picture and a `wordClip`;
+  - every thing has a picture (`artSrc`) and a spoken word (`sayOf`);
   - every page has 3 distinct foods, with the right one at `answer`;
   - the answer moves from page to page.
 
@@ -175,7 +175,11 @@ SFX: `playStarPop`, plus the correct and incorrect sounds from the `ng` kit.
 - **Add a lesson (card).**
   1. Add the key to `ModuleId` / `MODULE_IDS`.
   2. Add a `LESSONS` entry with exactly 4 meals. Use distinct animals and distinct foods. Each
-     must have a `fluentSrc` picture and a `wordClip`; prefer a recorded `name-*` clip.
+     must have a picture (`artSrc`: a photo, a painted picture or Fluent 3D) and a `wordClip`;
+     prefer a recorded `name-*` clip. A picture that is not called by its own id goes in
+     `CALLED` (`rounds.ts`): the cat's food is `milk-bowl` (the bowl's photo,
+     `public/games/photos/milk-bowl.webp`) and `nameOf` / `sayOf` call it "milk". Other games
+     keep the glass (`milk`).
   3. Add `fdm-mode-<key>` to `NEW-CLIPS.json` and `manifest.json`.
   4. Add two lines to `series.tsx`, and wire the card as the tot-kit doc (section 9) explains.
      That includes the `GAME_SERIES` "Feed Me" ids and `cards/<id>.how-to-play.json`.

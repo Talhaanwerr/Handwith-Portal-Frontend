@@ -20,10 +20,8 @@ interface BlendReadState {
   /** Open a level and go to the question it left off at (or restart a
    *  finished one, rather than reopening on its own "Well Done"). */
   openLevel: (id: LevelId) => void;
-  /** Move to the next question, or to "Well Done" if that was the last one. */
+  /** Move to the next question, or to the end if that was the last one. */
   nextQuestion: () => void;
-  /** Start this level over from its first question. */
-  restartLevel: (id: LevelId) => void;
 }
 
 export const useBlendReadStore = create<BlendReadState>()(
@@ -47,8 +45,6 @@ export const useBlendReadStore = create<BlendReadState>()(
           const progress = { ...s.progress, [s.levelId]: next };
           return next >= questionCount(s.levelId) ? { progress, screen: "complete" } : { progress };
         }),
-      restartLevel: (id) =>
-        set((s) => ({ progress: { ...s.progress, [id]: 0 }, levelId: id, screen: "play" })),
     }),
     {
       // bumped to v2: the progress shape changed from four weeks to five

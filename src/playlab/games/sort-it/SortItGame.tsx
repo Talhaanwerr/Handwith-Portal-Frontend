@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -14,7 +15,9 @@ import { useSortStore, type SortScreen } from "@games/sort-it/store/sortStore";
 import { activitiesFor, type Rule } from "@games/sort-it/constants/activities";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { SortBoard } from "@games/sort-it/components/SortBoard";
-import { AllDone, ModuleScreen, SplashScreen } from "@games/sort-it/components/SortScreens";
+import { ModuleScreen, SplashScreen } from "@games/sort-it/components/SortScreens";
+import { BigSmallPal } from "@games/sort-it/components/BigSmallPal";
+import { GameEnd } from "@shared/components/game/GameEnd";
 
 /** Screens cross-fade (no `mode="wait"`); a leaving screen takes no taps. */
 
@@ -47,6 +50,9 @@ export function SortItGame() {
    *  straight into it, and every way back comes home to that title. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "size" || lessonKey === "home" ? lessonKey : undefined;
+
+  /** A lesson's painted start menu stands in for this game's own title screen. */
+  const menu = usePlaceMenu();
 
   const activities = activitiesFor(rule);
   const activity = activities[Math.min(index, activities.length - 1)];
@@ -84,7 +90,7 @@ export function SortItGame() {
       <div className="so-root tot-wood">
         <TotWorld scene="park" />
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SplashScreen
                 onStart={() => (lesson ? pick(lesson) : setScreen("pick"))}
@@ -115,14 +121,30 @@ export function SortItGame() {
 
           {screen === "complete" && (
             <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <AllDone
-                boards={activities.length}
-                onAgain={() => beginModule(lesson ?? rule)}
-                onExitPortal={exitPortal}
+              {/* everything is sorted: the report comes up over the park, the
+                  pal cheering in the middle. No stars are counted: a sorting
+                  round cannot be failed. */}
+              <GameEnd
+                world={
+                  <div className="so-done">
+                    <div className="so-splash-pal">
+                      <BigSmallPal cheer />
+                    </div>
+                  </div>
+                }
+                cheerId="instr-sort-done"
               />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash"}
+            say={TAP_PLAY}
+            onPlay={() => pick(lesson)}
+            onExit={exitPortal}
+          />
+        )}
       </div>
     </GameStage>
   );

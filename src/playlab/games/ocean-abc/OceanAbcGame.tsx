@@ -4,10 +4,12 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useOceanStore, type OceanScreen } from "@games/ocean-abc/store/oceanStore";
 import {
   OceanSplash,
@@ -48,6 +50,10 @@ export function OceanAbcGame() {
    *  skipped — the other activities are never shown. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "five" || lessonKey === "unlimited" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash and the activity list. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
+  const setModule = useOceanStore((s) => s.setModule);
 
   const handlePop = useCallback(
     (step: string) => {
@@ -86,7 +92,7 @@ export function OceanAbcGame() {
   return (
     <GameStage>
       <AnimatePresence>
-        {screen === "splash" && (
+        {screen === "splash" && !menu && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <OceanSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
@@ -101,7 +107,7 @@ export function OceanAbcGame() {
             <OceanPopModeSelect />
           </motion.div>
         )}
-        {screen === "modules" && (
+        {screen === "modules" && !menu && (
           <motion.div key="modules" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <OceanModules onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
@@ -128,10 +134,23 @@ export function OceanAbcGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <OceanComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            <OceanComplete />
           </motion.div>
         )}
       </AnimatePresence>
+      {lesson && (
+        <PlaceMenuLayer
+          show={screen === "splash" || screen === "modules"}
+          say={TAP_PLAY}
+          onPlay={() =>
+            gate(() => {
+              setModule("pop");
+              setScreen("mode");
+            }, "pop")
+          }
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
+      )}
     </GameStage>
   );
 }

@@ -837,16 +837,20 @@ export const BrickBoard = memo(function BrickBoard({
 
       {!noTray && (
         <div className="bk-tray" onPointerDown={(e) => e.stopPropagation()}>
-          <button
-            className={`bk-tray-turn ${turned ? "bk-tray-turn--on" : ""}`}
-            onClick={() => {
-              playClickSound();
-              setTurned((t) => !t);
-            }}
-            aria-label="Turn the tray bricks"
-          >
-            <TurnIcon />
-          </button>
+          {/* turning a square brick changes nothing: a tray of letter bricks
+              has no Turn button, and its room goes to the bricks */}
+          {tray.some((k) => k.w !== k.d) && (
+            <button
+              className={`bk-tray-turn ${turned ? "bk-tray-turn--on" : ""}`}
+              onClick={() => {
+                playClickSound();
+                setTurned((t) => !t);
+              }}
+              aria-label="Turn the tray bricks"
+            >
+              <TurnIcon />
+            </button>
+          )}
           {trayExtra}
           <div className="bk-tray-row">
             {tray.map((k, i) => {

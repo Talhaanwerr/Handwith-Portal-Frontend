@@ -8,13 +8,14 @@ import { playClickSound, playCorrectSound } from "@shared/audio/sfx";
 import { clipText, sayAfter } from "@shared/audio/voice";
 import { cheerFor } from "@shared/audio/cheers";
 import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
-import { PromptCard, StarBar, WoodButton } from "@shared/kits/wood-ui/components/WoodUi";
-import { MeiPortrait } from "@games/number-groups/components/CmArt";
+import { NavPillButton } from "@shared/components/ui/NavPillButton";
+import { PromptCard, StarBar } from "@shared/kits/wood-ui/components/WoodUi";
 
 /**
- * Count & Match's chrome, built from the Wood UI kit: the wooden buttons
- * along the top, the star bar, Mei's prompt card, the dice patterns things
- * sit in, and the clock that moves a won round on.
+ * Count & Match's chrome: the stars and the ask in one block (the Wood UI
+ * kit's star bar and prompt card, drawn big), the title screen's pill, the
+ * dice patterns things sit in, and the clock that moves a won round on. The
+ * corner pills of a round are the shared ones (`StageNav`).
  */
 
 /** From a won round to the next one (the cheer must also have been said). */
@@ -95,83 +96,44 @@ export const Spots = memo(function Spots({
 
 /* ── The top of a screen ──────────────────────────────────────────────────── */
 
-/** A wooden button that clicks. */
-export function CmButton(props: Parameters<typeof WoodButton>[0]) {
-  const { onClick } = props;
+/** The lone pill of the title screen — the one every game's title has. */
+export function CmLeave({ onExitPortal }: { onExitPortal: () => void }) {
   return (
-    <WoodButton
-      {...props}
+    <NavPillButton
+      label="Back to Games"
+      ariaLabel="Back to the game portal"
+      tone="jungle"
+      surface="strong"
+      pinned
       onClick={() => {
         playClickSound();
-        onClick?.();
+        onExitPortal();
       }}
     />
   );
 }
 
-/** Back (to the game's title screen), the stars, Back to Games. */
-export const CmTop = memo(function CmTop({
-  round,
-  solved,
-  title,
-  onHome,
-  onExitPortal,
-}: {
-  round: number;
-  solved: boolean;
-  title: string;
-  onHome: () => void;
-  onExitPortal: () => void;
-}) {
-  const done = round + (solved ? 1 : 0);
-  return (
-    <>
-      <CmButton
-        className="cm-nav cm-nav--l"
-        icon="back"
-        label="Back"
-        ariaLabel={`Back to the ${title} title screen`}
-        onClick={onHome}
-      />
-      <div className="cm-trail">
-        <StarBar total={ROUND_COUNT} done={done} />
-      </div>
-      <CmButton
-        className="cm-nav cm-nav--r"
-        label="Back to Games"
-        ariaLabel="Back to the game portal"
-        onClick={onExitPortal}
-      />
-    </>
-  );
-});
-
-/** The lone pill of the title screen and the finish. */
-export function CmLeave({ onExitPortal }: { onExitPortal: () => void }) {
-  return (
-    <CmButton
-      className="cm-nav cm-nav--l"
-      icon="back"
-      label="Back to Games"
-      ariaLabel="Back to the game portal"
-      onClick={onExitPortal}
-    />
-  );
-}
-
-/** Mei and what she is asking (or, once won, her cheer). */
+/**
+ * What is being asked (or, once won, the cheer) and, on a round, the stars
+ * won so far above it (`done`): one block, so the two stay together however
+ * big a screen lets them be.
+ */
 export const CmPrompt = memo(function CmPrompt({
   title,
   subtitle,
   cheer,
+  done,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   cheer?: boolean;
+  /** Rounds won, of the four: draws the star bar. Left out on the title screen. */
+  done?: number;
 }) {
   return (
     <div className={`cm-prompt ${cheer ? "is-cheer" : ""}`}>
-      <PromptCard portrait={<MeiPortrait />} title={title} subtitle={subtitle} />
+      {done !== undefined && <StarBar total={ROUND_COUNT} done={done} />}
+      <PromptCard title={title} subtitle={subtitle} />
     </div>
   );
 });

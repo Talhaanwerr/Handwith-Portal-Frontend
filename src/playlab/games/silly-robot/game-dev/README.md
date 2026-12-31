@@ -8,9 +8,10 @@
 ## 1. What the child does
 
 Subitising 1 to 5 — seeing how many dots at a glance, always laid out as a die face. A friendly
-robot stands on Word Site's calm building site (sky, clouds, dirt); his tummy is a dark screen
-that shows glowing dots. The kit's teacher stands bottom-left with the prompt in his bubble (this
-game keeps him).
+robot stands in the painted garage (`TotWorld scene="garage"`) on a white card of his own; his
+tummy is a dark screen that shows glowing dots. The game uses the kit's guided layout: the small
+teacher stands bottom-left and what he says is in the top bar, never in a bubble over the dot
+cards or "Peek again".
 
 Two modules on the title screen, each **4 rounds** (`ROUND_COUNT`):
 
@@ -46,19 +47,18 @@ After 4 rounds the kit's star card shows 1–3 stars from the misses (`starsFor`
 
 ## 3. File map
 
-| File                                   | Purpose                                                                                                                                                                             |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SillyRobotGame.tsx`                   | Root. `NgShell` with the store, `MODULES`, `VOICE`, `ROUNDS` (`fix: FixRound`, `peek: PeekRound`), `ModuleMini`, `<SiteWorld />`. No wrapper div (the teacher stays).               |
-| `store/sillyRobotStore.ts`             | `useSillyRobotStore = createModuleStore("silly-robot-progress", MODULE_IDS)`.                                                                                                       |
-| `constants/rounds.ts` (152 lines)      | `MODULES`, `VOICE`, `PartId`, `PART_ASK`, `FIX_ROUNDS`, `PEEK_ROUNDS`, `choicesFor`, `fixChoices`, `peekChoices`, `DOT_SCREEN`, `DOT_CARD`, `FLASH_MS`, `PEEK_MS`, `checkRounds()`. |
-| `components/FixRound.tsx` (229 lines)  | One Fix the Robot round: the kit's `useMatchDrag` with one target (the gap), plus its own tap-to-fix; the `Spare` button.                                                           |
-| `components/PeekRound.tsx` (229 lines) | One Quick Look round: the shutter timer, Peek again, the `NumButton`s, its own idle hand.                                                                                           |
-| `components/RobotArt.tsx` (201 lines)  | The robot drawn from parts: `BOX` (part boxes in robot units), `PartShape`, `Robot` (memo, motion wiggle, gap outline + drop-target span, tummy slot), `SparePart`, `ScreenDots`.   |
-| `components/SrbMinis.tsx`              | `ModuleMini`: robot missing an arm + its spare (`fix`); robot with 3 dots + a "3" (`peek`).                                                                                         |
-| `components/SrbWorld.tsx`              | `SiteWorld`: `SiteScene calm` from `@shared/worlds/SiteScene`, memoised.                                                                                                            |
-| `components/SillyRobotIcon.tsx`        | The Library card picture (inline SVG).                                                                                                                                              |
-| `styles/silly-robot.css` (310 lines)   | All `srb-` rules.                                                                                                                                                                   |
-| `NEW-CLIPS.json`                       | Recording notes for the 11 `srb-*` clips (all recorded). Nothing reads it.                                                                                                          |
+| File                                   | Purpose                                                                                                                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SillyRobotGame.tsx`                   | Root. `NgShell` with the store, `MODULES`, `VOICE`, `ROUNDS` (`fix: FixRound`, `peek: PeekRound`), `ModuleMini`, `<TotWorld scene="garage" />`, `guided`, inside `div.srb-game.tot-wood`. |
+| `store/sillyRobotStore.ts`             | `useSillyRobotStore = createModuleStore("silly-robot-progress", MODULE_IDS)`.                                                                                                             |
+| `constants/rounds.ts` (152 lines)      | `MODULES`, `VOICE`, `PartId`, `PART_ASK`, `FIX_ROUNDS`, `PEEK_ROUNDS`, `choicesFor`, `fixChoices`, `peekChoices`, `DOT_SCREEN`, `DOT_CARD`, `FLASH_MS`, `PEEK_MS`, `checkRounds()`.       |
+| `components/FixRound.tsx` (229 lines)  | One Fix the Robot round: the kit's `useMatchDrag` with one target (the gap), plus its own tap-to-fix; the `Spare` button.                                                                 |
+| `components/PeekRound.tsx` (229 lines) | One Quick Look round: the shutter timer, Peek again, the `NumButton`s, its own idle hand.                                                                                                 |
+| `components/RobotArt.tsx` (201 lines)  | The robot drawn from parts: `BOX` (part boxes in robot units), `PartShape`, `Robot` (memo, motion wiggle, gap outline + drop-target span, tummy slot), `SparePart`, `ScreenDots`.         |
+| `components/SrbMinis.tsx`              | `ModuleMini`: robot missing an arm + its spare (`fix`); robot with 3 dots + a "3" (`peek`).                                                                                               |
+| `components/SillyRobotIcon.tsx`        | The Library card picture (inline SVG).                                                                                                                                                    |
+| `styles/silly-robot.css` (350 lines)   | All `srb-` rules.                                                                                                                                                                         |
+| `NEW-CLIPS.json`                       | Recording notes for the 11 `srb-*` clips (all recorded). Nothing reads it.                                                                                                                |
 
 ## 4. Architecture
 
@@ -72,7 +72,8 @@ complete: Play again · Pick another · Back to Games
 ```
 
 History buckets from NgShell's `useGameSession` (`home` → `"menu"`, `play`/`complete` →
-`"play"`). No `beforeStart`, `guided`, `single`, `guide` or breaks.
+`"play"`). `guided` is on (the line is in the top bar). No `beforeStart`, `single`, `guide` or
+breaks.
 
 ### 4.2 State
 
@@ -118,10 +119,11 @@ calls it — today it must be run by hand after any data change.
 
 ```
 SillyRobotGame
-└─ NgShell title="Fix the Silly Robot" voice store modules rounds Mini=ModuleMini world=<SiteWorld/>
+└─ div.srb-game.tot-wood
+   NgShell title="Fix the Silly Robot" guided voice store modules rounds Mini=ModuleMini world=<TotWorld scene="garage"/>
    ├─ NgHome (ModuleMini)
    ├─ FixRound
-   │   └─ NgStage playClass="srb-play--fix" world=<SiteWorld/> overlay={celebration + drag.layer(SparePart, "srb-piece")}
+   │   └─ NgStage playClass="srb-play--fix" world=<TotWorld scene="garage"/> overlay={celebration + drag.layer(SparePart, "srb-piece")}
    │       └─ div.srb-board
    │           ├─ div.srb-robot-slot (robotRef) → Robot missing belly=<ScreenDots/> happy gapRef
    │           └─ div.srb-ground → Spare ×3 {value,part,away,wrong,locked,onPick,onTap,register} (memo)
@@ -142,7 +144,7 @@ SillyRobotGame
   one target and one seat — the gap). This is one of only three games that use `useMatchDrag`
   unchanged (with Count & Match and Number Hunt). Kit CSS: `.ng-piece`, `.ng-cross`, `.ng-cast`,
   `.ng-mini`, the flight/carried layer.
-- `@shared/art/PondArt` `DotFace` (the die-face dots), `@shared/worlds/SiteScene` (`calm`),
+- `@shared/art/PondArt` `DotFace` (the die-face dots), `@shared/kits/tot-kit` `TotWorld` (the garage),
   `@shared/art/CrossMark`.
 - `@shared/hooks/useSayOnEnter`, `useScheduler` (Peek's shutter), `useIdleHand` (Peek's hand),
   `@shared/components/game/TeachingHand`, `@shared/utils/shake`, `@shared/styles/cssVars`.
@@ -216,15 +218,24 @@ clips: none.
 
 ## 8. Styling and layout
 
-- `styles/silly-robot.css`, prefix `srb-` (grepped clear). The site is `SiteScene`'s own classes;
+- `styles/silly-robot.css`, prefix `srb-` (grepped clear). The garage is `TotWorld`'s own picture;
   dot faces are `DotFace`'s, restyled under `.srb-screen-dots` / `.srb-spare-card`.
+- The robot stands on a white card (`.tot-wood .srb-robot-slot`, solid `#ffffff` with the painted
+  look's rim and shadow): his greys and blues are the garage's too, and without it he sank into
+  the painting.
 - Sized in the kit's container units. Variables on `.srb-play--fix, .srb-play--peek`:
   `--srb-robot: min(64cqh, 40cqw)`, `--srb-p: min(12.5cqw, 25cqh)` (a spare part),
   `--srb-n: min(23cqh, 11cqw)` (a numeral button). Portrait
-  (`@media (orientation: portrait)`, line 294): robot on top, parts/answers below,
-  `--srb-robot: min(38cqh, 62cqw)`, `--srb-p: min(24cqw, 14cqh)`, `--srb-n: min(22cqw, 12cqh)`.
-- The teacher is visible (no game wrapper), so the board sits right of his corner (kit default
-  `.ng-main { left: 23cqw }`).
+  (`@media (orientation: portrait)`, line 323): robot on top, parts/answers below,
+  `--srb-robot: min(33cqh, 62cqw)`, `--srb-p: min(24cqw, 14cqh)`, `--srb-n: min(22cqw, 12cqh)`,
+  and `.srb-game .ng-main { bottom: 20cqh }` (the guided teacher is small, so the board may come
+  down to his head).
+- Guided layout: the board is centred on the stage (`.ng-root--guided .ng-main { left: 3cqw }`),
+  and the small teacher stands in the bottom-left corner, so on sideways screens
+  `.srb-board { padding-left: 10cqw }` starts the robot's card to the right of him (0 upright,
+  where he stands under the board).
+- "Peek again" stays on one line (`white-space: nowrap`); upright its type is
+  `max(15px, min(5cqh, 7cqw))`, because 5cqh on a tall phone was wider than the answers' card.
 - Keyframes: `srb-gap-pulse` (the gap outline's opacity, 1.4 s alternate). The shutter fades by an
   opacity transition (0.25 s). The robot's wiggle is a Framer tween with 6 keyframes (not a spring).
 - No z-index of its own.

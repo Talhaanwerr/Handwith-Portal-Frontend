@@ -816,7 +816,7 @@ export function Peek({
   gutter = false,
 }: {
   gutter?: boolean;
-  who: "ayaan" | "leo" | "mei" | "zara" | "amara";
+  who: "mushi" | "mini" | "yaya";
   side?: "left" | "right";
   className?: string;
   say?: string;

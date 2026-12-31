@@ -17,7 +17,7 @@ bubbles as Feed the Shark and Ocean ABC.
    n / 26" with a progress bar, and the shared Start options:
    - **Start from A** (or "Start from a"): every letter A→Z;
    - **Continue · x**: only letters not done yet, offered once some are done;
-   - **See my alphabet!**: shown once all 26 are done, and opens the finale.
+   - **See my stars!**: shown once all 26 are done, and opens the finale.
 
    There is no A–Z picker: a run always walks the alphabet in order.
 
@@ -38,9 +38,10 @@ bubbles as Feed the Shark and Ocean ABC.
    - A ghost hand shows the move from the correct sand letter to the bubble. It appears at
      once the first time in the session, then after 10 s with no touch.
    - A chip in the top-right shows "done / total ⭐" for the current run.
-5. **Finale** (`AlphabetFinale`): the 26 letters of the case, "You did it!", the shark.
-   **Hunt uppercase/lowercase letters again** resets that case and starts a fresh run straight
-   in the level.
+5. **Finale**: `GameEnd` over the sea: confetti and falling stars, the cheer "You did it!",
+   nothing to press. The Library's report (Home, Replay, Next lesson) opens over it. A case
+   with all 26 letters found is reset so Replay starts fresh; a run that ended with letters
+   still to find keeps them.
 
 Rounds per run: 26 with Start from A, or only the undone letters with Continue.
 
@@ -65,10 +66,10 @@ Rounds per run: 26 with Start from A, or only the undone letters with Continue.
 - `constants/sequence.ts` (47 lines): `ALPHA`, `WINDOW_SIZE = 4`, `OPTION_COUNT = 3`, `sequenceWindow()`, `optionsFor()`. Everything is a pure function of the letter.
 - `components/HuntScreens.tsx` (270 lines): `HuntWorld` (the water, `OceanBackdrop` and `BubbleStream`), `HuntSplash`, `HuntCaseSelect`, `LESSON_CASES`, `HuntStart` (the doorway).
 - `components/HuntLevel.tsx` (**497 lines**): one round. It handles the strip, the sand letters, the drag, landing, the hint hand and the celebration.
-- `components/HuntComplete.tsx` (52 lines): a wrapper around `AlphabetFinale`.
+- `components/HuntComplete.tsx` (18 lines): the shared `GameEnd` over `HuntWorld`; it resets the case when all 26 are found.
 - `components/StarBurst.tsx` (55 lines): 12 precomputed stars that burst out of the filled bubble.
 - `components/OceanHuntIcon.tsx` (51 lines): the Library card picture.
-- `styles/ocean-hunt.css` (299 lines): every `oh-` rule, plus overrides for the shared case picker.
+- `styles/ocean-hunt.css` (291 lines): every `oh-` rule, plus overrides for the shared case picker.
 
 There are no `NEW-CLIPS.json` or `HOW-TO-PLAY.json` files.
 
@@ -79,8 +80,8 @@ There are no `NEW-CLIPS.json` or `HOW-TO-PLAY.json` files.
 ```
 splash ──2 s / tap──▶ case ──plate──▶ start ──Start/Continue (gate)──▶ level ⟲ (advance) ──▶ complete
   │                    │  ▲             │  ▲                              │                     │
-  └─ Back to Games ────┴──┼─(portal)    │  └────────── Back pill ─────────┘   Play again ──▶ level
-                          └── Back ─────┘                                    Back to Games ──▶ portal
+  └─ Back to Games ────┴──┼─(portal)    │  └────────── Back pill ─────────┘   (no buttons: the
+                          └── Back ─────┘                                    Library's report)
 ```
 
 - The store's `screen` is one of `"splash" | "case" | "start" | "level" | "complete"`.
@@ -96,7 +97,7 @@ splash ──2 s / tap──▶ case ──plate──▶ start ──Start/Cont
   - `HuntCaseSelect.pick` → `start`;
   - `HuntStart` → `level`, or `complete` when all are done, and Back → `case`;
   - `HuntLevel`'s Back → `start`, and `land` → `advance()` / `complete`;
-  - `HuntComplete.playAgain` → `level`.
+  - `complete` has no button: Replay on the report remounts the game.
 
 ### 4.2 State
 
@@ -113,7 +114,7 @@ splash ──2 s / tap──▶ case ──plate──▶ start ──Start/Cont
 | `beginRun(startAt, intent)`              | `buildRun(ALPHA, startAt, doneForCase, intent)`; sets `currentLetter`                          |
 | `advance()`                              | moves the run on. Returns `false` when it is exhausted                                         |
 | `markDone(l)`                            | adds the letter to the current case's list once                                                |
-| `resetProgress(c?)`                      | empties one case's list                                                                        |
+| `resetProgress(c?)`                      | empties one case's list; `HuntComplete` calls it as the finale opens, for a full board only    |
 
 There is no `jumpTo`, because this game has no letter grid.
 
@@ -170,7 +171,7 @@ OceanHuntGame
    │        CelebrationMotif(bubble, 22, extras = useLetterFall), SwimIn(HUNT_FRIENDS),
    │        .oh-win-letter, .oh-win-heading,
    │    TeachingHand (when idle), flying settle (motion.div), drag ghost (.oh-ghost.pl-at)
-   └─ HuntComplete {onExitPortal}    AlphabetFinale (backdrop HuntWorld, mascot FriendlyShark)
+   └─ HuntComplete                   GameEnd (world HuntWorld, cheer-you-did-it)
 OceanHuntIcon (Library card only)
 ```
 
@@ -179,7 +180,7 @@ OceanHuntIcon (Library card only)
 - Shell: `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`,
   `useHowToPlay().gate`.
 - Screens: `CaseSelectScreen` and `ChoiceScreen` (the case plates), `StartOptions`,
-  `ProgressBar`, `NavPillButton` (tone `ocean`, surface `strong`), `AlphabetFinale`.
+  `ProgressBar`, `NavPillButton` (tone `ocean`, surface `strong`), `GameEnd`.
 - World and art: `OceanBackdrop` and `BubbleStream` (`@shared/worlds/OceanBackdrop`),
   `FriendlyShark` (`@shared/art/SharkArt`), `materialFor` (`@shared/art/oceanMaterials`),
   `ANIMAL_ART` (the swimmers).
@@ -252,7 +253,7 @@ OceanHuntIcon (Library card only)
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------- |
 | `letter-a` … `letter-z`                                                                                                                    | the strip read on arrival (without the missing one) and read back after the win | `/audio/letters/<l>.mp3` (letter names) |
 | `cheerFor(letter)`: one of `cheer-great-job`, `cheer-amazing`, `cheer-well-done`, `cheer-wonderful`, `cheer-you-did-it` (letter index % 5) | first line after a landing; its text is the overlay heading through `clipText`  | `/audio/encouragement/*.mp3`            |
-| `cheer-you-did-it`                                                                                                                         | finale (`AlphabetFinale` plays it after 900 ms)                                 | `/audio/encouragement/you-did-it.mp3`   |
+| `cheer-you-did-it`                                                                                                                         | finale (`GameEnd` says it after 400 ms)                                         | `/audio/encouragement/you-did-it.mp3`   |
 
 - SFX: `playClickSound` (drag start, buttons), `playIncorrectSound` (wrong letter at the
   bubble), `playCorrectSound` and `playStarPop` (landing).
@@ -362,7 +363,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - 10 lines, 3 copies: `src/playlab/games/ocean-abc/components/OceanScreens.tsx:73-86` · `src/playlab/games/ocean-hunt/components/HuntScreens.tsx:70-83` · `src/playlab/games/space-letters/components/SpaceScreens.tsx:92-105`
 - 14 lines, 2 copies: `src/playlab/games/ocean-hunt/store/huntStore.ts:57-73,66-80` · `src/playlab/games/pirate-match/store/matchStore.ts:87-103,96-110`
 - 12 lines, 2 copies: `src/playlab/games/ocean-hunt/components/HuntScreens.tsx:252-267` · `src/playlab/games/pirate-match/components/MatchScreens.tsx:259-274`
-- 10 lines, 2 copies: `src/playlab/games/ocean-hunt/components/HuntComplete.tsx:20-32` · `src/playlab/games/pirate-match/components/MatchComplete.tsx:21-33`
 
 <!-- /AUTO:DEAD-CODE -->
 
@@ -388,9 +388,6 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `components/HuntScreens.tsx:148-163`: `LESSON_CASES` is a verbatim copy of `CASE_OPTIONS`
   in `shared/components/game/CaseSelectScreen.tsx:12-27`. Export `CASE_OPTIONS`, or give
   `CaseSelectScreen` an `only?: SelectableCase` prop.
-- `components/HuntComplete.tsx:9-10`: `UPPER`/`LOWER` repeat `ALPHA` from
-  `constants/sequence.ts`, and the same pair is in every `AlphabetFinale` wrapper. Derive
-  them from `ALPHA`, or let `AlphabetFinale` take the case.
 - `components/StarBurst.tsx`: a game-local `StarBurst`, while `shared/art/counting/Placement.tsx:44`
   exports another `StarBurst`. They share a name and a job but not the code. Keep one in
   `shared/components/game/`.

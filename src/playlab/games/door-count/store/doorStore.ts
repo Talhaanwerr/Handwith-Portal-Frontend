@@ -17,10 +17,10 @@ interface DoorState {
   setScreen: (s: DoorScreen) => void;
   /** Open a module and go to the door it left off at. */
   openModule: (id: ModuleId) => void;
-  /** Move to the next door, or to the end if that was the last one. */
+  /** Move to the next door, or to the end if that was the last one. The
+   *  module just finished starts over there, so the next play (the report's
+   *  Replay) opens on a home with none of its keys won yet. */
   nextLevel: () => void;
-  /** Start this module over from its first door. */
-  restartModule: (id: ModuleId) => void;
 }
 
 export const useDoorStore = create<DoorState>()(
@@ -40,11 +40,10 @@ export const useDoorStore = create<DoorState>()(
       nextLevel: () =>
         set((s) => {
           const next = s.progress[s.moduleId] + 1;
-          const progress = { ...s.progress, [s.moduleId]: next };
-          return next >= levelCount(s.moduleId) ? { progress, screen: "final" } : { progress };
+          return next >= levelCount(s.moduleId)
+            ? { progress: { ...s.progress, [s.moduleId]: 0 }, screen: "final" }
+            : { progress: { ...s.progress, [s.moduleId]: next } };
         }),
-      restartModule: (id) =>
-        set((s) => ({ progress: { ...s.progress, [id]: 0 }, moduleId: id, screen: "play" })),
     }),
     {
       name: "door-count-progress",

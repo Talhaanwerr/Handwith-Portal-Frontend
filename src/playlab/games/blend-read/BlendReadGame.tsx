@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -15,7 +16,8 @@ import { TitleScreen } from "@games/blend-read/components/TitleScreen";
 import { InstructionsModal } from "@games/blend-read/components/InstructionsModal";
 import { LevelMenu } from "@games/blend-read/components/LevelMenu";
 import { PlayScreen } from "@games/blend-read/components/PlayScreen";
-import { CompleteModal } from "@games/blend-read/components/CompleteModal";
+import { GameEnd } from "@shared/components/game/GameEnd";
+import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 
 /** Screens cross-fade (no `mode="wait"`); the leaving one takes no taps. */
 
@@ -52,7 +54,6 @@ export function BlendReadGame() {
     markInstructionsSeen,
     openLevel,
     nextQuestion,
-    restartLevel,
   } = useBlendReadStore();
   /** Opened as ONE LESSON (one level): the title screen's Play opens the
    *  "How to Play" card and then that level — no level menu. Back comes home
@@ -60,6 +61,8 @@ export function BlendReadGame() {
   const lessonKey = useGameLesson();
   const lesson = lessonKey && lessonKey in LEVELS ? (lessonKey as LevelId) : undefined;
   const leave = useLeaveGame();
+  /** A lesson's painted start menu stands in for the title. */
+  const menu = usePlaceMenu();
   const toLevels = useCallback(() => setScreen(lesson ? "splash" : "menu"), [lesson, setScreen]);
 
   const handlePop = useCallback(
@@ -97,7 +100,7 @@ export function BlendReadGame() {
       {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="br-root tot-wood">
         <AnimatePresence initial={false}>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="br-screen-wrap" {...SCREEN_TRANSITION}>
               <TitleScreen
                 onPlay={toMenu}
@@ -130,10 +133,12 @@ export function BlendReadGame() {
 
           {screen === "complete" && (
             <motion.div key="complete" className="br-screen-wrap" {...SCREEN_TRANSITION}>
-              <CompleteModal onHome={toLevels} onReplay={() => restartLevel(levelId)} />
+              {/* the level's last word is matched: the report comes up over the room */}
+              <GameEnd world={<TotWorld scene="living" />} cheerId="blend-well-done" />
             </motion.div>
           )}
         </AnimatePresence>
+        <PlaceMenuLayer show={screen === "splash"} say={TAP_PLAY} onPlay={toMenu} onExit={leave} />
 
         <AnimatePresence>
           {!seenInstructions && screen === "menu" && (

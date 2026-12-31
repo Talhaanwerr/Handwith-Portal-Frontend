@@ -1,5 +1,6 @@
 "use client";
 
+import { MiniFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import { HallWorld } from "@shared/kits/paint-studio/components/PsWorlds";
@@ -25,6 +26,7 @@ export function BrushPainterGame() {
     <div className="apa-game ps-game bp-game tot-wood">
       <NgShell
         title={TITLE}
+        guide={MiniFriend}
         guided
         roundCount={ROUND_TOTAL}
         voice={VOICE}

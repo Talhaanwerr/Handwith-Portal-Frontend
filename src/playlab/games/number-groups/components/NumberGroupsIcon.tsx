@@ -1,12 +1,11 @@
 /**
  * The Library card's scene for Count & Match — its two modules in miniature:
- * park sky and grass, a plate of three apples wearing its 3 (the Twemoji
- * apple the word games ship), and a tall number card with five dots over its
- * 5. Inline SVG only: the Library page does not load playlab.css. Nothing
+ * park sky and grass, a plate of three apples wearing its 3 (the game's own
+ * photo), and a tall number card with five dots over its 5. Inline SVG only: the Library page does not load playlab.css. Nothing
  * moves.
  */
 export function NumberGroupsIcon() {
-  const apple = "/games/blend-read/icons/apple.svg";
+  const apple = "/games/photos/apple.webp";
   return (
     <div
       className="pointer-events-none relative aspect-square w-full overflow-hidden rounded-[22%]"

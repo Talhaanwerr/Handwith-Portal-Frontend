@@ -16,6 +16,7 @@ import {
   TRY,
   VOICE,
   YUM,
+  nameOf,
   pageOf,
   sayOf,
   type Lesson,
@@ -76,7 +77,7 @@ function FeedPage(props: RoundProps & { lesson: Lesson }) {
             }}
             className="tot-slot"
             onClick={() => t.tap(k)}
-            aria-label={food}
+            aria-label={nameOf(food)}
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...ENTER, delay: 0.15 + k * 0.1 }}

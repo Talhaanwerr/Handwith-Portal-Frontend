@@ -23,7 +23,7 @@ import {
   playThudSound,
 } from "@shared/audio/sfx";
 import { Picture } from "@shared/art/PictureArt";
-import { Teacher } from "@shared/art/Teacher";
+import { Mushi } from "@shared/art/Friend";
 import { TotWorld } from "@shared/kits/tot-kit/components/TotArt";
 import { PieceBurst, RoundCheer } from "@shared/kits/puzzles/components/Cheer";
 import { ThingArt } from "@games/sort-two-ways/components/ThingArt";
@@ -422,7 +422,7 @@ export function SortRound({
               ))}
             </div>
             <div className="stw-teacher-slot stw-teacher-slot--play" aria-hidden="true">
-              <Teacher cheer={hop || cheering} />
+              <Mushi cheer={hop || cheering} />
             </div>
           </div>
         </div>
@@ -456,7 +456,7 @@ export function SortRound({
         {phase === "break" && (
           <FigureBreak key="break" label={clipText(BREAK_CLIP)}>
             <span className="stw-break-teacher">
-              <Teacher cheer say={clipText(BREAK_CLIP)} />
+              <Mushi cheer say={clipText(BREAK_CLIP)} />
             </span>
           </FigureBreak>
         )}

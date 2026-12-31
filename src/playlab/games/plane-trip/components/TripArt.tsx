@@ -2,6 +2,7 @@
 
 import { memo, useId, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { PHOTO_BASE } from "@shared/art/painted";
 import { Thing } from "@shared/kits/ng/components/SumParts";
 import {
   BAG_PAINT,
@@ -14,8 +15,9 @@ import {
  * PLANE TRIP'S ART — the airport (a glass wall onto the apron with the plane
  * parked outside, and the shiny terminal floor), the plane itself, the
  * suitcases with their colours and patterns, a luggage tag, and the things
- * to pack that the Fluent set has no clear picture of. Chunky and
- * soft-shaded, solid lower edges, like the rest of the portal.
+ * to pack: real photos, and a drawing for each thing whose photo has not
+ * arrived yet. Chunky and soft-shaded, solid lower edges, like the rest of
+ * the portal.
  */
 
 /** A safe id for SVG references (React's ids carry characters url() hates). */
@@ -228,17 +230,25 @@ export function LuggageTag({ bag }: { bag: Bag }) {
 
 /* ── Things to pack ──────────────────────────────────────────────────────── */
 
-const FLUENT_ITEM: Partial<Record<Item, string>> = {
-  icecream: "icecream",
-  shell: "shell",
-  crab: "crab",
-  jacket: "jacket",
-};
+/** The things we have a real photo of (`public/games/photos/<name>.webp`). The
+ *  others are drawn below until theirs arrives: then add the name here and
+ *  delete its drawing. */
+const ITEM_PHOTO: ReadonlySet<Item> = new Set<Item>(["icecream", "shell", "beachball", "jacket"]);
 
-/** One thing to pack: its Fluent picture, or its drawing here. */
+/** One thing to pack: its photo, or its drawing here. */
 export const ItemPicture = memo(function ItemPicture({ item }: { item: Item }) {
-  const fluent = FLUENT_ITEM[item];
-  if (fluent) return <Thing id={fluent} />;
+  if (ITEM_PHOTO.has(item))
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`${PHOTO_BASE}${item}.webp`}
+        alt=""
+        className="ptr-item-art ptr-item-art--photo"
+        draggable={false}
+        aria-hidden="true"
+      />
+    );
+  if (item === "crab") return <Thing id="crab" />;
   return (
     <svg viewBox="0 0 100 100" className="ptr-item-art" aria-hidden="true">
       <ellipse cx="50" cy="93" rx="34" ry="4" fill="rgba(20, 30, 50, 0.18)" />
@@ -291,24 +301,6 @@ const DRAWN: Partial<Record<Item, ReactNode>> = {
           strokeLinecap="round"
         />
       </g>
-    </g>
-  ),
-  beachball: (
-    <g>
-      <circle cx="50" cy="52" r="40" fill="#D8DDE6" />
-      <circle cx="50" cy="49" r="40" fill="#FFFFFF" />
-      <path d="M50 9 C28 20 24 70 40 88 C22 84 10 68 10 49 C10 28 28 10 50 9Z" fill="#E8524A" />
-      <path d="M50 9 C72 20 76 70 60 88 C78 84 90 68 90 49 C90 28 72 10 50 9Z" fill="#3C7BE0" />
-      <path d="M50 9 C42 24 42 70 48 89 C50 89 52 89 52 89 C58 70 58 24 50 9Z" fill="#F7C53C" />
-      <circle cx="50" cy="20" r="6" fill="#FFFFFF" />
-      <path
-        d="M26 28 Q30 22 36 20"
-        stroke="#FFFFFF"
-        strokeWidth="4"
-        fill="none"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
     </g>
   ),
   mittens: (

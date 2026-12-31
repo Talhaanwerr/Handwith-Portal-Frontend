@@ -24,8 +24,9 @@ For each picture:
    crayons unlock, so the leaf can be green or blue. "Start over" wipes the picture, and "Next"
    moves on. Nothing hurries the child.
 
-After the seventh picture, the finale shows a rainbow, the seven crayons in rainbow order and the
-seven objects. It says "You did it!", with "Paint Again" and "Back to Games" buttons.
+**The end**: after the seventh picture, `GameEnd` over the art room: confetti and falling stars,
+the cheer `cheer-you-did-it`, nothing to press. The Library's report (Home, Replay, Next lesson)
+opens over it.
 
 | #   | Object | Asked colour | Choices               | Other parts     |
 | --- | ------ | ------------ | --------------------- | --------------- |
@@ -54,18 +55,17 @@ seven objects. It says "You did it!", with "Paint Again" and "Back to Games" but
 
 | File                                | Purpose                                                                              |
 | ----------------------------------- | ------------------------------------------------------------------------------------ |
-| `ColorPaintGame.tsx` (109)          | Root: screen router, `toStep`, `handlePop`, `exitPortal`, `onObjectDone`             |
-| `store/paintStore.ts` (38)          | `usePaintStore` (not persisted)                                                      |
+| `ColorPaintGame.tsx` (121)          | Root: screen router, `toStep`, `handlePop`, `exitPortal`, `onObjectDone`, the end    |
+| `store/paintStore.ts` (39)          | `usePaintStore` (not persisted)                                                      |
 | `constants/activities.ts` (184)     | `PaintRegion`, `PaintActivity`, `ART_BOX`, `OUTLINE_WIDTH`, `ACTIVITIES` (7)         |
 | `hooks/usePaintEngine.ts` (299)     | The canvas engine: offscreen layer, clipped strokes, coverage count                  |
 | `components/PaintLevel.tsx` (244)   | One object: ask → paint → free phases, crayon row, top bar, Start over / Next        |
 | `components/PaintCanvas.tsx` (60)   | The easel: a `<canvas>` under the outline. It exposes `clear()` through `handleRef`. |
 | `components/ObjectOutline.tsx` (47) | The SVG outline (regions and details), optionally filled with the suggested colours  |
 | `components/Crayon.tsx` (60)        | One crayon button (idle / active / wrong / dim / crossed)                            |
-| `components/PaintSplash.tsx` (98)   | Candy Land splash with the letter-by-letter "Color Paint" title                      |
-| `components/PaintIntro.tsx` (96)    | "Let's paint!" and the Paint button                                                  |
-| `components/PaintFinale.tsx` (181)  | Rainbow, crayon row, the seven objects, Paint Again / Back to Games                  |
-| `styles/color-paint.css` (188)      | `cp-*`: the easel, crayons, top bar and finale                                       |
+| `components/PaintSplash.tsx` (101)  | Candy Land splash with the letter-by-letter "Color Paint" title                      |
+| `components/PaintIntro.tsx` (97)    | "Let's paint!" and the Paint button                                                  |
+| `styles/color-paint.css` (211)      | `cp-*`: the easel, crayons and top bar                                               |
 
 Shared colour data: `src/playlab/shared/art/paintColors.ts` (90) holds `PAINT_COLORS` (label,
 fill, shade, `promptClip`), `RAINBOW_ORDER` and `OUTLINE_INK`. Paint by Number and the
@@ -78,10 +78,10 @@ There is no `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 ### 4.1 Screen flow
 
 ```
-splash ──Play (gate)──► intro ──Paint──► level 0 … 6 ──last Next──► finale
-  │                       │  ▲               │                        │  Paint Again ──► level 0 (skips intro)
-  │                       │  └── Back pill ──┘                        │
-  └─ Back to Games        └─ Back to Games                            └─ Back to Games
+splash ──Play (gate)──► intro ──Paint──► level 0 … 6 ──last Next──► finale (the end, no buttons)
+  │                       │  ▲               │
+  │                       │  └── Back pill ──┘
+  └─ Back to Games        └─ Back to Games
      (router.replace(PORTAL_ROUTE))
 ```
 
@@ -92,7 +92,8 @@ splash ──Play (gate)──► intro ──Paint──► level 0 … 6 ─�
 setScreen("splash") })`. The default `silentScreen` (`"splash"`) keeps the splash quiet, and
   music starts at the intro.
 - `handlePop` calls `stopVoice()`, then: `"intro"` → intro; `"play"` → `finale` when `index`
-  has run past the list, else `level`; anything else → splash.
+  has run past the list, else `level`; anything else → splash. (`finish()` puts `index` back to
+  0, so after the end a popped `"play"` shows the first object.)
 - Screens cross-fade with `SCREEN_TRANSITION` in one `AnimatePresence` (exit takes no taps).
   The level wrapper is keyed `level-${activity.id}`, so each object mounts fresh with no paint,
   phase or audio carried over.
@@ -109,7 +110,7 @@ setScreen("splash") })`. The default `silentScreen` (`"splash"`) keeps the splas
 | `index`        | which object is on the easel (index into `ACTIVITIES`)                    |
 | `setScreen(s)` | plain setter                                                              |
 | `advance()`    | `index + 1`. Returns `false` (and changes nothing) after the last object. |
-| `restart()`    | `index: 0, screen: "level"`                                               |
+| `finish()`     | `index: 0, screen: "finale"`                                              |
 
 The store lives for the page session, so leaving and coming back in the same tab resumes at the
 same `index`. A reload starts at the apple.
@@ -163,20 +164,18 @@ ColorPaintGame
       │         │    └─ ObjectOutline (.cp-outline, on top)
       │         ├─ .cp-crayons: Crayon × 3 (ask/paint) or × 7 (free)
       │         └─ (free) .cp-actions: Start over · Next
-      └─ PaintFinale { onPlayAgain, onExitPortal }
-           → CandyScene, CelebrationSparkles, rainbow SVG, Bee + crayon SVGs, ObjectOutline filled × 7, Button × 2
+      └─ GameEnd { world: TotWorld scene="artroom", cheerId: "cheer-you-did-it" }
 ```
 
 ### 4.5 Shared code used
 
 - Shell: `GameStage`, `useGameSession`, `useHowToPlay().gate` (splash Play only),
-  `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `NavPillButton`, `StarRow`, `Button`, `useScheduler`,
+  `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `NavPillButton`, `StarRow`, `GameEnd`, `useScheduler`,
   `useElementSize`.
 - Candy Land:
   - `CandyScene`, `Bee` (`@shared/worlds/CandyScene`)
   - `Sparkle`, `CANDY` (`@shared/art/candy/CandyArt`)
   - the `lt-*` classes from `src/playlab/shared/styles/candy.css`
-- `CelebrationSparkles` (finale).
 - `@shared/art/paintColors`.
 - Voice: `playClip`, `playSequence`, `preloadClips`, `clipText`, `stopVoice`; `cheerFor`.
 - SFX: `playClickSound`, `playCorrectSound`, `playIncorrectSound`, `playStarPop`,
@@ -213,9 +212,9 @@ try-again, cheer])`. After 400 ms it calls
    - All seven crayons show and every pick just works.
    - "Start over" calls `clear()`. It wipes the layer but keeps `doneRef`, so the win stands.
    - "Next" calls `stopVoice` then `onDone`.
-5. **Next object.** `onObjectDone` calls `advance()`. After the last object it sets `finale`.
-6. **Finale.** After 350 ms it plays `cheer-you-did-it`, then `playCelebrationSound` when that
-   clip ends. "Paint Again" calls `restart()` (straight to object 1, no intro).
+5. **Next object.** `onObjectDone` calls `advance()`. After the last object it calls `finish()`.
+6. **The end.** `GameEnd` plays `cheer-you-did-it` after 400 ms, then `playCelebrationSound` when
+   that clip ends. Replay in the Library's report remounts the game.
 7. **Saved.** Nothing is saved.
 
 ## 6. Lessons (split games only)
@@ -234,7 +233,7 @@ Not applicable — the game is not split, and it does not read `useGameLesson()`
 | `instr-try-again`                                                                | shared                | wrong crayon                                   |
 | `instr-your-turn`                                                                | shared                | right crayon                                   |
 | `cheer-*` via `cheerFor(index)`                                                  | shared                | main part done (a numeric seed, so it rotates) |
-| `cheer-you-did-it`                                                               | shared                | finale                                         |
+| `cheer-you-did-it`                                                               | shared                | the end (`GameEnd`)                            |
 
 - **The object words break the repo rule** (`GAME_DEV.md:260`). Object words should be `name-*`
   clips from `public/audio/names/`, because Candy ABC's `treats/word-*` files are mis-cut and the
@@ -246,14 +245,14 @@ Not applicable — the game is not split, and it does not read `useGameLesson()`
 - All screen text is read with `clipText`, except the splash title ("Color Paint", spelled out
   letter by letter), the button labels and the object label pill (`activity.label`).
 - SFX: `playClickSound` (buttons, free-play crayon), `playCorrectSound` / `playIncorrectSound`
-  (ask), `playStarPop` (main part done), `playCelebrationSound` (finale).
+  (ask), `playStarPop` (main part done), `playCelebrationSound` (the end).
 - There is no `NEW-CLIPS.json`.
 
 ## 8. Styling and layout
 
 - `styles/color-paint.css`, prefix `cp-`. No other game uses it. The world around the easel is
   the shared Candy Land classes (`lt-screen`, `lt-wash`, `lt-title`, `lt-go`, `lt-question`,
-  `lt-primary`, `lt-secondary`, `lt-done-headline`) from `src/playlab/shared/styles/candy.css`,
+  `lt-primary`, `lt-secondary`) from `src/playlab/shared/styles/candy.css`,
   plus the `pl-screen-shell` / `pl-screen-scroll` / `pl-safe-center` helpers.
 - **No container units.** Unlike the newer games, this game is sized with `vmin` and
   `clamp(px, vmin, px)` (crayon `clamp(72px, 15vmin, 116px)`, frame borders and gaps). There is
@@ -348,17 +347,11 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 - `ColorPaintGame.tsx:19`: an orphan comment ("Screens cross-fade… the leaving one takes no
   taps.") documents nothing. Low; delete it, or move it onto the `AnimatePresence`.
-- `components/PaintFinale.tsx:30-31`: the comment says the finale shows "the seven pictures as
-  they were painted". It shows `ObjectOutline filled` in the _suggested_ colours (line 149), not
-  the child's painting. `ObjectOutline.tsx:10-11` also mentions "the celebration", which does not
-  exist in this game. Low; fix the comments, or keep each level's layer (`toDataURL`) and show
-  the real paintings.
+- `components/ObjectOutline.tsx:10-11`: the comment says `filled` is used by "the finale and the
+  celebration". Nothing passes `filled`. Low; drop the prop, or fix the comment.
 
 ### Duplication
 
-- `components/PaintFinale.tsx:120-132` copies the crayon SVG from `components/Crayon.tsx:47-56`
-  (tip, body, wrapper band). Low; export a `CrayonArt({ color })` from `Crayon.tsx` and use it in
-  both.
 - `constants/activities.ts:53, 73, 88, 107, 123, 143, 163`: `target` repeats
   `regions[0].suggested`, which goes against GAME_DEV "never store them twice". Low; derive
   `target` from `regions[0].suggested`, or assert they match in a check.

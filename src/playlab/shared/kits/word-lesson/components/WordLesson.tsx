@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType, ReactNode } from "react";
+import { YayaFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import type { ModuleStore } from "@shared/kits/ng/store/createModuleStore";
@@ -67,6 +68,7 @@ export function WordLessonShell({
     <div className={`apa-game wl-game wl-game--${lesson.scene} tot-wood`}>
       <NgShell
         title={lesson.title}
+        guide={YayaFriend}
         guided
         single
         roundCount={lessonRounds(lesson)}

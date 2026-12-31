@@ -204,6 +204,7 @@ More shared pieces the newer games are built from:
 | -------------------------------------------- | ---------------------------------------------------------- |
 | Back / Back to Games pills                   | `NavPillButton` from `@shared/components/ui/NavPillButton` |
 | Difficulty / module picker                   | `ChoiceScreen` from `@shared/components/game/ChoiceScreen` |
+| A lesson's painted start menu                | `PlaceMenu` from `@shared/components/game/PlaceMenu`       |
 | Drag and drop                                | `useDragDrop` from `@shared/hooks/useDragDrop`             |
 | The guide hand that shows the first move     | `TeachingHand` from `@shared/components/game/TeachingHand` |
 | Mid-game cheer (dim, confetti, figure rises) | `FigureBreak` from `@shared/components/game/FigureBreak`   |
@@ -253,6 +254,7 @@ Every point below is a bug that actually shipped or nearly shipped. Read this be
 - **Wrong answers:** a wrong choice stays crossed out and cannot be tapped again; a right answer tapped too early only shakes.
 - **No `Math.random` at render time.** Use a deterministic hash or generate content ahead of time.
 - **Back goes to the game's home or picker**, not to the previous level. Use the pill navigation, never `CornerControls`' ✕ and pause.
+- **The last round ends on `GameEnd`** (`shared/components/game/GameEnd.tsx`; `NgComplete` and `PuzzleShell` already use it): the game's own scene, confetti, nothing to press, and the Library opens its report card on top. Never a "Well done" card, a star count or a Play again button of the game's own.
 
 ### Audio
 

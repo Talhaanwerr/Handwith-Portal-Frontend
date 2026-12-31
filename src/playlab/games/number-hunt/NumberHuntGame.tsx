@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useNumberHuntStore } from "@games/number-hunt/store/numberHuntStore";
@@ -33,6 +34,7 @@ export function NumberHuntGame() {
     <div className="nh-game tot-wood">
       <NgShell
         title="Number Hunt"
+        guide={Mushi}
         voice={VOICE}
         store={store}
         modules={MODULES}

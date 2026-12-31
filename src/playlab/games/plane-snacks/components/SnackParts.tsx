@@ -2,6 +2,7 @@
 
 import { memo, useEffect, type ReactNode, type Ref } from "react";
 import { motion, useAnimationControls } from "framer-motion";
+import { PaintedArt } from "@shared/art/painted";
 import { Thing } from "@shared/kits/ng/components/SumParts";
 import { PaxFigure, SeatBack, SeatFront } from "@shared/kits/plane/components/SeatParts";
 import type { Passenger } from "@shared/kits/plane/constants/rounds";
@@ -80,6 +81,16 @@ const Hearts = memo(function Hearts() {
   );
 });
 
+/** A snack's picture: its real photo. Cake, pizza and grapes have none yet and
+ *  show the painted one until it arrives. */
+export function SnackPic({ id }: { id: string }) {
+  return (
+    <PaintedArt value>
+      <Thing id={id} />
+    </PaintedArt>
+  );
+}
+
 /** The thought bubble over a passenger's head: the snack they want. */
 export function ThoughtBubble({ want }: { want: string }) {
   return (
@@ -95,7 +106,7 @@ export function ThoughtBubble({ want }: { want: string }) {
       <span className="psn-bubble-dot psn-bubble-dot--2" />
       <span className="psn-bubble-cloud">
         <span className="psn-bubble-pic">
-          <Thing id={want} />
+          <SnackPic id={want} />
         </span>
       </span>
     </motion.span>
@@ -194,7 +205,7 @@ export function SnackItem({
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 300, damping: 18, delay: fresh ? 0.55 : 0 }}
       >
-        <Thing id={id} />
+        <SnackPic id={id} />
       </motion.span>
     </motion.button>
   );
@@ -206,7 +217,7 @@ export function StillSnack({ id }: { id: string }) {
     <span className="psn-item psn-item--still">
       <span className="psn-item-shadow" />
       <span className="psn-item-pic">
-        <Thing id={id} />
+        <SnackPic id={id} />
       </span>
     </span>
   );

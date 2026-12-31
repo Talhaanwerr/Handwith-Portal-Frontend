@@ -5,20 +5,20 @@ import { persist } from "zustand/middleware";
 import { TOTAL_QUESTIONS, type Answer } from "@games/word-quiz/constants/questions";
 import { asRecord, wholeNumber } from "@shared/utils/persisted";
 
-export type QuizScreen = "splash" | "play" | "review";
+export type QuizScreen = "splash" | "play" | "done";
 
 interface QuizState {
   screen: QuizScreen;
   /** 0-based question. */
   index: number;
-  /** Every answer given this run, in order — the review reads this. */
+  /** Every answer given this run, in order: the score is counted from it. */
   answers: Answer[];
   /** Best score ever, the only thing worth keeping between sessions. */
   best: number;
 
   setScreen: (s: QuizScreen) => void;
   start: () => void;
-  /** Take the word tapped and move on; the last one opens the review. */
+  /** Take the word tapped and move on; the last one ends the run. */
   answer: (word: string) => void;
   bank: (score: number) => void;
 }
@@ -39,7 +39,7 @@ export const useQuizStore = create<QuizState>()(
           const answers = [...s.answers, { question: s.index, chosen }];
           const next = s.index + 1;
           return next >= TOTAL_QUESTIONS
-            ? { answers, index: next, screen: "review" }
+            ? { answers, index: next, screen: "done" }
             : { answers, index: next };
         }),
 

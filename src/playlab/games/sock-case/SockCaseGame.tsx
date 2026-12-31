@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { PlayroomWorld } from "@shared/worlds/NgWorlds";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -33,6 +34,7 @@ export function SockCaseGame() {
     <div className="skc-game tot-wood">
       <NgShell
         title="The Missing Sock Case"
+        guide={Mushi}
         guided
         voice={VOICE}
         store={store}

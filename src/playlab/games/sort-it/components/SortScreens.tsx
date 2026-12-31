@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import { Picture } from "@shared/art/PictureArt";
 import { BigSmallPal } from "@games/sort-it/components/BigSmallPal";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
-import { Confetti } from "@shared/components/game/Confetti";
 import { FloatingClouds } from "@shared/components/animations/FloatingClouds";
 import { playClickSound } from "@shared/audio/sfx";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
@@ -144,65 +143,6 @@ export function ModuleScreen({
       />
       <div className="so-splash-pal" aria-hidden="true">
         <BigSmallPal cheer={false} />
-      </div>
-    </div>
-  );
-}
-
-/** The end of the set: everything sorted, the shared confetti, and the two
- *  ways on. No stars here — a sorting round cannot be failed, so a score would
- *  be inventing a judgement the activity never makes. */
-export function AllDone({
-  boards,
-  onAgain,
-  onExitPortal,
-}: {
-  /** How many boards the module just finished had. */
-  boards: number;
-  onAgain: () => void;
-  onExitPortal: () => void;
-}) {
-  useSayOnEnter(["instr-sort-done"]);
-  return (
-    <div className="so-done">
-      <Confetti count={54} />
-
-      <motion.div
-        className="so-done-card"
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 220, damping: 18 }}
-      >
-        <h2 className="so-done-title font-rounded font-black">All sorted!</h2>
-        <p className="so-done-line font-rounded font-bold">
-          {boards} boards, every thing in its place
-        </p>
-        <div className="so-done-buttons">
-          <button
-            type="button"
-            className="so-play-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onAgain();
-            }}
-          >
-            Play again
-          </button>
-          <button
-            type="button"
-            className="so-leave-btn font-rounded font-black"
-            onClick={() => {
-              playClickSound();
-              onExitPortal();
-            }}
-          >
-            Back to Games
-          </button>
-        </div>
-      </motion.div>
-
-      <div className="so-splash-pal" aria-hidden="true">
-        <BigSmallPal cheer />
       </div>
     </div>
   );

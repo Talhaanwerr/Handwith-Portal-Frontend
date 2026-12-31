@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useMemo, useRef } from "react";
+import { FriendStand } from "@shared/art/FriendStand";
 import { clipText, playClip } from "@shared/audio/voice";
 import { useSayOnEnter } from "@shared/hooks/useSayOnEnter";
 import { useMatchDrag } from "@shared/kits/ng/hooks/useMatchDrag";
@@ -8,7 +9,8 @@ import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
 import { thingName, type Thing } from "@shared/art/numbers/matchRounds";
 import { cssVars } from "@shared/styles/cssVars";
 import { TileFace, WoodCard } from "@shared/kits/wood-ui/components/WoodUi";
-import { CmPrompt, CmTop, Spots, useRoundWin } from "@games/number-groups/components/CmKit";
+import { StageNav } from "@shared/kits/ng/components/NgStage";
+import { CmPrompt, Spots, useRoundWin } from "@games/number-groups/components/CmKit";
 import { ThingPic } from "@games/number-groups/components/CmArt";
 import { CARD_ROUNDS, cardTray } from "@games/number-groups/constants/rounds";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -16,7 +18,8 @@ import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 /** The round's ask — said on arrival and read out. */
 const ASK = "count-match-numbers";
 
-/** The three cards' places, and the tray's: wu from the frame's centre. */
+/** The three cards' places, and the tray's: wu from the frame's centre (the
+ *  tray's are stretched by how much bigger its tiles are drawn, see the CSS). */
 const CARD_X = [-40, 0, 40];
 const TRAY_X = [-19, 0, 19];
 
@@ -37,7 +40,7 @@ export function CardsRound({ round, title, onDone, onMiss, onHome, onExitPortal 
 
   useSayOnEnter([ASK]);
 
-  /** A wrong card: the miss counts, and Mei asks for a recount. */
+  /** A wrong card: the miss counts, and a recount is asked for. */
   const missed = useCallback(() => {
     onMiss();
     void playClip("mouse-count-again");
@@ -56,10 +59,12 @@ export function CardsRound({ round, title, onDone, onMiss, onHome, onExitPortal 
   const piece = useCallback((v: number) => <TileFace n={v} />, []);
 
   return (
-    <div ref={stageRef} className={`cm-screen cm-play ${solved ? "is-solved" : ""}`}>
+    <div ref={stageRef} className={`cm-screen cm-play cm-play--cards ${solved ? "is-solved" : ""}`}>
+      <FriendStand who="mushi" cheer={solved} />
       <div className="cm-frame">
         <CmPrompt
           cheer={solved}
+          done={round + (solved ? 1 : 0)}
           title={solved ? cheer : clipText(ASK)}
           subtitle={solved ? undefined : "Drag each number to its card"}
         />
@@ -88,13 +93,7 @@ export function CardsRound({ round, title, onDone, onMiss, onHome, onExitPortal 
           />
         ))}
       </div>
-      <CmTop
-        round={round}
-        solved={solved}
-        title={title}
-        onHome={onHome}
-        onExitPortal={onExitPortal}
-      />
+      <StageNav title={title} onHome={onHome} onExitPortal={onExitPortal} />
       {drag.layer(piece, "cm-carried")}
       <p className="cm-sr" aria-live="polite">
         {solved ? cheer : clipText(ASK)}

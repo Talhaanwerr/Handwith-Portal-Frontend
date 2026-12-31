@@ -4,13 +4,16 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
 import { playClickSound } from "@shared/audio/sfx";
-import { stopVoice } from "@shared/audio/voice";
+import { playClip, stopVoice } from "@shared/audio/voice";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
+import { MODULES } from "@shared/art/sesame-activities/content";
 import {
   useSesameActivitiesStore,
   type SesameScreen,
@@ -20,7 +23,7 @@ import { ColourScene } from "@games/sesame-activities/components/ColourScene";
 import { SnackScene } from "@games/sesame-activities/components/SnackScene";
 import { CompleteScreen } from "@games/sesame-activities/components/CompleteScreen";
 
-/** Coarse history bucket: home is "menu"; a module and its finish card
+/** Coarse history bucket: home is "menu"; a module and its finish
  *  collapse into "play" — the same grain every other game uses. */
 function toBucket(screen: SesameScreen): "menu" | "play" {
   return screen === "home" ? "menu" : "play";
@@ -35,7 +38,7 @@ function toBucket(screen: SesameScreen): "menu" | "play" {
 /**
  * PLAY STREET PALS — two calm modules, each ONE activity played for six
  * rounds with the same layout every round (the Math Maze / Number Safari
- * pattern): home → pick a module → six rounds → star card.
+ * pattern): home → pick a module → six rounds → the report.
  *
  *   Colour Match — match the ball Percy is holding (the street)
  *   Snack Time   — give the hungry pal the food they're thinking of (the table)
@@ -52,7 +55,6 @@ export function SesameActivitiesGame() {
   const best = useSesameActivitiesStore((s) => s.best);
   const goHome = useSesameActivitiesStore((s) => s.goHome);
   const start = useSesameActivitiesStore((s) => s.start);
-  const replay = useSesameActivitiesStore((s) => s.replay);
   const miss = useSesameActivitiesStore((s) => s.miss);
   const next = useSesameActivitiesStore((s) => s.next);
 
@@ -61,6 +63,9 @@ export function SesameActivitiesGame() {
    *  Back from play returns to that home. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "colours" || lessonKey === "snack" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the home and its pill. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   const handlePop = useCallback(
     (bucket: string) => (bucket !== "menu" ? start(lesson ?? moduleId) : goHome()),
@@ -95,7 +100,7 @@ export function SesameActivitiesGame() {
       {/* `tot-wood`: the toddler series' painted look */}
       <div className="sa-root tot-wood">
         <AnimatePresence>
-          {screen === "home" && (
+          {screen === "home" && !menu && (
             <motion.div key="home" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <HomeScreen best={best} onPick={start} only={lesson} />
             </motion.div>
@@ -108,16 +113,7 @@ export function SesameActivitiesGame() {
           )}
           {screen === "complete" && (
             <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <CompleteScreen
-                moduleId={moduleId}
-                stars={lastStars}
-                onPlayAgain={() => {
-                  playClickSound();
-                  replay();
-                }}
-                onChoose={lesson ? undefined : backHome}
-                onExitPortal={exitPortal}
-              />
+              <CompleteScreen moduleId={moduleId} stars={lastStars} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -125,15 +121,18 @@ export function SesameActivitiesGame() {
         {/* Pinned pills only — never CornerControls' ✕/pause. Home is the
             game's home, so its one pill leaves for the portal; in a module,
             Back goes home and Back to Games sits top-right (a lesson's home
-            shows only its own module). */}
-        <NavPillButton
-          label={atHome ? "Back to Games" : "Back"}
-          ariaLabel={atHome ? "Back to the game portal" : "Back to the Play Street Pals games"}
-          tone="plum"
-          surface="strong"
-          pinned
-          onClick={screen === "home" ? exitPortal : backHome}
-        />
+            shows only its own module). At the end the report's buttons take
+            over. */}
+        {screen !== "complete" && !(menu && atHome) && (
+          <NavPillButton
+            label={atHome ? "Back to Games" : "Back"}
+            ariaLabel={atHome ? "Back to the game portal" : "Back to the Play Street Pals games"}
+            tone="plum"
+            surface="strong"
+            pinned
+            onClick={screen === "home" ? exitPortal : backHome}
+          />
+        )}
         {screen === "play" && (
           <button
             type="button"
@@ -143,6 +142,19 @@ export function SesameActivitiesGame() {
           >
             Back to Games
           </button>
+        )}
+        {lesson && (
+          <PlaceMenuLayer
+            show={atHome}
+            say={TAP_PLAY}
+            onPlay={() =>
+              gate(() => {
+                void playClip(MODULES[lesson].clip);
+                start(lesson);
+              }, lesson)
+            }
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
         )}
       </div>
     </GameStage>

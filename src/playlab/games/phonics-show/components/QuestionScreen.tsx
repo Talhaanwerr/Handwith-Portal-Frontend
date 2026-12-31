@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { FriendStand } from "@shared/art/FriendStand";
 import { LitSign, ShowPicture, ShowStage } from "@shared/kits/show/components/ShowStage";
 import { ShowGuideBar, ShowHand, lineText } from "@shared/kits/show/components/ShowGuide";
 import { QUESTIONS, TOTAL_QUESTIONS, answerOf } from "@shared/art/phonics-show/questions";
@@ -125,6 +126,7 @@ export function QuestionScreen({ index, onSolved, onBack, onExitPortal }: Questi
   return (
     <div className="pgs-screen" ref={screenRef}>
       <ShowStage />
+      <FriendStand who="yaya" cheer={chosen !== null} />
 
       <NavPillButton
         label="Back"

@@ -24,9 +24,11 @@ repeated for **6 rounds** (`ROUND_COUNT`), always answered on the same six tiles
 Right answer: the tile lights gold, the number is spoken, then the full sentence ("Four dots!",
 "Now there are three frogs!"); Quick Look shows the count over the card with a burst, One More
 puts a number badge on every frog. A row of six stars at the top fills in round by round.
-After round 6 a star card shows 1–3 stars from wrong taps (0 = 3, 1–3 = 2, more = 1;
-`starsFor`), with Play again, the other module, and Back to Games. A wrong tap is never a
-failure: nothing ends the round except the right tile.
+**The end** (after round 6): `GameEnd` over the garden: the teacher cheering, light, confetti
+with frogs falling, a cheer then `pond-done-quick` / `pond-done-more`, nothing to press. The
+Library's report (Home, Replay, Next lesson) opens over it, with 1–3 stars from wrong taps
+(0 = 3, 1–3 = 2, more = 1; `starsFor`). A wrong tap is never a failure: nothing ends the round
+except the right tile.
 
 ## 2. How it is wired into the portal
 
@@ -43,16 +45,16 @@ failure: nothing ends the round except the right tile.
 
 ## 3. File map
 
-- `PondNumbersGame.tsx` (103) — root: screen router, history buckets, lesson handling.
-- `store/pondNumbersStore.ts` (48) — session-only zustand store (`usePondNumbersStore`), no `persist`.
-- `components/PnHome.tsx` (147) — title screen with the two module cards (or one, in a lesson).
+- `PondNumbersGame.tsx` (98) — root: screen router, history buckets, lesson handling.
+- `store/pondNumbersStore.ts` (46) — session-only zustand store (`usePondNumbersStore`), no `persist`.
+- `components/PnHome.tsx` (148) — title screen with the two module cards (or one, in a lesson).
 - `components/PnStage.tsx` (90) — the frame every round plays in: pond, teacher + bubble, picture slot, tiles slot, star trail, Back / Back to Games.
 - `components/QuickLookRound.tsx` (210) — one Quick Look round; also exports `SAY_MS`, `IDLE_MS`, `NUMBER_CLIPS` and re-exports `wait` for `OneMoreRound`.
 - `components/OneMoreRound.tsx` (218) — one One More round (frogs on a log, the hop).
 - `components/NumberTiles.tsx` (73) — the 1..6 tile row; memoised `Tile`, cross-out, WAAPI shake.
-- `components/PnComplete.tsx` (122) — the star card.
+- `components/PnComplete.tsx` (39) — the end: `GameEnd` over the garden.
 - `components/PondNumbersIcon.tsx` (72) — Library card picture (one inline SVG, ids prefixed `pn-ic-`).
-- `styles/pond-numbers.css` (962, biggest) — all styles, prefix `pn-`.
+- `styles/pond-numbers.css` (693, biggest) — all styles, prefix `pn-`.
 - Outside the folder but owned by this game:
   - `src/playlab/shared/art/pond-numbers/rounds.ts` (121) — round data, `answerFor`, `DICE`, `DOT_COLORS`, `checkRounds`, `starsFor`.
   - `src/playlab/shared/art/PondArt.tsx` (114) — `Pond`, `LilyPad`, `Frog`, `DotFace`, `CardBack` (also used by number-hunt and silly-robot).
@@ -63,10 +65,9 @@ failure: nothing ends the round except the right tile.
 ### 4.1 Screen flow
 
 ```
-home ──module card (How to Play gate)──▶ play (round 0..5, remounted per round) ──round 6──▶ complete
-  ▲                                        │ Back pill / Back to Games                         │ Play again → play
-  └────────────────────────────────────────┘                                                   │ other module → play
-                                                                                               │ Back to Games → portal
+home ──module card (How to Play gate)──▶ play (round 0..5, remounted per round) ──round 6──▶ complete (GameEnd → the report)
+  ▲                                        │ Back pill / Back to Games
+  └────────────────────────────────────────┘
 ```
 
 - `PnScreen = "home" | "play" | "complete"` in the store. `PnHome` → `start(module)`;
@@ -89,7 +90,6 @@ run has nothing worth keeping, so there is no `merge` to write):
 - `start(module)` — new run of that module.
 - `advance()` — only while `screen === "play"`; `round + 1`, or `complete` after the 6th.
 - `miss()` — +1 only while `screen === "play"`.
-- `restart()` — same module from round 0.
 
 Round-local state: `phase` (Quick Look `"ready" | "show" | "ask" | "peek" | "solved"`;
 One More `"ready" | "count" | "hop" | "ask" | "solved"`), `wrong: number[]`, refs `live`
@@ -122,7 +122,7 @@ PondNumbersGame
    │        tiles:    NumberTiles { lit, wrong, onPick }
    ├─ OneMoreRound { …same props }
    │   └─ PnStage … children: .pn-log-wrap (Frog ×total, LilyPad + hopping Frog, number badges)
-   └─ PnComplete { module, misses, onPlayAgain, onOther?, onExitPortal }
+   └─ PnComplete { module, misses } → GameEnd { world: TotWorld garden + Teacher, cheerId, thenId, stars, cast: frogs }
 ```
 
 `PnStage` draws the pond, the teacher with `say` in his bubble (`cheer` makes him jump), a
@@ -132,7 +132,7 @@ screen-reader `aria-live` copy of `say`, the 6-star trail, the pinned Back pill 
 ### 4.5 Shared code used
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`, `useHowToPlay().gate`.
-- `NavPillButton`, `StarRow`, `Confetti`, `Burst`, `CrossMark`, `shake` (`@shared/utils/shake`),
+- `NavPillButton`, `GameEnd`, `Burst`, `CrossMark`, `shake` (`@shared/utils/shake`),
   `useScheduler`, `useSayOnEnter`, `wait` (`@shared/utils/wait`), `cssVars`.
 - Art: `Teacher` (`@shared/art/Teacher`), `Picture` (star), `PondArt` (`Pond`, `LilyPad`, `Frog`,
   `DotFace`, `CardBack`).
@@ -169,9 +169,9 @@ screen-reader `aria-live` copy of `say`, the 6-star trail, the pinned Back pill 
 
 Leaving mid-round (Back or Back to Games via `leave()`): `live = false`, `stopVoice()`, then
 `toHome` / portal; any late promise checks `live` and does nothing. After round 6 `advance`
-sets `complete`. `PnComplete` after 350 ms plays the cheer, then `playCelebrationSound`,
-`sayAfter(pond-done-quick | pond-done-more)`, `sayAfter("mouse-done-next")`; it stops the
-voice on unmount. Nothing is saved.
+sets `complete`. `PnComplete` is a `GameEnd`: it says the cheer, plays the celebration sound,
+says `pond-done-quick` / `pond-done-more` and tells the page the game is over with
+`starsFor(misses)`; it stops the voice on unmount. Nothing is saved.
 
 ## 6. Lessons (split games only)
 
@@ -179,13 +179,12 @@ voice on unmount. Nothing is saved.
 
 - `PnHome` gets `only={lesson}` and shows just that module's card; tapping it opens the How to
   Play card (`gate(…, m)`), then the module starts. Every Back comes home to that title.
-- `PnComplete` gets no `onOther`, so the other-module button is hidden.
 - `handlePop("play")` restarts the lesson's module if the store holds the other module.
 
 ## 7. Audio
 
 All ids below are in `src/playlab/shared/audio/manifest.json` and their MP3s exist (checked
-Dec 4, 2026). Screen text comes from `clipText` (teacher bubble, done-card title).
+Dec 4, 2026). Screen text comes from `clipText` (teacher bubble).
 
 - Home: `pond-welcome`, `mouse-pick-one` (said on enter; bubble = `clipText("mouse-pick-one")`),
   card taps `pond-mode-quick`, `pond-mode-more` — `public/audio/pond/`, `public/audio/mouse/`.
@@ -194,8 +193,7 @@ Dec 4, 2026). Screen text comes from `clipText` (teacher bubble, done-card title
 - One More: `pond-look-log`, `pond-start-1` … `pond-start-5`, `pond-one-more`, `pond-ribbit`,
   `pond-how-many-now`, `pond-count-again`, `pond-tap-number`, `pond-total-2` … `pond-total-6`.
 - Numbers: `NUMBER_CLIPS` = `number-1` … `number-6` (`public/audio/numbers/`).
-- Finish: `cheerFor(\`pond-numbers-${module}-${misses}\`)`, `pond-done-quick`, `pond-done-more`,
-`mouse-done-next` (borrowed from Find the Mouse).
+- Finish: `cheerFor(\`pond-numbers-${module}-${misses}\`)`, `pond-done-quick`, `pond-done-more`.
 - SFX: `playStarPop` (card flips up), `playPickUpSound` (frog hops), `playCorrectSound`,
   `playIncorrectSound`, `playClickSound`, `playCelebrationSound`. Music via `useGameSession`
   (silent on `home`).
@@ -209,15 +207,26 @@ Dec 4, 2026). Screen text comes from `clipText` (teacher bubble, done-card title
 - This file also styles the shared `PondArt` pieces (`.pn-world`, `.pn-pond`, `.pn-svg`,
   `.pn-frog-art`, `.pn-card-face`, `.pn-dot`, …) and restates the teacher's global
   `.dc-teacher*` classes under `.pn-teacher-slot`.
+- **The title screen in a lesson** (`PnHome` with `only`): the single card gets
+  `pn-mode--solo` (picture on one side; name, line and a green "▶ Play" pill, `pn-mode-play`,
+  on the other; upright: picture on top, Play at the bottom) and the teacher says
+  `instr-tap-play` ("Tap Play to start.") in place of "Pick one!". The two-card menu of the
+  whole game keeps the small ▶ (`pn-mode-go`).
+- **The frogs' pond** (One More): `.pn-log-wrap` is a blue pond with a white rim, so the frogs
+  stand out from the painted scene. `OneMoreRound` passes `--pn-n` (how many frogs the round
+  ends with) and the frog size `--f` is worked out from it: fewer frogs are bigger. Upright,
+  `.pn-main` starts at `max(15cqh, 124px)`, never under the star trail. In landscape the
+  teacher's line wraps inside his own column (`.pn-play .pn-teacher-slot .dc-teacher-says`),
+  never over the pond.
 - `.pn-root` is the size container (`container-type: size; container-name: pn`); sizes are in
   `cqh`/`cqw` with px floors for tap targets, e.g. `.pn-tile` is
   `max(46px, min(16cqh, 10cqw))` square.
 - Landscape: teacher bottom-left (`.pn-teacher-slot`, `min(30cqh, 21cqw)` wide), picture area
   `.pn-main` from 24cqw, tiles on the dock along the bottom, star trail top-centre at 16px.
-- One breakpoint, `@media (orientation: portrait)` (line 801 on): the trail drops to 68px
+- One breakpoint, `@media (orientation: portrait)` (line 604 on): the trail drops to 68px
   below the pills, the pond moves up, tiles become a 3 × 2 grid on a deeper dock, the teacher
   shrinks with his bubble beside him.
-- z-index: `.pn-main` 3, `.pn-teacher-slot` 4, `.pn-home-col` / `.pn-done-center` 5,
+- z-index: `.pn-main` 3, `.pn-teacher-slot` 4, `.pn-home-col` 5,
   `.pn-tiles` 6, `.pn-trail` 10.
 - Keyframes: `pn-now` (current star in the trail bobs), `pn-mini-hop` (frog on the home card).
   The card flip is Framer `rotateY` on `.pn-card` with `backface-visibility: hidden` faces.
@@ -229,7 +238,7 @@ Dec 4, 2026). Screen text comes from `clipText` (teacher bubble, done-card title
   runner today; call it from a scratch script or the console) and expect `[]`. Answers must stay within
   1..`TILE_MAX`, and every new number needs its clips: `pond-dots-<n>` (Quick Look) or
   `pond-start-<start>` and `pond-total-<start+1>` (One More), plus `number-<n>` in `NUMBER_CLIPS`.
-- **More rounds**: raise `ROUND_COUNT` (the trail, store, `PnComplete` text and `checkRounds`
+- **More rounds**: raise `ROUND_COUNT` (the trail, store and `checkRounds`
   all read it) and extend both arrays or they wrap (`round % length`).
 - **More tiles** (e.g. 1–10): `TILE_MAX`, `DICE` entries for Quick Look, `NUMBER_CLIPS`, and
   the tile row CSS (`.pn-tiles`, portrait 3 × 2 grid).
@@ -238,7 +247,6 @@ Dec 4, 2026). Screen text comes from `clipText` (teacher bubble, done-card title
 - **A third module**: extend `ModuleId`, `answerFor`, add a `<X>Round` that renders `PnStage`
   - `NumberTiles`, a branch in the router, a card in `PnHome` (+ `MODE_CLIPS`), the done line
     in `PnComplete`, then `gameLessons.ts`, `shelfTitles.ts`, `HOW_TO_PLAY["pond-numbers"].modules`.
-    `PnComplete`'s "other module" button and `onOther` assume exactly two modules.
 - **Stars**: `starsFor` in rounds.ts (Pond allows 3 misses for 2 stars; Safari and Maze allow 2).
   Keep in sync: rounds.ts ↔ clips in the manifest ↔ How to Play lines ↔ `PnHome` card text.
 
@@ -307,7 +315,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   scaffolding: the same `RoundProps` (42-48 / 27-33), the `live` ref effect (75-80 / 58-63),
   the one-shot idle nudge (105-113 / 97-105), the solved-hold effect (117-126 / 109-118) and
   `leave()` (148-152 / 138-142). Move them into one `usePondRound()` hook in this folder.
-- `components/PnHome.tsx:182, 215` — the card tags "How many dots did you see?" and "One more
+- `components/PnHome.tsx:93, 126` — the card tags "How many dots did you see?" and "One more
   frog hops on!" retype the second half of `pond-mode-quick` / `pond-mode-more`; GAME_DEV wants
   screen text from `clipText`. Low.
 
@@ -328,9 +336,6 @@ None found. Client-only, session-only store (no `persist`), no HTML injection, f
 
 ### Other issues noticed
 
-- `components/PnComplete.tsx:32` — `cheerFor(\`pond-numbers-${module}-${misses}\`)`: `cheerFor`
+- `components/PnComplete.tsx:33` — `cheerFor(\`pond-numbers-${module}-${misses}\`)`: `cheerFor`
 uses only the first letter of a string seed (`src/playlab/shared/audio/cheers.ts:39`), so the
-cheer is always "Great job!" and the `useMemo` deps do nothing. Use a numeric seed.
-- `components/PnComplete.tsx:44` — `mouse-done-next` ("Play again, or try the other game!") is
-  said in a lesson too, where the other-module button is hidden (`PondNumbersGame.tsx:94`).
-  Skip that line when `onOther` is undefined.
+  cheer is always "Great job!". Use a numeric seed.

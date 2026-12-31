@@ -260,9 +260,7 @@
   font-size: clamp(11px, 1.9vmin, 18px);
   color: #4a3a1c;
 }
-/** "Back to Games". Pinned top-right on the board by `.pl-exit-pill`; in the
- *  end-of-set panel it sits in the button row, so the position is never set
- *  here — it used to be, and pinned that one to the panel's own corner. */
+/** "Back to Games", pinned top-right on the board by `.pl-exit-pill`. */
 .cv-exit {
   min-height: 44px;
   padding: 0.5em 1.2em;
@@ -397,11 +395,6 @@
   line-height: 1;
   color: #16324f;
 }
-.cv-modal-line {
-  margin-top: calc(clamp(10px, 2vmin, 24px) * -0.5);
-  font-size: clamp(13px, 2.2vmin, 22px);
-  color: #46688a;
-}
 .cv-next {
   display: flex;
   min-height: 48px;
@@ -418,12 +411,6 @@
   box-shadow:
     inset 0 clamp(-10px, -1.4vmin, -5px) 0 rgba(0, 0, 0, 0.2),
     0 clamp(4px, 0.9vmin, 9px) 0 rgba(15, 45, 95, 0.5);
-}
-.cv-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 1.6vmin, 18px);
 }
 
 /* ── The way in ──────────────────────────────────────────────────────────── */

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { Mushi } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useWhatsInsideStore } from "@games/whats-inside/store/whatsInsideStore";
@@ -30,6 +31,7 @@ export function WhatsInsideGame() {
     <NgShell
       title="What's Inside?"
       guided
+      guide={Mushi}
       voice={VOICE}
       store={store}
       modules={MODULES}

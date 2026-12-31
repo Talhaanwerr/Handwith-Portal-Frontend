@@ -4,10 +4,12 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useSpaceStore, type SpaceScreen } from "@games/space-letters/store/spaceStore";
 import {
   SpaceSplash,
@@ -37,6 +39,9 @@ export function SpaceLettersGame() {
    *  showing only that size (its Play → How to Play card) → that board. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash and the size choice. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -65,12 +70,12 @@ export function SpaceLettersGame() {
       {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="spl-game tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SpaceSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
             </motion.div>
           )}
-          {screen === "mode" && (
+          {screen === "mode" && !menu && (
             <motion.div key="mode" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <SpaceModeSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
             </motion.div>
@@ -97,10 +102,23 @@ export function SpaceLettersGame() {
           )}
           {screen === "complete" && (
             <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <SpaceComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+              <SpaceComplete />
             </motion.div>
           )}
         </AnimatePresence>
+        {lesson && (
+          <PlaceMenuLayer
+            show={screen === "splash" || screen === "mode"}
+            say={TAP_PLAY}
+            onPlay={() =>
+              gate(() => {
+                setCase(lesson);
+                setScreen("grid");
+              })
+            }
+            onExit={() => router.replace(PORTAL_ROUTE)}
+          />
+        )}
       </div>
     </GameStage>
   );

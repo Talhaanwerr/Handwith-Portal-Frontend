@@ -70,29 +70,26 @@ function guideShapes(fig: Figure, guide: Guide): Shape[] {
 
 /**
  * A tangram figure on the board: the guide to fill (see `guideShapes`) and
- * the pieces placed (`filled[i]` is the piece in outline i, or null). `wave`
- * makes a finished figure's pieces bob one after another — the finale's
- * flourish. Memoised: dragging a piece must not redraw the board.
+ * the pieces placed (`filled[i]` is the piece in outline i, or null).
+ * Memoised: dragging a piece must not redraw the board.
  */
 export const FigureSvg = memo(function FigureSvg({
   fig,
   filled,
   guide,
   svgRef,
-  wave = false,
 }: {
   fig: Figure;
   filled: readonly (number | null)[];
   guide: Guide;
   svgRef?: Ref<SVGSVGElement>;
-  wave?: boolean;
 }) {
   const b = figureBox(fig);
   return (
     <svg
       ref={svgRef}
       viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`}
-      className={`tt-figure ${wave ? "tt-figure--wave" : ""}`}
+      className="tt-figure"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
@@ -104,7 +101,6 @@ export const FigureSvg = memo(function FigureSvg({
           <polygon
             key={`p${i}`}
             className="tt-placed"
-            style={{ animationDelay: wave ? `${i * 0.12}s` : undefined }}
             points={pointsAttr(s.pts)}
             fill={PIECE_COLORS[filled[i]!]}
             stroke="#FFFFFF"

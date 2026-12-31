@@ -400,3 +400,15 @@
   background: var(--tw-board-bg);
   box-shadow: var(--tw-board-drop);
 }
+
+/* With Mushi beside the board (sum-parts.css keeps his strip free) */
+@container ng (orientation: portrait) {
+  .mht-play:has(> .ng-teacher-slot > .mushi) {
+    --mht-card: min(46cqw, 21cqh);
+    --mht-hat: min(34cqw, 15cqh);
+    --mht-tile: max(58px, min(21cqw, 10cqh));
+  }
+  .mht-play:has(> .ng-teacher-slot > .mushi) .mht-board {
+    gap: 2.5cqh;
+  }
+}

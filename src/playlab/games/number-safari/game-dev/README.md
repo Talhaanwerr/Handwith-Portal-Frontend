@@ -20,8 +20,11 @@ A wrong number shakes, then stays faded (`ns-bubble--crossed`, opacity 0.4, no p
 events) and cannot be tapped again; it counts one miss. A right
 answer plays a place sound, the number's recording (if one exists), a cheer, star burst,
 ripple and confetti; on levels marked `teacher` the Key Quest teacher jumps and shows the
-cheer in a bubble. After the last level a "Well done!" card shows 1–3 stars, with Play again,
-Another safari and Back to Games.
+cheer in a bubble.
+
+**The end** (after the last level): `GameEnd` over the park painting: the teacher cheering, light,
+confetti and falling stars, "Well done!" said, nothing to press. The Library's report (Home,
+Replay, Next lesson) opens over it with this run's 1–3 stars.
 
 | Run (`Difficulty`) | Name on plate    | Range                    | Levels | Kinds                               | Choices per level |
 | ------------------ | ---------------- | ------------------------ | ------ | ----------------------------------- | ----------------- |
@@ -47,15 +50,15 @@ more = 1 (`starsFor`).
 
 ## 3. File map
 
-- `NumberSafariGame.tsx` (183) — root: screen router, history buckets, lesson handling, the in-play Back / Back to Games pills.
-- `store/numberSafariStore.ts` (75) — zustand + `persist` store (`useSafariStore`).
+- `NumberSafariGame.tsx` (193) — root: screen router, history buckets, lesson handling, the in-play Back / Back to Games pills.
+- `store/numberSafariStore.ts` (52) — zustand store (`useSafariStore`), session only.
 - `constants/levels.ts` (368) — all 18 levels as data, the `Level` types, `numbersFor`, `SCATTER_MAX`, `RUNS`, names/ranges, `runLength`, `starsFor`.
 - `components/LevelScreen.tsx` (484, biggest) — one level of either kind: answer logic, drag/tap, flight, win celebration, plus the private `Gap`, `SequenceScene`, `CountScene`.
-- `components/SafariScreens.tsx` (239) — `SplashScreen`, `DifficultyScreen` (shared `ChoiceScreen`), `CompleteScreen`.
+- `components/SafariScreens.tsx` (169) — `SplashScreen`, `DifficultyScreen` (shared `ChoiceScreen`), `CompleteScreen` (`GameEnd`).
 - `components/NumberBubble.tsx` (70) — the number circle button (`forwardRef`, Framer shake / spring).
 - `components/SceneArt.tsx` (41) — `Thing` (the ant from `@shared/art/counting/CountingArt`, or a `Picture`) and `Spark` (star-burst piece).
 - `components/NumberSafariIcon.tsx` (77) — Library card picture (`Diorama` from `IconParts`, private `NumberPip`).
-- `styles/number-safari.css` (1079) — all styles, prefix `ns-`.
+- `styles/number-safari.css` (891) — all styles, prefix `ns-`.
 - No `NEW-CLIPS.json` / `HOW-TO-PLAY.json` in this folder.
 
 ## 4. Architecture
@@ -63,10 +66,9 @@ more = 1 (`starsFor`).
 ### 4.1 Screen flow
 
 ```
-splash ──Play──▶ pick ──plate (How to Play gate)──▶ play (level 0..5) ──last level──▶ complete
-  ▲               │ Back                              │ Back pill                      │ Play again → play
-  └───────────────┘                                    └──────────▶ pick                 │ Another safari → pick
-                                                                                         │ Back to Games → portal
+splash ──Play──▶ pick ──plate (How to Play gate)──▶ play (level 0..5) ──last level──▶ complete (GameEnd → the report)
+  ▲               │ Back                              │ Back pill
+  └───────────────┘                                    └──────────▶ pick
 ```
 
 - `SafariScreen = "splash" | "pick" | "play" | "complete"` lives in the store; `setScreen`,
@@ -83,23 +85,19 @@ splash ──Play──▶ pick ──plate (How to Play gate)──▶ play (le
 
 ### 4.2 State
 
-`store/numberSafariStore.ts`, `useSafariStore` (zustand `persist`):
+`store/numberSafariStore.ts`, `useSafariStore` (zustand, session only):
 
 - `screen: SafariScreen` — current screen.
 - `difficulty: Difficulty` — run being played (default `"easy"`).
 - `levelIndex: number` — 0-based level in the run.
 - `misses: number` — wrong answers this run.
-- `best: Partial<Record<Difficulty, number>>` — best stars per run.
 - `setScreen(s)`.
 - `beginRun(d)` — `difficulty = d`, `levelIndex = 0`, `misses = 0`, `screen = "play"`.
 - `nextLevel()` — no-op unless `screen === "play"` (a late timer from a level that was left
-  must not move the game on). Past the last level: `screen = "complete"` and
-  `best[difficulty] = max(kept, starsFor(misses))`.
+  must not move the game on). Past the last level: `screen = "complete"`.
 - `addMiss()` — +1 only while `screen === "play"`.
 
-Persist: name `"number-safari-progress"`, no `version`, `partialize` keeps only `best`,
-`merge` rebuilds `best` with `numberMap(asRecord(persisted)?.best, DIFFICULTIES, 0, 3)` from
-`@shared/utils/persisted` (unknown keys and non-0..3 values are dropped).
+Nothing is persisted: a run's stars go to the report at its end.
 
 Local state in `LevelScreen`: `placed` (number in the gap), `flight` (number flying in),
 `wrong` (shaking value), `crossed` (values tried and wrong), `lit` (right count answer),
@@ -130,7 +128,7 @@ scattered count/decoy has CSS positions. See section 11.
 ```
 NumberSafariGame
 └─ GameStage > .ns-root[data-scene] (.ns-side ×2, .ns-canvas)
-   ├─ SplashScreen { onStart, onExitPortal }          (Back to Games pill, title, 5 ants, Teacher, Play)
+   ├─ SplashScreen { onStart, onExitPortal }          (Back to Games pill, title, 5 ants, Play)
    ├─ DifficultyScreen { onPick, onBack }             (ChoiceScreen<Difficulty>, OPTIONS)
    ├─ LevelScreen { level, index, total, onMiss, onComplete }
    │   ├─ ProgressBar (.ns-progress)
@@ -139,7 +137,7 @@ NumberSafariGame
    │   ├─ Teacher (when level.teacher)
    │   ├─ flight copy (motion.div .ns-flight) / drag ghost (.pl-drag-ghost)
    │   └─ win: Ripple, Burst(Spark), Burst(confetti squares), Confetti
-   ├─ CompleteScreen { difficulty, stars, onAgain, onChoose?, onExitPortal }
+   ├─ CompleteScreen { stars } → GameEnd { world: Teacher (cheer), cheerId, stars }
    └─ (play only) NavPillButton "Back" + .ns-leave.pl-exit-pill "Back to Games"
 ```
 
@@ -149,7 +147,7 @@ NumberSafariGame
 ### 4.5 Shared code used
 
 - `GameStage`, `useGameSession`, `PORTAL_ROUTE`, `useGameLesson`, `useHowToPlay().gate`.
-- `NavPillButton` (tone `"jungle"`), `ChoiceScreen` (tone `"jungle"`), `StarRow`, `ProgressBar`.
+- `NavPillButton` (tone `"jungle"`), `ChoiceScreen` (tone `"jungle"`), `ProgressBar`, `GameEnd`.
 - `useDragDrop` (drag a number to the gap; `tookClick()` stops the drag's click counting as a tap),
   `registerTarget` / `toRootPoint` from `@shared/utils/pointer`, `useScheduler`, `useSayOnEnter`, `cssVars`.
 - Celebration: `Burst`, `Confetti`, `Ripple` (`@shared/components/game/*`).
@@ -177,8 +175,9 @@ NumberSafariGame
 5. `finish()` (once, `doneRef`): `playCorrectSound`, `playFanfare` at 320 ms,
    `sayAfter(cheerFor(level.id))`, celebration on screen; after `HOLD_MS = 2400` it waits for
    `voiceIdle()` and then calls `onComplete` (store `nextLevel`) if the level is still mounted.
-6. `nextLevel` moves to the next level or, after level 6, to `complete` and banks `best`.
-7. `CompleteScreen` shows `max(starsFor(misses), best[difficulty])` stars (see 11).
+6. `nextLevel` moves to the next level or, after level 6, to `complete`.
+7. `CompleteScreen` is a `GameEnd`: it says `cheer-well-done` and tells the page the game is over
+   with `starsFor(misses)` stars.
 
 ## 6. Lessons (split games only)
 
@@ -187,7 +186,7 @@ NumberSafariGame
 - The game still opens on the splash (it is in `LESSON_HOME_GAMES`); Play opens the How to
   Play card through `gate(..., lesson)` and then `beginRun(lesson)`.
 - The in-play Back pill goes to `splash` (aria "Back to the Number Safari title") instead of
-  `pick`; `CompleteScreen` gets no `onChoose`, so "Another safari" is hidden.
+  `pick`.
 - `handlePop` never shows the picker in a lesson and restarts the lesson's run if the store
   holds another run.
 
@@ -200,32 +199,46 @@ All clips are in `src/playlab/shared/audio/manifest.json` and their MP3s exist:
 - `number-<n>` for n in `SPOKEN_NUMBERS` = 1–10, 20, 25, 30, 35, 40, 45, 50
   (`LevelScreen.tsx`, `numberClip`) — `public/audio/numbers/`. Any other number stays silent.
 - Cheers: `cheerFor(level.id)` → one of `CHEER_IDS` (`public/audio/encouragement/`); the
-  teacher's bubble shows `clipText(cheerFor(level.id))`.
-- Splash and complete teacher bubbles ("Shall we count?", "Hooray!") are typed text and not spoken.
-- SFX: `playClickSound`, `playPlaceSound`, `playCorrectSound`, `playIncorrectSound`, `playFanfare`.
+  teacher's bubble shows `clipText(cheerFor(level.id))`. The end says `cheer-well-done`.
+- SFX: `playClickSound`, `playPlaceSound`, `playCorrectSound`, `playIncorrectSound`,
+  `playFanfare`, and `GameEnd`'s celebration sound.
 - Music: the shared music via `useGameSession` (silent on `splash`).
 - Unrecorded clips: none.
 
 ## 8. Styling and layout
 
 - `styles/number-safari.css`, prefix `ns-` (grep of `src/playlab` finds no other user).
-  It also restates the shared teacher's global `.dc-teacher*` classes under `.ns-teacher-slot`,
-  `.ns-splash-teacher` and `.ns-done-teacher`; the teacher's base rules (photo, bubble) live
+  It also restates the shared teacher's global `.dc-teacher*` classes under `.ns-teacher-slot`
+  and `.ns-done-teacher`; the teacher's base rules (photo, bubble) live
   in `src/playlab/games/door-count/styles/door-count.css`.
 - `.ns-root` is a `container-type: size` stage; the scene's colour is blurred either side
   (`.ns-side`, `data-scene` sets `--ns-side-*`).
 - `.ns-canvas` is 16:9: `width: min(100cqw, calc(100cqh * 16 / 9))`, itself a size container.
   Everything inside is sized in `cqh`; the number circle is `--ns-bubble: 14cqh`.
+- A number to choose from is `--ns-pick`. It equals `--ns-bubble` on the wide picture and is
+  bigger on a phone. It applies only where two or three stand in a row: `LevelScreen` puts
+  `ns-level--few` on the level's root then, and `.ns-level--few .ns-choices`,
+  `.ns-panel-choices` and `.pl-drag-ghost` take `--ns-bubble: var(--ns-pick)`. Four (the
+  tricky run) keep the line's size: they would not fit across a phone. The flying copy starts
+  at the picked number's size (`flight.grow`, measured from the two elements) and shrinks into
+  the gap.
 - Data-driven modifiers: `ns-scene--{leaf,meadow,shelf,sky}`, `ns-bubble--{blue,purple,cyan,white}`,
   `ns-station-number--{blue,cyan,white}` (purple is the base colour), `ns-line--3` / `--4`
   (bigger things; 5 is the default), `ns-choices--{top-left,bottom-right}`,
   `ns-panel--{left,right}`, `ns-cluster-<k>-of-<n>` for n = 1..5, `ns-decoy-1` / `-2`,
   `ns-bubble--wide` for values ≥ 10.
-- One breakpoint: `@media (max-width: 760px), (orientation: portrait)` — the canvas fills the
-  stage, `--ns-bubble: min(14cqh, 17cqw)`, the progress bar drops to the bottom, choices and
-  the count panel move, the in-level teacher is hidden, picker and splash type shrink.
+- The phone breakpoint: `@media (max-width: 760px), (orientation: portrait)` — the canvas
+  fills the stage, `--ns-bubble: min(14cqh, 17cqw)`, `--ns-pick: min(17cqh, 26cqw)` (about
+  half as big again), the progress bar drops to the bottom, choices and the count panel move
+  (the panel is taller under `ns-level--few`), the in-level teacher is hidden, picker and
+  splash type shrink.
+- A phone on its side, `@media (max-width: 760px) and (orientation: landscape)`: the line of
+  creatures moves up under the two pills (`top: max(64px, 19cqh)`), both kinds of choices row
+  sit in the middle below it, and `--ns-pick: min(24cqh, 26cqw)`.
+- A phone on its side wider than 760px (`min-width: 761px` and `max-height: 480px`) keeps the
+  wide picture with `--ns-pick: 21cqh`.
 - z-index: `.ns-canvas` 1, `.ns-choices`/`.ns-panel` 3, `.ns-progress` 6, `.ns-centre`
-  (win burst) 20, the flight copy `z-40` (Tailwind class); splash/done cards 2.
+  (win burst) 20, the flight copy `z-40` (Tailwind class); splash pieces 2, end teacher 1.
 - No `@keyframes`; motion is Framer (bubble shake/spring, gap bounce, flight) and the shared
   celebration pieces. The flying number is centred by margin (`.pl-at`), not a transform.
 
@@ -244,7 +257,7 @@ All clips are in `src/playlab/shared/audio/manifest.json` and their MP3s exist:
   non-picture theme (`SceneArt.tsx`).
 - **New scene**: extend `Scene`, add `.ns-root[data-scene="x"]` and `.ns-scene--x` in the CSS.
 - **New run**: extend `Difficulty`, `RUNS`, `DIFFICULTY_NAMES`, `DIFFICULTY_RANGE`,
-  `DIFFICULTIES` (store), `OPTIONS` in `SafariScreens.tsx` (plus a `pl-cs-btn--<variant>` paint),
+  `OPTIONS` in `SafariScreens.tsx` (plus a `pl-cs-btn--<variant>` paint),
   then `gameLessons.ts`, `shelfTitles.ts`, `HOW_TO_PLAY["number-safari"].modules`.
 - **Timings**: `HOLD_MS`, `FLIGHT_MS`, `DROP_SLOP_PX` in `LevelScreen.tsx`; slide speed in `SLIDE`.
 - **Stars**: `starsFor` in `constants/levels.ts`.
@@ -303,8 +316,8 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 - `src/playlab/games/number-safari/components/NumberBubble.tsx:11` — the `selected` prop (used at
   lines 44, 56, 65) is never passed; `LevelScreen` is the only caller. `.ns-bubble--selected`
-  (`styles/number-safari.css:204-209`) is therefore unused too. Remove both.
-- `src/playlab/games/number-safari/components/SafariScreens.tsx:107-112` — the comment describes
+  (`styles/number-safari.css:141-145`) is therefore unused too. Remove both.
+- `src/playlab/games/number-safari/components/SafariScreens.tsx:104-109` — the comment describes
   plates ("easy counts to three … tricky starts the line somewhere in the middle") that no
   longer exist; the plates show `DIFFICULTY_RANGE`. `constants/levels.ts:19` still calls the
   third run "tricky" while its key and label are `hard` / "Hard". Update the comments.
@@ -318,7 +331,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   (`shakeHead`, `offer`, `answerCount`) ≈ `counting-numbers/components/LevelScreen.tsx:167-200`;
   `SequenceScene` / `CountScene` (`LevelScreen.tsx:404-484`) ≈
   `counting-numbers/components/LevelScreen.tsx:514-623`; the `ns-cluster-*` positions
-  (`styles/number-safari.css:421+`) ≈ `cn-cluster-*` in `counting-numbers.css`. The ant and the
+  (`styles/number-safari.css:359+`) ≈ `cn-cluster-*` in `counting-numbers.css`. The ant and the
   counting levels already live in `src/playlab/shared/art/counting*`; move the bubble and the
   two puzzle boards there too, or retire Numbers 1 – 5 if nothing needs it.
 - `LevelScreen.tsx:39-43` (`SPOKEN_NUMBERS`, `numberClip`) is a private list of recorded
@@ -337,17 +350,13 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Security
 
-None found. Client-only; the only persisted state (`best`) is validated in `merge`
-(`store/numberSafariStore.ts:69-72`). No HTML injection, fetches or URL input.
+None found. Client-only; nothing is persisted. No HTML injection, fetches or URL input.
 
 ### Other issues noticed
 
-- `NumberSafariGame.tsx:141` — the finish card shows `max(starsFor(misses), best[difficulty])`,
-  i.e. the best-ever stars, so a run with several misses can show 3 stars. Math Maze and Pond
-  Numbers show the run's own stars. Show `starsFor(misses)` (and the best separately if wanted).
 - `LevelScreen.tsx:144, 299` — `cheerFor(level.id)`: `cheerFor` uses only the first letter of a
   string seed (`src/playlab/shared/audio/cheers.ts:39`), so every easy level says "You did it!"
   and every medium and hard level "Well done!". Seed with the level index instead.
-- `NumberSafariGame.tsx:32-37` — `SLIDE.exit` has no `pointerEvents: "none"` (GAME_DEV rule,
+- `NumberSafariGame.tsx:39-44` — `SLIDE.exit` has no `pointerEvents: "none"` (GAME_DEV rule,
   done by the shared `SCREEN_TRANSITION`), so a screen sliding out still takes taps for 0.5 s
   (e.g. a second plate tap on the leaving picker). Add it to the exit.

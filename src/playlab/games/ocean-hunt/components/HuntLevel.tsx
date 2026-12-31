@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHuntStore, displayLetter } from "@games/ocean-hunt/store/huntStore";
 import { sequenceWindow, optionsFor } from "@games/ocean-hunt/constants/sequence";
+import { FriendStand } from "@shared/art/FriendStand";
 import { materialFor } from "@shared/art/oceanMaterials";
 import { StarBurst } from "@games/ocean-hunt/components/StarBurst";
 import { HuntWorld } from "@games/ocean-hunt/components/HuntScreens";
@@ -313,6 +314,7 @@ export function HuntLevel() {
       onPointerCancel={endDrag}
     >
       <HuntWorld />
+      <FriendStand who="yaya" cheer={placed} />
 
       {/* chrome: back · found count */}
       <div className="oh-topbar relative z-20 flex w-full items-center justify-between gap-2 px-4 py-3">

@@ -21,8 +21,10 @@ the rule.
 - Last thing in: (on the apple table the chef first eats an apple) the board dims, the chef
   rises in `FigureBreak`, a cheer is said, then a **Next** / **Finish** button appears. The child
   presses it to move on.
-- After the last table of a module: "All sorted!" card with confetti, Play again / Another
-  module / Back to Games.
+- **The end** (after the last table of a module): `GameEnd` over the kitchen with the chef
+  cheering: confetti and falling stars, a cheer and then "Everything is sorted!"
+  (`instr-sort-done`), nothing to press. The Library's report (Home, Replay, Next lesson) opens
+  over it.
 
 Four modules, four tables each (16 tables), easiest first — `MODULES` in
 `constants/activities.ts:629`:
@@ -39,17 +41,17 @@ no score. The only saved thing is how many tables of each module were finished.
 
 ## 2. How it is wired into the portal
 
-| Where                                                    | What                                                                                                                                                                                                                                       |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/constants/games.ts`                                 | card `food-sort`, title "Sorting Food", `category: "cognitive"`, glyph 🍎. The whole-game card is hidden automatically because the game is split (see `GAMES` builder at the end of the file); its four lessons show.                      |
-| `src/constants/gameLessons.ts`                           | `split("food-sort", …)`: `food-sort-colours` "Food Colours", `food-sort-shapes` "Food Shapes", `food-sort-sizes` "Food Sizes", `food-sort-kitchen` "Kitchen". Each key is a `ModuleId`.                                                    |
-| `src/constants/shelfTitles.ts`                           | "Sort & Group" (thinking), after the two `sort-it` lessons.                                                                                                                                                                                |
-| `src/features/super-admin/library/GamePlayer.tsx`        | `"food-sort"` → `import("@games/food-sort/FoodSortGame").then(m => m.FoodSortGame)` (line ~425).                                                                                                                                           |
-| `src/playlab/shared/constants/howToPlay.ts`              | `"food-sort"` entry with `default` and per-module lines (`colours`, `shapes`, `sizes`, `kitchen`). In `GATED_GAMES` and in `LESSON_HOME_GAMES`.                                                                                            |
-| `src/playlab/shared/components/icons/GameSceneIcons.tsx` | `FoodSortIcon` from `components/FoodSortIcon.tsx` (lessons reuse it through `GAME_SCENE_ICONS`).                                                                                                                                           |
-| `src/playlab/playlab.css`                                | `@import "./games/food-sort/styles/food-sort.css";`                                                                                                                                                                                        |
-| `public/games/food-sort/`                                | none (no folder). All art is shared code (Twemoji `Picture`, Letter Treats' `VOCAB_ART`, Leo's `ShapeGlyph`).                                                                                                                              |
-| `public/audio/…`                                         | `instructions/food-*.mp3`, `instructions/tap-play.mp3`, `sort-pick.mp3`, `try-again.mp3`, `watch-carefully.mp3`, `encouragement/*.mp3` (cheers), and the object words under `names/` and `leo/` (through `wordClip`). All present on disk. |
+| Where                                                    | What                                                                                                                                                                                                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/constants/games.ts`                                 | card `food-sort`, title "Sorting Food", `category: "cognitive"`, glyph 🍎. The whole-game card is hidden automatically because the game is split (see `GAMES` builder at the end of the file); its four lessons show.                                       |
+| `src/constants/gameLessons.ts`                           | `split("food-sort", …)`: `food-sort-colours` "Food Colours", `food-sort-shapes` "Food Shapes", `food-sort-sizes` "Food Sizes", `food-sort-kitchen` "Kitchen". Each key is a `ModuleId`.                                                                     |
+| `src/constants/shelfTitles.ts`                           | "Sort & Group" (thinking), after the two `sort-it` lessons.                                                                                                                                                                                                 |
+| `src/features/super-admin/library/GamePlayer.tsx`        | `"food-sort"` → `import("@games/food-sort/FoodSortGame").then(m => m.FoodSortGame)` (line ~425).                                                                                                                                                            |
+| `src/playlab/shared/constants/howToPlay.ts`              | `"food-sort"` entry with `default` and per-module lines (`colours`, `shapes`, `sizes`, `kitchen`). In `GATED_GAMES` and in `LESSON_HOME_GAMES`.                                                                                                             |
+| `src/playlab/shared/components/icons/GameSceneIcons.tsx` | `FoodSortIcon` from `components/FoodSortIcon.tsx` (lessons reuse it through `GAME_SCENE_ICONS`).                                                                                                                                                            |
+| `src/playlab/playlab.css`                                | `@import "./games/food-sort/styles/food-sort.css";`                                                                                                                                                                                                         |
+| `public/games/food-sort/`                                | none (no folder). All art is shared code (Twemoji `Picture`, Letter Treats' `VOCAB_ART`, Leo's `ShapeGlyph`).                                                                                                                                               |
+| `public/audio/…`                                         | `instructions/food-*.mp3`, `instructions/tap-play.mp3`, `sort-pick.mp3`, `sort-done.mp3`, `try-again.mp3`, `watch-carefully.mp3`, `encouragement/*.mp3` (cheers), and the object words under `names/` and `leo/` (through `wordClip`). All present on disk. |
 
 ## 3. File map
 
@@ -57,12 +59,12 @@ no score. The only saved thing is how many tables of each module were finished.
 - `store/foodSortStore.ts` — zustand store with `persist` (`food-sort-progress`).
 - `constants/activities.ts` (**741 lines**) — types, all 16 tables as data, `MODULES`, intro-line lookup, readers (`itemsOf`, `homeOf`, `rowColourOf`) and the self-check `checkActivity`.
 - `components/SortingBoard.tsx` (**462 lines**) — one table: drag, verdict, hand, celebration, Next.
-- `components/FoodScreens.tsx` — `SplashScreen`, `PickScreen` (shared `ChoiceScreen`), `AllDone`.
+- `components/FoodScreens.tsx` — `SplashScreen`, `PickScreen` (shared `ChoiceScreen`).
 - `components/FoodPreview.tsx` — the title screen's miniature apple table with a looping `TeachingHand` (decorative).
 - `components/FoodArt.tsx` — maps an `ArtId` to a drawing (no art of its own).
 - `components/Helper.tsx` — the chef (`Picture id="chef"`): breathe / hop / chew.
 - `components/FoodSortIcon.tsx` — Library card picture (inline styles only).
-- `styles/food-sort.css` (**824 lines**) — all `sf-` rules.
+- `styles/food-sort.css` (**811 lines**) — all `sf-` rules.
 - No `NEW-CLIPS.json` or `HOW-TO-PLAY.json` in this folder.
 
 ## 4. Architecture
@@ -71,15 +73,15 @@ no score. The only saved thing is how many tables of each module were finished.
 
 ```
 splash ──Play──▶ pick ──module card (How to Play gate)──▶ play (table 0..3) ──Next on last──▶ done
-  ▲  Back            ▲ Back (board)                                            │ Play again → play
-  └──────────────────┴──────────── Another module → pick ◀───────────────────┘
+  ▲  Back            ▲ Back (board)                                              (the end, no buttons)
+  └──────────────────┘
 ```
 
 - `FoodScreen = "splash" | "pick" | "play" | "done"` (`store/foodSortStore.ts:13`).
-- `toBucket` (`FoodSortGame.tsx:22`) maps screens to history buckets: `splash → "menu"`,
+- `toBucket` (`FoodSortGame.tsx:25`) maps screens to history buckets: `splash → "menu"`,
   `pick → "pick"`, `play`/`done → "play"`.
 - `useGameSession({ screen, step: toBucket(screen), onHistoryPop: handlePop, onEnter: () => setScreen("splash"), silentScreen: "splash" })`.
-- `handlePop` (`FoodSortGame.tsx:64`): in a lesson, `menu`/`pick` both go to the splash and a
+- `handlePop` (`FoodSortGame.tsx:67`): in a lesson, `menu`/`pick` both go to the splash and a
   `play` bucket for a different module restarts the lesson module; otherwise each bucket maps
   back to its screen, and `play` becomes `done` when `index >= total`.
 - The router is `<AnimatePresence>` with no `mode`, each screen spread with the shared
@@ -151,7 +153,7 @@ FoodSortGame
       │    NavPillButton "Back", .sf-leave "Back to Games", top bar (round n/total + ProgressBar),
       │    .sf-board: bins (renderBin → slots → FoodArt / silhouette / Burst) + Helper + loose (renderLoose),
       │    drag ghost, TeachingHand, FigureBreak (big chef), Next button
-      └─ AllDone {label, tables, onAgain, onChoose?, onExitPortal} → Confetti, card, Helper
+      └─ GameEnd { world: .sf-done-helper > Helper cheer, cheerId, thenId: "instr-sort-done" }
 ```
 
 `FoodArt { art }` switches: `apple-green` → counting kit's `Thing theme="apple"`; cookies →
@@ -161,7 +163,7 @@ everything else → `VOCAB_ART[art]` (`apple-red` maps to `"apple"`).
 ### 4.5 Shared code used
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`, `useHowToPlay().gate`.
-- `ChoiceScreen` (module picker), `NavPillButton` (Back pills, tone `kitchen`), `ProgressBar`, `Confetti` (done screen).
+- `ChoiceScreen` (module picker), `NavPillButton` (Back pills, tone `kitchen`), `ProgressBar`, `GameEnd` (the end).
 - `useDragDrop` (drag with a CSS-variable ghost, `.pl-drag-ghost`), `registerTarget`, `toRootPoint` (`@shared/utils/pointer`).
 - `TeachingHand` + `handDelay` / `markHandShown` from `useIdleHand` (the board times its own hand).
 - `FigureBreak` (dim + chef rises), `Burst` (confetti puff per slot), `useScheduler` (timers cleared on unmount), `cssVars`.
@@ -193,8 +195,8 @@ For one table (`SortingBoard`):
 6. Next: `onNext` = store `next()`. The store raises `finished[module]`; past the last table it
    switches to `done`. `FoodSortGame` keys the play screen by the new `activity.id`, so the next
    table mounts clean.
-7. Done: `AllDone` (no voice line). Play again → `begin(moduleId)`; Another module → `pick`
-   (hidden in a lesson); Back to Games → `router.replace(PORTAL_ROUTE)`.
+7. Done: `GameEnd` plays `cheerFor(moduleId)`, `playCelebrationSound`, then
+   `instr-sort-done`. Replay in the Library's report remounts the game on the splash.
 
 Saved: only `finished` (shown on the picker as "Colours · 2 / 4").
 
@@ -205,8 +207,7 @@ Saved: only `finished` (shown on the picker as "Colours · 2 / 4").
 - The lesson still opens on the title (`onEnter` → `splash`; `LESSON_HOME_GAMES` contains
   `food-sort`). The title's Play calls `gate(() => begin(lesson), lesson)` — the How to Play card
   for that module, then straight into its first table. No picker.
-- A board's Back (`back`) goes to the splash instead of the picker. `AllDone` gets no
-  `onChoose`, so "Another module" is hidden. Play again replays the same module.
+- A board's Back (`back`) goes to the splash instead of the picker.
 - History: `handlePop` sends `menu`/`pick` to the splash and restarts the lesson module if the
   store holds another module (e.g. after playing another lesson of this game).
 
@@ -219,6 +220,7 @@ Clip ids (all in `src/playlab/shared/audio/manifest.json`, all MP3s present):
   `instr-food-kitchen` (`MODULE_START`), `instr-food-toys`, `instr-food-drink`, `instr-food-hot`,
   `instr-food-fruit` (`TABLE_ASK`) — `public/audio/instructions/food-*.mp3`.
 - Board: `instr-try-again` (wrong place), `instr-watch-carefully` (first demonstration).
+- The end: `cheerFor(moduleId)`, then `instr-sort-done`.
 - Words: `wordClip(item.word)` (`@shared/audio/wordClips`). Every `word` used in the data has a
   clip: apple, banana, lemon, orange, grapes, zucchini, jam, pineapple, jelly, juice, cake, soup,
   pizza, milk, ball, car, drum (`name-*`), and circle, square, triangle, rectangle
@@ -226,7 +228,7 @@ Clip ids (all in `src/playlab/shared/audio/manifest.json`, all MP3s present):
 - Cheer: `cheerFor(activity.id)` — note `cheerFor` uses only the first letter of a string seed.
 - SFX: `playPickUpSound`, `playSnapSound`, `playIncorrectSound`, `playCelebrationSound`, `playClickSound`.
 - Music: the shared session music from `useGameSession` (silent on the splash).
-- Screen text is typed in JSX ("Sorting Food", "What shall we sort?", "All sorted!"), not taken
+- Screen text is typed in JSX ("Sorting Food", "What shall we sort?"), not taken
   from `clipText`; the spoken lines are not shown as text.
 - Unrecorded clips: none found; there is no `NEW-CLIPS.json`.
 
@@ -247,8 +249,7 @@ Clip ids (all in `src/playlab/shared/audio/manifest.json`, all MP3s present):
   `vh`, smaller corner chef), `(orientation: portrait)` (places stack, unit from `vw`), and
   `(orientation: portrait) and (max-height: 620px)` (4-row table at 32 px, 4-column bank).
   `prefers-reduced-motion` stops the title's two loops.
-- z-index: board 2, top bar 3, slots 1, corner chef 1, Next button 35; done card 2 over the done
-  chef 1. `FigureBreak` and the drag ghost bring their own layers.
+- z-index: board 2, top bar 3, slots 1, corner chef 1, Next button 35; `.sf-done-helper` (the end) 1. `FigureBreak` and the drag ghost bring their own layers.
 - Keyframes: `sf-home-bob`, `sf-home-glow` (title screen only). The shake is WAAPI, not CSS.
 - `.sf-play` reserves 68 px at the top for the pinned pills.
 
@@ -260,7 +261,7 @@ Clip ids (all in `src/playlab/shared/audio/manifest.json`, all MP3s present):
   `checkActivity` over `ACTIVITIES` by hand (nothing runs it today) and expect `[]` for every
   table. If a module grows past four
   tables, `MAX_TABLES` follows automatically; update the picker subtitle "Four tables in each"
-  (`FoodScreens.tsx`) and the done line if needed.
+  (`FoodScreens.tsx`) if needed.
 - **Add a picture:** add the id to `ArtId`, make sure `FoodArt` can draw it (a `VOCAB_ART` key,
   or a new `case`). `VOCAB_ART` is `Record<string, Art>`, so a wrong key compiles and renders
   nothing. Give the item a `word` that `wordClip` knows, or it will be silent.
@@ -281,7 +282,7 @@ Clip ids (all in `src/playlab/shared/audio/manifest.json`, all MP3s present):
 
 - `checkActivity` is not run by anything in the repo. Fairness is only as good as the last
   time someone ran it by hand.
-- `CandyDefs` must stay mounted once in the root (`FoodSortGame.tsx:110`); the `VOCAB_ART` fruit
+- `CandyDefs` must stay mounted once in the root (`FoodSortGame.tsx:113`); the `VOCAB_ART` fruit
   gradients reference it.
 - `FoodArt` returns `null` for an unknown `VOCAB_ART` key: a typo shows an empty slot, not an error.
 - The class names that matter most are built from data (`sf-bin--${look}`,
@@ -331,7 +332,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `checkActivity` (`constants/activities.ts:729`) has no caller in the repo, so the data is never
   actually checked; run it from a shared check script or a test. `ACTIVITIES` (`:697`, "for the
   checker and the stores") is used by nothing else, so keep it as the checker's input.
-- Stale comments that describe code that is gone: `FoodSortGame.tsx:28-33` describes a local
+- Stale comments that describe code that is gone: `FoodSortGame.tsx:31-36` describes a local
   screen-transition constant that no longer exists (the shared `SCREEN_TRANSITION` is used);
   `constants/activities.ts:2` and `styles/food-sort.css:2` still say "five activities/tables"
   (there are 16).
@@ -358,9 +359,9 @@ Ways). The copying is in the code around the drag:
   `ConfettiPuff` in `src/playlab/shared/art/counting/Placement.tsx:18-40`. Give `ConfettiPuff`
   `reach`/`size`/`gravity` props and use it.
 - Screen router, store and screens: `FoodSortGame.tsx` and `sort-it/SortItGame.tsx` are the same
-  machine (`toBucket` `:22-26` vs `:20-24`; lesson-aware `handlePop` `:64-74` vs `:53-63`;
+  machine (`toBucket` `:25-29` vs `:20-24`; lesson-aware `handlePop` `:67-77` vs `:53-63`;
   `begin`/`next` in `foodSortStore.ts:40-51` vs `sortStore.ts:31-42`; `SplashScreen` /
-  `PickScreen` / `AllDone` in `FoodScreens.tsx` vs `SortScreens.tsx`, same clips). A lesson-routing
+  `PickScreen` in `FoodScreens.tsx` vs `SortScreens.tsx`, same clips). A lesson-routing
   fix has to be made twice. Extract a small shared module-picker shell (store factory +
   `handlePop` helper) or move both onto the NgShell kit's `createModuleStore`.
 - `components/SortingBoard.tsx:56-63,150` — the `SHAKE` keyframes + `el.animate(SHAKE, 400 ms)`

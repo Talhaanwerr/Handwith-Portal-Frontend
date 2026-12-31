@@ -4,10 +4,12 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useHuntStore, type HuntScreen } from "@games/ocean-hunt/store/huntStore";
 import { HuntSplash, HuntCaseSelect, HuntStart } from "@games/ocean-hunt/components/HuntScreens";
 import { HuntLevel } from "@games/ocean-hunt/components/HuntLevel";
@@ -33,6 +35,9 @@ export function OceanHuntGame() {
    *  showing only that size (its Play → How to Play card) → its doorway. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "upper" || lessonKey === "lower" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash and the size choice. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -63,12 +68,12 @@ export function OceanHuntGame() {
   return (
     <GameStage>
       <AnimatePresence>
-        {screen === "splash" && (
+        {screen === "splash" && !menu && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
         )}
-        {screen === "case" && (
+        {screen === "case" && !menu && (
           <motion.div key="case" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <HuntCaseSelect onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
@@ -95,10 +100,23 @@ export function OceanHuntGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <HuntComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            <HuntComplete />
           </motion.div>
         )}
       </AnimatePresence>
+      {lesson && (
+        <PlaceMenuLayer
+          show={screen === "splash" || screen === "case"}
+          say={TAP_PLAY}
+          onPlay={() =>
+            gate(() => {
+              setCase(lesson);
+              setScreen("start");
+            })
+          }
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
+      )}
     </GameStage>
   );
 }

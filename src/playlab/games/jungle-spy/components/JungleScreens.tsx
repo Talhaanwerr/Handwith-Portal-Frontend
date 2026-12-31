@@ -230,7 +230,7 @@ export function JungleGrid({ onExitPortal = () => {} }: { onExitPortal?: () => v
           no cards or frames around them — they read as inhabitants of the
           screen rather than as UI. Decorative only: aria-hidden and
           pointer-events-none, so they never sit between a child and a tile. */}
-      <div className="pl-screen-scroll pl-safe-center flex flex-col items-center gap-4 px-5 py-6 pt-16">
+      <div className="jsp-pick pl-screen-scroll pl-safe-center flex flex-col items-center gap-4 px-5 py-6 pt-16">
         <div className="relative z-10 flex w-full flex-col items-center">
           <div className="jsp-title-row relative flex items-end justify-center gap-3">
             {JSP_TITLE_ANIMALS.slice(0, 2).map((key) => {
@@ -383,7 +383,7 @@ export function JungleGrid({ onExitPortal = () => {} }: { onExitPortal?: () => v
                     });
                   }
             }
-            continueLabel={runComplete ? "See my alphabet!" : `Continue · ${nextUnfound}`}
+            continueLabel={runComplete ? "See my stars!" : `Continue · ${nextUnfound}`}
             onStartFromA={() => {
               // START FROM A — a FRESH run: every animal from A onward, found or
               // not. Saved progress is left untouched.

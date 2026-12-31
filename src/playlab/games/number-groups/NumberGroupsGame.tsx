@@ -11,11 +11,12 @@ import { useGameLesson } from "@shared/lesson/GameLesson";
 import { ROUND_COUNT } from "@shared/kits/ng/constants/kit";
 import type { ModuleScreen } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
+import { NgComplete } from "@shared/kits/ng/components/NgComplete";
 import { useNumberGroupsStore } from "@games/number-groups/store/numberGroupsStore";
 import { MODULES, MODULE_IDS, VOICE, type ModuleId } from "@games/number-groups/constants/rounds";
 import { PlatesRound } from "@games/number-groups/components/PlatesRound";
 import { CardsRound } from "@games/number-groups/components/CardsRound";
-import { CmDone, CmHome } from "@games/number-groups/components/CmScreens";
+import { CmHome } from "@games/number-groups/components/CmScreens";
 import { CmWorld } from "@games/number-groups/components/CmWorld";
 
 const TITLE = "Count & Match";
@@ -38,11 +39,12 @@ function toBucket(screen: ModuleScreen): "menu" | "play" {
  * Number Cards (drag each numeral to the card with that many).
  *
  * Painted art (`CmArt`, WebP in `public/games/number-groups/`) on one
- * meadow (`CmWorld`), with the Wood UI kit for every control
- * (`@shared/kits/wood-ui`, wrapped in `CmKit`). It runs on the shared
+ * meadow (`CmWorld`), with the Wood UI kit (`@shared/kits/wood-ui`) for its
+ * cards, tiles, stars and ask, and the corner pills and Play every game has
+ * (`StageNav`, `ng-solo-btn`). It runs on the shared
  * module store, round data checks, drag (`useMatchDrag`), session and lesson
  * plumbing — the same flow as the `NgShell` games: title screen → four
- * rounds of one module → the finish.
+ * rounds of one module → the end (GameEnd).
  */
 export function NumberGroupsGame() {
   const router = useRouter();
@@ -55,7 +57,7 @@ export function NumberGroupsGame() {
   const title = lessonModule?.name ?? TITLE;
 
   const { screen, module, round, misses, best } = useNumberGroupsStore();
-  const { setScreen, toHome, start, advance, miss, restart, record } = useNumberGroupsStore();
+  const { setScreen, toHome, start, advance, miss, record } = useNumberGroupsStore();
 
   const exitPortal = useCallback(() => router.replace(PORTAL_ROUTE), [router]);
 
@@ -114,15 +116,13 @@ export function NumberGroupsGame() {
           )}
           {screen === "complete" && info && (
             <motion.div key="complete" className="cm-layer" {...SCREEN_TRANSITION}>
-              <CmDone
-                info={info}
+              {/* the meadow is behind every screen already (CmWorld) */}
+              <NgComplete
+                module={info.id}
+                world={null}
                 cheerSeed={modules.indexOf(info) + misses + 2}
                 doneClip={VOICE.done}
                 misses={misses}
-                solo={solo}
-                onPlayAgain={restart}
-                onChoose={toHome}
-                onExitPortal={exitPortal}
                 onRecord={record}
               />
             </motion.div>

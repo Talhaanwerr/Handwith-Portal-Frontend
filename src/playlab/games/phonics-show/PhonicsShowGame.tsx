@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
@@ -41,6 +42,8 @@ function toBucket(screen: ShowScreen): "menu" | "play" {
 export function PhonicsShowGame() {
   const router = useRouter();
   const { gate } = useHowToPlay();
+  /** A lesson's painted start menu stands in for the title screen. */
+  const menu = usePlaceMenu();
   const { screen, index, firstTry, best, setScreen, start, solved } = useShowStore();
 
   const handlePop = useCallback(
@@ -69,7 +72,7 @@ export function PhonicsShowGame() {
       {/* `tot-wood`: the toddler series' painted look (white boards and cards) */}
       <div className="pgs-root tot-wood">
         <AnimatePresence>
-          {screen === "splash" && (
+          {screen === "splash" && !menu && (
             <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
               <ShowSplash
                 title="Phonics Game Show"
@@ -99,17 +102,16 @@ export function PhonicsShowGame() {
 
           {screen === "done" && (
             <motion.div key="done" className="absolute inset-0" {...SCREEN_TRANSITION}>
-              <ShowDone
-                rain={RAIN}
-                firstTry={firstTry}
-                total={TOTAL_QUESTIONS}
-                stars={starsFor(firstTry)}
-                onAgain={start}
-                onExitPortal={exitPortal}
-              />
+              <ShowDone rain={RAIN} stars={starsFor(firstTry)} />
             </motion.div>
           )}
         </AnimatePresence>
+        <PlaceMenuLayer
+          show={screen === "splash"}
+          say={TAP_PLAY}
+          onPlay={() => gate(start)}
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
       </div>
     </GameStage>
   );

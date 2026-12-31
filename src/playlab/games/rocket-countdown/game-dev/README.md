@@ -22,7 +22,10 @@ Two modules, four rounds each (`ROUND_COUNT` = 4 from the kit):
   lifts off with a streak of stars and lands on the planet; that wins the round.
   The four towers start at 3, 4, 5 and 5.
 - **Fuel the Rocket** (`fuel`, `FUEL_ROUNDS` at `constants/rounds.ts:90`). The rocket's fuel window
-  shows a number. "Fill the tank with … three!" The child drags star cells from the crate into
+  shows a number (`.rkc-window`: 31% of the rocket's box, heavy yellow digits thickened with a
+  text stroke). The rocket is the tallest thing on the board (`--rkc-r: min(72cqh, 40cqw)`,
+  upright `min(96cqw, 40cqh)`); upright, this lesson's `.ng-main` runs down to `8cqh` from the
+  bottom, as no teacher stands there. "Fill the tank with … three!" The child drags star cells from the crate into
   the tank (it fills from the bottom; each cell is counted aloud and lights a gauge bar); tapping
   the tank takes the top cell out. The Go! lever stands asleep until the first cell is in.
   Pulled with the right amount: an automatic "3, 2, 1, Blast off!" with a big number on screen,

@@ -20,9 +20,15 @@ export type LibraryRefreshResult =
  */
 let inFlight: Promise<LibraryRefreshResult> | null = null;
 
-export function refreshLibrarySession(): Promise<LibraryRefreshResult> {
+/**
+ * `refused`: the access token the server has just answered 401 to. A token already
+ * in memory is handed back without a request (another caller has renewed), but
+ * never that one. Handing it back meant a page left open never renewed: 15 minutes
+ * after its last full load every signed-in call failed until a reload (Dec 30).
+ */
+export function refreshLibrarySession(refused?: string | null): Promise<LibraryRefreshResult> {
   const existing = libraryTokenManager.getAccessToken();
-  if (existing) return Promise.resolve({ kind: "ok", token: existing });
+  if (existing && existing !== refused) return Promise.resolve({ kind: "ok", token: existing });
 
   inFlight ??= (async (): Promise<LibraryRefreshResult> => {
     const rejected = (): LibraryRefreshResult => {

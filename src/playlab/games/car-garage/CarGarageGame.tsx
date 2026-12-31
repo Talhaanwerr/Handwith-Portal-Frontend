@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { MiniFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
 import { useCarGarageStore } from "@games/car-garage/store/carGarageStore";
@@ -34,6 +35,7 @@ export function CarGarageGame() {
     <div className="bcg-game tot-wood">
       <NgShell
         title="Build-a-Car Garage"
+        guide={MiniFriend}
         guided
         voice={VOICE}
         store={store}

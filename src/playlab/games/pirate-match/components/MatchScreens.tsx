@@ -11,6 +11,7 @@ import {
 import { ALPHA, type MatchDifficulty } from "@games/pirate-match/constants/rounds";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
+import { usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { ProgressBar } from "@shared/components/ui/ProgressBar";
 import { StartOptions } from "@shared/components/ui/StartOptions";
 import { CaseSelectScreen } from "@shared/components/game/CaseSelectScreen";
@@ -104,6 +105,10 @@ export function MatchCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
    *  the lesson's Play — the How to Play card, then the doorway. */
   const inLesson = !!useGameLesson();
   const { gate } = useHowToPlay();
+  /** Behind a painted start menu this is the second screen: the card has been
+   *  shown already, and Back goes to the menu. */
+  const menu = usePlaceMenu();
+  const isHome = inLesson && !menu;
 
   return (
     <div className="pm-screen pp-world relative h-full w-full">
@@ -113,21 +118,23 @@ export function MatchCaseSelect({ onExitPortal = () => {} }: { onExitPortal?: ()
         subtitle="Match each letter to its treasure picture"
         backdrop={<PirateWorld />}
         tone="pirate"
-        backLabel={inLesson ? "Back to Games" : "Back"}
-        backAriaLabel={inLesson ? "Back to the game portal" : "Back to Pirate Match home"}
-        // the whole game goes home to its splash; in a lesson this screen is
-        // the home (the splash only passes through), so Back leaves
-        onBack={() => (inLesson ? onExitPortal() : setScreen("splash"))}
+        backLabel={isHome ? "Back to Games" : "Back"}
+        backAriaLabel={isHome ? "Back to the game portal" : "Back to Pirate Match home"}
+        // the whole game goes home to its splash, a lesson to its painted menu;
+        // a lesson without one has this screen as its home, so Back leaves
+        onBack={() => (isHome ? onExitPortal() : setScreen("splash"))}
         onPick={(c: LetterCase) => {
           if (!inLesson) {
             setCase(c);
             setScreen("difficulty");
             return;
           }
-          gate(() => {
+          const start = () => {
             setCase(c);
             setScreen("start");
-          });
+          };
+          if (menu) start();
+          else gate(start);
         }}
       />
     </div>
@@ -260,9 +267,7 @@ export function MatchStart() {
                   }
             }
             continueLabel={
-              runComplete
-                ? "See my alphabet!"
-                : `Continue · ${displayLetter(nextUndone, letterCase)}`
+              runComplete ? "See my stars!" : `Continue · ${displayLetter(nextUndone, letterCase)}`
             }
             onStartFromA={() => {
               playClickSound();

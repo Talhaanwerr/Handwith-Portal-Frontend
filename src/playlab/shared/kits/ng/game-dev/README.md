@@ -13,6 +13,8 @@ so the child sees the same flow in every one of them:
    game's own guide) in the bottom-left corner with a speech bubble, and one big picture
    card per module, each with its best stars (0–3). A game with one module, or a game opened
    as a single lesson, shows one big green **Play** button instead of cards.
+   A lesson with a painted start menu (`PlaceMenu`, places in
+   `shared/constants/menuPlaces.ts`) shows that instead, with the same lines and the same Play.
 2. Tapping a card or Play opens the portal's **How to Play** card (`useHowToPlay().gate`).
    Pressing Play there starts the run.
 3. **Rounds** (`NgStage` around each round): the module's world fills the screen, the board
@@ -24,10 +26,10 @@ so the child sees the same flow in every one of them:
    what they look like and reports them as misses.
 4. Long runs can stop for a **break card** (`NgCheckpoint`) every N rounds: confetti, a cheer,
    one star per finished part, and two big buttons: Back or Continue.
-5. **Star card** (`NgComplete`): god rays, confetti and raining stars, the cheer and then the
-   game's own closing line, a card with the module in miniature, "<module> · <n> rounds",
-   1–3 stars (0 misses = 3, 1–3 misses = 2, more = 1) and Play again / Pick another / Back to
-   Games ("Pick another" is hidden for one-module games and lessons).
+5. **The end** (`NgComplete`): the game's world with god rays, confetti and raining stars, the
+   cheer and then the game's own closing line. There is no card and nothing to press: the
+   Library's report (Home, Replay, Next lesson) opens over it. The run still earns 1–3 stars
+   (0 misses = 3, 1–3 misses = 2, more = 1).
 
 Default run: `ROUND_COUNT = 4` rounds of one module (`constants/kit.ts:30`). A game can ask
 for more (`roundCount`) and for breaks (`breakEvery`).
@@ -40,9 +42,9 @@ for more (`roundCount`) and for breaks (`breakEvery`).
 | `NgStage`                                                                                               | `components/NgStage.tsx`                                 | the frame of one round: world, guide corner, board slot (`.ng-main`), star trail or guide bar, Back / Back to Games |
 | `useRoundCelebration`, `sayNumber`, `centreIn`                                                          | `components/NgKit.tsx`                                   | confetti bursts, the round win (stamp, cheer, timed advance); say `number-<n>`; an element's centre in stage pixels |
 | `NgHome`                                                                                                | `components/NgHome.tsx`                                  | title screen (module cards, or one Play button)                                                                     |
-| `NgComplete`                                                                                            | `components/NgComplete.tsx`                              | star card                                                                                                           |
+| `NgComplete`                                                                                            | `components/NgComplete.tsx`                              | the end: records the stars, then the shared `GameEnd`                                                               |
 | `NgCheckpoint`                                                                                          | `components/NgCheckpoint.tsx`                            | break card for long runs                                                                                            |
-| `GuideProvider`, `NgGuide`, `GuideProps`                                                                | `components/NgGuide.tsx`                                 | who stands in the guide corner (default the shared `Teacher`)                                                       |
+| `GuideProvider`, `NgGuide`, `NoGuide`, `GuideProps`                                                     | `components/NgGuide.tsx`                                 | who stands in the guide corner (default the shared `Teacher`; `NoGuide` = nobody)                                   |
 | `GuidedContext`, `RoundCountContext`, `useGuided`, `useRoundCount`                                      | `components/NgGuided.ts`                                 | the guided-layout flag and the run length, read by `NgStage`                                                        |
 | `RoundProps`                                                                                            | `components/roundProps.ts`                               | the props every round component receives                                                                            |
 | `usePlayPage`                                                                                           | `components/usePlayPage.ts`                              | celebration + misses + a once-said opening for "lesson page" rounds (the lesson kits)                               |
@@ -134,30 +136,32 @@ Their stores are made per card by a factory (`createModuleStore(\`our-world-${id
 | `src/features/super-admin/library/GamePlayer.tsx`        | no loader of its own. `GamePlayer` wraps every game in `HowToPlayProvider` + `GameLessonProvider` (`:590-603`); the kit reads both                                                                         |
 | `src/playlab/shared/constants/howToPlay.ts`              | every kit game and series card is in `GATED_GAMES` (`:895`), because `NgHome` opens the card itself; the 19 split kit games are also in `LESSON_HOME_GAMES` (`:1037`, "NgShell" group)                     |
 | `src/playlab/shared/components/icons/GameSceneIcons.tsx` | none for the kit; series cards take their picture from their kit's `series.tsx`                                                                                                                            |
-| `src/playlab/playlab.css`                                | `:51` `@import "./shared/kits/ng/styles/sum-parts.css";` and `:98` `@import "./shared/kits/ng/styles/ng.css";` (note the order, section 10)                                                                |
+| `src/playlab/playlab.css`                                | `:51` `@import "./shared/kits/ng/styles/sum-parts.css";` and `:113` `@import "./shared/kits/ng/styles/ng.css";` (note the order, section 10)                                                               |
 | `public/…`                                               | none of its own. It plays shared clips (`number-1`…, `cheer-*`, `instr-tap-play`, `mouse-pick-one`, `instr-watch-carefully`), the shared `Teacher` photo, and Fluent PNGs (`/games/fluent3d/`) via `Thing` |
 
 ## 3. File map
 
-- `components/NgShell.tsx` (226, the biggest TSX) — the game around the modules: screen router, history, lessons, break
+- `components/NgShell.tsx` (215, the biggest TSX) — the game around the modules: screen router, history, lessons, break
   cards, guided / round-count contexts, guide provider.
 - `components/NgKit.tsx` (199) — `useRoundCelebration` (bursts, win, advance), its private
   `createFx` store and `NgCheers` layer; `sayNumber`, `centreIn`. Constants `BURST_MS` 900, `ROUND_MS` 2800.
-- `components/NgStage.tsx` (160) — round frame; memoised parts `StageTeacher`, `StageTrail`,
-  `StageGuideBar`, `StageNav`; helper `trailStars`.
+- `components/NgStage.tsx` (162) — round frame; memoised parts `StageTeacher`, `StageTrail`,
+  `StageGuideBar`, and the exported `StageNav` (the two corner pills, also used by Count & Match's
+  own screens); helper `trailStars`.
 - `components/NgHome.tsx` (156) — title screen; `PLAY_CLIP = "instr-tap-play"`.
-- `components/NgComplete.tsx` (125) — star card.
+- `components/NgComplete.tsx` (36) — the end (`onRecord` + `GameEnd`).
 - `components/NgCheckpoint.tsx` (91) — break card.
 - `components/usePlayPage.ts` (87) — lesson-page round helper; module-level `introSerial` / `introOwner`.
 - `components/SumParts.tsx` (82) — `Thing`, private `Group`, `SumStrip`.
 - `components/GroupFace.tsx` (55) — `GroupFace` and its `LAYOUT` table for 1–5.
-- `components/NgGuide.tsx` (43) — `GuideProps`, `GuideProvider`, `NgGuide`.
+- `components/NgGuide.tsx` (49) — `GuideProps`, `GuideProvider`, `NgGuide`, `NoGuide` (an empty guide: Look & Compare,
+  Measure It! and Sort & Spot pass it while their characters are still to come).
 - `components/NgGuided.ts` (22) — `GuidedContext`, `useGuided`, `RoundCountContext`, `useRoundCount`.
 - `components/roundProps.ts` (11) — `RoundProps`.
 - `hooks/useMatchDrag.tsx` (252) — the numbered-piece drag.
-- `store/createModuleStore.ts` (82) — the store factory.
+- `store/createModuleStore.ts` (80) — the store factory.
 - `constants/kit.ts` (80) — types, scoring, shuffle, check helpers.
-- `styles/ng.css` (1089, the biggest file) — every `ng-` rule (see section 8).
+- `styles/ng.css` (1041, the biggest file) — every `ng-` rule (see section 8).
 - `styles/sum-parts.css` (170) — the `apa-` rules.
 - No `NEW-CLIPS.json`, `HOW-TO-PLAY.json` or `cards/` folder.
 
@@ -168,7 +172,7 @@ Their stores are made per card by a factory (`createModuleStore(\`our-world-${id
 ```
              onEnter (useGameSession) ─▶ toHome()
                                             │
-         ┌──────────────── home (NgHome) ◀──┘◀──────────── Back pill / Pick another / browser back
+         ┌──────────────── home (NgHome) ◀──┘◀──────────── Back pill / browser back
          │  card or Play tap → beforeStart? → gate(How to Play) → start(module)
          ▼
    play: round 0 … roundCount-1   (each round mounted with key `${module}-${round}`)
@@ -176,30 +180,31 @@ Their stores are made per card by a factory (`createModuleStore(\`our-world-${id
          │   every breakEvery rounds (not after the last) → paused = true → NgCheckpoint
          │        Continue → paused = false · Back → backHome()
          ▼   advance() past the last round sets screen = "complete"
-   complete (NgComplete) ── Play again → restart() · Pick another → toHome() · Back to Games → PORTAL_ROUTE
+   complete (NgComplete → GameEnd) ── no buttons; the Library's report opens over it
 ```
 
 - State lives in the game's store (`screen`, `module`, `round`); `NgShell` only adds `paused`.
-- `useGameSession` (`NgShell.tsx:134-140`): `screen`, `step: toBucket(screen)` (`"menu"` for
+- `useGameSession` (`NgShell.tsx:129-135`): `screen`, `step: toBucket(screen)` (`"menu"` for
   `home`, `"play"` for `play` and `complete`), `onHistoryPop: handlePop`, `onEnter: toHome`,
-  `silentScreen: "home"` (music starts once the child has left the title screen).
-- `handlePop` (`:123-132`): a pop to `"play"` restores `play` (or `complete` when
+  `silentScreen: "home"` (music starts once the child has left the title screen). `onEnter`
+  also leaves the end screen, so a Replay opens the game fresh.
+- `handlePop` (`:118-127`): a pop to `"play"` restores `play` (or `complete` when
   `round >= roundCount`) only if a module is set and, in a lesson, it is this lesson's module;
   anything else goes `home`.
-- The break card is not a history step; `startRun`, `replay` and `backHome` all clear `paused`.
+- The break card is not a history step; `startRun` and `backHome` both clear `paused`.
 - Screens cross-fade in one `<AnimatePresence>` without `mode="wait"`, using
   `SCREEN_TRANSITION` (exit has `pointerEvents: "none"`), as GAME_DEV requires.
 
 ### 4.2 State
 
-`createModuleStore<Id>(key, ids, rounds = ROUND_COUNT)` (`store/createModuleStore.ts:40-82`)
+`createModuleStore<Id>(key, ids, rounds = ROUND_COUNT)` (`store/createModuleStore.ts:39-80`)
 returns a zustand hook with `persist`:
 
 | Field / action                           | Meaning                                                                                                                                                    |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `screen: "home" \| "play" \| "complete"` | which screen                                                                                                                                               |
 | `module: Id \| null`                     | the module being played (kept after a run ends)                                                                                                            |
-| `round: number`                          | 0-based round; equals `rounds` on the star card                                                                                                            |
+| `round: number`                          | 0-based round; equals `rounds` at the end                                                                                                                  |
 | `misses: number`                         | wrong taps/drops this run (only counted while `screen === "play"`)                                                                                         |
 | `best: Partial<Record<Id, number>>`      | best stars per module, the only thing saved                                                                                                                |
 | `setScreen(s)`                           | used by `handlePop`                                                                                                                                        |
@@ -207,7 +212,6 @@ returns a zustand hook with `persist`:
 | `start(m)`                               | new run of `m`: `round 0`, `misses 0`, `screen: "play"`                                                                                                    |
 | `advance()`                              | ignored unless `screen === "play"` (a late timer after Back must not move the home screen); `round + 1`, and `screen: "complete"` when it reaches `rounds` |
 | `miss()`                                 | `misses + 1`, only while playing                                                                                                                           |
-| `restart()`                              | same module again from round 0                                                                                                                             |
 | `record(m, stars)`                       | `best[m] = max(best[m], stars)` (called by `NgComplete`'s effect)                                                                                          |
 
 - `persist` name = `key` (every game uses `<game-id>-progress`), no `version`,
@@ -232,7 +236,7 @@ The kit holds no level data. What it asks of a game:
   passed as `--ng-accent` / `--ng-edge`), `clip` (said when the card is tapped, and on a
   lesson's title screen).
 - `GameVoice` (`:24-27`): `welcome` (said on the title screen before "Pick one!" /
-  "Tap Play to start.") and `done` (said on the star card after the cheer).
+  "Tap Play to start.") and `done` (said at the end after the cheer).
 - `rounds: Record<Id, ComponentType<RoundProps>>` — one round component per module; it
   reads its own data by `round`.
 - `RoundProps` (`components/roundProps.ts`): `round`, `title`, `onDone`, `onMiss`, `onHome`, `onExitPortal`.
@@ -266,20 +270,22 @@ The kit holds no level data. What it asks of a game:
                │          ├─ {overlay} (NgCheers from useRoundCelebration, drags, hands)
                │          ├─ StageGuideBar (guided) | StageTrail + p.ng-sr
                │          └─ StageNav: NavPillButton "Back" + button.ng-leave "Back to Games"
-               └─ NgComplete    info mini world cheerSeed doneClip misses onPlayAgain onChoose onExitPortal onRecord roundCount single
+               └─ NgComplete    module world cheerSeed doneClip misses onRecord
+                     └─ GameEnd     world stars cheerId thenId
 ```
 
 `NgShell` decides `solo = (single || lesson) && modules.length === 1` and passes it as
-`single` to `NgHome` and `NgComplete`.
+`single` to `NgHome`.
 
 ### 4.5 Shared code used
 
 - `GameStage` (stage + rotate prompt), `useGameSession` (audio init, music, history, entry),
   `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson` (lessons), `useHowToPlay` (`NgHome`'s gate).
-- `NavPillButton` (Back pills), `StarRow` (card and star-card stars), `GuideBar` (guided top bar),
+- `NavPillButton` (Back pills), `StarRow` (module-card and break-card stars), `GuideBar` (guided top bar),
   `Picture id="star"` (trail and cast), `Teacher` (default guide), `cssVars`.
 - From the puzzles kit (`shared/kits/puzzles/components/Cheer.tsx`): `PieceBurst` and
-  `RoundCheer` (round celebration), `FinaleRain` and `useFinaleCheer` (star and break cards).
+  `RoundCheer` (round celebration), `FinaleRain` and `useFinaleCheer` (break cards; the end gets
+  them through `GameEnd`, `shared/components/game/GameEnd.tsx`).
 - `useScheduler` (all timers, cleared on unmount), `useStopVoiceOnLeave` (stop the narrator
   only if no newer round has mounted), `useSayOnEnter` (title screen lines), `useIdleHand` +
   `TeachingHand` (`useMatchDrag`'s hint), `useDragDrop` (`useMatchDrag`), `toRootPoint`.
@@ -315,13 +321,14 @@ What the kit does; each game fills in its own board (see the game docs).
    star in the trail fills, `RoundCheer` rains the `cast`). At 350 ms: `playCorrectSound()` and
    `sayAfter(cheerFor(cheerSeed))`. `onDone` runs when both the 2800 ms `ROUND_MS` timer and
    the spoken cheer have finished (and the round is still mounted). `say()` now returns the cheer text.
-7. **Advance.** `onDone` is `roundDone` (`NgShell.tsx:116-120`): `store.advance()`, and
+7. **Advance.** `onDone` is `roundDone` (`NgShell.tsx:111-115`): `store.advance()`, and
    `paused = true` if `breakEvery > 0`, the next round is not the last, and
    `next % breakEvery === 0`.
 8. **End.** After the last round `advance()` sets `screen = "complete"`. `NgComplete` computes
-   `starsFor(misses)`, calls `onRecord` (`store.record`) in an effect, and
-   `useFinaleCheer(cheerFor(cheerSeed), voice.done)` says the cheer, plays the celebration SFX, then the game's line.
-9. **Leaving.** The Back pill → `toHome()`; Back to Games → `router.replace(PORTAL_ROUTE)`. A round
+   `starsFor(misses)`, calls `onRecord` (`store.record`) in an effect, and renders `GameEnd`,
+   which says the cheer, plays the celebration SFX, then the game's line (`voice.done`) and tells
+   the page the game is over. It has no buttons; the Library's report opens over it.
+9. **Leaving.** A round's Back pill → `toHome()`; Back to Games → `router.replace(PORTAL_ROUTE)`. A round
    unmounting stops the voice only if no newer round has mounted (`useStopVoiceOnLeave`), and
    cancels its timers (`useScheduler`) and pending cheer frame.
 
@@ -346,15 +353,15 @@ skipped if the child already acted), `ready` (opening done: the hand may come), 
 
 The kit handles lessons for every game on it; games add no code.
 
-- `NgShell` reads `useGameLesson()` (`:88`). If the key matches a module id, that module is the
+- `NgShell` reads `useGameLesson()` (`:87`). If the key matches a module id, that module is the
   game: `modules = [lessonModule]`, `title = lessonModule.name`, and `solo` is true, so
   `NgHome` shows the lesson's name and one Play button, saying `welcome`, the module's `clip`,
   then `instr-tap-play`.
 - Play goes through `gate`; because split kit games are in `LESSON_HOME_GAMES`, `GamePlayer`
   does not show How to Play before mounting, and the card opens from this Play button,
   describing the lesson (`HowToPlayProvider` gets `lessonKey`).
-- The star card hides "Pick another". The round's Back pill goes to the lesson's own title
-  screen; Back to Games leaves the game.
+- The end is the same as in the whole game: no buttons. The round's Back pill goes to the
+  lesson's own title screen; Back to Games leaves the game.
 - `useGameSession` always restarts a lesson on entry (no restore from `?step=`), and
   `handlePop` only restores `play` if the store's `module` is this lesson's module: the store
   is shared by all lessons of a game and may hold another one.
@@ -377,15 +384,15 @@ Clips the kit itself plays (all in `src/playlab/shared/audio/manifest.json`):
 | `instr-watch-carefully`        | `useMatchDrag` when its hand shows                              | "Watch carefully!" `/audio/instructions/watch-carefully.mp3`             |
 
 Cheer seeds: rounds pick their own (`cheerSeed` argument; `usePlayPage` uses `round + 6`),
-the star card uses `modules.indexOf(info) + misses + 2`, the break card `round + misses + 5`.
-Screen text always comes from `clipText` (bubble, guide bar, star-card title).
+the end uses `modules.indexOf(info) + misses + 2`, the break card `round + misses + 5`.
+Screen text always comes from `clipText` (bubble, guide bar, break-card title).
 SFX: click (every button), correct (win, 350 ms), snap / pick-up / thud (`useMatchDrag`),
 incorrect (`usePlayPage.miss`), celebration (`useFinaleCheer`). Music: `useGameSession`,
 silent on `home`. The kit has no unrecorded clips.
 
 ## 8. Styling and layout
 
-- `styles/ng.css` (1089 lines), prefix `ng-`. Grepped clear: no other game uses `ng-` for its
+- `styles/ng.css` (1017 lines), prefix `ng-`. Grepped clear: no other game uses `ng-` for its
   own rules, but many games override kit classes from their own wrapper
   (`.bdc-game .ng-teacher-slot`, `.rkc-game .ng-main`, `.apa-game …`).
 - `styles/sum-parts.css` (170 lines), prefix `apa-` (from the removed Apple Basket game):
@@ -397,6 +404,20 @@ silent on `home`. The kit has no unrecorded clips.
   The kit's own breakpoints are viewport `@media` queries: `(orientation: landscape) and
 (max-height: 420px)` (`:876`) and `(orientation: portrait)` (`:894-1022`, board on top,
   teacher bottom-left, cards stacked).
+- **The guide bar on small screens (Dec 29).** The bar's own sheet (`shared/styles/guide-bar.css`)
+  is unchanged; the rules that move it are at the end of `ng.css`, inside `@container ng`, so
+  only a bar on an `ng` stage is touched (the six games with their own `GuideBar` are not).
+  - Upright (`orientation: portrait`): the bar sits under the corner pills (`top: 68px`),
+    nearly full width; a trail of seven stars or more is drawn smaller.
+  - A phone (`max-width: 480px`): the words may take three lines, and a long trail gets a row
+    of its own with the words under it.
+  - A phone held sideways (`orientation: landscape` and `max-height: 480px`): the bar stays
+    between the pills, so a long trail folds into two rows of six small stars and the words
+    may take three lines.
+  - A kit must not keep its own copy of these rules (num-play's was removed).
+- **The title.** `NgHome`'s `TitleWords` writes the name word by word and keeps a hyphenated
+  word whole (`whitespace-nowrap`), so a long name wraps at a space: "Peek-a-Boo: / Garden",
+  never "Peek-a- / Boo: Garden".
 - Layout: `.ng-main` (`:214-224`) is the board box, `left: 23cqw` (right of the teacher),
   `top: max(66px, 15cqh)` (under the pills). `.ng-teacher-slot` is `min(46cqh, 22cqw)` square
   at bottom-left. The guided layout (`:1024-1052`) centres `.ng-main`, `.ng-home-col` and
@@ -425,7 +446,7 @@ silent on `home`. The kit has no unrecorded clips.
    (memoised `cast`), `NgStage` with a `playClass` of your own prefix, `say={say(prompt)}`,
    `overlay`. Call `onMiss` for every wrong move and `finish(el)` on the last right one.
    Say the prompt with `useSayOnEnter` so it queues behind the module line.
-3. `components/<X>Minis.tsx`: `Mini({ id })` for the cards and the star card.
+3. `components/<X>Minis.tsx`: `Mini({ id })` for the title-screen cards.
 4. Root `<X>Game.tsx`: `const useXStore = createModuleStore("<game-id>-progress", MODULE_IDS)`
    at module scope; `<NgShell title voice store={useXStore()} modules rounds Mini world />`,
    plus `guided` (recommended; required if you hide the teacher with `.apa-game`).
@@ -457,7 +478,7 @@ for `createModuleStore(key, ids, N)` and `roundCount={N}`, and `breakEvery={k}` 
 
 ## 10. Gotchas
 
-- **Stylesheet order.** `sum-parts.css` loads at `playlab.css:51`, before `ng.css` at `:98`.
+- **Stylesheet order.** `sum-parts.css` loads at `playlab.css:51`, before `ng.css` at `:113`.
   A one-class `apa-` rule loses to a one-class `ng-` rule; use two classes (as `.apa-game .ng-main` does).
 - **Hiding the teacher hides the prompt** unless the game is `guided`: the non-guided prompt
   lives in the teacher's bubble, and `.apa-game` (and its copies `.tys-game`, `.ntr-game`,
@@ -551,13 +572,14 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   `src/playlab/shared/kits/puzzles/components/Cheer.tsx:56` already exports. Import it.
 - Low: the "no teacher on the stage" block exists four times: `.apa-game` (`styles/sum-parts.css:12-22`),
   `.tys-game` (tiny-toy-shop.css), `.ntr-game` (number-train.css), `.rkc-game`
-  (rocket-countdown.css). Add an `NgShell` option (e.g. `teacher={false}`) that sets a root class.
+  (rocket-countdown.css); `.cmp-game` (compare.css) repeats its upright half (`NoGuide` leaves the
+  slot empty, the board still needs `.ng-main`'s bottom back). Add an `NgShell` option (e.g. `teacher={false}`) that sets a root class.
 - Low: the run length is passed twice (`createModuleStore(key, ids, n)` and `roundCount={n}`,
   `store/createModuleStore.ts:36-38` says so). Let the store expose its count and have `NgShell` read it.
 
 ### Oversized / mixed responsibilities
 
-- **Medium:** `styles/ng.css` (1089 lines) is the kit's stylesheet but about 450 lines of it
+- **Medium:** `styles/ng.css` (1017 lines) is the kit's stylesheet but about 450 lines of it
   belong to one game or one world: Count & Match's picnic/plates (`:268-496`), number cards and
   slots (`:497-543`, `:574-626`), their minis (`:756-799`) and portrait rules (`:945-981`),
   and the park world of `shared/worlds/NgWorlds.tsx` (`:52-105`, `:925-944`). Move the
@@ -567,7 +589,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
   and `sayNumber`; six shared hooks/utils (`useFillDrag`, `useHandAt`, `useHandPath`,
   `useQuietHand`, `useQuietHandPair`, `slideBack`) import a kit just for `centreIn`. Move it to
   `src/playlab/shared/utils/pointer.ts` next to `toRootPoint`.
-- No function is over ~80 lines; `NgShell` (226 lines) is the largest component.
+- No function is over ~80 lines; `NgShell` (215 lines) is the largest component.
 
 ### Security
 

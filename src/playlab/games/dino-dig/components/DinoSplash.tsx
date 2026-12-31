@@ -10,6 +10,9 @@ import { DinoBackdrop } from "@games/dino-dig/components/DinoBackdrop";
 import { CAST, FossilRing } from "@games/dino-dig/components/DinoArt";
 import type { DinoMode } from "@games/dino-dig/store/dinoStore";
 
+/** The clips both modes open with, loaded while the child is on the way in. */
+export const OPENING_CLIPS = ["hunt-find-a", "instr-put-letters-in-order", "letter-a"];
+
 interface DinoSplashProps {
   /** Opened as one lesson: only that mode's button (the lesson's Play). */
   only?: DinoMode;
@@ -30,8 +33,7 @@ interface DinoSplashProps {
  */
 export function DinoSplash({ only, onPick, onExitPortal }: DinoSplashProps) {
   useEffect(() => {
-    // warm the clips both modes open with
-    preloadClips(["hunt-find-a", "instr-put-letters-in-order", "letter-a"]);
+    preloadClips(OPENING_CLIPS);
     return () => stopVoice();
   }, []);
 

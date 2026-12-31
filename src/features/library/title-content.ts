@@ -124,8 +124,9 @@ export function orderedLessons(lessons: GameTitleLesson[]): GameTitleLesson[] {
 }
 
 /**
- * Stars on the end-of-lesson board. The backend saves a score and a
- * completion percentage, not stars, so the stars come from the score (or from
+ * Stars on the end-of-lesson board of a play that was left before its end (a
+ * game played to the end gives its own). The backend saves a score and a
+ * completion percentage, not stars, so they come from the score (or from
  * completion while games do not report a score yet).
  */
 export function starsFor(score: number | null, completionPct: number | null): 0 | 1 | 2 | 3 {

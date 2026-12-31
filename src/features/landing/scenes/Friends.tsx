@@ -6,39 +6,23 @@ import { useState } from "react";
 import { skillOf, type SkillId } from "@/features/landing/content";
 import { Scene, Playroom } from "@/features/landing/parts";
 
-/** The children who host each of the five skills (one friend each). */
-const FRIENDS: { name: string; skill: SkillId; line: string; game: string; photo?: string }[] = [
+/** The three friends of the games, and the skills each one hosts (the same courses they
+ *  stand beside in the lessons: see playlab/shared/art/Friend.tsx). */
+const FRIENDS: { name: string; skills: readonly SkillId[]; line: string }[] = [
   {
-    name: "Ayaan",
-    skill: "maths",
-    line: "Ayaan counts everything: blocks, trains, even the stars.",
-    game: "number-train",
-    photo: "number-train.jpg",
+    name: "Mushi",
+    skills: ["maths", "thinking"],
+    line: "Mushi counts everything: blocks, trains, even the stars. And no puzzle stays unfinished.",
   },
   {
-    name: "Zara",
-    skill: "reading",
-    line: "Zara reads to anyone who will listen, and traces every letter she finds.",
-    game: "letter-tracing",
-    photo: "letter-tracing.jpg",
+    name: "Yaya",
+    skills: ["reading"],
+    line: "Yaya reads to anyone who will listen, and knows a rhyme for every word.",
   },
   {
-    name: "Mei",
-    skill: "thinking",
-    line: "Mei loves a puzzle and knows where every piece belongs.",
-    game: "jigsaw-fun",
-  },
-  {
-    name: "Amara",
-    skill: "art",
-    line: "Amara paints with every colour and never stays inside the lines.",
-    game: "magic-fill-splash",
-  },
-  {
-    name: "Leo",
-    skill: "world",
-    line: "Leo wants to know about everything: boats, birds, the sea and the sky.",
-    game: "our-world-sea",
+    name: "Mini",
+    skills: ["art", "world"],
+    line: "Mini paints with every colour, and asks about everything: boats, birds, the sea and the sky.",
   },
 ];
 
@@ -46,14 +30,14 @@ const img = (n: string) => `/landing/characters/${n.toLowerCase()}.png`;
 
 export function Friends() {
   return (
-    <Scene id="friends" height={4} next="steps" edge="dome" pinOnPhone={false}>
+    <Scene id="friends" height={3} next="steps" edge="dome" pinOnPhone={false}>
       {(p, pinned) =>
         pinned ? (
           <FriendsStage p={p} />
         ) : (
           <div className="mx-auto max-w-5xl px-6 py-24">
             <Heading />
-            <div className="mt-10 grid grid-cols-2 gap-8 sm:grid-cols-3">
+            <div className="mt-10 grid grid-cols-3 gap-4 sm:gap-8">
               {FRIENDS.map((f) => (
                 <div key={f.name} className="text-center">
                   <Image
@@ -61,18 +45,14 @@ export function Friends() {
                     alt={f.name}
                     width={300}
                     height={600}
-                    className="mx-auto h-56 w-auto object-contain"
+                    className="mx-auto h-56 w-auto object-contain sm:h-72"
                   />
                   <p className="lp-display mt-2 text-2xl">{f.name}</p>
-                  <p
-                    className="text-sm font-bold"
-                    style={{
-                      color:
-                        skillOf(f.skill).color === "#95CAC8" ? "#1B2547" : skillOf(f.skill).color,
-                    }}
-                  >
-                    {skillOf(f.skill).title}
-                  </p>
+                  {f.skills.map((id) => (
+                    <p key={id} className="text-sm font-bold">
+                      {skillOf(id).title}
+                    </p>
+                  ))}
                 </div>
               ))}
             </div>
@@ -98,7 +78,7 @@ function FriendsStage({ p }: { p: MotionValue<number> }) {
     setI(Math.min(FRIENDS.length - 1, Math.max(0, Math.floor(v * FRIENDS.length))))
   );
   const f = FRIENDS[i];
-  const s = skillOf(f.skill);
+  const s = skillOf(f.skills[0]);
 
   return (
     <div className="relative isolate flex h-full flex-col items-center justify-start gap-[2vh] px-[5vw] pt-[calc(var(--lp-head)+3vh)] pb-[var(--lp-edge)]">
@@ -144,12 +124,17 @@ function FriendsStage({ p }: { p: MotionValue<number> }) {
             exit={{ x: -30, opacity: 0 }}
             transition={{ duration: 0.35 }}
           >
-            <span
-              className="inline-block rounded-full px-4 py-1 text-sm font-extrabold"
-              style={{ background: s.color, color: s.fg }}
-            >
-              {s.title}
-            </span>
+            <div className="flex flex-wrap gap-2">
+              {f.skills.map((id) => (
+                <span
+                  key={id}
+                  className="inline-block rounded-full px-4 py-1 text-sm font-extrabold"
+                  style={{ background: skillOf(id).color, color: skillOf(id).fg }}
+                >
+                  {skillOf(id).title}
+                </span>
+              ))}
+            </div>
             <h3 className="lp-display mt-3 text-[clamp(3rem,7vw,6rem)] leading-none">{f.name}</h3>
             <p className="mt-3 max-w-md text-[clamp(1rem,1.4vw,1.25rem)] font-semibold">{f.line}</p>
           </motion.div>
@@ -163,7 +148,7 @@ function FriendsStage({ p }: { p: MotionValue<number> }) {
             key={x.name}
             className="flex h-16 w-16 items-end justify-center overflow-hidden rounded-full border-4 transition-all duration-300"
             style={{
-              borderColor: k === i ? skillOf(x.skill).color : "transparent",
+              borderColor: k === i ? skillOf(x.skills[0]).color : "transparent",
               background: "#fff",
               transform: k === i ? "scale(1.15)" : "scale(1)",
             }}

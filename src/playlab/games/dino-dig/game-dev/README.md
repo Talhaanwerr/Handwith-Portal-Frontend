@@ -33,9 +33,10 @@ Both modes first ask **UPPERCASE or lowercase** (`DinoCaseSelect`). The choice i
 only; data and clip ids stay canonical. River Crossing keeps saved progress **per case** and
 opens on a doorway screen (`StonesStart`) with "Start from A" and, when a crossing is saved
 mid-way, "Continue · Crossing N". Feed always starts fresh. There is no fail state in
-either mode. The finale (`DinoComplete`, the shared `AlphabetFinale`) shows the 10 fed
-letters (feed) or the whole alphabet (stones), the seven-dino parade, Play Again and Back to
-Games.
+either mode. The end is `GameEnd` over the dino night: confetti and falling stars, a cheer
+(`cheer-amazing` after feeding, which has just said "You did it!" itself; `cheer-you-did-it`
+after the river), nothing to press. The Library's report (Home, Replay, Next lesson) opens
+over it.
 
 ## 2. How it is wired into the portal
 
@@ -55,8 +56,8 @@ Games.
 
 | File                                        | Purpose                                                                                                                                                                                          |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `AlphabetDinoDigGame.tsx` (141)             | Root: `GameStage`, screen router (`AnimatePresence`, cross-fade), `useGameSession`, lesson key, How to Play gate                                                                                 |
-| `store/dinoStore.ts` (135)                  | zustand + `persist` store (`useDinoStore`), `stonesRoundFor`, `displayLetter`, types `DinoScreen` / `DinoMode` / `LetterCase`                                                                    |
+| `AlphabetDinoDigGame.tsx` (128)             | Root: `GameStage`, screen router (`AnimatePresence`, cross-fade), `useGameSession`, lesson key, How to Play gate, the end (`GameEnd`)                                                            |
+| `store/dinoStore.ts` (124)                  | zustand + `persist` store (`useDinoStore`), `stonesRoundFor`, `displayLetter`, types `DinoScreen` / `DinoMode` / `LetterCase`                                                                    |
 | `constants/rounds.ts` (79)                  | All level data and helpers: `ALPHABET`, `seededOrder`, `letterIndex`, `decoysFor`, `FEED_TOTAL`, `FEED_DECOY_OFFSETS`, `STONE_GROUPS`, `TOTAL_CROSSINGS`, `STONE_DECOY_OFFSETS`, `PLACED_BEFORE` |
 | `components/DinoSplash.tsx` (143)           | Entry screen = mode picker (one button per mode, or only the lesson's mode)                                                                                                                      |
 | `components/DinoCaseSelect.tsx` (88)        | UPPERCASE / lowercase picker, used by both modes                                                                                                                                                 |
@@ -64,11 +65,10 @@ Games.
 | `components/FeedLevel.tsx` (343)            | Feed the Dinos: one whole 10-serving session in one component                                                                                                                                    |
 | `components/StonesLevel.tsx` (523, biggest) | River Crossing: one crossing (mounted once per crossing), its own drag engine                                                                                                                    |
 | `components/AlphabetStrip.tsx` (75)         | The 26-tile progress strip shown in River Crossing                                                                                                                                               |
-| `components/DinoComplete.tsx` (72)          | Finale: wraps the shared `AlphabetFinale` with dino palette and parade                                                                                                                           |
 | `components/DinoArt.tsx` (474)              | Inline SVG cast (`Toro` … `Dax`), `CAST`, `DinoMood`, `FossilRing`, `LetterStone`                                                                                                                |
 | `components/DinoBackdrop.tsx` (112)         | The decorative night world behind every screen (embers respect reduced motion)                                                                                                                   |
 | `components/DinoDigIcon.tsx` (41)           | Library card picture (inline styles only)                                                                                                                                                        |
-| `styles/dino-dig.css` (515)                 | All `dd-` rules: the `--dd-unit` size chain, strip, bridge, stones, case buttons, finale                                                                                                         |
+| `styles/dino-dig.css` (503)                 | All `dd-` rules: the `--dd-unit` size chain, strip, bridge, stones, case buttons                                                                                                                 |
 
 There are no `NEW-CLIPS.json` / `HOW-TO-PLAY.json` notes files in this folder.
 
@@ -83,7 +83,7 @@ splash ──startMode(m)──► case-select ──pickCase(c)──┬─ fee
   ▲   (via gate)                                     └─ stones ► stones-start ─startStonesFresh / continueStones─► play
   │                                                                     (StonesLevel, key stones-<case>-<crossing>, ×7)
   └──────────── Back pills / history "menu" ─────────────────────────────── crossingDone ×7 ─► complete
-complete ─playAgain─► play (feed: feedRun+1; stones: this case's crossing reset to 0)
+complete: GameEnd, no buttons (Replay on the Library's report remounts the game)
 ```
 
 - `DinoSplash.onPick` → `gate(() => startMode(m), m)` (How to Play card for module `m` first).
@@ -100,23 +100,21 @@ complete ─playAgain─► play (feed: feedRun+1; stones: this case's crossing 
 
 `store/dinoStore.ts` — `useDinoStore`:
 
-| Field / action          | Meaning                                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `screen`                | current screen (session only)                                                                       |
-| `mode`                  | `"feed"` or `"stones"` (session only)                                                               |
-| `letterCase`            | `"upper"` / `"lower"`, display only (saved)                                                         |
-| `stonesRound`           | River Crossing crossings done in UPPERCASE, 0–7 (saved; old name kept so pre-case saves carry over) |
-| `stonesRoundLower`      | the same for lowercase (saved)                                                                      |
-| `feedLetters`           | the 10 letters of the finished feed session, for the finale tiles (session only)                    |
-| `feedRun`               | feed sessions started this visit; seeds the menu and keys `FeedLevel` (not saved)                   |
-| `setScreen(s)`          | plain setter                                                                                        |
-| `startMode(m)`          | sets mode, goes to `case-select`                                                                    |
-| `pickCase(c)`           | sets case; feed → `play` (and `feedRun + 1`), stones → `stones-start`                               |
-| `startStonesFresh()`    | this case's crossing = 0, `play`                                                                    |
-| `continueStones()`      | `play` at the saved crossing (resets to 0 if already finished)                                      |
-| `completeFeed(letters)` | stores `feedLetters`, → `complete`                                                                  |
-| `crossingDone()`        | ignored unless `screen === "play"` (late timers); +1 on this case's field, → `complete` at 7        |
-| `playAgain()`           | → `play`; stones resets this case's field, feed bumps `feedRun`                                     |
+| Field / action       | Meaning                                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `screen`             | current screen (session only)                                                                       |
+| `mode`               | `"feed"` or `"stones"` (session only)                                                               |
+| `letterCase`         | `"upper"` / `"lower"`, display only (saved)                                                         |
+| `stonesRound`        | River Crossing crossings done in UPPERCASE, 0–7 (saved; old name kept so pre-case saves carry over) |
+| `stonesRoundLower`   | the same for lowercase (saved)                                                                      |
+| `feedRun`            | feed sessions started this visit; seeds the menu and keys `FeedLevel` (not saved)                   |
+| `setScreen(s)`       | plain setter                                                                                        |
+| `startMode(m)`       | sets mode, goes to `case-select`                                                                    |
+| `pickCase(c)`        | sets case; feed → `play` (and `feedRun + 1`), stones → `stones-start`                               |
+| `startStonesFresh()` | this case's crossing = 0, `play`                                                                    |
+| `continueStones()`   | `play` at the saved crossing (resets to 0 if already finished)                                      |
+| `completeFeed()`     | → `complete`                                                                                        |
+| `crossingDone()`     | ignored unless `screen === "play"` (late timers); +1 on this case's field, → `complete` at 7        |
 
 Helpers: `stonesRoundFor(state, case)` picks the right field; `displayLetter(letter, case)`.
 
@@ -167,8 +165,7 @@ AlphabetDinoDigGame
    ├─ StonesLevel {crossing, letterCase, onCrossingDone=crossingDone}
    │    DinoBackdrop · NavPillButton "Back" · AlphabetStrip · river (banks, bridge stones, gap)
    │    · LetterStone ×3 (draggable) · flight overlay · drag ghost · CelebrationOverlay
-   └─ DinoComplete {mode, letterCase, feedLetters, onPlayAgain, onExitPortal}
-        AlphabetFinale (backdrop=DinoBackdrop, mascot=CAST parade)
+   └─ GameEnd (world=DinoBackdrop, cheer-amazing after feed · cheer-you-did-it after the river)
 ```
 
 ### 4.5 Shared code used
@@ -176,7 +173,7 @@ AlphabetDinoDigGame
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE` — standard root contract.
 - `useGameLesson` (root, `DinoCaseSelect`, `StonesLevel`) and `useHowToPlay().gate` (root).
 - `NavPillButton` with `tone="dino"`, `Button`, `StartOptions` (River Crossing doorway).
-- `CelebrationOverlay` (per-serving-session and per-crossing cheer) and `AlphabetFinale` (finale).
+- `CelebrationOverlay` (per-serving-session and per-crossing cheer) and `GameEnd` (finale).
 - `useScheduler` (all delayed state changes), `useAfterVoice().thenAfter` (advance only after
   the cheer clip has really ended), `useStopVoiceOnLeave`, `useElementSize` (confetti size).
 - `toRootPoint`, `findDropTarget`, `registerTarget` from `@shared/utils/pointer` (StonesLevel's
@@ -203,7 +200,7 @@ AlphabetDinoDigGame
 4. `swallow`: `playCorrectSound`, `confirmRef = playClip("letter-x")`, dino `cheer` for 850 ms.
    Not last → after `NEXT_AFTER_MS` (1100) `fed + 1` and unlock. Last → after 650 ms the
    overlay, `playChime`, and `thenAfter(["cheer-you-did-it"], () => onComplete(menu))`.
-5. `completeFeed` stores the letters and shows `complete`.
+5. `completeFeed` shows `complete`.
 
 **River Crossing (`StonesLevel`)**, mounted once per crossing (key `stones-<case>-<crossing>`)
 
@@ -223,8 +220,8 @@ AlphabetDinoDigGame
 5. `crossingDone` bumps this case's crossing (saved) → the next `StonesLevel` mounts, or
    `complete` after crossing 7.
 
-`DinoComplete` plays `cheer-you-did-it` through `AlphabetFinale`. Play Again → `playAgain()`.
-Saved: only River Crossing progress and the last case (see 4.2).
+On `complete` the root renders `GameEnd`, which says `cheer-amazing` after feeding and
+`cheer-you-did-it` after the river; there is nothing to press. Saved: only River Crossing progress and the last case (see 4.2).
 
 ## 6. Lessons (split games only)
 
@@ -238,7 +235,7 @@ Keys: `feed` (`dino-dig-feed`) and `stones` (`dino-dig-stones`). The root reads
   goes to the splash (the lesson's home); StonesStart's Back still goes to the case choice.
 - History: in a lesson only the splash is `"menu"`; a popped `"play"` calls `startMode(lesson)`.
   `useGameSession` always starts a lesson again from the splash on reload.
-- The finale is the same as the whole game (no "next module" button to hide).
+- The finale is the same as the whole game.
 
 ## 7. Audio
 
@@ -249,7 +246,8 @@ All clips are in `src/playlab/shared/audio/manifest.json`, files in `public/audi
 | `hunt-find-a` … `hunt-find-z` | FeedLevel ask + `dd-question` text                                                                       | Letter Hunt's prompt clips, text "Can you find A?" (`/audio/hunt/find-*.mp3`) |
 | `letter-a` … `letter-z`       | confirmation after each correct letter, River Crossing ask                                               | letter NAMES (`/audio/letters/`)                                              |
 | `instr-put-letters-in-order`  | first gap of crossing 1 + River Crossing instruction text                                                | "Put the letters in order!"                                                   |
-| `cheer-you-did-it`            | end of a feed session, finale                                                                            |                                                                               |
+| `cheer-you-did-it`            | end of a feed session; the end after River Crossing                                                      |                                                                               |
+| `cheer-amazing`               | the end after Feed the Dinos                                                                             |                                                                               |
 | `cheerFor(crossing)`          | crossing cheer: crossings 0–6 → great-job, amazing, well-done, wonderful, you-did-it, great-job, amazing | shared `CHEER_IDS`                                                            |
 
 `DinoSplash` preloads `hunt-find-a`, `instr-put-letters-in-order`, `letter-a` and says nothing
@@ -259,7 +257,7 @@ No unrecorded clips (no `NEW-CLIPS.json`).
 
 ## 8. Styling and layout
 
-- CSS: `styles/dino-dig.css` (515 lines), prefix `dd-`. A grep of `src/playlab` finds `dd-`
+- CSS: `styles/dino-dig.css` (503 lines), prefix `dd-`. A grep of `src/playlab` finds `dd-`
   only in this game.
 - Colours: Tailwind tokens `--color-dino-*` from the PlayLab `@theme` in `src/app/globals.css`
   (`bg-dino`, `text-dino-ink`, `text-dino-lime`, `bg-dino-orange`, and `var(--color-dino-*)` in
@@ -287,10 +285,10 @@ No unrecorded clips (no `NEW-CLIPS.json`).
   and pairwise distinct mod 26, and keep them far from 0/26 so decoys are clearly wrong. No code
   checks this; verify by hand.
 - **Change the crossings:** edit `GROUP_SIZES`. It must sum to 26. Keep its length equal to
-  `CAST.length` (7): `StonesStart` reads `CAST[nextIndex]` without a modulo, the finale text says
-  "All seven dinos", and the store `merge` bounds use `TOTAL_CROSSINGS`.
+  `CAST.length` (7): `StonesStart` reads `CAST[nextIndex]` without a modulo, and the store
+  `merge` bounds use `TOTAL_CROSSINGS`.
 - **Add a dinosaur:** new `function X({ mood })` in `DinoArt.tsx` using `Face`, add it to `CAST`.
-  The splash parade, finale parade and feed rotation use `CAST`.
+  The splash parade and feed rotation use `CAST`.
 - **Add a mode:** extend `DinoMode`, `startMode`/`pickCase`, a button in `DinoSplash`, a branch
   in the root router and `toBucket`/`handlePop`, a `modules.<key>` entry in `howToPlay.ts`, a
   `split("dino-dig", …)` entry in `gameLessons.ts`, a shelf id in `shelfTitles.ts`, and (if it
@@ -299,8 +297,7 @@ No unrecorded clips (no `NEW-CLIPS.json`).
   with `clipText(id)`. Do not type screen text twice.
 - **Timings:** `FLIGHT_S` / `NEXT_AFTER_MS` (FeedLevel), `DROP_SLOP_PX` / `HOP_MS` / `FLIGHT_S`
   (StonesLevel). Spoken lines are chained on clip promises (`confirmRef`, `thenAfter`), not delays.
-- Keep in sync: data in `rounds.ts` ↔ finale wording in `DinoComplete` ↔ How to Play lines ↔
-  lesson keys ↔ `DinoDigIcon`.
+- Keep in sync: data in `rounds.ts` ↔ How to Play lines ↔ lesson keys ↔ `DinoDigIcon`.
 
 ## 10. Gotchas
 

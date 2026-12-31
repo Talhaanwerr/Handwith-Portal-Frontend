@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useScheduler } from "@shared/hooks/useScheduler";
 import { playCorrectSound, playIncorrectSound, playPickUpSound } from "@shared/audio/sfx";
 import { playClip, sayAfter, clipText, stopVoice } from "@shared/audio/voice";
+import { cssVars } from "@shared/styles/cssVars";
 import { PnStage } from "@games/pond-numbers/components/PnStage";
 import { NumberTiles } from "@games/pond-numbers/components/NumberTiles";
 import { IDLE_MS, NUMBER_CLIPS, SAY_MS, wait } from "@games/pond-numbers/components/QuickLookRound";
@@ -167,7 +168,8 @@ export function OneMoreRound({ round, onDone, onMiss, onHome, onExitPortal }: Ro
         />
       }
     >
-      <div className="pn-log-wrap">
+      {/* the pond sizes its frogs by how many the round ends with */}
+      <div className="pn-log-wrap" style={cssVars({ "--pn-n": total })}>
         <div className="pn-frogs">
           <span className="pn-log" aria-hidden="true" />
           {Array.from({ length: total }, (_, i) => {

@@ -23,8 +23,11 @@ the socket.
 
 When every socket is full the friend jumps and cheers. Then the round's **sticker** (a picture
 of the thing just counted) bursts up to fill the screen and slaps into the next slot of a
-sticker book. Every 4 stickers fill a page, and the page turns with a fanfare. After 12 rounds
-"The book is full!" shows all three pages.
+sticker book. Every 4 stickers fill a page, and the page turns with a fanfare.
+
+**The end** (after 12 rounds): `GameEnd` over the three full pages and the cheering friend, with
+light, confetti and falling stars, then "The book is full!", nothing to press. The Library's
+report (Home, Replay, Next lesson) opens over it. Three stars, and the book goes back to empty.
 
 One friend stands beside the cards the whole time: a photo, `public/games/asset/ch2.jpg`, drawn
 with `mix-blend-mode: multiply` and no frame.
@@ -59,11 +62,11 @@ cover itself is the start button. There is also a "Start" / "Keep going" button,
 | `NumberMatchGame.tsx` (260)           | Root: screen router, the win chain (`handleSolved`: cheer → sticker → page turn → next), `interrupt`, the Back pill |
 | `components/RoundBoard.tsx` (**502**) | One round: cards, sockets, tray, drag/tap, flight, answer check, idle hand, question voice                          |
 | `components/StickerBook.tsx` (234)    | `BookPage`, `StickerReward` (one sticker into the book), `PageTurn` (a full page turns)                             |
-| `components/MatchScreens.tsx` (221)   | `MatchHome` (the book cover) and `MatchFinal` (all pages)                                                           |
+| `components/MatchScreens.tsx` (190)   | `MatchHome` (the book cover) and `MatchFinal` (`GameEnd` over all pages)                                            |
 | `components/Pal.tsx` (88)             | The photo friend: speech bubble, shadow, jump/breathe. It hides itself if the photo fails to load.                  |
 | `components/NumberMatchIcon.tsx` (45) | Library card picture (`nmicon-*`)                                                                                   |
-| `store/matchStore.ts` (54)            | `useMatchStore` (persisted)                                                                                         |
-| `styles/number-match.css` (**967**)   | `nm-*` and `nmicon-*`, plus the rules for the shared `MatchArt` (see 10)                                            |
+| `store/matchStore.ts` (56)            | `useMatchStore` (persisted)                                                                                         |
+| `styles/number-match.css` (**1011**)  | `nm-*` and `nmicon-*`, plus the rules for the shared `MatchArt` (see 10)                                            |
 
 Data and art in `shared/`:
 
@@ -79,10 +82,10 @@ There is no `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 ### 4.1 Screen flow
 
 ```
-home ──cover / Start (gate → card)──► play: round 0 … 11 ──► final ──Play again──► play (new book)
+home ──cover / Start (gate → card)──► play: round 0 … 11 ──► final (GameEnd → the report)
  │  └─ New book (gate) ──► play (done = 0)      │  each win: cheer 1 s → StickerReward
  ▲                                              │  rounds 3, 7: then PageTurn (3 s)
- └──────────────── Back pill ───────────────────┘
+ └──────────────── Back pill ───────────────────┘  (no Back pill on final)
 home ── Back pill ──► router.replace(PORTAL_ROUTE)
 ```
 
@@ -101,14 +104,14 @@ home ── Back pill ──► router.replace(PORTAL_ROUTE)
 
 `store/matchStore.ts` — `useMatchStore`, `persist` name `number-match-progress`, no `version`.
 
-| Field / action | Meaning                                                                           |
-| -------------- | --------------------------------------------------------------------------------- |
-| `screen`       | `"home" \| "play" \| "final"` (not persisted)                                     |
-| `done`         | Rounds won = stickers in the book = the 0-based round being played (12 when full) |
-| `setScreen(s)` | plain setter                                                                      |
-| `start()`      | `screen: "play"`. A full book restarts at 0.                                      |
-| `nextRound()`  | `done + 1`. At 12 it also sets `screen: "final"`.                                 |
-| `restart()`    | `done: 0, screen: "play"`                                                         |
+| Field / action | Meaning                                                            |
+| -------------- | ------------------------------------------------------------------ |
+| `screen`       | `"home" \| "play" \| "final"` (not persisted)                      |
+| `done`         | Rounds won = stickers in the book = the 0-based round being played |
+| `setScreen(s)` | plain setter                                                       |
+| `start()`      | `screen: "play"`. A full book restarts at 0.                       |
+| `nextRound()`  | `done + 1`. At 12 it sets `done: 0` and `screen: "final"`.         |
+| `restart()`    | `done: 0, screen: "play"`                                          |
 
 - `partialize`: `{ done }`. `merge`: `done: wholeNumber(asRecord(persisted)?.done, 0, TOTAL_ROUNDS, 0)`.
 
@@ -165,10 +168,10 @@ NumberMatchGame
       │     │  │     ├─ .nm-ghost (motion values), .nm-flight (Chip big)
       │     │  │     ├─ TeachingHand (idle)
       │     │  │     └─ Confetti (done)
-      │     │  └─ MatchFinal { onAgain }  → GodRays, BookPage × 3, Button, Pal(cheer), Confetti, CelebrationMotif
+      │     │  └─ MatchFinal → GameEnd { cheerId="pals-book-full", world: BookPage × 3, Pal(cheer) }
       │     ├─ (playing) Pal { cheer, say }
       │     └─ AnimatePresence → StickerReward { index } | PageTurn { page }
-      └─ NavPillButton (pinned, tone "plum")
+      └─ NavPillButton (pinned, tone "plum", not on final)
 ```
 
 ### 4.5 Shared code used
@@ -176,7 +179,8 @@ NumberMatchGame
 - `GameStage`, `useGameSession`, `useScheduler`, `useHowToPlay().gate`, `NavPillButton`,
   `PORTAL_ROUTE`, `SCREEN_TRANSITION`.
 - `@shared/art/numbers/*` (data and drawings).
-- Celebration pieces: `Burst`, `Confetti`, `Ripple`, `GodRays`, `CelebrationMotif`, and `Button`.
+- Celebration pieces: `GameEnd`, `Burst`, `Confetti`, `Ripple`, `GodRays`, `CelebrationMotif`, and
+  `Button`.
 - `useIdleHand` + `TeachingHand` for the hint. The position is measured by hand (see 11).
 - `findDropTarget`, `registerTarget` and `toRootPoint` from `@shared/utils/pointer`; `cssVars`.
 - Voice: `playClip`, `sayAfter`, `stopVoice`, `clipText`; `cheerFor`.
@@ -223,11 +227,10 @@ NumberMatchGame
      - at + `TURN_MS = 3000`: `turning = false` and `nextRound()`.
    - Otherwise it waits for both `cheerLine` and 3.7 s, then `reward = false` and `nextRound()`.
    - `locked = cheer || reward || turning` blocks the board throughout.
-7. **End.** Round 12's `nextRound` sets `final`. `MatchFinal` says `pals-book-full`. "Play again"
-   calls `interrupt()` then `restart()`.
-8. **Saved.** Only `done` is saved, after each round. Back, history pop, Start, New book and
-   Play again all call `interrupt()`: it bumps `genRef`, calls `stopVoice()` and clears the
-   overlays.
+7. **End.** Round 12's `nextRound` sets `done: 0` and `final`. `MatchFinal` is a `GameEnd`: it
+   says `pals-book-full`, rains confetti and stars, and tells the page the game is over (3 stars).
+8. **Saved.** Only `done` is saved, after each round. Back, history pop, Start and New book all
+   call `interrupt()`: it bumps `genRef`, calls `stopVoice()` and clears the overlays.
 
 ## 6. Lessons (split games only)
 
@@ -250,7 +253,7 @@ All clips are in `src/playlab/shared/audio/manifest.json` and their MP3s exist.
 | `pals-book-full` ("The book is full!")                                                                               | `MatchFinal` mount                                                     |
 
 - The friend's other bubbles are visual only, with no clip: "Count with me!", "One more!",
-  "Nice work!", "Every one!".
+  "Nice work!".
 - Several headings are typed instead of read with `clipText` (see 11).
 - SFX: `playPickUpSound` (lift), `playSnapSound` (landing), `playThudSound` (refused),
   `playCorrectSound` (round won), `playFanfare` (page turn), `playClickSound` (buttons). Music is
@@ -375,9 +378,8 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - `NumberMatchGame.tsx:30`: an orphan comment ("Screens cross-fade…") documents nothing.
   `NumberMatchGame.tsx:48-59` still says "NUMBER MATCH… Two friends stand either side of the
   cards", but there is one `Pal`. Low; update the comments.
-- Stale comments: `components/StickerBook.tsx:91` quotes `pals-sticker` as "A sticker! One more
-  for your book!", and `MatchScreens.tsx:162` quotes `pals-book-full` as "The book is full! Every
-  one!". The manifest texts are "A sticker!" and "The book is full!". Low.
+- Stale comment: `components/StickerBook.tsx:91` quotes `pals-sticker` as "A sticker! One more
+  for your book!". The manifest text is "A sticker!". Low.
 
 ### Duplication
 
@@ -399,13 +401,12 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 - Screen text typed instead of `clipText`. Low. GAME_DEV says screen text comes from
   `clipText(id)`.
 
-  | Typed text                              | Clip             |
-  | --------------------------------------- | ---------------- |
-  | `RoundBoard.tsx:384-386` (the question) | `pals-ask-*`     |
-  | `MatchScreens.tsx:68` ("Number Pals")   | `pals-home`      |
-  | `MatchScreens.tsx:177`                  | `pals-book-full` |
-  | `StickerBook.tsx:126`                   | `pals-sticker`   |
-  | `StickerBook.tsx:212`                   | `pals-page-<n>`  |
+  | Typed text                              | Clip            |
+  | --------------------------------------- | --------------- |
+  | `RoundBoard.tsx:384-386` (the question) | `pals-ask-*`    |
+  | `MatchScreens.tsx:68` ("Number Pals")   | `pals-home`     |
+  | `StickerBook.tsx:126`                   | `pals-sticker`  |
+  | `StickerBook.tsx:212`                   | `pals-page-<n>` |
 
 ### Oversized / mixed responsibilities
 

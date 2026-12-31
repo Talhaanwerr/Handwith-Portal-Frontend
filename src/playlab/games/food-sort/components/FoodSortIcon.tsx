@@ -1,8 +1,18 @@
 "use client";
 
 import { Picture } from "@shared/art/PictureArt";
-import { Thing as CountingThing, Plate } from "@shared/art/counting/CountingArt";
+import { Plate } from "@shared/art/counting/CountingArt";
 import { Diorama, At, Hand, DottedRoute, Art } from "@shared/components/icons/IconParts";
+
+/** The game's own green apple photo. */
+function GreenApple() {
+  return (
+    <Art>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/games/photos/apple-green.webp" alt="" />
+    </Art>
+  );
+}
 
 /**
  * SORTING FOOD — the first table in the kitchen: the chef, a red apple on
@@ -59,17 +69,13 @@ export function FoodSortIcon() {
       </At>
       <At x={71} y={44} w={22} z={4}>
         <span className="block" style={{ filter: "brightness(0)", opacity: 0.75 }}>
-          <Art>
-            <CountingThing theme="apple" />
-          </Art>
+          <GreenApple />
         </span>
       </At>
 
       {/* the green apple, on its way */}
       <At x={46} y={6} w={24} z={5}>
-        <Art>
-          <CountingThing theme="apple" />
-        </Art>
+        <GreenApple />
       </At>
       <DottedRoute d="M71 20 Q82 23 83 37" color="#E0457B" head={[83, 39, 175]} />
       <At x={51} y={19} w={20} z={6}>

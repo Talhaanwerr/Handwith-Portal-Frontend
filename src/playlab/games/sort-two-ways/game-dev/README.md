@@ -22,9 +22,10 @@ colour), then the board dims, the teacher rises and says "Now sort them another 
   and one **miss** is counted.
 - Open ground or a tap: the thing glides back; nothing counted.
 - After the second sort of a set: a star stamps on the board's corner and the set's things rain
-  with confetti; then the next set (or the star card).
-- End of the module: star card with 1–3 stars from misses, both sorts of the second set shown as
-  mini trays, Play again / Another game / Back to Games.
+  with confetti; then the next set (or the end).
+- **The end** of the module: `GameEnd` over the living room: the teacher cheering, light, confetti
+  with four of the second set's things raining, a cheer then `sort2-done`, nothing to press. The
+  Library's report (Home, Replay, Next lesson) opens over it. 1–3 stars from misses.
 
 Three modules, each 2 sets × 2 sorts = **4 boards** (`BOARDS = 4`), 12 boards in all
 (`MODULES` in `constants/boards.ts:329`):
@@ -58,10 +59,10 @@ Every board has two examples (one per tray) and four loose things (`LOOSE = 4`).
 - `constants/boards.ts` (**527 lines**) — types, the six sets, `MODULES`, the answer functions (`attr`, `trayOf`, `looseOf`, `slotsOf`, `bankOrder`, `landingWord`), `starsFor` re-export, and the self-check `checkBoards`.
 - `components/SortRound.tsx` (**586 lines**) — one set (two sorts): drag, glides, hand, phases, cheer; also `BankButton` (memoised) and `GlideThing` (WAAPI glide).
 - `components/StwHome.tsx` — title + one card per module with a mini preview and best stars; the How to Play gate.
-- `components/StwComplete.tsx` — star card and finale.
+- `components/StwComplete.tsx` — the end: `GameEnd` over the living room, records the stars.
 - `components/ThingArt.tsx` — draws a `Thing` (memoised); `shadow` draws the silhouette.
 - `components/SortTwoWaysIcon.tsx` — Library card picture.
-- `styles/sort-two-ways.css` (**746 lines**) — all `stw-` rules.
+- `styles/sort-two-ways.css` (**663 lines**) — all `stw-` rules.
 - No `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 
 ## 4. Architecture
@@ -69,16 +70,15 @@ Every board has two examples (one per tray) and four loose things (`LOOSE = 4`).
 ### 4.1 Screen flow
 
 ```
-home ──module card (How to Play gate, mode clip)──▶ play (board 0..3) ──after board 3──▶ complete
- ▲ Back (any board)                                                                        │
- └────────────── Another game ◀────────────────────────────────────────────────────────────┤
-                                                              Play again → play (board 0) ─┘
+home ──module card (How to Play gate, mode clip)──▶ play (board 0..3) ──after board 3──▶ complete (GameEnd → the report)
+ ▲ Back (any board)                                   │
+ └────────────────────────────────────────────────────┘
 ```
 
 - `StwScreen = "home" | "play" | "complete"` (`store/sortTwoWaysStore.ts:9`).
 - `toBucket` (`SortTwoWaysGame.tsx:20`): `home → "menu"`, everything else `"play"`.
 - `useGameSession({ screen, step: toBucket(screen), onHistoryPop: handlePop, onEnter: toHome, silentScreen: "home" })`.
-- `handlePop` (`:53`): in a lesson, a `play` bucket for another module restarts the lesson module;
+- `handlePop` (`:41`): in a lesson, a `play` bucket for another module restarts the lesson module;
   a `play` bucket with a module goes to `complete` if `board >= BOARDS`, else `play`; anything else
   goes home.
 - `<AnimatePresence>` without `mode`; screens use `SCREEN_TRANSITION`. The play layer is keyed
@@ -93,8 +93,7 @@ home ──module card (How to Play gate, mode clip)──▶ play (board 0..3) 
   `board % 2`); `misses: number` (wrong drops this run); `best: Partial<Record<ModuleId, number>>`.
 - `setScreen(s)`; `toHome()` (home, board 0, misses 0, keeps `module`); `start(m)` (module, board 0,
   misses 0, play); `advance()` — only when `screen === "play"`, moves `board` and switches to
-  `complete` at `BOARDS`; `miss()` — only during play; `restart()`; `record(m, stars)` keeps the
-  best.
+  `complete` at `BOARDS`; `miss()` — only during play; `record(m, stars)` keeps the best.
 - `persist` key `sort-two-ways-progress`, no `version`, `partialize` → `{ best }`, `merge` →
   `numberMap(asRecord(persisted)?.best, MODULE_IDS, 1, 3)`.
 - The root reads the whole store with `useSortTwoWaysStore()` (no selector).
@@ -150,8 +149,8 @@ SortTwoWaysGame
    │    .stw-side (bubble with clipText, .stw-bank → BankButton ×4, Teacher),
    │    GlideThing per glide, PieceBurst per burst, drag ghost, TeachingHand,
    │    RoundCheer (phase "set"), FigureBreak + Teacher (phase "break"), NavPillButton "Back", .stw-leave
-   └─ StwComplete {module, misses, onPlayAgain, onChoose?, onExitPortal, onRecord}
-        TotWorld living, FinaleRain, Teacher (cheer), card: title, both sorts of set B as mini trays, StarRow, buttons
+   └─ StwComplete {module, misses, onRecord}
+        GameEnd {world: TotWorld living + Teacher (cheer), cheerId, thenId, stars, cast: 4 things of set B}
 ```
 
 `ThingArt { thing, shadow? }` picks the drawing: `ShapeGlyph` with `SHAPE_HUE[colour]`;
@@ -162,7 +161,8 @@ SortTwoWaysGame
 
 - `GameStage`, `useGameSession`, `SCREEN_TRANSITION`, `PORTAL_ROUTE`, `useGameLesson`,
   `useHowToPlay().gate` (called in `StwHome`, not the root).
-- Puzzles kit pieces (see `../../../shared/kits/puzzles/game-dev/README.md`): `PieceBurst`, `RoundCheer`, `FinaleRain`, `useFinaleCheer`
+- `GameEnd` (`@shared/components/game/GameEnd`) — the finish.
+- Puzzles kit pieces (see `../../../shared/kits/puzzles/game-dev/README.md`): `PieceBurst`, `RoundCheer`
   from `kits/puzzles/components/Cheer`, and `starsFor` from `kits/puzzles/constants/jigsaw`
   (re-exported by `boards.ts:436`).
 - `Teacher` (`@shared/art/Teacher`), `FigureBreak`, `TeachingHand`, `NavPillButton` (tone `kitchen`), `StarRow`.
@@ -200,19 +200,19 @@ One `SortRound` mount covers a set (boards `2s` and `2s + 1`):
    - Second sort: a star stamps at the board's top-right (`RoundCheer` with 4 of the set's things
      raining), and `onAdvance()` after `SET_CHEER_MS` (3000 ms) — a new set mounts, or `complete`.
 7. `StwComplete`: `stars = starsFor(misses)` (≤1 miss → 3, ≤5 → 2, else 1), `onRecord(module, stars)`
-   in an effect (store keeps the best), `useFinaleCheer(cheer, "sort2-done")`.
-   Play again → `restart()`; Another game → `toHome()` (hidden in a lesson); Back to Games → portal.
+   in an effect (store keeps the best), then `GameEnd` says
+   `cheerFor(MODULE_IDS.indexOf(module) * 3 + misses)` and `sort2-done` and tells the page the game
+   is over with those stars.
 
 Saved: `best` stars per module only.
 
 ## 6. Lessons (split games only)
 
-- `lesson = MODULE_IDS.find(m => m === useGameLesson())` (`SortTwoWaysGame.tsx:51`).
+- `lesson = MODULE_IDS.find(m => m === useGameLesson())` (`SortTwoWaysGame.tsx:39`).
 - The lesson opens on the home (`onEnter: toHome`; listed in `LESSON_HOME_GAMES`). `StwHome`
   gets `only={lesson}` and shows just that module's card; tapping it runs the How to Play gate,
   then the mode clip and `start`.
-- Back on a board goes home (the lesson's one-card home). `StwComplete` gets no `onChoose`, so
-  "Another game" is hidden. Play again replays the module.
+- Back on a board goes home (the lesson's one-card home).
 - History: `handlePop` restarts the lesson module if the store holds another one.
 
 ## 7. Audio
@@ -227,11 +227,10 @@ All ids exist in `src/playlab/shared/audio/manifest.json` with MP3s on disk:
   `instr-watch-carefully` (first demonstration).
 - Landing words via `wordClip`: red, blue, yellow, circle, square, triangle, star, big, small,
   frog, cat, ball, cup, hen, dog, drum, box, peppermint, gumdrop, shoe — all mapped.
-- Cheers: `cheerFor(number)` on boards and on the star card.
-- On-screen words come from `clipText` (bubble, break label, star-card title), so text and voice
-  match.
+- Cheers: `cheerFor(number)` on boards and at the end.
+- On-screen words come from `clipText` (bubble, break label), so text and voice match.
 - SFX: `playPickUpSound`, `playSnapSound`, `playStarPop`, `playThudSound`, `playCorrectSound`,
-  `playClickSound`; `useFinaleCheer` adds `playCelebrationSound`.
+  `playClickSound`; `GameEnd` adds `playCelebrationSound`.
 - `useStopVoiceOnLeave()` in `SortRound` silences the narrator when the round leaves (unless a newer
   screen has started speaking).
 - No unrecorded clips found; no `NEW-CLIPS.json`.
@@ -249,8 +248,7 @@ All ids exist in `src/playlab/shared/audio/manifest.json` with MP3s on disk:
   (`hue-rotate(218deg)`); small things: `.stw-art--small` (58 % box).
 - The shared Teacher's `.dc-teacher*` classes are restated under `.stw-teacher-slot` and
   `.stw-break-teacher` (never bare), as `GAME_DEV.md` requires.
-- z-index: `.stw-main` 3, `.stw-trail` 10, `.stw-glide` 35, home column 5, done centre 5, done
-  teacher 4.
+- z-index: `.stw-main` 3, `.stw-trail` 10, `.stw-glide` 35, home column 5, home and end teacher 4.
 - Keyframes: `stw-now` (the current board's star in the trail). Everything else is Framer or WAAPI.
 - `.stw-sr` is a visually hidden `aria-live` copy of the bubble text.
 
@@ -364,5 +362,4 @@ None found. The persisted `best` map is validated in `merge` (`numberMap`, known
 
 ### Other issues noticed
 
-- `components/StwComplete.tsx:132` — the button that goes back to this game's module cards is
-  labelled "Another game"; the other sorting games say "Another module". Wording only.
+- None.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Picture } from "@shared/art/PictureArt";
-import { Thing as CountingThing } from "@shared/art/counting/CountingArt";
+import { Ant } from "@shared/art/counting/CountingArt";
 import type { Theme } from "@games/number-safari/constants/levels";
 
 /**
@@ -19,12 +19,8 @@ import type { Theme } from "@games/number-safari/constants/levels";
  * here — `.ns-thing :is(svg, img)` in this game's stylesheet — and neither
  * import has to be trusted to stay the size it is today.
  */
-export function Thing({ theme, index = 0 }: { theme: Theme; index?: number }) {
-  return (
-    <span className="ns-thing">
-      {theme === "ant" ? <CountingThing theme="ant" index={index} /> : <Picture id={theme} />}
-    </span>
-  );
+export function Thing({ theme }: { theme: Theme }) {
+  return <span className="ns-thing">{theme === "ant" ? <Ant /> : <Picture id={theme} />}</span>;
 }
 
 /** One piece of the star shower that ends a level. */

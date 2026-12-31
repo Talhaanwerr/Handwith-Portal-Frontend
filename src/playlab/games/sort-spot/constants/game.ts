@@ -1,7 +1,6 @@
 /**
- * SORT & SPOT — sorting for three-to-five-year-olds, with Mei as the guide.
- * Four easy lessons (modules), four pages each, every page of a lesson the
- * same move:
+ * SORT & SPOT — sorting for three-to-five-year-olds. Four easy lessons
+ * (modules), four pages each, every page of a lesson the same move:
  *
  *   • kind   — Sort by Kind: two signed boxes (Animals, Food, Toys, Clothes,
  *              Things that go); drag the four things into their boxes.

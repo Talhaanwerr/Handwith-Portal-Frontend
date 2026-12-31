@@ -3,6 +3,7 @@
 import { McSceneIcon } from "@shared/kits/magic-colours/components/McSceneIcon";
 
 import type { ComponentType } from "react";
+import { MiniFriend } from "@shared/art/Friend";
 import { NgShell } from "@shared/kits/ng/components/NgShell";
 import { createModuleStore } from "@shared/kits/ng/store/createModuleStore";
 import type { RoundProps } from "@shared/kits/ng/components/roundProps";
@@ -31,6 +32,7 @@ function makeColours<M extends ModuleId>(theme: M, title: string, storeKey: stri
       <div className="apa-game mgc-game tot-wood">
         <NgShell
           title={title}
+          guide={MiniFriend}
           guided
           single
           roundCount={total}

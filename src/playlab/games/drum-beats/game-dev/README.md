@@ -9,8 +9,8 @@
 
 Adding by doing, for three-year-olds. The scene is a plain warm room (a cream wall and a
 floor band). In the middle is a big drum with a row of empty dashed dots beside it (under
-it when the phone is upright), and along the top a number sum `a + b = ?` (numbers only, no
-pictures).
+it when the phone is upright), and along the top a big number sum `a + b = ?` (numbers only, no
+pictures; the numbers are about as tall as a dot, so the sum reads from across the room).
 
 A round:
 
@@ -62,7 +62,7 @@ another (not in a lesson) and Back to Games; after the cheer the voice says "You
 - `components/DrumBeatsIcon.tsx` (36) — the Library card scene (inline SVG + the Fluent drum PNG).
 - `constants/rounds.ts` (91) — `ModuleId`, `MODULE_IDS`, `MODULES`, `VOICE`, `DOTS`, `BeatRound`,
   `ROUNDS`, the clip helpers `firstClip` / `moreClip`, and `checkRounds`.
-- `styles/drum-beats.css` (157) — all `drb-` rules.
+- `styles/drum-beats.css` (162) — all `drb-` rules.
 - No `NEW-CLIPS.json` or `HOW-TO-PLAY.json`: every clip the game uses is recorded (section 7).
 
 ## 4. Architecture
@@ -235,7 +235,7 @@ celebration sound. Music: started by `useGameSession` off the title screen.
 
 ## 8. Styling and layout
 
-- `styles/drum-beats.css` (157 lines), prefix `drb-` (grep: used nowhere else in `src/playlab`).
+- `styles/drum-beats.css` (162 lines), prefix `drb-` (grep: used nowhere else in `src/playlab`).
 - Sized in the kit's `ng` container units (`cqh`/`cqw` of `.ng-root`). Board variables on
   `.drb-play`: `--drb-drum: min(40cqh, 26cqw)`, `--drb-dot: min(13cqh, 9cqw)`.
 - Layout: `.apa-board` (column: sum strip over the scene), `.drb-scene` row (drum beside the
@@ -243,7 +243,11 @@ celebration sound. Music: started by `useGameSession` off the title screen.
   to `left: 3cqw`; with `guided`, the prompt is in the kit's `GuideBar`.
 - `@container ng (max-height: 520px)` (phone sideways): bigger drum `min(44cqh, 24cqw)`, dots
   `min(14cqh, 8cqw)`. `@container ng (orientation: portrait)`: drum above dots
-  (`flex-direction: column`), drum `min(56cqw, 30cqh)`, dots `13cqw`.
+  (`flex-direction: column`), drum `min(56cqw, 30cqh)`, dots `13cqw`, and `.drb-play .ng-main`
+  runs down to `bottom: 4cqh` (no teacher stands there, and the sum, drum and dots need the room).
+- The sum's sizes are the kit's (`sum-parts.css`, `.apa-sum*`): numbers `min(13cqh, 8cqw)`, the
+  answer box `min(18cqh, 11cqw)`; upright `min(15cqw, 9cqh)` and `min(22cqw, 13cqh)`. Drum Beats is
+  the only game that draws `SumStrip`.
 - Module card mini: `.drb-mini*`, sized in the card picture's own size container (`.ng-mode-pic`).
 - Animation: `.drb-drum--live` runs `@keyframes drb-ring` (1.3 s, infinite) on `box-shadow`;
   `.drb-drum:disabled` dims to 0.7. Beat bounce and dot numbers are Framer springs (two keyframes each).

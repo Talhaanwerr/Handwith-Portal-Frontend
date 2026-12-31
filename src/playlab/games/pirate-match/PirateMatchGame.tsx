@@ -4,10 +4,12 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { SCREEN_TRANSITION } from "@shared/constants/transitions";
 import { PORTAL_ROUTE } from "@shared/constants/routes";
 import { useGameLesson } from "@shared/lesson/GameLesson";
+import { useHowToPlay } from "@shared/components/ui/HowToPlayGate";
 import { useMatchStore, type MatchScreen } from "@games/pirate-match/store/matchStore";
 import {
   MatchSplash,
@@ -38,6 +40,11 @@ export function PirateMatchGame() {
    *  Easy/Hard question is not asked. */
   const lessonKey = useGameLesson();
   const lesson = lessonKey === "easy" || lessonKey === "hard" ? lessonKey : undefined;
+  /** A lesson's painted start menu stands in for the splash. Its Play shows the
+   *  How to Play card and opens the letter-size choice, which then starts
+   *  straight away. */
+  const menu = usePlaceMenu();
+  const { gate } = useHowToPlay();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -67,7 +74,7 @@ export function PirateMatchGame() {
   return (
     <GameStage>
       <AnimatePresence>
-        {screen === "splash" && (
+        {screen === "splash" && !menu && (
           <motion.div key="splash" className="absolute inset-0" {...SCREEN_TRANSITION}>
             <MatchSplash onExitPortal={() => router.replace(PORTAL_ROUTE)} />
           </motion.div>
@@ -105,10 +112,18 @@ export function PirateMatchGame() {
         )}
         {screen === "complete" && (
           <motion.div key="complete" className="absolute inset-0" {...SCREEN_TRANSITION}>
-            <MatchComplete onExitPortal={() => router.replace(PORTAL_ROUTE)} />
+            <MatchComplete />
           </motion.div>
         )}
       </AnimatePresence>
+      {lesson && (
+        <PlaceMenuLayer
+          show={screen === "splash"}
+          say={TAP_PLAY}
+          onPlay={() => gate(() => setScreen("case"), lesson)}
+          onExit={() => router.replace(PORTAL_ROUTE)}
+        />
+      )}
     </GameStage>
   );
 }

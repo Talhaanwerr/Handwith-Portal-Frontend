@@ -232,15 +232,6 @@
   color: var(--color-plum);
 }
 
-/* ── Finale ── */
-
-.hunt-finale-heading {
-  font-size: clamp(30px, 7.5vmin, 52px);
-}
-.hunt-finale-mascot {
-  width: clamp(80px, 18vmin, 140px);
-}
-
 /* ── Short landscape (a phone on its side) ────────────────────────────────
    The notebook's 200px height floor is taller than half of a ~300px viewport,
    so Penny's introduction was cropped before the hunt even started. The board
@@ -267,12 +258,6 @@
   }
   .hunt-win-praise {
     gap: clamp(4px, 1.2vmin, 8px);
-  }
-  .hunt-finale-heading {
-    font-size: clamp(22px, 6vmin, 36px);
-  }
-  .hunt-finale-mascot {
-    width: clamp(56px, 14vmin, 96px);
   }
   .hunt-flying-star {
     font-size: clamp(48px, 13vmin, 96px);

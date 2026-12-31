@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameStage } from "@shared/components/game/GameStage";
+import { PlaceMenuLayer, TAP_PLAY, usePlaceMenu } from "@shared/components/game/PlaceMenu";
 import { NavPillButton } from "@shared/components/ui/NavPillButton";
 import { useGameSession } from "@shared/hooks/useGameSession";
 import { useScheduler } from "@shared/hooks/useScheduler";
@@ -94,6 +95,8 @@ export function NumberMatchGame() {
   /** On the start screen the pill leaves the game; anywhere else it comes
    *  back here first. */
   const atHome = screen === "home";
+  /** The lesson's painted start menu stands in for the book's cover. */
+  const menu = usePlaceMenu();
 
   const handlePop = useCallback(
     (bucket: string) => {
@@ -184,7 +187,7 @@ export function NumberMatchGame() {
               <TotWorld scene="party" />
 
               <AnimatePresence initial={false}>
-                {screen === "home" && (
+                {atHome && !menu && (
                   <motion.div key="home" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
                     <MatchHome
                       done={done}
@@ -218,12 +221,7 @@ export function NumberMatchGame() {
 
                 {screen === "final" && (
                   <motion.div key="final" className="nm-screen-wrap" {...SCREEN_TRANSITION}>
-                    <MatchFinal
-                      onAgain={() => {
-                        interrupt();
-                        restart();
-                      }}
-                    />
+                    <MatchFinal />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -239,22 +237,31 @@ export function NumberMatchGame() {
 
           {/* The portal's own control, where every game puts it. It goes back
             ONE step: out of the cards to the start screen, and out of the
-            start screen to the Library. */}
-          <NavPillButton
-            label={atHome ? "Back to Games" : "Back"}
-            ariaLabel={atHome ? "Back to the game portal" : "Back to the start screen"}
-            tone="plum"
-            surface="strong"
-            pinned
-            onClick={() => {
-              playClickSound();
-              if (atHome) {
-                router.replace(PORTAL_ROUTE);
-                return;
-              }
-              interrupt();
-              setScreen("home");
-            }}
+            start screen to the Library. At the end the report's buttons take over. */}
+          {screen !== "final" && !(menu && atHome) && (
+            <NavPillButton
+              label={atHome ? "Back to Games" : "Back"}
+              ariaLabel={atHome ? "Back to the game portal" : "Back to the start screen"}
+              tone="plum"
+              surface="strong"
+              pinned
+              onClick={() => {
+                playClickSound();
+                if (atHome) {
+                  router.replace(PORTAL_ROUTE);
+                  return;
+                }
+                interrupt();
+                setScreen("home");
+              }}
+            />
+          )}
+
+          <PlaceMenuLayer
+            show={atHome}
+            say={TAP_PLAY}
+            onPlay={() => gate(open)}
+            onExit={() => router.replace(PORTAL_ROUTE)}
           />
         </div>
       </PaintedArt>

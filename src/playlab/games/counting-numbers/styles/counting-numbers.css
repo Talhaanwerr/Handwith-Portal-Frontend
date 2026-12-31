@@ -996,14 +996,6 @@
 .cn-final {
   background: radial-gradient(50% 40% at 50% 40%, #f8cc6a 0 60%, transparent 61%), #f4b84b;
 }
-.cn-final-heading {
-  margin-top: 2cqh;
-  font-size: 11cqh;
-  line-height: 1.1;
-  text-align: center;
-  color: #ffffff;
-  text-shadow: 0.6cqh 1cqh 0 rgba(90, 60, 10, 0.3);
-}
 .cn-final-cast {
   position: absolute;
   left: 4%;
@@ -1077,13 +1069,4 @@
 }
 .cn-scene--panel .cn-panel {
   background: linear-gradient(90deg, rgba(255, 214, 74, 0.92), rgba(255, 226, 120, 0.92));
-}
-.cn-final-buttons {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2.4cqh;
-  margin-top: 3cqh;
 }

@@ -509,6 +509,15 @@
 .ftm-teacher-slot--splash {
   height: min(66cqh, 44cqw);
 }
+/* his line wraps inside his own column (the title column starts at 22cqw):
+   on one line "Tap Play to start." ran onto the title plate */
+.ftm-teacher-slot--splash .dc-teacher-says {
+  width: max-content;
+  max-width: 19cqw;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
 .ftm-splash-col {
   position: absolute;
   left: 22cqw;
@@ -615,6 +624,53 @@
 .ftm-mode--count .ftm-mode-go {
   background: #3dab72;
 }
+/* a lesson's single card: its picture on one side; the name, the line and a
+   real Play button on the other. The whole card starts the lesson. */
+.ftm-mode--solo {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  column-gap: 3cqh;
+  justify-items: center;
+  /* no wider: the teacher's "Tap Play to start." ends just left of it */
+  width: min(52cqw, 112cqh);
+  text-align: center;
+}
+.ftm-mode--solo .ftm-mini {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  width: 100%;
+  height: 100%;
+}
+.ftm-mode--solo .ftm-mode-name {
+  grid-column: 2;
+  grid-row: 2;
+}
+.ftm-mode--solo .ftm-mode-tag {
+  grid-column: 2;
+  grid-row: 3;
+}
+/* the portal's green Play (as `.ng-solo-btn`), sized for the card */
+.ftm-mode-play {
+  grid-column: 2;
+  grid-row: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  margin-top: 1cqh;
+  padding: 0.4em 1.2em 0.4em 0.95em;
+  border-radius: 9999px;
+  background: #3dab72;
+  color: #ffffff;
+  font-size: clamp(18px, min(6.4cqh, 3.4cqw), 40px);
+  line-height: 1.05;
+  box-shadow: 0 0.9cqh 0 #2b8a57;
+}
+.ftm-mode-play svg {
+  width: 0.9em;
+  height: 0.9em;
+}
 
 /* the game in miniature on each card */
 .ftm-mini {
@@ -691,84 +747,6 @@
   line-height: 1;
 }
 
-/* ─── The finish ───────────────────────────────────────────────────────── */
-.ftm-done-center {
-  position: absolute;
-  left: 22cqw;
-  right: 2cqw;
-  top: 0;
-  bottom: 15cqh;
-  z-index: 5;
-  display: flex;
-  align-items: safe center;
-  justify-content: center;
-  padding-top: 8cqh;
-}
-.ftm-done-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.8cqh;
-  width: min(66cqw, 120cqh);
-  padding: 6cqh 4cqh 4cqh;
-  border-radius: 4.6cqh;
-  background: #ffffff;
-  box-shadow:
-    0 1.2cqh 0 #f2c14e,
-    0 3cqh 4cqh rgba(30, 70, 70, 0.22);
-  text-align: center;
-}
-.ftm-done-mice {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -8.5cqh;
-  display: flex;
-  justify-content: center;
-  gap: 4cqh;
-  pointer-events: none;
-}
-.ftm-done-mouse {
-  display: block;
-  width: 13cqh;
-  height: 13cqh;
-}
-.ftm-done-title {
-  margin: 0;
-  font-size: clamp(20px, 8.4cqh, 54px);
-  line-height: 1.05;
-  color: #d9730d;
-}
-.ftm-done-sub {
-  margin: 0;
-  font-size: clamp(11px, 3.6cqh, 22px);
-  color: #8a6a4a;
-}
-.ftm-done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.6cqh;
-  margin-top: 0.6cqh;
-}
-.ftm-done-btn {
-  min-height: 44px;
-  padding: 1.2cqh 3cqh;
-  border: 0;
-  border-radius: 9999px;
-  background: #f7ead7;
-  color: #8a5a2e;
-  font-size: clamp(13px, 4.2cqh, 24px);
-  box-shadow: 0 0.7cqh 0 #e3cfae;
-  cursor: pointer;
-}
-.ftm-done-btn--go {
-  background: #3dab72;
-  color: #ffffff;
-  box-shadow: 0 0.7cqh 0 #2b8a57;
-}
-
 /* ─── Portrait: cheese on top, tiles under it, teacher bottom-left ─────── */
 @media (orientation: portrait) {
   .ftm-trail {
@@ -817,8 +795,7 @@
     font-size: clamp(13px, 5cqw, 24px);
   }
 
-  .ftm-splash-col,
-  .ftm-done-center {
+  .ftm-splash-col {
     left: 4cqw;
     right: 4cqw;
     bottom: 30cqh;
@@ -854,17 +831,32 @@
   .ftm-mini-hole {
     width: min(24%, 9cqh);
   }
-  .ftm-done-card {
-    width: 92cqw;
+  /* a lesson's single card: tall, the picture on top (its holes were a thin
+     band squashed over the name), Play at the bottom */
+  .ftm-mode--solo {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto auto auto;
+    row-gap: 1.2cqh;
+    height: min(40cqh, 100cqw);
   }
-  .ftm-done-title {
-    font-size: clamp(20px, 8cqw, 40px);
+  .ftm-mode--solo .ftm-mini {
+    grid-row: 1;
   }
-  .ftm-done-mouse {
-    width: 16cqw;
-    height: 16cqw;
+  .ftm-mode--solo .ftm-mode-name {
+    grid-column: 1;
+    grid-row: 2;
   }
-  .ftm-done-mice {
-    top: -10cqw;
+  .ftm-mode--solo .ftm-mode-tag {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .ftm-mode-play {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 0.4cqh;
+    font-size: clamp(20px, 7cqw, 40px);
+  }
+  .ftm-mode--solo .ftm-mini-hole {
+    width: min(24%, 15cqh);
   }
 }

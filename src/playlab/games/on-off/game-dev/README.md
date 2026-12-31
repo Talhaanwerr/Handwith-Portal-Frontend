@@ -27,9 +27,9 @@ The game teaches the position words ON and OFF with one drag, repeated.
 - **The run**: no modules, no levels, no difficulty choice. One fixed run of **8 rounds** over
   **6 scenes** (4 ON, 4 OFF; bed and tree come back the other way round) — see `ORDER` in
   `constants/scenes.ts`.
-- **The end**: the star card (confetti with the six things raining, the teacher cheering), the cheer
-  word, "You put things ON, and took them OFF!" with ON/OFF drawn big, the six things, 1–3 stars
-  (`starsFor(misses)`: 0 misses = 3, 1–3 = 2, more = 1), and two buttons: Play again, Back to Games.
+- **The end**: `GameEnd` over the playroom: light, confetti with the six things raining, the teacher
+  cheering, the cheer word then `onoff-done`, nothing to press. The Library's report (Home,
+  Replay, Next lesson) opens over it. Stars: `starsFor(misses)` (0 misses = 3, 1–3 = 2, more = 1).
   The best star count is saved.
 
 ## 2. How it is wired into the portal
@@ -50,31 +50,31 @@ The game teaches the position words ON and OFF with one drag, repeated.
 
 - `OnOffGame.tsx` — root: store hookup, image warm-up, `useGameSession`, the screen router (home → play → complete).
 - `store/onOffStore.ts` — zustand store `useOnOffStore` (screen, round, misses, best), persisted as `on-off-progress`, with a validating `merge`.
-- `constants/scenes.ts` (**531 lines**) — the data and the layout maths: `SCENES` (6), `ORDER`/`ROUNDS` (8), surface art geometry `SURFACE_ART`, the frame `FRAME`, box helpers (`surfaceBox`, `homeBox`, `targetBox`, `bubbleBox`, `floorDepth`), `HIT_SCALE`, `promptFor`, `roundClips`, `WRONG_CLIP`, `starsFor`, and the self-check `checkScenes()`.
-- `components/OoRound.tsx` (**346 lines**) — one round: drag, hit test, glide, burst, cheer, miss, idle hand.
+- `constants/scenes.ts` (**532 lines**) — the data and the layout maths: `SCENES` (6), `ORDER`/`ROUNDS` (8), surface art geometry `SURFACE_ART`, the frame `FRAME`, box helpers (`surfaceBox`, `homeBox`, `targetBox`, `bubbleBox`, `floorDepth`), `HIT_SCALE`, `promptFor`, `roundClips`, `WRONG_CLIP`, `starsFor`, and the self-check `checkScenes()`.
+- `components/OoRound.tsx` (**344 lines**) — one round: drag, hit test, glide, burst, cheer, miss, idle hand.
 - `components/OoStage.tsx` — the round's frame: backdrop, teacher, speech bubble (ReactNode, so ON/OFF can be big), star trail, Back and Back to Games pills.
 - `components/OoArt.tsx` — `Backdrop` (4 worlds) and `SurfaceArt` (6 surfaces), all borrowed art; `boxVars()` turns two `Box`es into the `--oo-*` CSS variables.
 - `components/OoHome.tsx` — title screen with the private `Mini` (ON / OFF miniature) and the Play card.
-- `components/OoComplete.tsx` — the star card.
+- `components/OoComplete.tsx` — the end: `GameEnd` over the playroom, records the stars.
 - `components/OnOffIcon.tsx` — the Library card picture (inline SVG + two Twemoji `<image>`s).
-- `styles/on-off.css` (**712 lines**) — all styles, prefix `oo-`.
+- `styles/on-off.css` (**592 lines**) — all styles, prefix `oo-`.
 - No `NEW-CLIPS.json` / `HOW-TO-PLAY.json` (every clip is recorded; How to Play lines live only in `howToPlay.ts`).
 
 ## 4. Architecture
 
 This game is **not** built on the NgShell kit (`src/playlab/shared/kits/ng`, documented in
 `../../../shared/kits/ng/game-dev/README.md`). It has its own store, router, stage, home and finish
-card that follow the same shape as NgShell's one-module mode (`single` + `roundCount`). From shared
-kits it borrows only the puzzles kit's celebration (`PieceBurst`, `RoundCheer`, `FinaleRain`,
-`useFinaleCheer` from `@shared/kits/puzzles/components/Cheer`) and Jigsaw Fun's playroom backdrop
+screen that follow the same shape as NgShell's one-module mode (`single` + `roundCount`). From shared
+kits it borrows only the puzzles kit's celebration (`PieceBurst` and `RoundCheer` from
+`@shared/kits/puzzles/components/Cheer`) and Jigsaw Fun's playroom backdrop
 (`Playroom` from `@shared/kits/puzzles/components/JfStage`).
 
 ### 4.1 Screen flow
 
 ```
-home ──Play (gate → start)──▶ play (round 0..7) ──advance() after round 8──▶ complete
-  ▲                              │ Back pill → toHome()                         │ Play again → start()
-  └──────────────────────────────┘                                              │ Back to Games → PORTAL_ROUTE
+home ──Play (gate → start)──▶ play (round 0..7) ──advance() after round 8──▶ complete (GameEnd → the report)
+  ▲                              │ Back pill → toHome()
+  └──────────────────────────────┘
 ```
 
 - `OoScreen = "home" | "play" | "complete"` (`store/onOffStore.ts`).
@@ -83,8 +83,7 @@ home ──Play (gate → start)──▶ play (round 0..7) ──advance() afte
 - `useGameSession({ screen, step: toBucket(screen), onHistoryPop: handlePop, onEnter: () => toHome(), silentScreen: "home" })`.
   Buckets: `"menu"` (home) and `"play"` (play and complete). `handlePop("play")` goes to `complete`
   if `round >= ROUND_COUNT`, else `play`; anything else goes home. Music starts on any screen but home.
-- Play on the title screen is `gate(start)` (`useHowToPlay()` from `@shared/components/ui/HowToPlayGate`);
-  Play again on the star card calls `start` directly (no How to Play card the second time).
+- Play on the title screen is `gate(start)` (`useHowToPlay()` from `@shared/components/ui/HowToPlayGate`).
 
 ### 4.2 State
 
@@ -96,7 +95,7 @@ home ──Play (gate → start)──▶ play (round 0..7) ──advance() afte
 - `best: number` — best stars of any finished run, 0 = never finished. The only saved field.
 - `setScreen(s)` — used by the history-pop handler.
 - `toHome()` — screen home, round 0, misses 0.
-- `start()` — fresh run: round 0, misses 0, screen play.
+- `start()` — fresh run (Play): round 0, misses 0, screen play.
 - `advance()` — next round, or `complete` after the last; does nothing unless `screen === "play"` (a
   leaving round's late timer must not move a child who already went home).
 - `miss()` — `misses + 1` (no screen guard; only a live round can call it).
@@ -137,7 +136,7 @@ All in `constants/scenes.ts`.
 - Text: `promptFor(scene, dir)` → `{ before, word, after }` (typed text, used only when a clip is
   missing and for the bubble layout). Clips: `roundClips(scene, dir)` → `onoff-put|take-<thingName>-<surface>`
   and `onoff-is-on|off-<thingName>-<surface>`; `WRONG_CLIP[dir]`.
-- **Self-check**: `checkScenes()` (scenes.ts:441) returns a list of problems or `[]`. It checks
+- **Self-check**: `checkScenes()` (scenes.ts:442) returns a list of problems or `[]`. It checks
   unique things/surfaces/ids, the order rules (`checkOrder`: balanced mix, opens with ON, at most 2 of
   one word in a row, no scene or world twice running, every scene played, a repeat goes the other way),
   and at 9 screen sizes (`CHECK_SIZES`, 568×320 … 768×1024) that every surface, target, bubble and
@@ -164,8 +163,8 @@ OnOffGame
       │       │            PieceBurst, RoundCheer, TeachingHand, drag ghost (.pl-drag-ghost)
       │       ├─ star trail (ROUND_COUNT stars)
       │       └─ NavPillButton "Back" (pinned) + button.oo-leave.pl-exit-pill "Back to Games"
-      └─ OoComplete { misses, onPlayAgain=start, onExitPortal, onRecord=record }
-          └─ Backdrop, FinaleRain, Teacher (cheer), card: cheer title, done line, 6 things, StarRow, 2 buttons
+      └─ OoComplete { misses, onRecord=record }
+          └─ GameEnd { world: Backdrop + Teacher (cheer), cheerId, thenId, stars, cast: 6 things }
 ```
 
 ### 4.5 Shared code used
@@ -179,8 +178,9 @@ OnOffGame
 - `useScheduler` — every round timer (cleared on unmount). `useStopVoiceOnLeave`, `useSayOnEnter`.
 - Audio: `playClip`, `clipText`, `voiceIdle` (`@shared/audio/voice`), `cheerFor` (`@shared/audio/cheers`),
   SFX `playPickUpSound`, `playSnapSound`, `playCorrectSound`, `playStarPop`, `playThudSound`, `playClickSound`.
-- Puzzles kit celebration: `PieceBurst`, `RoundCheer` (round), `FinaleRain`, `useFinaleCheer` (finish);
-  its `.jf-cast` class wraps the raining things.
+- Puzzles kit celebration: `PieceBurst`, `RoundCheer` (round); its `.jf-cast` class wraps the
+  things raining at the end.
+- `GameEnd` (`@shared/components/game/GameEnd`) — the finish.
 - Art: `Picture` (`@shared/art/PictureArt`), `Teacher` (`@shared/art/Teacher`, Key Quest's teacher),
   `Playroom` (`@shared/worlds/Playroom`, Rainbow Shapes' room), `Rug` (`@shared/worlds/SceneDecor`),
   Jigsaw Fun's `Playroom` (`@shared/kits/puzzles/components/JfStage`), `PerchTreeArt`
@@ -213,8 +213,8 @@ OnOffGame
 5. **Advance**: `advance()` moves to the next round (new key → new `OoRound`) or, after round 8, to
    `complete`.
 6. **End** (`OoComplete`): `stars = starsFor(misses)`, `onRecord(stars)` in an effect (saves `best`),
-   `useFinaleCheer(cheerFor(misses), "onoff-done")` says the cheer, plays the celebration sound, then
-   says the done line.
+   then `GameEnd` says `cheerFor(misses)`, plays the celebration sound, says `onoff-done` and tells
+   the page the game is over with those stars.
 7. **Leaving**: the Back pill calls `toHome()`; Back to Games pushes `PORTAL_ROUTE`. Scheduled timers die
    with the round (`useScheduler`), voice stops (`useStopVoiceOnLeave`), and `advance` ignores a late
    call when not on `play`.
@@ -236,15 +236,14 @@ All 20 clips are in `src/playlab/shared/audio/manifest.json` (from line ~7043) a
   `onoff-is-on-cake-table`, `onoff-is-off-cat-chair`, `onoff-is-on-dog-rug`, `onoff-is-on-bird-tree`,
   `onoff-is-off-teddy-bed`.
 - `onoff-wrong-on`, `onoff-wrong-off` — miss reactions.
-- `onoff-done` — star card line; its text (`clipText`) is also the card's sub-line, split on the words
-  `on` / `off` to draw them big.
+- `onoff-done` — said at the end, after the cheer ("You put things on, and took them off!").
 
 Ids are built by `roundClips()` from `thingName` and `surface` (not the `PictureId`: the teddy is
 `toys` as a picture but `teddy` in the clip id). Only the 8 pairings in `ORDER` are recorded; any other
 pairing is silent and the bubble falls back to the typed `promptFor` text.
 
 Praise: `cheerFor(round)` per round (shown in the bubble; spoken only if a placed clip is missing) and
-`cheerFor(misses)` on the star card. SFX listed in 5. Music: `useGameSession` (off on the title screen).
+`cheerFor(misses)` at the end. SFX listed in 5. Music: `useGameSession` (off on the title screen).
 Unrecorded clips: none (no `NEW-CLIPS.json`).
 
 ## 8. Styling and layout
@@ -261,8 +260,12 @@ Unrecorded clips: none (no `NEW-CLIPS.json`).
 - **Table crop**: `.oo-surface--table .cn-table-svg` crops Numbers 1–5's 400×200 table-and-chair to
   the table (x 116–400, y 76–194), matching `SURFACE_ART.table.aspect = 284/118`.
 - **Teacher**: `.dc-teacher*` rules restated under `.oo-teacher-slot` (they are global classes).
+- **The "turn sideways" tip** (`RotateDevicePrompt`, from `GameStage`) shows on the title screen
+  only: `main:has(> .oo-root):not(:has(.oo-home-col)) > .rotate-prompt { display: none }` in the
+  portrait block. A round's words are at the very bottom of an upright phone, where the tip
+  sits for its seven seconds, so a child who started quickly had the tip over the second line.
 - **z-index**: surface 2, bubble 3, silhouette 4, thing 5 (and `.oo-home-col` 5), teacher 6, speech
-  bubble 7, finish card 8, trail 10. Pills are pinned by `NavPillButton` / `.pl-exit-pill`.
+  bubble 7, trail 10. Pills are pinned by `NavPillButton` / `.pl-exit-pill`.
 - **Portrait**: scene on top, bubble lower right, teacher bottom-left with his words beside him;
   the trail drops to `top: 68px`; the Play card's minis stack (side by side again on an upright
   tablet, `@container oo (min-aspect-ratio: 3/5)`).
@@ -275,7 +278,7 @@ Unrecorded clips: none (no `NEW-CLIPS.json`).
 - **Add or change a scene**: edit `SCENES` in `constants/scenes.ts`. The thing must be a `PictureId`.
   A new surface needs a `SurfaceId` member, a `SURFACE_ART` entry measured on the drawing actually
   shown, a `SurfaceArt` case in `components/OoArt.tsx` (or it falls to `Picture`), and CSS if the art
-  needs cropping. Then put it in `ORDER`. The preload set, the finish card's six things and the
+  needs cropping. Then put it in `ORDER`. The preload set, the finish's six raining things and the
   trail length all derive from `SCENES` / `ROUNDS` automatically.
 - **Change the run order / length**: edit `ORDER`. `ROUND_COUNT` follows. Keep the `checkOrder` rules
   (balanced, opens with ON, ≤ 2 in a row, no scene or world twice running).
@@ -318,7 +321,7 @@ Unrecorded clips: none (no `NEW-CLIPS.json`).
   Do not register the silhouette as a target.
 - The thing `motion.button` is re-keyed per glide (`glide-<id>`) so each glide starts from where it was
   let go; the burst uses `burst-<id>` so the two siblings never share a key.
-- Comments in `OoRound.tsx` (lines 88 and 187) say the hand comes "after 7 s"; the real rule is
+- Comments in `OoRound.tsx` (lines 87 and 186) say the hand comes "after 7 s"; the real rule is
   `useIdleHand`'s: the game's first hint at once, later ones after 10 s.
 
 ## 11. Code health (audit, Dec 4 2026)
@@ -335,7 +338,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 **Self-check functions with no caller** (the data checks `GAME_DEV.md` asks for — keep them, but nothing runs them today, so the data is not actually checked):
 
-- `src/playlab/games/on-off/constants/scenes.ts:441` — `checkScenes()`
+- `src/playlab/games/on-off/constants/scenes.ts:442` — `checkScenes()`
 
 **Exported but only used inside their own file** (the `export` keyword can go; low priority):
 
@@ -355,7 +358,7 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 <!-- /AUTO:DEAD-CODE -->
 
-- `checkScenes` (`src/playlab/games/on-off/constants/scenes.ts:441`) has no caller in the repo, so
+- `checkScenes` (`src/playlab/games/on-off/constants/scenes.ts:442`) has no caller in the repo, so
   the data is never actually checked; run it from a shared check script or a test. (Its comment at
   line 37 says "the harness runs it" — that harness is not in the repo.)
 - No obsolete flags or commented-out blocks found. `SCENES[*].offLand` / `offPort` are the same
@@ -364,9 +367,9 @@ _Generated Dec 5, 2026 by a whole-`src` import scan (unused exports, unreachable
 
 ### Duplication
 
-- `starsFor` (`src/playlab/games/on-off/constants/scenes.ts:345`) is an exact copy of `starsFor` in
+- `starsFor` (`src/playlab/games/on-off/constants/scenes.ts:346`) is an exact copy of `starsFor` in
   `src/playlab/shared/kits/ng/constants/kit.ts` — import it instead.
-- The store, root router, title screen and star card re-implement NgShell's one-module mode
+- The store, root router, title screen and finish re-implement NgShell's one-module mode
   (`createModuleStore` + `NgShell single roundCount={8}` + `NgHome` / `NgComplete`): same screens,
   same `advance` guard, same history buckets, same trail and pill chrome as `NgStage`'s
   `StageTrail` / `StageNav`. The one real difference is the speech bubble, which needs a ReactNode
@@ -405,6 +408,6 @@ The one persisted value (`on-off-progress` → `best`) is validated in `merge` (
   bed, box and chair against the PNGs.
 - `src/playlab/games/on-off/components/OnOffIcon.tsx:9` — the Library card draws the Twemoji bed and
   teddy while the game shows Fluent 3D; the card no longer matches the game's look. Use the Fluent PNGs.
-- `src/playlab/games/on-off/components/OoRound.tsx:88` and `:187` — stale "after 7 s" comments (see 10).
+- `src/playlab/games/on-off/components/OoRound.tsx:87` and `:186` — stale "after 7 s" comments (see 10).
 - `src/playlab/games/on-off/components/OoHome.tsx:85` — "Let's play!" is typed in the JSX; GAME_DEV
   asks for screen text from `clipText`. Low.

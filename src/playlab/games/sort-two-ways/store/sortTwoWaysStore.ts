@@ -23,7 +23,6 @@ interface StwState {
   start: (m: ModuleId) => void;
   advance: () => void;
   miss: () => void;
-  restart: () => void;
   record: (m: ModuleId, stars: number) => void;
 }
 
@@ -48,7 +47,6 @@ export const useSortTwoWaysStore = create<StwState>()(
           return next >= BOARDS ? { board: next, screen: "complete" as const } : { board: next };
         }),
       miss: () => set((s) => (s.screen === "play" ? { misses: s.misses + 1 } : {})),
-      restart: () => set({ board: 0, misses: 0, screen: "play" }),
       record: (m, stars) =>
         set((s) => ({ best: { ...s.best, [m]: Math.max(s.best[m] ?? 0, stars) } })),
     }),

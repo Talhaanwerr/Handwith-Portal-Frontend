@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Play } from "lucide-react";
 import { ROUTES } from "@/constants";
@@ -28,7 +28,8 @@ import {
   labelOrRaw,
 } from "@/features/library/labels";
 import { canPlayContent } from "@/features/library/tier-access";
-import { resolvePlayable } from "@/features/library/playable";
+import { courseOfGame, resolvePlayable } from "@/features/library/playable";
+import { useAllGameTitles } from "@/features/library/profile/history-data";
 import { ensureLibraryAccessToken } from "@/features/library/ensure-access-token";
 import { useLibrary } from "@/providers/library-provider";
 import { parseLibrarySessionCookie } from "@/lib/library-session-cookie";
@@ -60,6 +61,19 @@ export default function LibraryGameDetailPage() {
   });
 
   const item = data?.data;
+
+  // a game that now lives in a course opens its course page instead: the
+  // child picks the lesson there, and it plays in the same player as every
+  // lesson. Only an activity that is in no course keeps this page.
+  const titles = useAllGameTitles();
+  const playlabId = useMemo(() => {
+    const playable = item ? resolvePlayable(item) : null;
+    return playable?.kind === "playlab" ? playable.gameId : null;
+  }, [item]);
+  const course = playlabId && titles.data ? courseOfGame(playlabId, titles.data) : undefined;
+  useEffect(() => {
+    if (course) router.replace(`${ROUTES.LIBRARY_TITLE}/${course.id}`);
+  }, [course, router]);
 
   const libraryTier = authMode === "library" ? readLibraryTierFromCookie() : null;
   const allowed = item ? canPlayContent({ contentTier: item.tier, authMode, libraryTier }) : false;
@@ -180,7 +194,7 @@ export default function LibraryGameDetailPage() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || course || (playlabId && titles.isLoading)) {
     return (
       <div className="text-lib-ink/60 flex min-h-[60vh] items-center justify-center gap-2 font-semibold">
         <LoadingBlocks />

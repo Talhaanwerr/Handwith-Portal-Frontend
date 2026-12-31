@@ -29,8 +29,10 @@ can try the same number again. When a level is done there are stars, confetti an
 fanfare. A green progress strip then rises with Pip riding the fill, and the next level
 slides in from the right. Every 4 levels (`BREAK_EVERY`) a friend from the cast (`pip`,
 `nova`, `dot`, `rusty`, `momo`, in turn) rises from below to cheer over a dimmed screen.
-After the last level a final screen ("We learned about numbers and counting!") shows the
-cast dancing. Tapping anywhere plays the run again from level 1.
+**The end** (after the last level): `GameEnd` over a painted party scene with the cast dancing:
+confetti and falling stars, "Well done!" and then "You're a number star!", nothing to press. The
+Library's report (Home, Replay, Next lesson) opens over it. After Replay, the title's tap starts
+the run again from level 1.
 
 Level counts, from `src/playlab/shared/art/counting-numbers/levels.ts`:
 
@@ -41,8 +43,8 @@ Level counts, from `src/playlab/shared/art/counting-numbers/levels.ts`:
 | lesson `sequence`        | 9      | `counting-numbers-sequence-progress` |
 | lesson `match`           | 5      | `counting-numbers-match-progress`    |
 
-There is **no narration**. The game plays no voice clips at all, only SFX, and it has no idle
-teaching hand.
+There is **no narration** in the levels: the game plays no voice clips there, only SFX (the end
+says one cheer, see section 7), and it has no idle teaching hand.
 
 ## 2. How it is wired into the portal
 
@@ -61,12 +63,12 @@ teaching hand.
 
 | File                                     | Purpose                                                                                                                                                                         |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CountingNumbersGame.tsx` (185)          | Root: screen router (title / play / final), the friend break between blocks of levels, the Back pill, the lesson pick-up                                                        |
-| `components/LevelScreen.tsx` (**623**)   | One level of any kind: tap/drag input, answer check, flight, win sequence. Also the three compositions `MatchBoard`, `SequenceScene` and `CountScene`, plus `Friend` and `Slot` |
-| `components/CountingScreens.tsx` (137)   | `TitleScreen`, `CelebrationBreak` (friend cheering between levels), `FinalScreen`                                                                                               |
+| `CountingNumbersGame.tsx` (187)          | Root: screen router (title / play / final), the friend break between blocks of levels, the Back pill, the lesson pick-up                                                        |
+| `components/LevelScreen.tsx` (**648**)   | One level of any kind: tap/drag input, answer check, flight, win sequence. Also the three compositions `MatchBoard`, `SequenceScene` and `CountScene`, plus `Friend` and `Slot` |
+| `components/CountingScreens.tsx` (130)   | `TitleScreen`, `CelebrationBreak` (friend cheering between levels), `FinalScreen` (the end)                                                                                     |
 | `components/NumberBubble.tsx` (54)       | The number circle (`motion.button`, `forwardRef`), with the shake on wrong and the spring when selected                                                                         |
 | `store/countingStore.ts` (62)            | `makeCountingStore` factory and the four persisted stores                                                                                                                       |
-| `styles/counting-numbers.css` (**1025**) | Everything `cn-*`, including the rules for the shared counting art (see 10)                                                                                                     |
+| `styles/counting-numbers.css` (**1072**) | Everything `cn-*`, including the rules for the shared counting art (see 10)                                                                                                     |
 
 Data and art this game owns but keeps in `shared/` (other games use parts of them):
 
@@ -84,7 +86,7 @@ There is no `NEW-CLIPS.json` or `HOW-TO-PLAY.json`.
 ```
 title ──tap (gate → How to Play card)──► play: level 0 … level N-1 ──► final
   ▲                                        │   every 4th level: CelebrationBreak (2.3 s)
-  └────────────── Back pill ───────────────┘   final ──tap──► play (resetProgress)
+  └────────────── Back pill ───────────────┘   final: the end, no buttons
 title ── Back pill ──► router.replace(PORTAL_ROUTE)
 ```
 
@@ -97,8 +99,9 @@ title ── Back pill ──► router.replace(PORTAL_ROUTE)
 - The screens are in one `AnimatePresence mode="sync"` with `SCREEN` (a slide of 0.55 s whose
   exit has `pointerEvents: "none"`). The level `motion.div` is keyed `level-${levelIndex}`, so
   every level mounts fresh.
-- The Back pill (`NavPillButton`, tone `plum`, pinned) leaves the game on the title. On any
-  other screen it goes back to the title, never to the previous level. It also clears `cheerer`.
+- The Back pill (`NavPillButton`, tone `plum`, pinned) leaves the game on the title. During play
+  it goes back to the title, never to the previous level. It also clears `cheerer`. It is not
+  shown on `final`.
 
 ### 4.2 State
 
@@ -179,7 +182,7 @@ CountingNumbersGame
       │  │  │  ├─ StarBurst + Confetti (done)
       │  │  │  ├─ drag ghost (.cn-flight, moved by style.transform)
       │  │  │  └─ ProgressStrip { value }
-      │  │  └─ FinalScreen { onAgain }
+      │  │  └─ FinalScreen  → GameEnd (.cn-final: CnWorld, .cn-final-cast)
       │  └─ CelebrationBreak { id }          (while cheerer !== null)
       └─ NavPillButton (pinned)
 ```
@@ -189,7 +192,7 @@ CountingNumbersGame
 - `GameStage`, `useGameSession`, `useScheduler`, `NavPillButton`, `PORTAL_ROUTE`,
   `useHowToPlay().gate`, and `useGameLesson` for the lesson key.
 - `@shared/art/counting/*`: the whole cast and all the drawings (see 3).
-- `Confetti` (`@shared/components/game/Confetti`), `cssVars`.
+- `Confetti` (`@shared/components/game/Confetti`), `GameEnd` (the end), `cssVars`.
 - `findDropTarget`, `registerTarget` and `toRootPoint` from `@shared/utils/pointer`, for
   hit-testing drops and reading root-relative points.
 - SFX: `playClickSound`, `playCorrectSound`, `playIncorrectSound`, `playPlaceSound`, `playFanfare`.
@@ -230,9 +233,10 @@ CountingNumbersGame
 7. **Root `complete()`**: if `(levelIndex + 1) % BREAK_EVERY === 0` and it is not the last
    level, it sets `cheerer` from `CHEERERS` and schedules `setCheerer(null); nextLevel()` after
    `BREAK_MS = 2300`. Otherwise it calls `nextLevel()` straight away.
-8. After the last level `nextLevel` sets `screen: "final"`. `FinalScreen.onAgain` → `start()`,
-   which calls `resetProgress()` and sets `play`. Progress (`levelIndex`) is saved after every
-   level, so the title's Play carries on where the child stopped.
+8. After the last level `nextLevel` sets `screen: "final"` (the end; `levelIndex` stays at the
+   total). Replay remounts the game on the title, where `start()` sees a finished run and calls
+   `resetProgress()`. Progress (`levelIndex`) is saved after every level, so the title's Play
+   carries on where the child stopped.
 
 ## 6. Lessons (split games only)
 
@@ -249,7 +253,8 @@ CountingNumbersGame
 
 ## 7. Audio
 
-- **Voice: none.** The folder imports nothing from `@shared/audio/voice` or `cheers`.
+- **Voice: none** on the title and in the levels. The end (`GameEnd`) says `cheer-well-done`,
+  then `count-done`.
 - SFX: `playClickSound` (start, Back), `playIncorrectSound` (wrong), `playPlaceSound` (a number
   lands / count answered), `playCorrectSound` + `playFanfare` (level done).
 - Music: the shared session music from `useGameSession`, silent on the title.
@@ -334,7 +339,7 @@ CountingNumbersGame
   usually absorbs it (see 11).
 - **The drag uses pointer capture on the bubble**, and move/up are read on `.cn-level` through
   bubbling. A ghost is hidden while `paused`. The pointer-up that follows still clears it.
-- **The title and final screens are one big invisible button** (`.cn-tap`, z 10) under the art.
+- **The title screen is one big invisible button** (`.cn-tap`, z 10) under the art.
   Anything tappable added there needs a higher z-index.
 
 ## 11. Code health (audit, Dec 4 2026)

@@ -150,7 +150,7 @@ function BrowseBody() {
 
   return (
     <main>
-      {/* ── The top band: a lilac scene with the clay kids and a fan of game books ── */}
+      {/* ── The top band: a lilac scene with the three friends and a fan of game books ── */}
       <section className="bg-lib-lilac relative overflow-hidden px-4 pt-[128px] sm:px-6 md:pt-[148px]">
         {/* soft colour behind the scene */}
         <span
@@ -865,7 +865,7 @@ const HERO_BOOKS = [
   { src: "/landing/posters/brick-lab.jpg", turn: -2, x: "0%", lift: "14%" },
 ];
 
-/** Two clay kids either side of a fan of three game books. */
+/** Yaya and Mini on one side of a fan of three game books, Mushi on the other. */
 function HeroScene() {
   return (
     <div
@@ -895,13 +895,19 @@ function HeroScene() {
       ))}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/landing/characters/zara.png"
+        src="/landing/characters/yaya.png"
         alt=""
-        className="absolute bottom-0 left-[-3%] z-10 h-[70%] w-auto md:left-[-4%]"
+        className="absolute bottom-0 left-[-4%] z-10 h-[76%] w-auto"
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/landing/characters/ayaan.png"
+        src="/landing/characters/mini.png"
+        alt=""
+        className="absolute bottom-0 left-[16%] z-10 h-[60%] w-auto"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/landing/characters/mushi.png"
         alt=""
         className="absolute right-[-3%] bottom-0 z-10 h-[76%] w-auto md:right-[-4%]"
       />
@@ -993,16 +999,15 @@ function Empty({
 }) {
   return (
     <div className="mx-auto mt-10 flex max-w-md flex-col items-center text-center">
-      {/* Zara searching with her magnifying glass. The photo's paper is near-white, so
-          multiply melts it into whatever page colour sits behind it. */}
+      {/* Mini, thinking where it could be. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/landing/empty-search.jpg"
+        src="/landing/empty-search.webp"
         alt=""
         width={400}
         height={400}
         loading="lazy"
-        className="h-40 w-40 mix-blend-multiply md:h-52 md:w-52"
+        className="h-40 w-40 object-contain md:h-52 md:w-52"
       />
       <h3 className="font-heading mt-3 text-2xl font-semibold">{title}</h3>
       <p className="text-lib-ink/65 mt-1.5 text-base">{text}</p>
